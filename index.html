@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 78번: 뒤로 가기는 늘 홈을 거쳐서 나가기 · 더보기 = 위 말풍선에 안 보이는 친구 전부 · 1:1 방 이름은 한 사람만 · 친구 목록·할 일 ✉ → 🏠 · 개발자 ⭐500 유지 · 새 홈(편지 쓰기 → 친구 목록·할 일 → 작은 말풍선 3개 ✕ → 홍보 글) · 편지 쓰기 고르기(손글씨·일반·연하장·크리스마스) · 일반 편지는 배경음악 없음 · 편지 쓰기·읽기 뒤 친구 목록·할 일 먼저 · 편지·초대 링크는 메인으로(새 방 말풍선) · 게임 초대 말풍선 → 게임창 바로 · 그냥/꾸며서 보내기 · 🔊 바로 읽기 · 한 말 모두 읽어 주기 · 말풍선 색 고르기 고장(같은 이름 함수) 고침 -->
 <!-- 76번: 홈 정가운데 새 메시지 말풍선(최대 3개·꿈틀, 편지가 먼저) · 더보기 옆 분홍 말풍선 없앰 · 대화하고 나오면/가끔 할 일·친구 목록 → 뒤로 가기 → 홈 · 고정 말풍선 친구가 와 있으면 밝은 노랑 · 게임 초대 창(어느 화면이든 소리) · 공동체 지우기 · 공동체 친구 중복 안 생김 · 단체방 📢 공지(누구나, 🎤) · 편지 쓰기 가게 가기 아이콘 · 메뉴 글씨 → 아이콘 · 다른 계정 로그인/로그아웃 때 방·번호 섞임 고침 -->
 <!-- 75번: 환영 편지 맨 끝에 친구 초대 버튼(카톡 · 문자만 · 누르면 새 방이 생겨 친구가 그 방으로 · ⭐ 500은 친구가 가입했을 때만) · 로그인 화면 실버 모드 버튼을 카톡·구글 버튼과 같은 모양 · 알림 두 번 울림 고침 · 편지·카드 쓰기 🎤 옆에 노란 🔊 · 받은 편지 장마다 🔊(첫 장 = 끝까지, 다른 장 = 그 장만) · 일기장 🎤 옆 🔊 · 같이 하기 게임 멈춤 고침(들어왔어요 확인 창) -->
 <!-- 74번(72번 다시): 👂·'큰' 버튼 테두리·바탕 없이 · 🚨 신고·💡 건의 창 크게 + 🎤 말로 쓰기(1초 쉬면 줄 바꿈) + 🔊 읽어 주기 · 일기장 말로 쓰기도 1초 쉬면 줄 바꿈 · 여러 개 고르는 중 홍보 글 ✕는 홍보 글만 닫기 · 같은 이름 빈 방은 하나로 · 이미 친구인 이름으로 초대하면 원래 방으로 갈지 묻기 -->
@@ -1183,6 +1184,34 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 .shopgo button{flex:1;min-width:0;border:none;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px}
 .shopgo b{font-size:34px;line-height:1}
 .shopgo small{font-size:12px;opacity:.85;white-space:nowrap}
+/* ===== 78번: 새 홈 (위에서 아래로: 편지 쓰기 → 친구 목록·할 일 → 말풍선 3개 → 홍보 글) ===== */
+#lhMain{position:absolute;left:0;right:0;top:92px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2;pointer-events:none}
+#lhMain > *{pointer-events:auto}
+#lhBig{border:none;background:none;padding:0;font-size:60px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
+@keyframes lhwig{0%,70%,100%{transform:none}76%{transform:rotate(-12deg) scale(1.08)}82%{transform:rotate(10deg) scale(1.08)}88%{transform:rotate(-6deg)}94%{transform:rotate(4deg)}}
+.lhNav{display:flex;gap:34px}
+.lhNav button{position:relative;border:none;background:none;color:#fff8e7;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;text-shadow:0 2px 6px #000}
+.lhNav b{font-size:34px;line-height:1}
+.lhNav small{font-size:14px;font-weight:700}
+.lhNav i{position:absolute;top:-6px;right:-8px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
+#lhMain #lhBubs{position:static;transform:none;flex-direction:row;justify-content:center;flex-wrap:nowrap;gap:10px;padding:6px 10px 0;max-width:100%;box-sizing:border-box}
+#lhMain #lhBubs .lhb{position:relative;min-width:0;max-width:31vw;flex:0 1 auto;font-size:15px;padding:8px 11px;border-radius:16px 16px 16px 5px;overflow:visible}
+#lhMain #lhBubs .lhb small{font-size:12px}
+#lhMain #lhBubs .lhb i{font-size:12px;padding:0 6px}
+#lhMain #lhBubs .lhb.gm{background:#2f7d3a}
+#lhMain #lhBubs .lbx{position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:50%;background:#222;color:#fff;font-size:12px;line-height:20px;text-align:center;font-style:normal;font-weight:800;padding:0}
+#lhPromo:empty{display:none}
+#plusMenu [data-tg="aread"].on{color:#ffe14d!important;font-weight:800}
+.wfbar [data-whosay]{margin-right:6px}
+#lhPromo #promoBar{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:2px 14px 0!important;font-size:14px!important;max-width:calc(100vw - 28px);box-sizing:border-box}
+.lhfly{position:fixed;z-index:99;font-size:60px;line-height:1;pointer-events:none;transition:all .45s ease-in}
+/* 78번: 편지 쓰기 고르기 (손글씨 · 일반 · 연하장 · 크리스마스) */
+#lwGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin:10px 0 4px}
+#lwGrid button{border:none;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px}
+#lwGrid b{height:58px;display:flex;align-items:center;justify-content:center;font-size:46px;line-height:1}
+#lwGrid b.pen{font-family:'Nanum Pen Script',cursive;font-size:36px;font-weight:400;color:#ffcf6b}
+#lwGrid b svg{width:52px;height:52px}
+#lwGrid small{font-size:16px;font-weight:700}
 /* ＋ · 🎤 · 게임 · 파일 메뉴: 글씨 버튼 → 아이콘 (테두리 없이 그림 + 밑에 작은 글씨) */
 .pmenu.icm.show{display:grid;grid-template-columns:repeat(3,76px);gap:4px}
 .pmenu.icm button,body:not(.dark) .pmenu.icm button{border:none!important;background:none!important;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;white-space:normal;text-align:center}
@@ -1238,11 +1267,13 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
     <div id="letterHome">
       <div id="lhQuote"><q>소중한 분께 마음을 전하세요</q></div>
       <div class="lhic r"><button id="lhWrite" title="편지 쓰기">✍️</button><button id="lhBox" title="편지함">📬</button><button id="lhXmas" title="크리스마스 카드"></button><button class="cardic" id="lhNY" title="연말연시 카드" style="background:rgba(25,30,70,.85)"><svg viewBox="0 0 40 40"><g stroke="#ffd54f" stroke-width="2.2" stroke-linecap="round"><path d="M20 20V8M20 20l9-6M20 20l9 6M20 20l-9 6M20 20l-9-6M20 20v12"/></g><g fill="#ff7a59"><circle cx="20" cy="6" r="2"/><circle cx="31" cy="13" r="2"/><circle cx="9" cy="27" r="2"/></g><g fill="#fff"><circle cx="31" cy="27" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="20" cy="34" r="1.6"/></g></svg></button><button class="cardic" id="lhInv" title="친구 불러오기"><svg viewBox="0 0 40 40"><circle cx="16" cy="13" r="6.5" fill="#ffd54f"/><path d="M4 34q0-12 12-12t12 12z" fill="#ffd54f"/><g stroke="#ff5a52" stroke-width="3.4" stroke-linecap="round"><path d="M32 12v12M26 18h12"/></g></svg></button></div>
-      <div id="lhBubs"></div>
+      <div id="lhMain"><button id="lhBig" title="편지 쓰기">✍️</button>
+        <div class="lhNav"><button data-hv="friends" id="lhFr"><b>👥</b><small>친구 목록</small></button><button data-hv="todo"><b>✅</b><small>할 일</small></button></div>
+        <div id="lhBubs"></div><div id="lhPromo"></div></div>
       <div id="lhArrive"><div id="lhMsg">편지가 도착했어요!</div><div class="lhenv" id="lhEnv"><div class="f"></div><div class="t"></div></div><div id="lhHint">봉투를 누르면 편지가 열려요</div></div>
     </div>
     <div id="hGroup" class="hsec"></div>
-    <div class="tdadd hadd"><input id="hTdIn" maxlength="80" placeholder="할 일 적기" enterkeyhint="done"><button class="mic" data-dict="hTdIn" title="말로 쓰기">🎤</button><button class="ok" data-tdadd="hTdIn" title="넣기">＋</button><button class="hlist" id="hListBtn" data-hv="friends" title="친구 목록 · 할 일 바꾸기">👥</button><button class="hlist" data-hv="letter" title="편지 쓰기 화면">✉</button></div>
+    <div class="tdadd hadd"><input id="hTdIn" maxlength="80" placeholder="할 일 적기" enterkeyhint="done"><button class="mic" data-dict="hTdIn" title="말로 쓰기">🎤</button><button class="ok" data-tdadd="hTdIn" title="넣기">＋</button><button class="hlist" id="hListBtn" data-hv="friends" title="친구 목록 · 할 일 바꾸기">👥</button><button class="hlist" data-hv="letter" title="홈으로">🏠</button></div>
     <div id="hTodo" class="hsec"><div id="hTodoList"></div>
       <button class="tdcal" data-gcal>📅 구글 캘린더 (일정) 열기</button></div>
     <div id="hFriends"></div>
@@ -1280,7 +1311,7 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
     </button>
     <button id="plusBtn" title="파일 · 게임 · 버그 신고">＋</button>
     <div class="pmenu" id="micMenu"><button data-mic="call">📞 음성 통화</button><button data-mic="stt">📝 음성 문자</button><button data-mic="rec">🎤 목소리 녹음 보내기</button></div>
-    <div class="pmenu" id="plusMenu"><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button></div>
+    <div class="pmenu" id="plusMenu"><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button><button data-tg="aread">🔊 바로 읽기</button></div>
     <div class="pmenu" id="topMenu">
       <button id="tmHome">🏠 메인 화면으로</button>
       <button id="tmWrite">✏ 편지 쓰기</button>
@@ -1889,6 +1920,12 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 <div id="toast"></div>
 
 <!-- 71번: 톱니 우표 고르기 · 여러 개 지우기 막대 -->
+<div class="ov" id="scOv"><div class="panel" style="max-width:340px;text-align:center"><h2 style="margin:4px 0 12px">어떻게 보낼까요?</h2>
+<button class="big r" id="scPlain">📮 그냥 보내기</button><button class="big y" id="scDeco" style="margin-top:10px">🎀 예쁘게 꾸며서 보내기<br><small style="font-weight:600">봉투 · 우표 · 리본 · 스티커</small></button>
+<button class="big" data-close style="margin-top:10px">닫기</button></div></div>
+<div class="ov" id="lwOv"><div class="panel" style="max-width:360px;text-align:center"><h2 style="margin:4px 0">무엇을 쓸까요?</h2>
+<div id="lwGrid"><button data-lw="pen"><b class="pen">손글씨 편지</b><small>예쁜 손글씨 편지</small></button><button data-lw="plain"><b>📄</b><small>일반 편지</small></button><button data-lw="ny"><b id="lwNY">🎍</b><small>연하장</small></button><button data-lw="xmas"><b>🎄</b><small>크리스마스 카드</small></button></div>
+<button class="big" data-close style="margin-top:8px">닫기</button></div></div>
 <div class="ov" id="gmOv"><div class="panel" style="max-width:340px;text-align:center"><div style="font-size:58px;line-height:1.1">🎮</div><h2 style="margin:6px 0">친구가 게임을 요청했어요</h2><div id="gmWho" style="font-size:18px;font-weight:700;color:#ffe14d;margin-bottom:14px"></div><button class="big" id="gmGo" style="background:#e0322f;color:#fff;border-color:#e0322f">👉 들어가기</button><button class="big" id="gmNo">나중에</button></div></div>
 <div class="ov" id="tsOv"><div class="panel" style="max-width:380px;text-align:center"><h2>🌙 다음 날 도착</h2><div style="color:#ccc;font-size:15px">정성 들인 톱니 우표를 골라 붙이면<br>내일 아침 8시에 도착해요</div><div id="tsList" class="tslist"></div><button class="big" data-close>취소</button></div></div>
 <div id="mselBar"><span>지울 것을 골라 누르세요</span><button id="mselDel">🗑 1개 지우기</button><button id="mselNo">취소</button></div>
@@ -1918,7 +1955,7 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '77';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '78';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2068,6 +2105,13 @@ async function devCheck(){
   if (!FB || !authUid) return;
   try { isDev = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/admin/' + authUid))).val() === true; } catch (e) { isDev = false; }
   LS.set('rp_dev', isDev); document.body.classList.toggle('dev', isDev);
+  if (isDev) devFill();
+}
+/* 78번: 개발자 점수는 늘 ⭐ 500 이상 - 떨어지면 다시 채워요 */
+function devFill(){
+  if (!FB || !authUid || devFill.on === authUid) return; devFill.on = authUid;
+  const r = FB.D.ref(FB.db, 'giftstory/points/' + authUid + '/p');
+  FB.D.onValue(r, s => { const v = s.val(); if (isDev && (typeof v !== 'number' || v < 500)) FB.D.set(r, 500).catch(() => {}); }, () => {});
 }
 /* 48번: 방 열쇠를 다 만든 뒤에 듣기·쓰기 (먼저 들으면 서버가 막아서, 처음 들어온 친구가 대화를 못 하던 문제) */
 let keyed = {};
@@ -2114,7 +2158,13 @@ async function initStore(){
   if (FB && me.name && LS.get('rp_name_synced', '') !== me.name) setTimeout(renameAll, 3000);   // 25번: 예전 이름으로 남은 방도 한 번에 고쳐요
   /* 28번: 초대 링크·알림을 누르고 들어오면 목록이 아니라 바로 그 대화방 */
   if (urlRoom && isGroup(urlRoom)) { grpJoin(urlRoom, urlQ.get('gn') || ''); grpSel = urlRoom; goHome(true); }   // 37번: 공동체 초대 링크
-  else if (urlRoom) { unRemove(urlRoom); saveRoom(urlRoom, urlFrom || null); openRoom(urlRoom); }   // openRoom 안에서 들어왔다고 딩동(joinRoom)
+  else if (urlRoom && (urlQ.has('f') || urlQ.has('iv') || !getRooms().some(x => x.id === urlRoom))) {   // 78번: 편지·초대·새 방 링크는 메인 화면으로 (편지가 있으면 편지, 없으면 그 방 말풍선)
+    unRemove(urlRoom); saveRoom(urlRoom, urlFrom || null);
+    if (FB) needKey(urlRoom).then(() => joinRoom(urlRoom)).catch(() => {});
+    if (!invBubs().includes(urlRoom)) LS.set('rp_invbub', invBubs().concat(urlRoom).slice(-5));
+    goHome(true);
+  }
+  else if (urlRoom) { unRemove(urlRoom); saveRoom(urlRoom, urlFrom || null); openRoom(urlRoom); }   // 게임 끝나고 돌아오기 등은 그 대화방으로   // openRoom 안에서 들어왔다고 딩동(joinRoom)
   else goHome(true);
   readInbox();
   if ('Notification' in window && Notification.permission === 'granted') setupPush(false);
@@ -2144,7 +2194,7 @@ function openRoom(id){
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
-  delete unread[room]; setSeen(room);
+  delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
   try { autoPin(id); } catch (e) {}   // 60번
   stopWatch(room);
   saveRoom(room, null);
@@ -2163,6 +2213,7 @@ function openRoom(id){
         const nm = msgs[snap.key]; noteLast(room, nm); notifyNew(nm);
         if (nm.at >= t0 - 3000) { svIncoming(room, nm); if (!isMine(nm)) { hereNote(room, nm.from); if (nm.type === 'gm') gmAsk(nm, room, nm.id); } }   // 76번
         if (nm.at >= t0 - 3000) { if (!isMine(nm)) { const b = $('msgs'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 160) render.jump = true; else toast('💬 새 메시지가 왔어요 · 맨 아래에 있어요'); } }   // 새 메시지는 키보드 위로 보이게
+        if (nm.at >= t0 - 3000 && !isMine(nm) && nm.type === 'text' && !S.on && LS.get('rp_autoread', 0) && !(nm.wt != null && !forWsp(nm))) sayTxt([`${nm.name || '친구'}님.`, String(nm.text || '')]);   // 78번: 친구 글 바로 읽어 주기
         if (nm.type === 'file' && !isMine(nm)) fileFetch(room, nm).then(queueRender).catch(() => {});   // 사진·파일은 내 폰에 받아 두기
       }
       queueRender();
@@ -2236,7 +2287,7 @@ function lhDraw(){
   const un = unreadIn(), a = $('lhArrive'), env = $('lhEnv');
   const nb = $('lhBox'); nb.innerHTML = '📬' + (un.length ? `<i>${un.length}</i>` : ''); nb.parentNode.classList.toggle('has', !!un.length);
   a.classList.toggle('show', !!un.length);
-  bubDraw(un.length);   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
+  homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
   if (!un.length) { a._on = false; return; }
   lhImg(env, 'letter_invite.jpg');   // 60번: 받는 사람도 빨간 리본 봉투
   const m = un[0], key = un.map(x => x.id).join(',');
@@ -2284,9 +2335,10 @@ function drawHome(){   // 32번: 맨 위 나와의 대화 고정 → 할 일(기
   if (hvAuto && homeView() !== 'letter' && homeBusy()) { hvAuto = false; LS.set('rp_homeview', 'letter'); setTimeout(syncLayer, 0); }   // 76번: 편지·말풍선이 오면 홈으로
   const rooms = visibleRooms();
   rooms.sort(roomOrder);
-  const view = homeView(); document.body.classList.toggle('lview', view === 'letter' && !grpSel); if (view === 'letter' && !grpSel) { lhDraw(); } else $('lhArrive')._on = false;
+  const view = homeView(); document.body.classList.toggle('lview', view === 'letter' && !grpSel); promoPlace();   // 78번 if (view === 'letter' && !grpSel) { lhDraw(); } else $('lhArrive')._on = false;
   const mN = rooms.reduce((a, x) => a + unreadN(x.id), 0);   // 49번: 새 편지·새 메시지 깜빡이 줄 없앰 (버튼 자리 고정)
   { const lb = $('hListBtn'); lb.dataset.hv = view === 'friends' ? 'todo' : 'friends'; lb.innerHTML = view !== 'friends' ? `👥${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}` : '✅'; lb.title = view !== 'friends' ? '친구 목록 보기' : '할 일 보기'; }   // 34번: 목록 바꾸기 버튼
+  setHTML('lhFr', `<b>👥</b><small>친구 목록</small>${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}`);   // 78번
   grpDrawBar(); grpDrawPanel();
   if (grpSel) return;
   $('hTodo').style.display = view === 'todo' ? '' : 'none';
@@ -2307,13 +2359,17 @@ try { localStorage.setItem('rp_homeview', JSON.stringify('letter')); } catch (e)
 const fmtShort = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? fmtTime(t) : `${d.getMonth() + 1}/${d.getDate()}`; };
 $('homeList').addEventListener('click', e => {
   if (e.target.closest('#homeInv')) { $('addRoom').click(); return; }
-  if (e.target.closest('#lhWrite')) { click(); openWriter(); return; }
+  if (e.target.closest('#lhBig')) { click(); lhBigGo(); return; }   // 78번
+  if (e.target.closest('#lhWrite')) { click(); lwOpen(); return; }   // 78번: 하단 편지 쓰기도 고르기 먼저
   if (e.target.closest('#lhXmas')) { click(); openWriter(); openCards('xmas'); return; }   // 53번
   if (e.target.closest('#lhNY')) { click(); openWriter(); openCards('ny'); return; }
   if (e.target.closest('#lhInv')) { click(); $('addRoom').click(); return; }   // 77번: 홈 친구 불러오기 (빨간 우체통·카톡·문자)
   if (e.target.closest('#lhBox')) { click(); const un = unreadIn(); if (un.length) openBox(un); else $('pileBtn').click(); return; }
   const le = e.target.closest('#lhEnv'); if (le) { const un = unreadIn(); if (un.length > 1) { click(); openBox(un); } else if (un.length) lhRip(le, un[0]); return; }
-  const bb = e.target.closest('[data-bub]'); if (bb) { click(); openRoom(bb.dataset.bub); return; }   // 76번: 가운데 말풍선 → 그 대화로
+  const bx = e.target.closest('[data-bx]'); if (bx) { click(); const id = bx.dataset.bx, m = LS.get('rp_bubx', {}); m[id] = Math.max(bubAt(id), Date.now()); LS.set('rp_bubx', m); invBubDel(id); delete gmPend[id]; drawHome(); return; }   // 78번: 말풍선 ✕
+  const bb = e.target.closest('[data-bub]'); if (bb) { click(); const id = bb.dataset.bub, g = gmPend[id];
+    if (g) { delete gmPend[id]; invBubDel(id); gmDone.add(g.key); delete unread[id]; setSeen(id); leaving = true; location.href = g.game + '?g=' + encodeURIComponent(id) + '&j=1'; return; }   // 78번: 게임 초대 → 대화창 말고 게임창으로 바로
+    openRoom(id); return; }   // 76번: 가운데 말풍선 → 그 대화로
   const hv = e.target.closest('[data-hv]'); if (hv) { click(); hvAuto = false; LS.set('rp_homeview', hv.dataset.hv); drawHome(); syncLayer(); return; }
   const r = e.target.closest('[data-home]'); if (!r) return;
   if (hlpDone) { hlpDone = false; return; }
@@ -2433,12 +2489,13 @@ async function readInbox(){
   } catch (e) {}
 }
 /* 방 이름: 들어온 친구가 적은 이름 → 미리 적어 둔 이름 → 대화한 사람 이름 */
+const nameMulti = id => { try { return isGroup(id) || !!grpMeta[id]; } catch (e) { return false; } };   // 78번: 공동체·단체방만 여러 이름
 function titleFor(id){
   const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v.name && v.name !== me.name);
   let names = [...new Set(mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0)).map(([, v]) => v.name))];
   const mine = LS.get('rp_mynames', []), other = names.filter(n => !mine.includes(n));   // 48번: 예전 내 이름(영민2 등)은 빼고 상대 이름만
   if (other.length) names = other;
-  if (names.length) return names.join(', ');
+  if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만 ("민지, 이론머스크" → "민지")
   if (id === room) { const t = [...new Set(Object.values(msgs).filter(m => !isMine(m)).map(m => m.name))].join(', '); if (t) return t; }
   return (getRooms().find(x => x.id === id) || {}).title || '';
 }
@@ -2514,6 +2571,7 @@ function watchRoom(id){
     const u = unread[id] || (unread[id] = { keys: new Set(), first: m.at || Date.now() });
     u.keys.add(snap.key); u.first = Math.min(u.first, m.at || Date.now());
     if ((m.at || 0) >= t0 - 3000) { flashRoom(id); pop(); svIncoming(id, { ...m, id: snap.key }); hereNote(id, m.from); if (m.type === 'gm') gmAsk(m, id, snap.key); }   // 76번: 밝아지기 · 게임 초대 창
+    if (m.type === 'gm' && /^(gawibawibo|ppopgi|penalty)\.html$/.test(m.game || '') && Date.now() - (m.at || 0) < 864e5) gmPend[id] = { game: m.game, key: snap.key, at: m.at || Date.now() };   // 78번
     if (m.type === 'ginv') ginvAsk(m, snap.key);   // 70번: 빨간 우체통 공동체 초대장 → '들어갈까요?'
     queueRender();
   }));
@@ -2583,9 +2641,10 @@ const unreadN = id => unread[id] ? unread[id].keys.size : 0;
 /* 더보기 목록 순서: 안 읽은 메시지 온 방 먼저 → 최근 대화 순 */
 const roomOrder = (a, b) => (unreadN(b.id) ? 1 : 0) - (unreadN(a.id) ? 1 : 0) ||
   ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0);   // 29번: 아래 목록·더보기 같은 순서
+let barSet = null;
 function moreRooms(){
-  const p = getPins();
-  return visibleRooms().filter(x => !p.includes(x.id)).sort(roomOrder);
+  const p = barSet || new Set(getPins());   // 78번: 더보기 = 친구 목록에서 위 말풍선에 안 보이는 친구 전부 (서로 맞게)
+  return visibleRooms().filter(x => !p.has(x.id)).sort(roomOrder);
 }
 /* 76번: 고정 말풍선 밝아지기 - 친구가 우리 방에 들어오거나 말을 보내고, 지금 앱을 보고 있으면 밝은 노랑 */
 const hereAt = {}, hereU = {}, liveAt = {}, liveUn = {};
@@ -2616,6 +2675,7 @@ function drawBar(){
     }
     return '';   // 76번: 더보기 옆 분홍 새 메시지 말풍선은 없앰 (새 메시지는 메인 화면 정가운데 말풍선으로)
   })();
+  barSet = new Set(p.slice(0, shown).filter(Boolean));   // 78번: 위 말풍선에 실제로 보이는 친구만 빼고 나머지는 전부 더보기에
   const mn = moreRooms().reduce((t, x) => t + (x.id === room && !homeOn ? 0 : unreadN(x.id)), 0);
   const mb = $('moreBtn'); mb.classList.toggle('has', !!mn);
   mb.innerHTML = '더보기' + (mn ? `<i class="cnt">${mn > 99 ? '99+' : mn}</i>` : '');
@@ -3255,7 +3315,7 @@ function render(){
   const alias1 = aliasOf(room) && new Set(others.map(v => v.name)).size <= 1 ? aliasOf(room) : '';   // 31번: 1:1 방은 내가 정한 이름으로
   if (whoF && whoF.room !== room) whoF = null;   // 45번: 다른 방으로 가면 '한 말 보기' 풀기
   const wf = whoF && whoF.name;
-  if (wf) html += `<div class="wfbar">${wf === ME_KEY ? '🙋 내가 한 말만 보는 중' : '👤 ' + esc(wf) + '님이 한 말만 보는 중'}<button data-whooff>모두 보기</button></div>`;
+  if (wf) html += `<div class="wfbar">${wf === ME_KEY ? '🙋 내가 한 말만 보는 중' : '👤 ' + esc(wf) + '님이 한 말만 보는 중'}${wf !== ME_KEY ? '<button data-whosay>🔊 모두 읽어 주기</button>' : ''}<button data-whooff>모두 보기</button></div>`;   // 78번
   sorted().forEach(m => {
     const mine = isMine(m);
     if (m.type === 'letter' && !mine) return;          // 받은 편지는 대화창에 안 보임 (우체통으로만)
@@ -3963,7 +4023,7 @@ $('stkChips').addEventListener('contextmenu', e => e.preventDefault());
 $('goWrite').onclick = () => { click(); applyW(); step(2); };
 $('wBack').onclick = () => { readW(); step(1); };
 function readW(){ W.to = $('wTo').value.trim(); W.body = $('wBody').value; }
-function closeWriter(){ stopRec(); $('writer').classList.remove('show'); syncLayer(); }
+function closeWriter(){ stopRec(); $('writer').classList.remove('show'); syncLayer(); peekAfter(); }
 let closeArmed = false;
 $('wClose').onclick = () => {
   readW();
@@ -3982,7 +4042,18 @@ $('wSave').onclick = () => {
   setDrafts([d, ...getDrafts().filter(x => x.draftId !== d.draftId)]);
   closeWriter(); updateFlag(); toast('💾 쓰던 편지에 저장했어요');
 };
-$('wSend').onclick = () => sendLetter(false);
+$('wSend').onclick = () => {   // 78번: 그냥 보내기 / 예쁘게 꾸며서 보내기
+  readW(); if (!W.body.trim()) { toast('✏ 편지 내용을 다 써 주세요'); $('wBody').focus(); return; }
+  click(); showOv('scOv'); syncLayer();
+};
+$('scPlain').onclick = () => { click(); $('scOv').classList.remove('show'); W.env = null; sendLetter(false); };
+$('scDeco').onclick = () => {
+  click(); rustle(.4); $('scOv').classList.remove('show');
+  EO = { env: 'wine', stamp: '', seal: 'gold', rib: '', ...(W.env || {}), when: 0 };
+  $('envTo').value = (W.env && W.env.to) || (/모든 친구|,/.test(W.to || '') ? '' : (W.to || ''));
+  $('envFrom').value = (W.env && W.env.from) || who().name;
+  $('envWhen').value = ''; drawEnv(); showOv('envOv'); syncLayer();
+};
 $('toBtn').innerHTML = ICON_POST.replace('<rect width="62" height="62" rx="16" fill="#2b1416"/>', '');   // 42번: 까만 배경 없이 우체통만
 $('wTo').addEventListener('input', () => { if (W) { W.toIds = null; W.self = false; } });   // 이름을 직접 고치면 고른 친구는 풀려요
 /* 새 방에 편지를 넣고 그 방 주소를 카톡·문자로 보내요 → 받는 사람이 열면 우체통에 편지가 와 있어요 */
@@ -4242,7 +4313,7 @@ function showReader(){
     <button class="rpspk" data-rpg="${i}" title="${i === 0 ? '처음부터 끝까지 읽어 주기' : '이 장 읽어 주기'}">🔊</button>
   </div>`).join('');
   if (L.atts && L.atts.length) rp.insertAdjacentHTML('beforeend', `<div class="latts"><div class="lab2">📎 함께 온 파일 ${L.atts.length}개</div>${L.atts.map((x, i) => `<div class="latt">${x.kind === 'image' && x.thumb ? `<img src="${esc(x.thumb)}" alt="" data-laopen="${i}">` : `<span class="bic" style="font-size:24px" data-laopen="${i}">${x.kind === 'audio' ? '♪' : x.kind === 'video' ? '🎬' : '📄'}</span>`}<span class="bn" data-laopen="${i}">${esc(x.fname || '파일')}<small>${fmtSize(x.size || 0)}</small></span><button class="fsv" data-lasave="${i}" title="내 폰에 저장">${IC_DN}</button><button class="fsv" data-lashare="${i}" title="공유">${IC_UP}</button></div>`).join('')}</div>`);   // 65번
-  letterBgmOn();
+  if (!(L.paper === 'plain' && L.font === 'gothic')) letterBgmOn();   // 78번: 일반 편지는 배경음악 없이
   if (L.voice) setTimeout(playVoice, 1000);
   markRead(m);
 }
@@ -4270,7 +4341,7 @@ function playVoice(){
   voiceAudio.onended = () => musicDuck(false);
   voiceAudio.play().catch(() => musicDuck(false));
 }
-function closeReader(){ letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); }
+function closeReader(){ letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); peekAfter(); }
 $('rVoice').onclick = playVoice;
 $('rInvite').onclick = () => { closeReader(); click(); $('addRoom').click(); };
 /* 75번: 환영 편지 맨 끝 친구 초대 - 가입 안 한 새 친구를 카톡 · 문자로 (누르면 새 방이 생기고 친구가 그 방으로 · ⭐ 500은 친구가 가입했을 때만) */
@@ -4291,6 +4362,22 @@ document.addEventListener('click', e => {
   if (voiceAudio) voiceAudio.pause();
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; const v = koVoice(); if (v) u.voice = v;
   u.onend = u.onerror = () => musicDuck(false); musicDuck(true); ss.speak(u);
+});
+/* 78번: 글 여러 줄을 차례로 읽어 주기 (읽는 중에 다시 누르면 멈춤) */
+function sayTxt(parts, stopIfBusy){
+  if (!('speechSynthesis' in window)) { toast('이 화면에서는 읽어 주기가 안 돼요 (크롬으로 열어 주세요)'); return; }
+  const ss = speechSynthesis; if (stopIfBusy && ss.speaking) { ss.cancel(); musicDuck(false); return; }
+  parts = parts.map(t => String(t || '').trim()).filter(Boolean); if (!parts.length) return;
+  const v = koVoice(); musicDuck(true);
+  parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => musicDuck(false); u.onerror = () => musicDuck(false); ss.speak(u); });
+}
+function arMark(){ const b = document.querySelector('#plusMenu [data-tg="aread"]'); if (b) b.classList.toggle('on', !!LS.get('rp_autoread', 0)); }
+setTimeout(arMark, 600);
+document.addEventListener('click', e => {   // 78번: 그 사람이 한 말 전부 소리로
+  if (!e.target.closest('[data-whosay]') || !whoF) return; click();
+  const n = whoF.name, t = sorted().filter(m => !isMine(m) && m.name === n && m.type === 'text' && !m.del && !(m.wt != null && !forWsp(m))).map(m => m.text);
+  if (!t.length) { toast('읽어 줄 글이 없어요'); return; }
+  sayTxt([`${n}님이 한 말이에요.`, ...t], true);
 });
 function readAloud(){
   if (!('speechSynthesis' in window)) { toast('이 화면에서는 읽어 주기가 안 돼요 (크롬으로 열어 주세요)'); return; }
@@ -4382,6 +4469,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.pmenu,#plusBtn
 ['plusMenu', 'tgMenu', 'gameMenu'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('[data-tg]'); if (!b) return;
   if (['watch', 'game', 'file', 'set'].includes(b.dataset.tg)) { e.stopPropagation(); click(); closeMenus(); const m = $({ watch: 'tgMenu', game: 'gameMenu', file: 'fileMenu', set: 'topMenu' }[b.dataset.tg]); m.classList.add('show'); $('plusBtn').classList.add('on'); menuDim(); return; }   // 38번: 같이 보기·게임은 안쪽 메뉴로 · 39번: 파일도 (오디오·사진·일반 파일)
+  if (b.dataset.tg === 'aread') { closeMenus(); const on = !LS.get('rp_autoread', 0); LS.set('rp_autoread', on ? 1 : 0); arMark(); toast(on ? '🔊 이제 친구가 보낸 글을 바로 읽어 줘요' : '🔇 바로 읽기를 껐어요'); return; }   // 78번
   if (b.dataset.tg === 'note') { closeMenus(); if (!homeOn && room) gnOpen(room); return; }   // 76번: 단체방 공지 (누구나)
   click(); closeMenus();
   if (b.dataset.tg === 'invite') { openInvite(); return; }
@@ -4438,7 +4526,7 @@ const anyOv = () => $('writer').classList.contains('show') || [...document.query
    메인 화면에도 한 칸(덫)을 깔아 둬요 → 메인에서 뒤로 가기 = "한 번 더 누르면 닫혀요" 안내 → 또 누르면 닫힘 */
 const subOn = () => anyOv() || (!homeOn && !S.on) || (homeOn && !!grpSel) || (!homeOn && !!whoF) || (homeOn && !S.on && !grpSel && homeView() !== 'letter');   // 76번: 할 일·친구 목록에서 뒤로 → 편지 쓰기 홈   // 70번: 공동체 화면은 늘 한 단계 (뒤로 가기 → 메인)
 let exitArm = false, exitT = 0;
-const wantDepth = () => !started ? 0 : subOn() ? 2 : (exitArm ? 0 : 1);
+const wantDepth = () => !started ? 0 : subOn() ? 3 : (exitArm ? 0 : 2);   // 78번: 한 칸씩 여유 (휴대폰이 손 안 댄 칸을 건너뛰어도 앱이 바로 안 꺼지게)
 let leaving = false;   // 34번: 다른 화면(뽑기 게임)으로 넘어갈 땐 뒤로 가기 정리를 멈춰요
 addEventListener('pageshow', e => { if (e.persisted && leaving) { leaving = false; syncLayer(); } });   // 39번: 게임 갔다가 돌아오면 다시 정리
 // 60번: 화면을 만질 때마다 뒤로 가기 칸 다시 맞추기 (빠진 칸이 있으면 채워요)
@@ -4473,12 +4561,12 @@ function closeAll(){
   svBackLayer();
   updateFlag();
 }
-addEventListener('popstate', () => {
+addEventListener('popstate', e => {
   if (leaving) return;   // 39번
-  if (skipPop) { skipPop--; return; }
-  if (hDepth <= 0) return;
+  const at = (e.state && e.state.rp) || 0;   // 78번: 실제로 도착한 칸으로 맞춰요
+  if (skipPop) { skipPop--; hDepth = at; return; }
   const wasSub = subOn();
-  hDepth--;
+  hDepth = at;   // 78번: 칸이 모자라도(맨 처음 칸) 할 일·친구 목록·대화방이면 홈으로 먼저 가요
   if (!wasSub && homeOn && grpSel) { grpLeavePanel(); syncLayer(); return; }   // 70번: 공동체 화면에서 뒤로 → 메인 화면 (앱이 꺼지지 않게)
   if (!wasSub) {   // 60번: 메인 화면에서 뒤로 가기 → 안내만, 2.5초 안에 한 번 더 누르면 앱이 닫혀요
     exitArm = true; toast('뒤로 가기를 한 번 더 누르면 앱이 닫혀요');
@@ -4487,7 +4575,7 @@ addEventListener('popstate', () => {
   }
   if (whoF && !homeOn && !anyOv()) { whoF = null; render.jump = true; render(); syncLayer(); return; }   // 60번: '한 말만 보기'에서 뒤로 → 원래 대화로
   if ($('writer').classList.contains('show') && $('toOv').classList.contains('show')) { hideOv('toOv'); syncLayer(); return; }   // 42번: 받는 사람 고르기에서 뒤로 → 쓰던 편지로
-  const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn;
+  const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn, wasRW = $('writer').classList.contains('show') || $('readOv').classList.contains('show');   // 78번
   closeAll(); showPanel('musicPanel', false); if (vOn) document.querySelector('[data-tclose="videoPanel"]').click();
   /* 47번: 뒤로 가기는 늘 바로 전 단계로 (열린 창 → 대화방 → 공동체 목록 → 메인 화면) */
   if (!S.on && !hadOv) {
@@ -4495,6 +4583,7 @@ addEventListener('popstate', () => {
     else if (grpSel) grpLeavePanel();   // 70번: 저장 안 한 새 공동체는 지워요
     else if (homeView() !== 'letter') { hvAuto = false; LS.set('rp_homeview', 'letter'); drawHome(); }   // 76번: 할 일·친구 목록 → 편지 쓰기 홈
   }
+  if (wasRW) peekAfter();   // 78번: 편지 쓰기·읽기 뒤 → 친구 목록·할 일 → 뒤로 가기 → 홈
   syncLayer();
 });
 let toastT = 0;
@@ -5117,17 +5206,46 @@ $('pingTest').onclick = () => {
 };
 
 /* ===== 76번: 홈 화면 정가운데 새 메시지 말풍선 · 할 일/친구 목록 가끔 보여 주기 ===== */
+var gmPend = {};   // 78번: 아직 안 본 게임 초대 (방 → 게임) - 설치하고 들어온 친구도 홈에서 바로 게임으로
+const invBubs = () => LS.get('rp_invbub', []);   // 78번: 링크로 받은 새 방 (대화 전까지 홈 말풍선)
+function invBubDel(id){ const a = invBubs(); if (a.includes(id)) LS.set('rp_invbub', a.filter(x => x !== id)); }
+const bubAt = id => (lastMsg[id] || {}).at || (unread[id] || {}).first || (gmPend[id] || {}).at || 0;
 function bubRooms(){
-  return Object.keys(unread).filter(id => unreadN(id) && !isSelf(id) && !(!homeOn && id === room))
-    .sort((a, b) => ((lastMsg[b] || {}).at || unread[b].first || 0) - ((lastMsg[a] || {}).at || unread[a].first || 0)).slice(0, 3);
+  const bx = LS.get('rp_bubx', {});   // 78번: ✕로 닫은 말풍선은 새 메시지가 올 때까지 안 보여요
+  const ids = new Set(Object.keys(unread).filter(id => unreadN(id)).concat(Object.keys(gmPend), invBubs()));
+  return [...ids].filter(id => !isSelf(id) && !(!homeOn && id === room) && !(bx[id] && bubAt(id) <= bx[id]))
+    .sort((a, b) => bubAt(b) - bubAt(a)).slice(0, 3);
 }
-function bubDraw(letters){
-  const ids = letters ? [] : bubRooms();
+function homeBubDraw(letters){   // 78번: 작은 말풍선 가로로 최대 3개 · 새 메시지는 오른쪽, 먼저 온 건 왼쪽으로 밀려요 · ✕로 닫기
+  const ids = letters ? [] : bubRooms().reverse();
   setHTML('lhBubs', ids.map(id => {
-    const n = unreadN(id), L = lastMsg[id], nm = isGroup(id) ? '👥 ' + grpName(id) : roomName(id);
-    return `<button class="lhb" data-bub="${esc(id)}"><span>💬 ${esc(nm)}<small>${esc(L && !L.me ? L.t : '새 메시지가 왔어요')}</small></span><i>${n > 99 ? '99+' : n}</i></button>`;
+    const n = unreadN(id), L = lastMsg[id], g = gmPend[id], nm = isGroup(id) ? '👥 ' + grpName(id) : roomName(id);
+    const tx = g ? '🎮 게임 같이 해요' : L && !L.me ? L.t : n ? '새 메시지가 왔어요' : '눌러서 대화 시작';
+    return `<button class="lhb ${g ? 'gm' : ''}" data-bub="${esc(id)}"><span>${g ? '🎮' : '💬'} ${esc(nm)}<small>${esc(tx)}</small></span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}<b class="lbx" data-bx="${esc(id)}">✕</b></button>`;
   }).join(''));
 }
+/* 78번: 홍보 글은 홈에선 말풍선 바로 밑, 다른 화면에선 원래 자리 */
+function promoPlace(){
+  const b = $('promoBar'), slot = $('lhPromo'); if (!b || !slot) return;
+  const to = lhShown() ? slot : document.body;
+  if (b.parentNode !== to) to.appendChild(b);
+}
+/* 78번: 편지 쓰기·읽기를 마치고 나오면 친구 목록·할 일 먼저 → 뒤로 가기 → 홈 */
+function peekAfter(){ setTimeout(() => { if (homeOn && !S.on && !anyOv()) { homePeek(); syncLayer(); } }, 120); }
+/* 78번: 가운데 편지 쓰기 → 하단 편지 쓰기 자리로 쭉 내려가는 모습 → 무엇을 쓸지 고르기 */
+function lhBigGo(){
+  const a = $('lhBig').getBoundingClientRect(), b = $('lhWrite').getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'lhfly'; f.textContent = '✍️'; f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; document.body.appendChild(f);
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = (b.left + b.width / 2 - 14) + 'px'; f.style.top = (b.top + b.height / 2 - 14) + 'px'; f.style.fontSize = '24px'; f.style.opacity = '.4'; }));
+  setTimeout(() => { f.remove(); lwOpen(); }, 470);
+}
+function lwOpen(){ const ny = $('lhNY'), t = $('lwNY'); if (ny && t && ny.querySelector('svg')) t.innerHTML = ny.innerHTML; showOv('lwOv'); syncLayer(); }
+$('lwGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-lw]'); if (!b) return; click(); $('lwOv').classList.remove('show');
+  const k = b.dataset.lw;
+  if (k === 'plain') openWriter({ to: homeOn ? '' : otherName(), body: '', paper: 'plain', font: 'gothic', stickers: [], voice: null, draftId: null, align: '' });
+  else { openWriter(); if (k === 'ny' || k === 'xmas') openCards(k); }
+});
 var hvAuto = false, hvAct = Date.now(), hvSw = Date.now();   // var: 먼저 불려도 괜찮게
 function homeBusy(){ return !!(unreadIn().length || bubRooms().length); }
 function homePeek(){   // 대화하고 나오면 (남은 편지·말풍선이 없을 때) 할 일이나 친구 목록을 한 번 → 뒤로 가기 한 번 더 → 홈
@@ -5167,14 +5285,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=77"></script>
-<script src="together.js?v=77"></script>
-<script src="videocall.js?v=77"></script>
-<script src="silver.js?v=77"></script>
-<script src="todo.js?v=77"></script>
-<script src="storage.js?v=77"></script>
-<script src="diary.js?v=77"></script>
-<script src="community.js?v=77"></script>
+<script src="shop.js?v=78"></script>
+<script src="together.js?v=78"></script>
+<script src="videocall.js?v=78"></script>
+<script src="silver.js?v=78"></script>
+<script src="todo.js?v=78"></script>
+<script src="storage.js?v=78"></script>
+<script src="diary.js?v=78"></script>
+<script src="community.js?v=78"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -5398,7 +5516,7 @@ let promoT = 0;
 function promoShow(){
   if (document.hidden || $('writer').classList.contains('show') || document.querySelector('.ov.show')) { promoT = setTimeout(promoShow, 60000); return; }
   const last = LS.get('rp_promoI', -1); let i = Math.floor(Math.random() * PROMOS.length); if (i === last) i = (i + 1) % PROMOS.length; LS.set('rp_promoI', i);   // 65번: 랜덤
-  $('promoTx').textContent = PROMOS[i]; $('promoBar').style.display = 'block';
+  $('promoTx').textContent = PROMOS[i]; $('promoBar').style.display = 'block'; promoPlace();   // 78번
   clearTimeout(promoT); promoT = setTimeout(() => { $('promoBar').style.display = 'none'; promoT = setTimeout(promoShow, 1800000); }, 300000);
 }
 $('promoX').onclick = e => { e.stopPropagation(); click();   /* 73번: 홍보 글만 닫아요 (고르던 것 그대로) */ $('promoBar').style.display = 'none'; clearTimeout(promoT); promoT = setTimeout(promoShow, 1800000); };
