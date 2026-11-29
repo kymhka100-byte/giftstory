@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* 79번: 빨간 우체통에 가입 안 한 친구가 게임 링크를 누르면 → 먼저 빨간 우체통(설치·로그인)으로 → 홈에서 게임 말풍선 눌러 들어와요 */
+(function(){try{var q=new URLSearchParams(location.search),g=q.get('g'),m=JSON.parse(localStorage.getItem('rp_me')||'{}');
+if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.html?gi='+encodeURIComponent(location.pathname.split('/').pop()||'')+'&gg='+encodeURIComponent(g)+(q.get('n')?'&gn='+encodeURIComponent(q.get('n')):''));}}catch(e){}})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>뽑기 - 빨간 우체통</title>
@@ -275,7 +280,7 @@ $('wStart').onclick=async()=>{
   await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='wait') return; v.status='pick'; v.cards=cards; v.picks={}; v.pot=v.type==='pig'?n*BET:0; return v; });
 };
 function shareLink(){
-  const url=location.origin+location.pathname+'?g='+gameId, t=NAMES[G.type]+' 같이 해요! 눌러서 들어오세요';
+  const url=location.origin+location.pathname+'?g='+gameId+'&n='+encodeURIComponent((me&&me.name)||''), t=NAMES[G.type]+' 같이 해요! 눌러서 들어오세요';
   if(navigator.share) navigator.share({title:'뽑기',text:t,url}).catch(()=>{});
   else navigator.clipboard.writeText(t+' '+url).then(()=>say('링크를 복사했어요. 대화방에 붙여 넣으세요'));
 }

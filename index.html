@@ -1187,7 +1187,7 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 /* ===== 78번: 새 홈 (위에서 아래로: 편지 쓰기 → 친구 목록·할 일 → 말풍선 3개 → 홍보 글) ===== */
 #lhMain{position:absolute;left:0;right:0;top:92px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2;pointer-events:none}
 #lhMain > *{pointer-events:auto}
-#lhBig{border:none;background:none;padding:0;font-size:60px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
+#lhBig{border:none;background:none;padding:0;font-size:44px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
 @keyframes lhwig{0%,70%,100%{transform:none}76%{transform:rotate(-12deg) scale(1.08)}82%{transform:rotate(10deg) scale(1.08)}88%{transform:rotate(-6deg)}94%{transform:rotate(4deg)}}
 .lhNav{display:flex;gap:34px}
 .lhNav button{position:relative;border:none;background:none;color:#fff8e7;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;text-shadow:0 2px 6px #000}
@@ -1955,7 +1955,7 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '78';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '79';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2011,6 +2011,8 @@ const isMine = m => me.ids.includes(m.from) || (!!m.name && m.name === me.name);
 const urlQ = new URLSearchParams(location.search);
 const urlRoom = urlQ.get('room');
 const urlFrom = (urlQ.get('f') || '').slice(0, 12);
+{ const gi = urlQ.get('gi'), gg = urlQ.get('gg');   // 79번: 가입 안 한 친구가 게임 링크를 누르면 여기(설치·로그인)로 먼저 → 홈에 게임 바로 가기 말풍선
+  if (gi && gg && /^(gawibawibo|ppopgi|penalty)\.html$/.test(gi)) LS.set('rp_gmlink', { game: gi, g: gg.slice(0, 64), n: (urlQ.get('gn') || '').slice(0, 12), at: Date.now() }); }
 if (urlQ.get('iv') && !LS.get('rp_inviter', '')) LS.set('rp_inviter', urlQ.get('iv').slice(0, 64));   // 66번   // 32번: 초대한 친구 이름 (새 방 대신 바로 보이게)
 /* 22번: 가족이 보낸 실버 모드 초대 (호칭 · 이름 · 전화번호 · 닉네임) */
 const svInv = urlRoom && urlQ.get('sv') ? { g: urlQ.get('g') === 'm' ? 'm' : 'f', r: (urlQ.get('r') || '').slice(0, 8), n: (urlQ.get('n') || '').slice(0, 8), p: (urlQ.get('p') || '').slice(0, 15), k: (urlQ.get('k') || '').slice(0, 12) } : null;
@@ -2335,7 +2337,8 @@ function drawHome(){   // 32번: 맨 위 나와의 대화 고정 → 할 일(기
   if (hvAuto && homeView() !== 'letter' && homeBusy()) { hvAuto = false; LS.set('rp_homeview', 'letter'); setTimeout(syncLayer, 0); }   // 76번: 편지·말풍선이 오면 홈으로
   const rooms = visibleRooms();
   rooms.sort(roomOrder);
-  const view = homeView(); document.body.classList.toggle('lview', view === 'letter' && !grpSel); promoPlace();   // 78번 if (view === 'letter' && !grpSel) { lhDraw(); } else $('lhArrive')._on = false;
+  const view = homeView(); document.body.classList.toggle('lview', view === 'letter' && !grpSel); promoPlace();   // 79번: 홈 바탕 그림·말풍선이 다시 나오게 (78번에서 이 줄이 주석에 묻혀 까맣게 나왔어요)
+  if (view === 'letter' && !grpSel) { lhDraw(); } else $('lhArrive')._on = false;
   const mN = rooms.reduce((a, x) => a + unreadN(x.id), 0);   // 49번: 새 편지·새 메시지 깜빡이 줄 없앰 (버튼 자리 고정)
   { const lb = $('hListBtn'); lb.dataset.hv = view === 'friends' ? 'todo' : 'friends'; lb.innerHTML = view !== 'friends' ? `👥${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}` : '✅'; lb.title = view !== 'friends' ? '친구 목록 보기' : '할 일 보기'; }   // 34번: 목록 바꾸기 버튼
   setHTML('lhFr', `<b>👥</b><small>친구 목록</small>${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}`);   // 78번
@@ -2368,7 +2371,7 @@ $('homeList').addEventListener('click', e => {
   const le = e.target.closest('#lhEnv'); if (le) { const un = unreadIn(); if (un.length > 1) { click(); openBox(un); } else if (un.length) lhRip(le, un[0]); return; }
   const bx = e.target.closest('[data-bx]'); if (bx) { click(); const id = bx.dataset.bx, m = LS.get('rp_bubx', {}); m[id] = Math.max(bubAt(id), Date.now()); LS.set('rp_bubx', m); invBubDel(id); delete gmPend[id]; drawHome(); return; }   // 78번: 말풍선 ✕
   const bb = e.target.closest('[data-bub]'); if (bb) { click(); const id = bb.dataset.bub, g = gmPend[id];
-    if (g) { delete gmPend[id]; invBubDel(id); gmDone.add(g.key); delete unread[id]; setSeen(id); leaving = true; location.href = g.game + '?g=' + encodeURIComponent(id) + '&j=1'; return; }   // 78번: 게임 초대 → 대화창 말고 게임창으로 바로
+    if (g) { if (g.link) LS.set('rp_gmlink', null); delete gmPend[id]; invBubDel(id); gmDone.add(g.key); delete unread[id]; setSeen(id); leaving = true; location.href = g.game + '?g=' + encodeURIComponent(id) + '&j=1'; return; }   // 78번: 게임 초대 → 대화창 말고 게임창으로 바로
     openRoom(id); return; }   // 76번: 가운데 말풍선 → 그 대화로
   const hv = e.target.closest('[data-hv]'); if (hv) { click(); hvAuto = false; LS.set('rp_homeview', hv.dataset.hv); drawHome(); syncLayer(); return; }
   const r = e.target.closest('[data-home]'); if (!r) return;
@@ -2642,7 +2645,8 @@ const unreadN = id => unread[id] ? unread[id].keys.size : 0;
 const roomOrder = (a, b) => (unreadN(b.id) ? 1 : 0) - (unreadN(a.id) ? 1 : 0) ||
   ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0);   // 29번: 아래 목록·더보기 같은 순서
 let barSet = null;
-function moreRooms(){
+function moreRooms(all){
+  if (all) return visibleRooms().sort(roomOrder);   // 79번: 더보기 = 친구 목록과 똑같이 (위 말풍선에 있는 친구도 함께)
   const p = barSet || new Set(getPins());   // 78번: 더보기 = 친구 목록에서 위 말풍선에 안 보이는 친구 전부 (서로 맞게)
   return visibleRooms().filter(x => !p.has(x.id)).sort(roomOrder);
 }
@@ -2706,14 +2710,14 @@ function uidByName(id, n){
 }
 function blockUid(u){ const b = blocked(); b.add(u); LS.set('rp_block', [...b]); Object.keys(homeL).forEach(k => { if (b.has(homeL[k].from)) delete homeL[k]; }); }
 function drawMore(){
-  const list = moreRooms();
+  const list = moreRooms(true);
   const canBlk = !homeOn && room && !isGroup(room) && !isSelf(room);
   $('morePanel').innerHTML = `<div class="mrow inv" data-inv="1">＋ 새 친구 초대하기</div>` + (canBlk ? `<div class="mrow blk" data-blk="1">🚫 '${esc(roomName(room))}' 차단하기</div><div class="mrow blk" data-rep="1">🚨 '${esc(roomName(room))}' 신고하기</div>` : '') + (list.length ? list.map(x => {
     const n = unreadN(x.id), cur = !homeOn && x.id === room;
     const nm = roomName(x.id);
     const tmp = FB && othersIn(x.id).length && !othersIn(x.id).some(v => v.lg);   // 42번: 간편 로그인 안 한 사람은 '임시'
     return `<div class="mrow ${cur ? 'on' : ''}" data-go="${x.id}"><span class="mav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${esc([...nm.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}${tmp ? '<em class="tmpk">임시</em>' : ''}</span><div class="mt"><b>${esc(nm)}</b></div>${telBtn(phoneOf(x.id))}${n && !cur ? `<span class="mc">${n > 99 ? '99+' : n}</span>` : ''}</div>`;
-  }).join('') : '<div class="pin-empty">말풍선에 없는 친구가 여기에 보여요</div>');
+  }).join('') : '<div class="pin-empty">아직 친구가 없어요 · 위 ＋ 새 친구 초대하기</div>');
 }
 /* 27번: 더보기 버튼 바로 밑에서 아래로 */
 function placeMore(){
@@ -3957,7 +3961,7 @@ $('readPaper').addEventListener('click', async e => {
     if (k === 'lasave') fileSave(u, x.fname, m); else if (k === 'lashare') fileShare(u, m); else fileOpen(m, u);
   } catch (e) { toast('파일을 못 받았어요'); }
 });
-function openWriter(data){   // 26번: 상대를 안 정해도 열려요 (받는 사람은 편지 쓰기 안에서 고르기)
+function openWriter(data){ lwFrom = false;   // 79번 · 26번: 상대를 안 정해도 열려요 (받는 사람은 편지 쓰기 안에서 고르기)
   W = data || { to: homeOn ? '' : otherName(), body: '', paper: 'tulip', font: 'pen', stickers: [], voice: null, draftId: null, align: '' };
   $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name;
   $('wAllBtn').classList.remove('on'); $('wAllBtn').textContent = '☐ 모두';   // 36번
@@ -4526,7 +4530,7 @@ const anyOv = () => $('writer').classList.contains('show') || [...document.query
    메인 화면에도 한 칸(덫)을 깔아 둬요 → 메인에서 뒤로 가기 = "한 번 더 누르면 닫혀요" 안내 → 또 누르면 닫힘 */
 const subOn = () => anyOv() || (!homeOn && !S.on) || (homeOn && !!grpSel) || (!homeOn && !!whoF) || (homeOn && !S.on && !grpSel && homeView() !== 'letter');   // 76번: 할 일·친구 목록에서 뒤로 → 편지 쓰기 홈   // 70번: 공동체 화면은 늘 한 단계 (뒤로 가기 → 메인)
 let exitArm = false, exitT = 0;
-const wantDepth = () => !started ? 0 : subOn() ? 3 : (exitArm ? 0 : 2);   // 78번: 한 칸씩 여유 (휴대폰이 손 안 댄 칸을 건너뛰어도 앱이 바로 안 꺼지게)
+const wantDepth = () => !started ? 0 : subOn() ? 6 : (exitArm ? 0 : 2);   // 79번: 홈이 아니면 여섯 칸 (손 안 대고 뒤로 가기를 여러 번 눌러도 한 단계씩)   // 78번: 한 칸씩 여유 (휴대폰이 손 안 댄 칸을 건너뛰어도 앱이 바로 안 꺼지게)
 let leaving = false;   // 34번: 다른 화면(뽑기 게임)으로 넘어갈 땐 뒤로 가기 정리를 멈춰요
 addEventListener('pageshow', e => { if (e.persisted && leaving) { leaving = false; syncLayer(); } });   // 39번: 게임 갔다가 돌아오면 다시 정리
 // 60번: 화면을 만질 때마다 뒤로 가기 칸 다시 맞추기 (빠진 칸이 있으면 채워요)
@@ -4537,8 +4541,11 @@ function syncLayer(){
   setTimeout(() => {
     if (leaving) return;   // 39번: 게임으로 넘어가는 중엔 뒤로 가기를 실행하지 않아요 (그래서 메인 화면으로 튕기던 문제)
     const w = wantDepth();
-    while (hDepth < w) { hDepth++; history.pushState({ rp: hDepth }, ''); }
-    if (hDepth > w) { const n = hDepth - w; hDepth = w; skipPop++; history.go(-n); }
+    /* 79번: 휴대폰은 화면을 만지지 않고 쌓은 칸을 뒤로 가기에서 건너뛰어요 → 칸은 화면을 만질 때만 쌓고,
+       뒤로 가기 때는 쌓아 둔 칸을 하나씩 써요 (그래서 할 일·친구 목록에서 뒤로 가면 앱이 꺼지던 문제) */
+    const ua = navigator.userActivation, canPush = !ua || ua.isActive;
+    if (hDepth < w && canPush) while (hDepth < w) { hDepth++; history.pushState({ rp: hDepth }, ''); }
+    if (exitArm && hDepth > 0) { const n = hDepth; hDepth = 0; skipPop++; history.go(-n); }   // 홈에서 뒤로 한 번 → 맨 처음 칸으로 → 한 번 더 누르면 닫혀요
   }, 0);
 }
 function closeAll(){
@@ -4575,7 +4582,8 @@ addEventListener('popstate', e => {
   }
   if (whoF && !homeOn && !anyOv()) { whoF = null; render.jump = true; render(); syncLayer(); return; }   // 60번: '한 말만 보기'에서 뒤로 → 원래 대화로
   if ($('writer').classList.contains('show') && $('toOv').classList.contains('show')) { hideOv('toOv'); syncLayer(); return; }   // 42번: 받는 사람 고르기에서 뒤로 → 쓰던 편지로
-  const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn, wasRW = $('writer').classList.contains('show') || $('readOv').classList.contains('show');   // 78번
+  if (lwFrom && $('writer').classList.contains('show')) { lwFrom = false; closeAll(); showOv('lwOv'); syncLayer(); return; }   // 79번: 카드·편지 쓰기에서 뒤로 → 아이콘 4개 고르는 화면으로
+  const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn, wasRW = $('writer').classList.contains('show') || $('readOv').classList.contains('show') || $('lwOv').classList.contains('show');   // 78번 · 79번: 아이콘 4개 화면에서 뒤로 → 할 일·친구 목록
   closeAll(); showPanel('musicPanel', false); if (vOn) document.querySelector('[data-tclose="videoPanel"]').click();
   /* 47번: 뒤로 가기는 늘 바로 전 단계로 (열린 창 → 대화방 → 공동체 목록 → 메인 화면) */
   if (!S.on && !hadOv) {
@@ -4583,7 +4591,8 @@ addEventListener('popstate', e => {
     else if (grpSel) grpLeavePanel();   // 70번: 저장 안 한 새 공동체는 지워요
     else if (homeView() !== 'letter') { hvAuto = false; LS.set('rp_homeview', 'letter'); drawHome(); }   // 76번: 할 일·친구 목록 → 편지 쓰기 홈
   }
-  if (wasRW) peekAfter();   // 78번: 편지 쓰기·읽기 뒤 → 친구 목록·할 일 → 뒤로 가기 → 홈
+  lwFrom = false;
+  if (wasRW && homeOn) peekAfter();   // 78번: 편지 쓰기·읽기 뒤 → 친구 목록·할 일 → 뒤로 가기 → 홈
   syncLayer();
 });
 let toastT = 0;
@@ -5207,6 +5216,9 @@ $('pingTest').onclick = () => {
 
 /* ===== 76번: 홈 화면 정가운데 새 메시지 말풍선 · 할 일/친구 목록 가끔 보여 주기 ===== */
 var gmPend = {};   // 78번: 아직 안 본 게임 초대 (방 → 게임) - 설치하고 들어온 친구도 홈에서 바로 게임으로
+{ const L = LS.get('rp_gmlink', null);   // 79번: 게임 링크로 들어온 친구 → 홈에 🎮 말풍선 (하루 동안)
+  if (L && L.g && Date.now() - (L.at || 0) < 864e5) gmPend[L.g] = { game: L.game, key: 'link_' + L.g, at: L.at, link: 1, who: L.n };
+  else if (L) LS.set('rp_gmlink', null); }
 const invBubs = () => LS.get('rp_invbub', []);   // 78번: 링크로 받은 새 방 (대화 전까지 홈 말풍선)
 function invBubDel(id){ const a = invBubs(); if (a.includes(id)) LS.set('rp_invbub', a.filter(x => x !== id)); }
 const bubAt = id => (lastMsg[id] || {}).at || (unread[id] || {}).first || (gmPend[id] || {}).at || 0;
@@ -5219,7 +5231,7 @@ function bubRooms(){
 function homeBubDraw(letters){   // 78번: 작은 말풍선 가로로 최대 3개 · 새 메시지는 오른쪽, 먼저 온 건 왼쪽으로 밀려요 · ✕로 닫기
   const ids = letters ? [] : bubRooms().reverse();
   setHTML('lhBubs', ids.map(id => {
-    const n = unreadN(id), L = lastMsg[id], g = gmPend[id], nm = isGroup(id) ? '👥 ' + grpName(id) : roomName(id);
+    const n = unreadN(id), L = lastMsg[id], g = gmPend[id], nm = g && g.link ? (g.who || '친구') : isGroup(id) ? '👥 ' + grpName(id) : roomName(id);
     const tx = g ? '🎮 게임 같이 해요' : L && !L.me ? L.t : n ? '새 메시지가 왔어요' : '눌러서 대화 시작';
     return `<button class="lhb ${g ? 'gm' : ''}" data-bub="${esc(id)}"><span>${g ? '🎮' : '💬'} ${esc(nm)}<small>${esc(tx)}</small></span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}<b class="lbx" data-bx="${esc(id)}">✕</b></button>`;
   }).join(''));
@@ -5239,12 +5251,14 @@ function lhBigGo(){
   requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = (b.left + b.width / 2 - 14) + 'px'; f.style.top = (b.top + b.height / 2 - 14) + 'px'; f.style.fontSize = '24px'; f.style.opacity = '.4'; }));
   setTimeout(() => { f.remove(); lwOpen(); }, 470);
 }
+var lwFrom = false;   // 79번: 아이콘 4개에서 들어간 편지·카드 쓰기인지
 function lwOpen(){ const ny = $('lhNY'), t = $('lwNY'); if (ny && t && ny.querySelector('svg')) t.innerHTML = ny.innerHTML; showOv('lwOv'); syncLayer(); }
 $('lwGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-lw]'); if (!b) return; click(); $('lwOv').classList.remove('show');
   const k = b.dataset.lw;
   if (k === 'plain') openWriter({ to: homeOn ? '' : otherName(), body: '', paper: 'plain', font: 'gothic', stickers: [], voice: null, draftId: null, align: '' });
   else { openWriter(); if (k === 'ny' || k === 'xmas') openCards(k); }
+  lwFrom = true;   // 79번: 뒤로 가기 → 아이콘 4개 화면
 });
 var hvAuto = false, hvAct = Date.now(), hvSw = Date.now();   // var: 먼저 불려도 괜찮게
 function homeBusy(){ return !!(unreadIn().length || bubRooms().length); }
@@ -5285,14 +5299,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=78"></script>
-<script src="together.js?v=78"></script>
-<script src="videocall.js?v=78"></script>
-<script src="silver.js?v=78"></script>
-<script src="todo.js?v=78"></script>
-<script src="storage.js?v=78"></script>
-<script src="diary.js?v=78"></script>
-<script src="community.js?v=78"></script>
+<script src="shop.js?v=79"></script>
+<script src="together.js?v=79"></script>
+<script src="videocall.js?v=79"></script>
+<script src="silver.js?v=79"></script>
+<script src="todo.js?v=79"></script>
+<script src="storage.js?v=79"></script>
+<script src="diary.js?v=79"></script>
+<script src="community.js?v=79"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

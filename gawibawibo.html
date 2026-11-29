@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head>
+<script>/* 79번: 빨간 우체통에 가입 안 한 친구가 게임 링크를 누르면 → 먼저 빨간 우체통(설치·로그인)으로 → 홈에서 게임 말풍선 눌러 들어와요 */
+(function(){try{var q=new URLSearchParams(location.search),g=q.get('g'),m=JSON.parse(localStorage.getItem('rp_me')||'{}');
+if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.html?gi='+encodeURIComponent(location.pathname.split('/').pop()||'')+'&gg='+encodeURIComponent(g)+(q.get('n')?'&gn='+encodeURIComponent(q.get('n')):''));}}catch(e){}})();
+</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>가위바위보 게임</title>
 <!-- 69번: 친구랑 하기 들어가면 맨 위 "승부" 점수가 바로 보여요 · 점수가 0이면 내 점수 칸에 이유(로그인 필요·서버 막힘)를 보여 줘요 -->
@@ -246,7 +251,7 @@ async function friendGo(){
   ref.on('value',s=>onRps(s.val()));
 }
 function shareLink(){
-  const url=location.origin+location.pathname+'?g='+gid,t='✊ 가위바위보 같이 해요! 눌러서 들어오세요';
+  const url=location.origin+location.pathname+'?g='+gid+'&n='+encodeURIComponent(myName),t='✊ 가위바위보 같이 해요! 눌러서 들어오세요';
   if(navigator.share)navigator.share({title:'가위바위보',text:t,url}).catch(()=>{});
   else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+url).then(()=>big('링크를 복사했어요'));
 }
