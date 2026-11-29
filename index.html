@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- 81번: 뒤로 가기를 CloseWatcher로 받아서 칸이 모자라도 앱이 안 꺼짐(어느 화면이든 한 단계씩 → 홈 → 한 번 더 누르면 닫힘) · 게임 들어갔다 나오면 🎮 게임 초대 말풍선 다시 안 나옴 · 홍보 글은 홈에서만(대화·게임 중 안 나옴), 2분 보이고 1시간 뒤 다시 · 이름 누르면 🔊 바로 읽어 주기 켜기/끄기(켜져 있으면 글 올 때마다 읽고, 말만 보기 누르면 전부 읽음) · 메신저 알림음 sound/msg_notify.mp3 -->
+<!-- 83번: 홈 편지 쓰기·친구 목록·할 일 아이콘을 화면 정가운데(말풍선·홍보 글 생기면 그만큼 위로) · 아이콘 크기 하단 아이콘보다 조금만 크게 · 링크로 처음 들어온 방은 예전 남의 대화 안 보임 · 1:1 방엔 두 사람만 · 다른 사람과 대화 중인 방에서 초대하면 새 방으로 · 1:1 방 이름 쉼표 없이 한 사람 · 카카오 닉네임 바꾸면 새 이름으로 -->
 <!-- 78번: 뒤로 가기는 늘 홈을 거쳐서 나가기 · 더보기 = 위 말풍선에 안 보이는 친구 전부 · 1:1 방 이름은 한 사람만 · 친구 목록·할 일 ✉ → 🏠 · 개발자 ⭐500 유지 · 새 홈(편지 쓰기 → 친구 목록·할 일 → 작은 말풍선 3개 ✕ → 홍보 글) · 편지 쓰기 고르기(손글씨·일반·연하장·크리스마스) · 일반 편지는 배경음악 없음 · 편지 쓰기·읽기 뒤 친구 목록·할 일 먼저 · 편지·초대 링크는 메인으로(새 방 말풍선) · 게임 초대 말풍선 → 게임창 바로 · 그냥/꾸며서 보내기 · 🔊 바로 읽기 · 한 말 모두 읽어 주기 · 말풍선 색 고르기 고장(같은 이름 함수) 고침 -->
 <!-- 76번: 홈 정가운데 새 메시지 말풍선(최대 3개·꿈틀, 편지가 먼저) · 더보기 옆 분홍 말풍선 없앰 · 대화하고 나오면/가끔 할 일·친구 목록 → 뒤로 가기 → 홈 · 고정 말풍선 친구가 와 있으면 밝은 노랑 · 게임 초대 창(어느 화면이든 소리) · 공동체 지우기 · 공동체 친구 중복 안 생김 · 단체방 📢 공지(누구나, 🎤) · 편지 쓰기 가게 가기 아이콘 · 메뉴 글씨 → 아이콘 · 다른 계정 로그인/로그아웃 때 방·번호 섞임 고침 -->
 <!-- 75번: 환영 편지 맨 끝에 친구 초대 버튼(카톡 · 문자만 · 누르면 새 방이 생겨 친구가 그 방으로 · ⭐ 500은 친구가 가입했을 때만) · 로그인 화면 실버 모드 버튼을 카톡·구글 버튼과 같은 모양 · 알림 두 번 울림 고침 · 편지·카드 쓰기 🎤 옆에 노란 🔊 · 받은 편지 장마다 🔊(첫 장 = 끝까지, 다른 장 = 그 장만) · 일기장 🎤 옆 🔊 · 같이 하기 게임 멈춤 고침(들어왔어요 확인 창) -->
@@ -1186,13 +1187,13 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 .shopgo b{font-size:34px;line-height:1}
 .shopgo small{font-size:12px;opacity:.85;white-space:nowrap}
 /* ===== 78번: 새 홈 (위에서 아래로: 편지 쓰기 → 친구 목록·할 일 → 말풍선 3개 → 홍보 글) ===== */
-#lhMain{position:absolute;left:0;right:0;top:92px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2;pointer-events:none}
+#lhMain{position:absolute;left:0;right:0;top:92px;bottom:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2;pointer-events:none}
 #lhMain > *{pointer-events:auto}
-#lhBig{border:none;background:none;padding:0;font-size:44px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
+#lhBig{border:none;background:none;padding:0;font-size:32px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
 @keyframes lhwig{0%,70%,100%{transform:none}76%{transform:rotate(-12deg) scale(1.08)}82%{transform:rotate(10deg) scale(1.08)}88%{transform:rotate(-6deg)}94%{transform:rotate(4deg)}}
 .lhNav{display:flex;gap:34px}
 .lhNav button{position:relative;border:none;background:none;color:#fff8e7;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;text-shadow:0 2px 6px #000}
-.lhNav b{font-size:34px;line-height:1}
+.lhNav b{font-size:30px;line-height:1}
 .lhNav small{font-size:14px;font-weight:700}
 .lhNav i{position:absolute;top:-6px;right:-8px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
 #lhMain #lhBubs{position:static;transform:none;flex-direction:row;justify-content:center;flex-wrap:nowrap;gap:10px;padding:6px 10px 0;max-width:100%;box-sizing:border-box}
@@ -1956,7 +1957,7 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '82';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '83';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2020,6 +2021,7 @@ const svInv = urlRoom && urlQ.get('sv') ? { g: urlQ.get('g') === 'm' ? 'm' : 'f'
 if (svInv) LS.set('rp_sv_pend', { ...svInv, room: urlRoom });   // 24번: 초대 정보를 폰에 먼저 적어 둬요 (도중에 사라지지 않게)
 const SS = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 let room = urlRoom || SS.get('rp_room') || LS.get('rp_room', null) || rid();
+if (urlRoom && !LS.get('rp_rooms', []).some(x => x.id === urlRoom)) { const J = LS.get('rp_joinat', {}); J[urlRoom] = { t: Date.now(), f: urlFrom, iv: urlQ.get('iv') || '' }; LS.set('rp_joinat', J); }   // 83번: 링크로 처음 들어온 방은 들어오기 전 대화를 안 보여요 (초대한 사람 글만)
 let msgs = {};
 let fb = null;   // 파이어베이스 연결
 let homeOn = false;   // 18번: 친구 목록 첫 화면이 열려 있는지
@@ -2210,6 +2212,8 @@ function openRoom(id){
       read: id => D.update(D.ref(db, path + '/msgs/' + id), { read: true })
     };
     const put = snap => {
+      { const J = (LS.get('rp_joinat', {}) || {})[rid0], v = snap.val() || {};   // 83번: 들어오기 전 다른 사람 대화는 안 보이게
+        if (J && (v.at || 0) < J.t - 60000 && !(v.from && realMe.ids.includes(v.from)) && v.name !== J.f && !(J.iv && v.au === J.iv)) return; }
       const isNew = !msgs[snap.key];
       msgs[snap.key] = { ...snap.val(), id: snap.key };
       if (isNew) {
@@ -2386,7 +2390,13 @@ function joinRoom(id){
   const lg = LS.get('rp_auth', null) ? 1 : 0;   // 42번: 간편 로그인 했는지
   const ph = me.phone || null;   // 52번: 전화번호도 (없으면 지움)
   const pic = me.pic || null;    // 60번: 프로필 사진도 (없으면 지움)
-  needKey(id).then(() => D.get(r)).then(s => D.update(r, s.exists() ? { name: me.name, at: now, lg, ph, pic, au: authUid || null } : { name: me.name, at: now, joined: now, lg, ph, pic, au: authUid || null })).catch(() => {});
+  needKey(id).then(() => D.get(r)).then(async s => {
+    if (!s.exists() && !nameMulti(id)) {   // 83번: 1:1 방엔 두 사람만 - 이미 다른 두 사람이 있으면 안 들어가요
+      const mm = (await D.get(D.ref(db, 'giftstory/rooms/' + id + '/members'))).val() || {}, pp = new Set();
+      Object.entries(mm).forEach(([u, v]) => { if (!realMe.ids.includes(u) && v && !(authUid && v.au === authUid)) pp.add(v.au || v.name || u); });
+      if (pp.size >= 2) { toast('이 방은 1:1 방이라 들어갈 수 없어요'); return; }
+    }
+    return s; }).then(s => s && D.update(r, s.exists() ? { name: me.name, at: now, lg, ph, pic, au: authUid || null } : { name: me.name, at: now, joined: now, lg, ph, pic, au: authUid || null })).catch(() => {});
 }
 /* 25번: 이름을 바꾸면 내가 들어간 모든 방에 새 이름으로 (예전 이름 YM → 영민) */
 function renameAll(){
@@ -2642,7 +2652,7 @@ function dupNo(id){
   return same.length > 1 ? same.indexOf(id) + 1 : 0;
 }
 const dupTag = id => { const d = dupNo(id); return d ? `<i class="dupn">${d}</i>` : ''; };
-const roomName = id => aliasOf(id) || titleFor(id) || (getRooms().find(x => x.id === id) || {}).title || '새 방';
+const roomName = id => { const n = aliasOf(id) || titleFor(id) || (getRooms().find(x => x.id === id) || {}).title || '새 방'; return nameMulti(id) ? n : String(n).split(',')[0].trim() || '새 방'; };   // 83번: 1:1 방은 쉼표 없이 한 사람
 const unreadN = id => unread[id] ? unread[id].keys.size : 0;
 /* 더보기 목록 순서: 안 읽은 메시지 온 방 먼저 → 최근 대화 순 */
 const roomOrder = (a, b) => (unreadN(b.id) ? 1 : 0) - (unreadN(a.id) ? 1 : 0) ||
@@ -2972,9 +2982,13 @@ function svInvURL(){
   return location.origin + location.pathname + '?' + q.toString();
 }
 const invTo = () => { const nw = getComputedStyle($('newOv')).display !== 'none', v = $('newName').value.trim(); return nw && v && !/^초대 \d+$/.test(v) ? v : (nw ? '' : roomName(room)); };   // 50번: 봉투에 쓸 받는 사람
+function invRoom(){   // 83번: 이미 다른 사람과 대화 중인 1:1 방에서 새 친구를 부르면 새 방을 만들어 초대 (예전 방·예전 대화에 안 섞이게)
+  if (nameMulti(room) || !othersIn(room).length) return room;
+  const id = rid(); saveRoom(id, ''); return id;
+}
 const shareInvite = kind => svInvNow()
   ? shareTo(kind, svInvURL(), `📮 ${svInvR} ${$('svInvName').value.trim() || me.name}이(가) 빨간 우체통에 초대했어요. 누르면 큰 글씨 화면으로 열려요.`, { f: $('svInvName').value.trim() || me.name, t: svInvTitle() })
-  : shareTo(kind, roomURL(room), inviteText(), { f: me.name, t: invTo() });
+  : shareTo(kind, roomURL(invRoom()), inviteText(), { f: me.name, t: invTo() });
 $('svInvBtn').onclick = () => {
   click(); svInvOn = !svInvOn;
   $('svInvBox').style.display = svInvOn ? '' : 'none';
@@ -3169,7 +3183,12 @@ async function syncAccount(){
       if (main && main.uid) {
         if (main.uid !== realMe.uid) { realMe.ids = [...new Set([main.uid, ...realMe.ids])]; realMe.uid = main.uid; }
         if (main.name) au.main = main.name;
-      } else await D.set(mr, { uid: realMe.uid, name: realMe.name || au.name || '', at: Date.now() });
+        if (au.name && main.pn && main.pn !== au.name) {   // 83번: 카카오 닉네임을 바꿨으면 예전 이름 대신 새 이름
+          au.main = au.name;
+          if (realMe.name === main.name) { realMe.name = au.name.slice(0, 12); LS.set('rp_me', realMe); LS.set('rp_name_synced', ''); setTimeout(renameAll, 2000); }
+        }
+        if (au.name && main.pn !== au.name) D.update(mr, { pn: au.name }).catch(() => {});
+      } else await D.set(mr, { uid: realMe.uid, name: realMe.name || au.name || '', pn: au.name || '', at: Date.now() });
       if (realMe.name && (!main || main.name !== realMe.name)) D.update(mr, { name: realMe.name, at: Date.now() }).catch(() => {});
       LS.set('rp_auth', au);
     } catch (e) {}
@@ -5334,14 +5353,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=82"></script>
-<script src="together.js?v=82"></script>
-<script src="videocall.js?v=82"></script>
-<script src="silver.js?v=82"></script>
-<script src="todo.js?v=82"></script>
-<script src="storage.js?v=82"></script>
-<script src="diary.js?v=82"></script>
-<script src="community.js?v=82"></script>
+<script src="shop.js?v=83"></script>
+<script src="together.js?v=83"></script>
+<script src="videocall.js?v=83"></script>
+<script src="silver.js?v=83"></script>
+<script src="todo.js?v=83"></script>
+<script src="storage.js?v=83"></script>
+<script src="diary.js?v=83"></script>
+<script src="community.js?v=83"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
