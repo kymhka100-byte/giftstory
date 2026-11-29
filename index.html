@@ -1955,7 +1955,7 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '79';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '80';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -4530,10 +4530,12 @@ const anyOv = () => $('writer').classList.contains('show') || [...document.query
    메인 화면에도 한 칸(덫)을 깔아 둬요 → 메인에서 뒤로 가기 = "한 번 더 누르면 닫혀요" 안내 → 또 누르면 닫힘 */
 const subOn = () => anyOv() || (!homeOn && !S.on) || (homeOn && !!grpSel) || (!homeOn && !!whoF) || (homeOn && !S.on && !grpSel && homeView() !== 'letter');   // 76번: 할 일·친구 목록에서 뒤로 → 편지 쓰기 홈   // 70번: 공동체 화면은 늘 한 단계 (뒤로 가기 → 메인)
 let exitArm = false, exitT = 0;
-const wantDepth = () => !started ? 0 : subOn() ? 6 : (exitArm ? 0 : 2);   // 79번: 홈이 아니면 여섯 칸 (손 안 대고 뒤로 가기를 여러 번 눌러도 한 단계씩)   // 78번: 한 칸씩 여유 (휴대폰이 손 안 댄 칸을 건너뛰어도 앱이 바로 안 꺼지게)
+const wantDepth = () => !started ? 0 : subOn() ? 8 : (exitArm ? 0 : 3);   // 79번: 홈이 아니면 여섯 칸 (손 안 대고 뒤로 가기를 여러 번 눌러도 한 단계씩)   // 78번: 한 칸씩 여유 (휴대폰이 손 안 댄 칸을 건너뛰어도 앱이 바로 안 꺼지게)
 let leaving = false;   // 34번: 다른 화면(뽑기 게임)으로 넘어갈 땐 뒤로 가기 정리를 멈춰요
 addEventListener('pageshow', e => { if (e.persisted && leaving) { leaving = false; syncLayer(); } });   // 39번: 게임 갔다가 돌아오면 다시 정리
 // 60번: 화면을 만질 때마다 뒤로 가기 칸 다시 맞추기 (빠진 칸이 있으면 채워요)
+let gestNew = false;   // 80번: 지금 칸에서 화면을 만졌는지
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { gestNew = true; }, true));
 document.addEventListener('pointerdown', () => { if (exitArm) { exitArm = false; clearTimeout(exitT); } syncLayer(); }, true);
 document.addEventListener('click', () => syncLayer());   // 60번: 누른 뒤에도 한 번 더 맞추기 (창을 열고 syncLayer를 안 부르는 곳이 있어도 괜찮게)
 function syncLayer(){
@@ -4543,8 +4545,9 @@ function syncLayer(){
     const w = wantDepth();
     /* 79번: 휴대폰은 화면을 만지지 않고 쌓은 칸을 뒤로 가기에서 건너뛰어요 → 칸은 화면을 만질 때만 쌓고,
        뒤로 가기 때는 쌓아 둔 칸을 하나씩 써요 (그래서 할 일·친구 목록에서 뒤로 가면 앱이 꺼지던 문제) */
-    const ua = navigator.userActivation, canPush = !ua || ua.isActive;
-    if (hDepth < w && canPush) while (hDepth < w) { hDepth++; history.pushState({ rp: hDepth }, ''); }
+    /* 80번: 한 번에 여러 칸을 쌓으면 휴대폰이 그 칸들을 건너뛰어 앱이 꺼져요 → 화면을 한 번 만질 때마다 한 칸씩만 */
+    const ua = navigator.userActivation, canPush = gestNew && (!ua || ua.isActive);
+    if (hDepth < w && canPush) { gestNew = false; hDepth++; history.pushState({ rp: hDepth }, ''); }
     if (exitArm && hDepth > 0) { const n = hDepth; hDepth = 0; skipPop++; history.go(-n); }   // 홈에서 뒤로 한 번 → 맨 처음 칸으로 → 한 번 더 누르면 닫혀요
   }, 0);
 }
@@ -5299,14 +5302,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=79"></script>
-<script src="together.js?v=79"></script>
-<script src="videocall.js?v=79"></script>
-<script src="silver.js?v=79"></script>
-<script src="todo.js?v=79"></script>
-<script src="storage.js?v=79"></script>
-<script src="diary.js?v=79"></script>
-<script src="community.js?v=79"></script>
+<script src="shop.js?v=80"></script>
+<script src="together.js?v=80"></script>
+<script src="videocall.js?v=80"></script>
+<script src="silver.js?v=80"></script>
+<script src="todo.js?v=80"></script>
+<script src="storage.js?v=80"></script>
+<script src="diary.js?v=80"></script>
+<script src="community.js?v=80"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
