@@ -1956,7 +1956,7 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '81';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '82';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2007,7 +2007,7 @@ const saveMe = () => {
   if (me === realMe && me.name) { const a = LS.get('rp_mynames', []); if (!a.includes(me.name)) { a.push(me.name); LS.set('rp_mynames', a.slice(-30)); } }   // 48번: 내가 썼던 이름들
 };
 const who = () => me;
-const isMine = m => me.ids.includes(m.from) || (!!m.name && m.name === me.name);
+const isMine = m => me.ids.includes(m.from) || (!m.from && !!m.name && m.name === me.name);   // 82번: 사람은 고유 번호로만 구분 (이름이 같아도 안 섞여요 · 번호 없는 아주 예전 글만 이름으로)
 
 const urlQ = new URLSearchParams(location.search);
 const urlRoom = urlQ.get('room');
@@ -2061,7 +2061,7 @@ function pushTo(id, m){
     needKey(id);
     const { D, db } = FB, base = 'giftstory/rooms/' + id;
     D.push(D.ref(db, base + '/msgs'), m).catch(() => toast('보내기 실패 - 인터넷을 확인해 주세요'));
-    if (me === realMe) D.update(D.ref(db, base + '/members/' + me.uid), { name: me.name, at: Date.now(), joined: Date.now(), lg: LS.get('rp_auth', null) ? 1 : 0 }).catch(() => {});
+    if (me === realMe) D.update(D.ref(db, base + '/members/' + me.uid), { name: me.name, at: Date.now(), joined: Date.now(), lg: LS.get('rp_auth', null) ? 1 : 0, au: authUid || null }).catch(() => {});
     return;
   }
   const k = 'rp_msgs_' + id, all = LS.get(k, {}), mid = rid();
@@ -2418,7 +2418,7 @@ function livePing(){ if (FB) FB.D.set(FB.D.ref(FB.db, 'giftstory/live/' + realMe
 function memberIn(id, uid, v, t0){
   if (!v) return;
   (roomMembers[id] || (roomMembers[id] = {}))[uid] = v;
-  const mine = me.ids.includes(uid) || v.name === me.name;
+  const mine = me.ids.includes(uid);   // 82번: 고유 번호로만
   if (!mine && v.at && (t0 === Infinity || Date.now() - v.at < 30 * 60e3)) hereNote(id, uid);   // 76번
   if (!mine && v.joined && v.joined > t0) {
     showBanner(isGroup(id) ? `👥 ${v.name}님이 '${grpName(id)}' 공동체에 들어왔어요` : `🔔 ${v.name}님이 들어왔어요`); dingdong();
@@ -2495,10 +2495,12 @@ async function readInbox(){
 /* 방 이름: 들어온 친구가 적은 이름 → 미리 적어 둔 이름 → 대화한 사람 이름 */
 const nameMulti = id => { try { return isGroup(id) || !!grpMeta[id]; } catch (e) { return false; } };   // 78번: 공동체·단체방만 여러 이름
 function titleFor(id){
-  const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v.name && v.name !== me.name);
-  let names = [...new Set(mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0)).map(([, v]) => v.name))];
-  const mine = LS.get('rp_mynames', []), other = names.filter(n => !mine.includes(n));   // 48번: 예전 내 이름(영민2 등)은 빼고 상대 이름만
-  if (other.length) names = other;
+  const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v.name);   // 82번: 나는 고유 번호로만 빼요 (이름이 나와 같은 친구도 보여요)
+  mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0));
+  const myn = LS.get('rp_mynames', []), m2 = mem.filter(([, v]) => !(v.au ? v.au === authUid : myn.includes(v.name)));   // 48번: 예전 내 번호(로그인 전)는 빼요 · 새 글은 계정 번호(au)로 확인
+  const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { per[v.au || u] = v.name; });   // 82번: 같은 사람(로그인 계정이 같으면 번호가 여러 개여도)은 한 번만
+  const ppl = Object.values(per), cnt = {}, no = {}; ppl.forEach(n => { cnt[n] = (cnt[n] || 0) + 1; });
+  let names = ppl.map(n => cnt[n] > 1 ? (no[n] = (no[n] || 0) + 1) + n : n);   // 82번: 다른 사람인데 이름이 같으면 앞에 1, 2 붙이기
   if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만 ("민지, 이론머스크" → "민지")
   if (id === room) { const t = [...new Set(Object.values(msgs).filter(m => !isMine(m)).map(m => m.name))].join(', '); if (t) return t; }
   return (getRooms().find(x => x.id === id) || {}).title || '';
@@ -3156,7 +3158,7 @@ async function syncAccount(){
     {   // 76번: 이 폰에 다른 계정이 쓰던 방·번호가 남아 있으면 먼저 지워요 (새 계정 이름이 예전 방마다 붙던 문제)
       let m0 = null; try { m0 = (await D.get(D.ref(db, base + '/main'))).val(); } catch (e) {}
       const prev = LS.get('rp_owner', null);
-      if ((prev && prev !== au.uid) || (!prev && !(m0 && m0.uid) && (getRooms().length || realMe.ids.length > 1))) { accReset(); toast('새 계정으로 깨끗하게 시작해요'); }
+      if ((prev && prev !== au.uid) || (!prev && (getRooms().length || realMe.ids.length > 1) && !(m0 && m0.uid && realMe.ids.includes(m0.uid)))) { accReset(); toast('새 계정으로 깨끗하게 시작해요'); }   // 82번: 이 폰 예전 정보가 이 계정 것이 아니면 무조건 지우고 시작
       LS.set('rp_owner', au.uid);
     }
     await D.update(D.ref(db, base + '/ids'), { [realMe.uid]: Date.now() });
@@ -3192,6 +3194,8 @@ async function syncAccount(){
 /* 76번: 이 폰에 남은 예전 계정 대화 정보를 지우고 새 번호로 (일기·할 일·편지지는 그대로) */
 const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grp_new', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked'];
 function accReset(){
+  const tk = LS.get('rp_tk', '');   // 82번: 이 폰 알림 주소를 예전 계정 번호들에서 떼요 (예전 계정 알림이 이 폰으로 오지 않게)
+  if (FB && tk) realMe.ids.forEach(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk)).catch(() => {}));
   ACC_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   Object.keys(lastMsg).forEach(k => delete lastMsg[k]); Object.keys(unread).forEach(k => delete unread[k]);
   realMe.uid = rid(); realMe.ids = [realMe.uid]; LS.set('rp_me', realMe);
@@ -3228,7 +3232,7 @@ async function setupPush(ask){
       const token = await M.getToken(M.getMessaging(FB.app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg });
       if (token) {
         const tk = token.replace(/[.#$\[\]\/]/g, '_'), tv = { token, at: Date.now(), url: location.origin + location.pathname };   // 28번: 알림 누르면 열 주소
-        await FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + me.uid + '/' + tk), tv);
+        await FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + me.uid + '/' + tk), tv); LS.set('rp_tk', tk);   // 82번: 이 폰 알림 주소 기억
         realMe.ids.filter(u => u !== me.uid).slice(-5).forEach(u => FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk), tv).catch(() => {}));   // 32번: 예전 번호로 와도 알림이 오게
         LS.set('rp_push_ok', 1);
       }
@@ -3296,7 +3300,7 @@ const iga = n => { n = String(n || ''); const c = n.charCodeAt(n.length - 1); re
 const memOf = (id, name) => Object.values(roomMembers[id] || {}).filter(v => v && v.name === name).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
 const ME_KEY = '__me__';
 let wsp = null;   // 65번: 🤫 귓속말 { room, name }
-const forWsp = m => me.ids.includes(m.toU) || m.to === me.name;
+const forWsp = m => me.ids.includes(m.toU) || (!m.toU && m.to === me.name);   // 82번: 고유 번호로만
 let whoF = null;   // 45번: 이 사람이 한 말 보기 { room, name }
 function render(){
   if (homeOn) {
@@ -5330,14 +5334,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=80"></script>
-<script src="together.js?v=80"></script>
-<script src="videocall.js?v=80"></script>
-<script src="silver.js?v=80"></script>
-<script src="todo.js?v=80"></script>
-<script src="storage.js?v=80"></script>
-<script src="diary.js?v=80"></script>
-<script src="community.js?v=80"></script>
+<script src="shop.js?v=82"></script>
+<script src="together.js?v=82"></script>
+<script src="videocall.js?v=82"></script>
+<script src="silver.js?v=82"></script>
+<script src="todo.js?v=82"></script>
+<script src="storage.js?v=82"></script>
+<script src="diary.js?v=82"></script>
+<script src="community.js?v=82"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

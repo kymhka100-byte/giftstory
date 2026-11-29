@@ -1,4 +1,6 @@
-// 빨간 우체통 알림 서버 (34번)
+// 빨간 우체통 알림 서버 (82번)
+//  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
+//  - 82번: 안 읽으면 30분 뒤 한 번 더 (처음 + 30분, 모두 2번)
 //  - 새 대화나 편지가 오면 앱이 닫혀 있어도 휴대폰에 알림을 보내요
 //  - 34번: 보낼 때마다 기록(로그)을 남겨서 어디서 막히는지 볼 수 있어요
 //  - 34번: '화면 끄고 시험' (2분 30초 뒤 알림)
@@ -9,6 +11,8 @@ const { initializeApp } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getMessaging } = require('firebase-admin/messaging');
 const { getAuth } = require('firebase-admin/auth');
+const { getFunctions } = require('firebase-admin/functions');
+const { onTaskDispatched } = require('firebase-functions/v2/tasks');
 initializeApp();
 
 const SITE = 'https://giftwav.com/';
@@ -53,7 +57,24 @@ exports.redpostNotify = onValueCreated(
     if (L && L.toUid) targets = targets.filter(u => u === L.toUid);   // 편지는 받는 사람에게만
     if (!targets.length) return;
     const body = L ? '💌 편지가 도착했어요' : m.type === 'voice' ? '🎤 목소리 메시지' : m.type === 'file' ? '📁 파일이 왔어요' : String(m.text || '새 메시지').slice(0, 100);
-    await sendTo(targets, { title: String(m.name || '빨간 우체통'), body, room, at: String(m.at || Date.now()), url: `${SITE}?room=${room}` }, '방 ' + room);
+    const title = String(m.name || '빨간 우체통'), at = m.at || Date.now();
+    await sendTo(targets, { title, body, room, at: String(at), url: `${SITE}?room=${room}` }, '방 ' + room);   // 82번: 한 번만
+    try {   // 82번: 30분 뒤 안 읽은 사람에게 한 번 더
+      await getFunctions().taskQueue('locations/asia-southeast1/functions/redpostRemind').enqueue({ room, targets, title, body, at }, { scheduleDelaySeconds: 1800 });
+    } catch (e) { console.log('[다시 알림] 예약 실패', String((e && e.message) || e).slice(0, 120)); }
+  }
+);
+
+/* 82번: 30분 뒤 다시 알림 - 그동안 방을 안 읽은 사람에게만 한 번 */
+exports.redpostRemind = onTaskDispatched(
+  { region: 'asia-southeast1', retryConfig: { maxAttempts: 1 } },
+  async (req) => {
+    const { room, targets, title, body, at } = req.data || {};
+    if (!room || !Array.isArray(targets) || !targets.length) return;
+    const members = (await getDatabase().ref(`giftstory/rooms/${room}/members`).get()).val() || {};
+    const left = targets.filter(u => members[u] && !((members[u].seen || 0) >= at));   // 읽었으면(seen) 안 보내요
+    if (!left.length) return;
+    await sendTo(left, { title, body: '(다시 알림) ' + body, room, at: String(at) + 'r', url: `${SITE}?room=${room}` }, '다시 알림 ' + room);
   }
 );
 

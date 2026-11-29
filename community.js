@@ -14,7 +14,7 @@ const grpIsOwner = id => { const o = (grpMeta[id] || {}).owner; return !!o && re
 function grpPeople(id){
   const out = (grpMeta[id] || {}).out || {}, by = {};
   Object.entries(roomMembers[id] || {}).forEach(([u, v]) => {
-    if (!v || !v.name || me.ids.includes(u) || v.name === me.name || out[u]) return;
+    if (!v || !v.name || me.ids.includes(u) || out[u]) return;   // 82번: 고유 번호로만
     if (!by[v.name] || (v.at || 0) > (by[v.name].at || 0)) by[v.name] = { uid: u, name: v.name, at: v.at || 0, ph: v.ph || '' };
   });
   return Object.values(by).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
