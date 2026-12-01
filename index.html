@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- 81번: 뒤로 가기를 CloseWatcher로 받아서 칸이 모자라도 앱이 안 꺼짐(어느 화면이든 한 단계씩 → 홈 → 한 번 더 누르면 닫힘) · 게임 들어갔다 나오면 🎮 게임 초대 말풍선 다시 안 나옴 · 홍보 글은 홈에서만(대화·게임 중 안 나옴), 2분 보이고 1시간 뒤 다시 · 이름 누르면 🔊 바로 읽어 주기 켜기/끄기(켜져 있으면 글 올 때마다 읽고, 말만 보기 누르면 전부 읽음) · 메신저 알림음 sound/msg_notify.mp3 -->
+<!-- 84번: 사람 구분은 계정 대표 번호 하나로만(서버 예전 번호 목록 안 합침 · 다른 계정이 쓰던 번호면 새 번호) · 이름 앞 1·2 없앰 · 1:1 방 쉼표 이름·셋째 사람 들어오던 것 고침(공지 듣기 때문에 단체방으로 보던 것) · 새 로그인·사이트 데이터 지운 뒤 예전 게임 초대 말풍선 안 뜸 -->
 <!-- 83번: 홈 편지 쓰기·친구 목록·할 일 아이콘을 화면 정가운데(말풍선·홍보 글 생기면 그만큼 위로) · 아이콘 크기 하단 아이콘보다 조금만 크게 · 링크로 처음 들어온 방은 예전 남의 대화 안 보임 · 1:1 방엔 두 사람만 · 다른 사람과 대화 중인 방에서 초대하면 새 방으로 · 1:1 방 이름 쉼표 없이 한 사람 · 카카오 닉네임 바꾸면 새 이름으로 -->
 <!-- 78번: 뒤로 가기는 늘 홈을 거쳐서 나가기 · 더보기 = 위 말풍선에 안 보이는 친구 전부 · 1:1 방 이름은 한 사람만 · 친구 목록·할 일 ✉ → 🏠 · 개발자 ⭐500 유지 · 새 홈(편지 쓰기 → 친구 목록·할 일 → 작은 말풍선 3개 ✕ → 홍보 글) · 편지 쓰기 고르기(손글씨·일반·연하장·크리스마스) · 일반 편지는 배경음악 없음 · 편지 쓰기·읽기 뒤 친구 목록·할 일 먼저 · 편지·초대 링크는 메인으로(새 방 말풍선) · 게임 초대 말풍선 → 게임창 바로 · 그냥/꾸며서 보내기 · 🔊 바로 읽기 · 한 말 모두 읽어 주기 · 말풍선 색 고르기 고장(같은 이름 함수) 고침 -->
 <!-- 76번: 홈 정가운데 새 메시지 말풍선(최대 3개·꿈틀, 편지가 먼저) · 더보기 옆 분홍 말풍선 없앰 · 대화하고 나오면/가끔 할 일·친구 목록 → 뒤로 가기 → 홈 · 고정 말풍선 친구가 와 있으면 밝은 노랑 · 게임 초대 창(어느 화면이든 소리) · 공동체 지우기 · 공동체 친구 중복 안 생김 · 단체방 📢 공지(누구나, 🎤) · 편지 쓰기 가게 가기 아이콘 · 메뉴 글씨 → 아이콘 · 다른 계정 로그인/로그아웃 때 방·번호 섞임 고침 -->
@@ -1957,7 +1958,7 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '83';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '84';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2001,6 +2002,7 @@ const pcls = p => p.cls || '';
 const realMe = LS.get('rp_me', null) || { uid: rid(), name: '' };
 if (!realMe.ids) realMe.ids = [realMe.uid];
 LS.set('rp_me', realMe);
+if (!LS.get('rp_since', 0)) LS.set('rp_since', Date.now());   // 84번: 이 폰에서 처음 시작한 시각 (그 전 게임 초대는 안 띄움)
 let testMe = null;
 let me = realMe;
 const saveMe = () => {
@@ -2503,14 +2505,14 @@ async function readInbox(){
   } catch (e) {}
 }
 /* 방 이름: 들어온 친구가 적은 이름 → 미리 적어 둔 이름 → 대화한 사람 이름 */
-const nameMulti = id => { try { return isGroup(id) || !!grpMeta[id]; } catch (e) { return false; } };   // 78번: 공동체·단체방만 여러 이름
+const nameMulti = id => { try { return isGroup(id) || !!(grpMeta[id] && grpMeta[id].notice); } catch (e) { return false; } };   // 84번: 공지 듣기 때문에 1:1 방까지 단체방으로 보던 것 고침 (쉼표 이름·셋째 사람 들어오던 원인)   // 78번: 공동체·단체방만 여러 이름
 function titleFor(id){
   const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v.name);   // 82번: 나는 고유 번호로만 빼요 (이름이 나와 같은 친구도 보여요)
   mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0));
   const myn = LS.get('rp_mynames', []), m2 = mem.filter(([, v]) => !(v.au ? v.au === authUid : myn.includes(v.name)));   // 48번: 예전 내 번호(로그인 전)는 빼요 · 새 글은 계정 번호(au)로 확인
   const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { per[v.au || u] = v.name; });   // 82번: 같은 사람(로그인 계정이 같으면 번호가 여러 개여도)은 한 번만
   const ppl = Object.values(per), cnt = {}, no = {}; ppl.forEach(n => { cnt[n] = (cnt[n] || 0) + 1; });
-  let names = ppl.map(n => cnt[n] > 1 ? (no[n] = (no[n] || 0) + 1) + n : n);   // 82번: 다른 사람인데 이름이 같으면 앞에 1, 2 붙이기
+  let names = [...new Set(ppl)];   // 84번: 이름 앞에 1, 2 안 붙여요 (같은 이름은 한 번만)
   if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만 ("민지, 이론머스크" → "민지")
   if (id === room) { const t = [...new Set(Object.values(msgs).filter(m => !isMine(m)).map(m => m.name))].join(', '); if (t) return t; }
   return (getRooms().find(x => x.id === id) || {}).title || '';
@@ -3175,24 +3177,34 @@ async function syncAccount(){
       if ((prev && prev !== au.uid) || (!prev && (getRooms().length || realMe.ids.length > 1) && !(m0 && m0.uid && realMe.ids.includes(m0.uid)))) { accReset(); toast('새 계정으로 깨끗하게 시작해요'); }   // 82번: 이 폰 예전 정보가 이 계정 것이 아니면 무조건 지우고 시작
       LS.set('rp_owner', au.uid);
     }
-    await D.update(D.ref(db, base + '/ids'), { [realMe.uid]: Date.now() });
-    const ids = (await D.get(D.ref(db, base + '/ids'))).val() || {};
+    if (!LS.get('rp_v84', 0)) { realMe.ids = [realMe.uid]; LS.set('rp_v84', 1); }   // 84번: 예전에 섞여 쌓인 번호들 한 번 정리
+    const ids = {};   // 84번: 서버의 예전 번호 목록은 더 이상 합치지 않아요 (다른 폰 번호가 섞여 들어오던 원인)
     /* 31번: 이 구글 계정의 대표 번호와 이름 (앱을 지웠다 깔아도, 폰이 두 대여도 같은 사람) */
     try {
       const mr = D.ref(db, base + '/main'), main = (await D.get(mr)).val();
       if (main && main.uid) {
-        if (main.uid !== realMe.uid) { realMe.ids = [...new Set([main.uid, ...realMe.ids])]; realMe.uid = main.uid; }
+        let mu = main.uid;
+        try {   // 84번: 이 대표 번호를 다른 계정이 이미 쓰고 있으면(예전 테스트 때 섞임) 이 계정은 새 번호로
+          const ow = (await D.get(D.ref(db, 'giftstory/owners/' + mu))).val();
+          if (ow && ow !== au.uid) { mu = rid(); await D.update(mr, { uid: mu }); toast('다른 계정과 섞인 번호를 새로 만들었어요'); }
+          await D.set(D.ref(db, 'giftstory/owners/' + mu), au.uid);
+        } catch (e) {}
+        if (mu !== realMe.uid) { realMe.uid = mu; realMe.ids = [mu]; }   // 84번: 사람 구분은 계정 대표 번호 하나로만
         if (main.name) au.main = main.name;
         if (au.name && main.pn && main.pn !== au.name) {   // 83번: 카카오 닉네임을 바꿨으면 예전 이름 대신 새 이름
           au.main = au.name;
           if (realMe.name === main.name) { realMe.name = au.name.slice(0, 12); LS.set('rp_me', realMe); LS.set('rp_name_synced', ''); setTimeout(renameAll, 2000); }
         }
         if (au.name && main.pn !== au.name) D.update(mr, { pn: au.name }).catch(() => {});
-      } else await D.set(mr, { uid: realMe.uid, name: realMe.name || au.name || '', pn: au.name || '', at: Date.now() });
+      } else { await D.set(mr, { uid: realMe.uid, name: realMe.name || au.name || '', pn: au.name || '', at: Date.now() }); D.set(D.ref(db, 'giftstory/owners/' + realMe.uid), au.uid).catch(() => {}); }
       if (realMe.name && (!main || main.name !== realMe.name)) D.update(mr, { name: realMe.name, at: Date.now() }).catch(() => {});
       LS.set('rp_auth', au);
     } catch (e) {}
     realMe.ids = [...new Set([realMe.uid, ...realMe.ids, ...Object.keys(ids)])]; LS.set('rp_me', realMe);
+    try {   // 84번: 이 계정에서 이미 한 게임 초대 기록도 서버에서 가져와요 (사이트 데이터를 지워도 예전 초대 안 떠요)
+      const gs = (await D.get(D.ref(db, base + '/gmSeen'))).val() || {}, m = LS.get('rp_gmSeen', {});
+      Object.entries(gs).forEach(([k, v]) => { if ((m[k] || 0) < v) m[k] = v; }); LS.set('rp_gmSeen', m);
+    } catch (e) {}
     try {   // 48번: 이 계정으로 썼던 이름들 (방 이름에서 빼려고)
       const nm = LS.get('rp_mynames', []), up = {}, k = n => encodeURIComponent(n).replace(/\./g, '%2E');
       nm.forEach(n => { up[k(n)] = 1; }); if (nm.length) await D.update(D.ref(db, base + '/names'), up);
@@ -3218,6 +3230,7 @@ function accReset(){
   ACC_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   Object.keys(lastMsg).forEach(k => delete lastMsg[k]); Object.keys(unread).forEach(k => delete unread[k]);
   realMe.uid = rid(); realMe.ids = [realMe.uid]; LS.set('rp_me', realMe);
+  LS.set('rp_since', Date.now()); LS.set('rp_gmSeen', {});   // 84번: 새 계정은 예전 게임 초대 안 띄움
 }
 function pushRoomUp(r){
   const au = LS.get('rp_auth', null); if (!FB || !au) return;
@@ -5268,10 +5281,12 @@ $('pingTest').onclick = () => {
 /* ===== 76번: 홈 화면 정가운데 새 메시지 말풍선 · 할 일/친구 목록 가끔 보여 주기 ===== */
 var gmPend = {};   // 78번: 아직 안 본 게임 초대 (방 → 게임) - 설치하고 들어온 친구도 홈에서 바로 게임으로
 /* 81번: 게임에 한 번 들어갔으면 그 방 게임 초대 말풍선은 다시 안 나와요 (게임하고 나와서 앱이 새로 열려도) */
-const gmSeenAt = id => (LS.get('rp_gmSeen', {})[id] || 0);
-function gmGone(id){ if (!id) return; const m = LS.get('rp_gmSeen', {}); m[id] = Date.now(); LS.set('rp_gmSeen', m); delete gmPend[id]; try { invBubDel(id); } catch (e) {} const L = LS.get('rp_gmlink', null); if (L && L.g === id) LS.set('rp_gmlink', null); }
+const gmSeenAt = id => Math.max(LS.get('rp_gmSeen', {})[id] || 0, LS.get('rp_since', 0));   // 84번: 이 폰·계정 시작 전 게임 초대는 안 띄워요
+function gmGone(id){ if (!id) return; const m = LS.get('rp_gmSeen', {}); m[id] = Date.now(); LS.set('rp_gmSeen', m);
+  { const au = LS.get('rp_auth', null); if (FB && au) FB.D.set(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/gmSeen/' + id), m[id]).catch(() => {}); }   // 84번: 했음 기록을 계정에도
+  delete gmPend[id]; try { invBubDel(id); } catch (e) {} const L = LS.get('rp_gmlink', null); if (L && L.g === id) LS.set('rp_gmlink', null); }
 { const L = LS.get('rp_gmlink', null);   // 79번: 게임 링크로 들어온 친구 → 홈에 🎮 말풍선 (하루 동안)
-  if (L && L.g && Date.now() - (L.at || 0) < 864e5 && (L.at || 0) > gmSeenAt(L.g)) gmPend[L.g] = { game: L.game, key: 'link_' + L.g, at: L.at, link: 1, who: L.n };
+  if (L && L.g && Date.now() - (L.at || 0) < 864e5 && (L.at || 0) > (LS.get('rp_gmSeen', {})[L.g] || 0)) gmPend[L.g] = { game: L.game, key: 'link_' + L.g, at: L.at, link: 1, who: L.n };
   else if (L) LS.set('rp_gmlink', null); }
 const invBubs = () => LS.get('rp_invbub', []);   // 78번: 링크로 받은 새 방 (대화 전까지 홈 말풍선)
 function invBubDel(id){ const a = invBubs(); if (a.includes(id)) LS.set('rp_invbub', a.filter(x => x !== id)); }
