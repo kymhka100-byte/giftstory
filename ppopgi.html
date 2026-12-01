@@ -9,6 +9,7 @@ if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.h
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>뽑기 - 빨간 우체통</title>
+<!-- 88번: 다 신청하면 5초 없이 바로 카드 · 당첨된 사람만 축하 음악 · 결과에 ✔확인·👀보기(누가 돼지·기부천사·몇 등·낙첨) · 꽝 적립 확인 · 아래 버튼이 안 잘리게 · 판돈 합계 크게 · 맨 위 랭킹 1·2·3위 흘러가요 · 안 고르면 30초에 저절로 · 점수 부족하면 신청 못 해요 -->
 <!-- 87번: 돼지뽑기 - 🚪입장(누구나) · 왼쪽 목록·오른쪽 ⭐ · 신청 ⭐20 · 다 신청하면 저절로 / 아니면 방장 시작 · 신청 마감 5초 전 · 인원+1장(돼지·😇기부천사·등수) · 꽝이면 묻고 더블로 가/나눠 갖기 투표(동점은 컴퓨터 랜덤) · 확인 → 다시 입장 화면 · 친구 부르기는 📮빨간 우체통·카톡·문자 창 -->
 <!-- 46번: 대화방에서 '같이 하기'를 만들면 그 방에 초대 말풍선이 가요 (누르면 바로 들어옴) · 오래전에 멈춘 판이 있어도 새로 시작돼요 -->
 <!-- 66번: 점수 규칙 - 빨간 우체통 점수(가입 500점) 그대로 · 돼지뽑기 한 사람 20점씩 · 돼지 뽑은 사람이 다 가져가요 · 20점 안 되면 못 해요 · 맨 위 점수 1위 -->
@@ -85,13 +86,19 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 .mark{position:fixed;right:8px;bottom:6px;font-size:11px;color:#666;z-index:50}
 #login{text-align:center}
 /* 87번: 돼지뽑기 입장 대기실 · 친구 부르기 창 */
-.scat{position:relative;width:100%;max-width:520px;height:110px;margin:4px 0}
+.scat{position:relative;width:100%;max-width:520px;height:90px;margin:2px 0}
 .scat i{position:absolute;width:42px;height:62px;border-radius:7px;background:repeating-linear-gradient(45deg,#b3122e 0 6px,#c8203d 6px 12px);border:2px solid #fff4;box-shadow:0 3px 6px #0008}
 .lr{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #333;font-size:19px}
 .lr .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lr .la{color:#ff6b81;font-weight:800;font-size:17px;min-width:44px;text-align:center}
 .lr .lp{color:#ffd54a;font-weight:800;min-width:64px;text-align:right}
-.lbar{display:flex;gap:8px;width:100%;max-width:520px;align-items:center;margin-top:auto;padding:10px 0 30px}
+.lbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 16px calc(22px + env(safe-area-inset-bottom));background:#111;border-top:1px solid #333;z-index:15}
+#sLobby{padding-bottom:120px}
+.bigpot{font-size:46px;font-weight:900;color:#ffd54a;line-height:1.1;margin:2px 0}
+.bigpot small{display:block;font-size:16px;color:#ccc;font-weight:700}
+#pDoneWrap{display:none;flex-direction:column;align-items:center;margin:12px 0 40px;width:100%;max-width:560px}
+#pRes{font-size:18px;line-height:1.7;text-align:center;color:#ddd;margin-bottom:8px}
+@keyframes rkRun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .lbar .pts{flex:1;text-align:center;margin:0}
 .lbar .btn{flex:1;margin:0}
 .lbar .btn:disabled{opacity:.45}
@@ -156,10 +163,12 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div class="sub" id="wInfo"></div>
 </div>
 
+<!-- 88번: 다 신청하면 5초 없이 바로 카드 · 당첨된 사람만 축하 음악 · 결과에 ✔확인·👀보기(누가 돼지·기부천사·몇 등·낙첨) · 꽝 적립 확인 · 아래 버튼이 안 잘리게 · 판돈 합계 크게 · 맨 위 랭킹 1·2·3위 흘러가요 · 안 고르면 30초에 저절로 · 점수 부족하면 신청 못 해요 -->
 <!-- 87번: 돼지뽑기 입장 대기실 -->
 <div class="scr" id="sLobby">
-  <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span id="lPot" style="color:#ffd54a;font-size:18px"></span></div>
+  <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span></span></div>
   <h1>🐗 돼지뽑기</h1>
+  <div class="bigpot" id="lPot"></div>
   <div class="sub">신청하면 ⭐ 20을 걸어요 · 돼지 뽑은 사람이 다 가져가요<br>😇 기부천사를 뽑으면 ⭐ 20 더 기부!</div>
   <div class="scat" id="scat"></div>
   <button class="btn blue" onclick="openInv()">📨 친구 부르기</button>
@@ -185,6 +194,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div class="grid" id="grid"></div>
   <div id="myWrap"><div class="mylab">내 카드</div><div id="myBox"></div></div>
   <div class="pg" id="pager"><button class="x" id="pgPrev">◀</button><span id="pgTxt"></span><button class="x" id="pgNext">▶</button></div>
+  <div id="pDoneWrap"><div id="pRes"></div><button class="btn green" style="width:90%;max-width:400px" onclick="pigDone()">✔ 확인</button></div>
 </div>
 
 <div id="count"><div class="t" id="cT">자, 이제 공개됩니다!</div><div id="cBox"></div><div class="n" id="cN">3</div></div>
@@ -195,7 +205,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div id="rDon"></div>
   <div id="rVote"></div>
   <div class="lst" id="rLst"></div>
-  <div><button class="btn" id="rCards" onclick="closeRes()">카드 보기</button><button class="btn green" id="rOk" onclick="pigOk()" style="display:none">✔ 확인</button><button class="btn red" onclick="leaveGame()">나가기</button></div>
+  <div><button class="btn" id="rCards" onclick="closeRes()">카드 보기</button><button class="btn green" id="rOk" onclick="pigOk()" style="display:none">✔ 확인</button><button class="btn blue" id="rSee" onclick="pigSee()" style="display:none">👀 보기</button><button class="btn red" id="rOut" onclick="leaveGame()">나가기</button></div>
 </div>
 <div id="pop"></div>
 <div class="mark">69KYM</div>
@@ -273,7 +283,11 @@ const key = id=>DB.set('giftstory/rooms/'+id+'/keys/'+me.uid,true);   // index �
 
 async function loadPts(){ const v=await DB.get(PTS()).catch(()=>null); myPts=typeof v==='number'?v:0; $('myPts').textContent=$('lMy').textContent=myPts.toLocaleString(); }
 async function addPts(n){ await DB.tx(PTS(),v=>{ v=+(v||0); if(v+n<0) return; return v+n; }).catch(()=>{}); await loadPts(); }   // 66번: 0점 밑으로는 안 내려가요
-function rankWatch(){ try{ firebase.database().ref('giftstory/points').orderByChild('p').limitToLast(1).on('value',s=>{ let t=''; s.forEach(c=>{ const x=c.val()||{}; if(x.p>0) t='👑 ⭐ 1위 '+(x.name||'?')+' · ⭐ '+(+x.p).toLocaleString(); }); $('rk1').textContent=t||'👑 ⭐ 1위 · 아직 없어요'; },()=>{}); }catch(e){} }
+function rankWatch(){ try{ firebase.database().ref('giftstory/points').orderByChild('p').limitToLast(3).on('value',s=>{ const a=[]; s.forEach(c=>{ const x=c.val()||{}; if(x.p>0) a.push(x); }); rkShow(a.reverse()); },()=>{}); }catch(e){} }
+function rkShow(a){   // 88번: 랭킹 1·2·3위가 한 줄로 흘러가요
+  const t=a.length?a.map((x,i)=>['🥇','🥈','🥉'][i]+' '+(i+1)+'등 '+(x.name||'?')+' ⭐ '+(+x.p).toLocaleString()).join('　　'):'👑 랭킹 · 아직 없어요';
+  const e=$('rk1'); e.textContent=''; const sp=document.createElement('span'); sp.textContent=t; sp.style.cssText='display:inline-block;padding-left:100%;animation:rkRun 16s linear infinite'; e.appendChild(sp);
+}
 
 // ===== 메뉴 =====
 let gType='jebi';
@@ -299,7 +313,7 @@ function makeCards(type,n){
 // G = {type,host,status:'wait'|'pick'|'reveal',players:{uid:{name}},cards:[],picks:{idx:uid},pot}
 let G=null, gameId=null, unwatch=null, local=false, myId=null, page=0, hurryT=[], revealed=false;
 
-function stopAll(){ lastStatus=null; stopBgm(); hurryT.forEach(clearTimeout); hurryT=[]; if(unwatch){unwatch();unwatch=null;} botT.forEach(clearTimeout); botT=[]; $('count').style.display='none'; $('res').style.display='none'; invClose(); clearInterval(cdIv); clearTimeout(voteT); clearInterval(tieIv); cdAt=null; frozen=false; pigResOn=false; LIVE=null; G=null; gameId=null; revealed=false; }
+function stopAll(){ lastStatus=null; stopBgm(); hurryT.forEach(clearTimeout); hurryT=[]; if(unwatch){unwatch();unwatch=null;} botT.forEach(clearTimeout); botT=[]; $('count').style.display='none'; $('res').style.display='none'; invClose(); clearInterval(cdIv); clearTimeout(voteT); clearInterval(tieIv); cdAt=null; frozen=false; pigResOn=false; LIVE=null; $('pDoneWrap').style.display='none'; G=null; gameId=null; revealed=false; }
 function leaveGame(){ pigLeave(); goMenu(); H.url(''); }
 
 // --- 같이 하기 ---
@@ -406,7 +420,7 @@ function scatter(){
 function drawLobby(){
   show('sLobby'); scatter();
   const pl=Object.entries(G.players).sort((a,b)=>(a[1].at||0)-(b[1].at||0)), ap=Object.keys(G.apps), host=pl.length?pl[0][0]:null;
-  $('lPot').textContent='판돈 ⭐ '+((G.carry||0)+ap.length*BET).toLocaleString();
+  $('lPot').innerHTML='<small>판돈 합계</small>⭐ '+((G.carry||0)+ap.length*BET).toLocaleString();
   $('lCarry').textContent=G.carry?'💰 지난 판 적립 ⭐ '+G.carry.toLocaleString()+' · 이번 판 돼지 뽑으면 다 가져가요':'';
   $('lCnt').textContent=pl.length; $('lApp').textContent=ap.length;
   $('lList').innerHTML=pl.map(([u,p])=>`<div class="lr"><span class="ln">${esc(p.name)}${u===host?' 👑':''}${u===myId?' (나)':''}</span><span class="la">${G.apps[u]?'신청':''}</span><span class="lp">⭐ ${G.apps[u]?BET:0}</span></div>`).join('');
@@ -414,17 +428,18 @@ function drawLobby(){
   $('lApply').textContent=mine?'✔ 신청함':'신청'; $('lApply').disabled=mine||!open;
   $('lStart').disabled=host!==myId||G.status!=='wait';
   $('lInfo').textContent=!open?'🐗 게임 진행 중입니다 · 끝나면 다음 판에 신청하세요':G.status==='count'?'신청 마감 중…':host===myId?'다 신청하면 저절로 시작해요 · 아니면 시작을 눌러 주세요':'다 신청하면 저절로 시작해요 · 방장 '+(pl[0]?pl[0][1].name:'')+' 님이 시작할 수도 있어요';
-  if(G.status==='wait'&&host===myId&&ap.length>=2&&pl.every(([u])=>G.apps[u])) startCount();
+  if(G.status==='wait'&&host===myId&&ap.length>=2&&pl.every(([u])=>G.apps[u])) DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='wait'||Object.keys(v.apps||{}).length<2||!Object.keys(v.players||{}).every(u=>v.apps[u])) return; dealNowTx(v); return v; }).catch(()=>{});
 }
 $('lApply').onclick=async()=>{
   if(!G||G.apps[myId]) return;
   if(G.status!=='wait'&&G.status!=='count'){ say('게임 진행 중입니다'); return; }
-  if(myPts<BET){ say('⭐이 모자라요 (⭐ 20 필요)'); return; }
+  if(!(myPts>=BET)){ say('점수가 부족해요 (⭐ 20 필요)'); return; }
   const ok=await DB.tx(ROOM(gameId),v=>{ if(!v||(v.status!=='wait'&&v.status!=='count')) return; v.apps=v.apps||{}; if(v.apps[myId]) return; v.apps[myId]=me.name; v.upd=Date.now();
-    const pl=Object.keys(v.players||{}); if(v.status==='wait'&&Object.keys(v.apps).length>=2&&pl.every(u=>v.apps[u])){ v.status='count'; v.cAt=Date.now(); } return v; }).catch(()=>false);
+    const pl=Object.keys(v.players||{}); if(Object.keys(v.apps).length>=2&&pl.every(u=>v.apps[u])) dealNowTx(v); return v; }).catch(()=>false);
   if(ok){ ssuk(); addPts(-BET); }
 };
 $('lStart').onclick=()=>{ if(!G) return; if(Object.keys(G.apps).length<2){ say('2명 이상 신청해야 시작할 수 있어요'); return; } ssuk(); startCount(); };
+function dealNowTx(v){ const n=Object.keys(v.apps).length; v.status='pick'; v.cards=makeCards('pig',n); v.picks={}; v.votes=null; v.dec=null; v.pot=(v.carry||0)+n*BET; v.upd=Date.now(); }   // 88번: 다 신청하면 5초 없이 바로 카드
 function startCount(){ DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='wait'||Object.keys(v.apps||{}).length<2) return; v.status='count'; v.cAt=Date.now(); v.upd=Date.now(); return v; }).catch(()=>{}); }
 function runClose(){   // 신청 마감 5초 전입니다 5·4·3·2·1
   if(cdAt===G.cAt) return; cdAt=G.cAt; clearInterval(cdIv);
@@ -433,7 +448,7 @@ function runClose(){   // 신청 마감 5초 전입니다 5·4·3·2·1
   cdIv=setInterval(()=>{ k--; if(k>0){ $('cN').textContent=k; tick(); return; }
     clearInterval(cdIv); $('cN').textContent=''; $('cT').textContent='신청 마감!';
     DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='count') return; const n=Object.keys(v.apps||{}).length; if(n<2){ v.status='wait'; return v; }
-      v.status='pick'; v.cards=makeCards('pig',n); v.picks={}; v.pot=(v.carry||0)+n*BET; v.upd=Date.now(); return v; }).catch(()=>{});
+      dealNowTx(v); return v; }).catch(()=>{});
     setTimeout(()=>{ if($('cT').textContent==='신청 마감!') $('count').style.display='none'; },900);
   },1000);
 }
@@ -449,48 +464,66 @@ function pigState(){
   playView();
 }
 function payOnce(kind,n){ const k='pigpay_'+gameId+'_'+G.created+'_'+G.round+'_'+kind; try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,1); }catch(e){} if(n) addPts(n); }
+let pracCarry=0, pracDec=null, myVote=null;
+function pigSummary(){   // 누가 돼지 · 기부천사 · 몇 등 · 낙첨인지
+  const nm=u=>u===myId?'나':nameOf(u), wu=pigWin(G), du=pigDon(G);
+  const ranks=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>x.u!=null&&x.c.rk).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${x.c.rk}등 ${esc(nm(x.u))}`);
+  return `🐗 돼지 당첨: <b style="color:#ffd54a">${wu?esc(nm(wu)):'없음 (꽝)'}</b><br>😇 기부천사: <b style="color:#ffb3c6">${du?esc(nm(du)):'없음'}</b>`+(ranks.length?`<br>낙첨: ${ranks.join(' · ')}`:'');
+}
 function pigResult(){
-  const wu=pigWin(G), du=pigDon(G), fp=finalPot(G), nm=u=>u===myId?'나':nameOf(u);
+  const wu=pigWin(G), du=pigDon(G), fp=finalPot(G);
   let img=`<img src="${PIG_IMG}" onerror="this.remove()">`, big, meTxt='', don='';
   if(wu){ big=`🐗 오늘의 행운의 돼지는<br>${esc(nameOf(wu))} 님!`; meTxt=wu===myId?`<span style="color:#7fff7f">🎉 판돈 ⭐ ${fp.toLocaleString()}을 다 가져가요!</span>`:'아쉽다~ 다음엔 돼지 잡자!'; }
   else { img=''; big='💥 꽝!<br>아무도 돼지를 못 뽑았어요'; meTxt=`판돈 ⭐ ${fp.toLocaleString()}`; }
   if(du) don=du===myId?'😇 기부천사 당첨! 축하합니다~<br>⭐ 20 더 기부해 주셨어요':`😇 기부천사 당첨! 축하합니다~<br>${esc(nameOf(du))} 님이 ⭐ 20 더 기부했어요`;
-  const lst=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>x.u!=null&&x.c.rk).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${x.c.rk}등 ${esc(nm(x.u))}`).join(' · ');
-  $('rImg').innerHTML=img; $('rBig').innerHTML=big; $('rMe').innerHTML=meTxt; $('rDon').innerHTML=don; $('rLst').innerHTML=lst; $('rVote').innerHTML='';
-  pigResOn=true; $('rCards').style.display='none'; $('rOk').style.display='inline-block'; $('rOk').disabled=false;
-  if(local){ if(!wu) $('rVote').textContent='연습이라 판돈은 없어요'; }
+  $('rImg').innerHTML=img; $('rBig').innerHTML=big; $('rMe').innerHTML=meTxt; $('rDon').innerHTML=don; $('rLst').innerHTML=''; $('rVote').innerHTML='';
+  pigResOn=true; decShown=false; myVote=null; pracDec=null;
+  $('rCards').style.display='none'; $('rOut').style.display='none'; $('rOk').style.display=$('rSee').style.display='inline-block'; $('rOk').disabled=false;
+  if(local){ if(wu) pracCarry=0; else $('rOk').disabled=true; }
   else {
     if(wu===myId) payOnce('win',fp);
     if(du===myId) payOnce('don',-BET);
-    if(!wu){ decShown=false; $('rOk').disabled=true; clearTimeout(voteT); voteT=setTimeout(()=>{ const rd=G.round; DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd||v.dec) return; v.dec=decide(v.votes); return v; }).catch(()=>{}); },20000); resUpd(); }
+    if(!wu){ $('rOk').disabled=true; clearTimeout(voteT); voteT=setTimeout(()=>{ const rd=G.round; DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd||v.dec) return; v.dec=decide(v.votes); return v; }).catch(()=>{}); },20000); }
   }
-  $('res').style.display='flex'; confetti(); setTimeout(playWin,1000);   // 결과 나오면 축하 음악
+  if(!wu) resUpd();
+  $('res').style.display='flex'; confetti();
+  if(wu===myId) setTimeout(playWin,1000);   // 88번: 축하 음악은 당첨된 사람 휴대폰에서만
 }
 function pigVote(ch){
-  const rd=G.round; ssuk();
+  ssuk(); myVote=ch;
+  if(local){ pracDec={d:ch}; resUpd(); return; }   // 연습: 내 선택대로
+  const rd=G.round;
   DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd||v.dec) return; v.votes=v.votes||{}; v.votes[myId]=ch; if(Object.keys(v.apps||{}).every(u=>v.votes[u])) v.dec=decide(v.votes); return v; }).catch(()=>{});
+  resUpd();
 }
 function resUpd(){   // 꽝일 때 - 묻고 더블로 가 / 인원수대로 나눠 갖기
-  if(!G||local||!pigResOn||pigWin(G)||!LIVE) return;
-  const fp=finalPot(G), n=Object.keys(G.apps).length, same=LIVE.round===G.round;
-  let dec=same?LIVE.dec:{d:(LIVE.carry||0)>=fp?'double':'split'};
+  if(!G||!pigResOn||pigWin(G)) return;
+  if(!local&&!LIVE) return;
+  const fp=finalPot(G), n=Math.max(1,Object.keys(local?G.players:G.apps).length), same=local||LIVE.round===G.round;
+  const dec=local?pracDec:(same?LIVE.dec:{d:(LIVE.carry||0)>=fp?'double':'split'});
   if(!dec){
-    const vs=(same&&LIVE.votes)||{}, d=Object.values(vs).filter(x=>x==='double').length, s=Object.values(vs).filter(x=>x==='split').length, my=vs[myId];
-    $('rVote').innerHTML=`<button class="btn ${my==='double'?'red':''}" onclick="pigVote('double')">🤝 묻고 더블로 가 (${d})</button><button class="btn ${my==='split'?'blue':''}" onclick="pigVote('split')">➗ 인원수대로 나눠 갖기 (${s})</button><div style="font-size:15px;color:#aaa;margin-top:4px">많이 누른 쪽으로 해요</div>`;
+    const vs=local?{}:((same&&LIVE.votes)||{}), my=local?myVote:vs[myId], d=Object.values(vs).filter(x=>x==='double').length, s=Object.values(vs).filter(x=>x==='split').length;
+    $('rVote').innerHTML=`<button class="btn ${my==='double'?'red':''}" onclick="pigVote('double')">🤝 묻고 더블로 가${local?'':' ('+d+')'}</button><button class="btn ${my==='split'?'blue':''}" onclick="pigVote('split')">➗ 인원수대로 나눠 갖기${local?'':' ('+s+')'}</button><div style="font-size:15px;color:#aaa;margin-top:4px">${local?'연습이라 내가 고른 대로 해요':'많이 누른 쪽으로 해요'}</div>`;
     return;
   }
   if(decShown) return; decShown=true; clearTimeout(voteT);
-  const done=()=>{ const each=Math.floor(fp/Math.max(1,n));
-    $('rVote').innerHTML=dec.d==='double'?`<span style="color:#ffd54a">🤝 묻고 더블로 가!<br>다음 판 돼지 뽑은 사람이 ⭐ ${fp.toLocaleString()} 다 가져가요</span>`:`<span style="color:#7fff7f">➗ 인원수대로 나눠 가져요<br>한 사람에 ⭐ ${each.toLocaleString()}</span>`;
-    if(dec.d==='split') payOnce('split',each);
+  const done=()=>{ const each=Math.floor(fp/n);
+    $('rVote').innerHTML=dec.d==='double'?`<span style="color:#ffd54a">🤝 묻고 더블로 가!<br>⭐ ${fp.toLocaleString()} 적립 · 다음 판 신청할 때마다 ⭐ 20씩 더해져요<br>돼지 뽑은 사람이 다 가져가요</span>`:`<span style="color:#7fff7f">➗ 인원수대로 나눠 가져요<br>한 사람에 ⭐ ${each.toLocaleString()}</span>`;
+    if(local) pracCarry=dec.d==='double'?fp:0;
+    else if(dec.d==='split') payOnce('split',each);
     $('rOk').disabled=false; };
   if(!dec.tie) return done();
   let k=3; const draw=()=>$('rVote').innerHTML=`동점이 나왔기 때문에<br>컴퓨터가 랜덤으로 결정하겠습니다<div style="font-size:60px;color:#ffd54a;font-weight:900">${k}</div>`;
   draw(); tick(); clearInterval(tieIv); tieIv=setInterval(()=>{ k--; if(k>0){ draw(); tick(); return; } clearInterval(tieIv); done(); },1000);
 }
+function pigSee(){   // 👀 보기 - 카드판에서 누가 몇 등·돼지·기부천사·낙첨인지
+  ssuk(); $('res').style.display='none'; page=0; drawGrid(); $('pMsg').textContent='📋 결과 보기'; $('pPot').textContent='판돈 ⭐ '+finalPot(G).toLocaleString();
+  $('pRes').innerHTML=pigSummary(); $('pDoneWrap').style.display='flex'; $('pager').style.display=G.cards.length>PER_PAGE?'flex':'none';
+}
+function pigDone(){ if($('rOk').disabled){ say('투표가 끝나야 확인할 수 있어요'); $('pDoneWrap').style.display='none'; $('res').style.display='flex'; return; } $('pDoneWrap').style.display='none'; pigOk(); }
 async function pigOk(){   // 확인 → 다시 신청할 수 있는 입장 화면으로
-  ssuk(); $('res').style.display='none'; pigResOn=false;
-  if(local){ stopAll(); show('sMode'); return; }
+  ssuk(); $('res').style.display='none'; $('pDoneWrap').style.display='none'; pigResOn=false;
+  if(local){ stopAll(); show('sMode'); if(pracCarry) $('modeSub').textContent='💰 연습 적립 ⭐ '+pracCarry.toLocaleString()+' · 다음 연습에서 돼지 뽑으면 다 가져가요'; return; }
   const rd=G.round; frozen=false; revealed=false; stopBgm(); clearTimeout(voteT); clearInterval(tieIv);
   await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd) return; v.picks=v.picks||{};
     const w=pigWin(v); if(!w&&!v.dec) return; const fp=finalPot(v);
@@ -503,7 +536,7 @@ let botT=[];
 function startPractice(){
   ssuk(); const n=+$('botN').value; local=true; myId='me'; gameId=null; revealed=false;
   const players={me:{name:'나'}}; for(let i=1;i<n;i++) players['b'+i]={name:BOTS[i-1]};
-  G={type:gType,host:'me',status:'pick',players,cards:makeCards(gType,n),picks:{},pot:gType==='pig'?n*BET:0};
+  G={type:gType,host:'me',status:'pick',players,cards:makeCards(gType,n),picks:{},pot:gType==='pig'?n*BET+pracCarry:0};
   H.push(); onState();
   Object.keys(players).filter(u=>u!=='me').forEach(u=>botT.push(setTimeout(()=>{ if(!G) return; const free=G.cards.map((_,i)=>i).filter(i=>G.picks[pk(i)]==null); if(free.length) pick(free[Math.random()*free.length|0],u); },1500+Math.random()*9000)));
 }
@@ -522,7 +555,7 @@ function startHurry(){
   const t=(txt,ms,fn)=>hurryT.push(setTimeout(()=>{ if(iPicked()) return; $('pMsg').textContent=txt; if(fn) fn(); },ms));
   t('빨리 뽑아요! 시간이 없어요!',12000,()=>playV('hurry'));
   t('지금 선택 안 하면 당신이 당첨입니다! 하나, 둘, 셋…',25000,()=>playV('last',()=>{ if(!iPicked()) autoPick(); }));
-  if(G.type==='pig'&&!local) hurryT.push(setTimeout(forceFinish,36000));   // 87번
+  if(G.type==='pig'&&!local) hurryT.push(setTimeout(forceFinish,30000));   // 87번
 }
 const iPicked=()=>!G||Object.values(G.picks).includes(myId);
 
@@ -611,7 +644,7 @@ function doReveal(){
 function showResult(){
   if(!G) return;
   if(G.type==='pig') return pigResult();   // 87번
-  $('rCards').style.display='inline-block'; $('rOk').style.display='none'; $('rDon').innerHTML=$('rVote').innerHTML='';
+  $('rCards').style.display=$('rOut').style.display='inline-block'; $('rOk').style.display=$('rSee').style.display='none'; $('rDon').innerHTML=$('rVote').innerHTML='';
   const name=u=>u===myId?'나':(G.players[u]?.name||'?');
   let big='',meTxt='',lst='',img='',iWin=false;
   if(G.type==='partner'){

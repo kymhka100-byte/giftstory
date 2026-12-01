@@ -73,6 +73,7 @@ body{padding-top:18px;box-sizing:border-box}
 .fr .km{font-size:20px;font-weight:900;padding:16px;border-radius:14px;border:0;background:#fee500;color:#000}
 .fr .cx{font-size:18px;padding:10px;border:0;background:none;color:#aaa}
 #share{display:none;margin:0 auto;padding:1vh 4vw;border-radius:14px;border:0;background:#3a6fd8;color:#fff;font-size:min(2.4vh,18px);font-weight:900}
+@keyframes rkRun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 </style></head><body>
 <div class="rk1" id="rk1"></div>
 <div class="w">
@@ -214,7 +215,8 @@ function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 
 /* 68번: 구글·카카오로 로그인했는데 가입 500점이 없으면 여기서 넣어요 (한 번만) */
 function ptGift(){if(!db||!FU||FU.isAnonymous||ptGift.d)return;ptGift.d=1;db.ref('giftstory/points/'+FU.uid).transaction(v=>{if(v&&v.p!=null)return;return Object.assign(v||{},{p:500,name:myName,at:Date.now()})}).catch(()=>{})}
 function ptAdd(n){if(!db||!FU)return Promise.resolve(false);return db.ref('giftstory/points/'+FU.uid+'/p').transaction(v=>{v=+(v||0);if(v+n<0)return;return v+n}).then(r=>r.committed).catch(()=>false)}
-function rankWatch(){if(!db)return;db.ref('giftstory/points').orderByChild('p').limitToLast(1).on('value',s=>{let t='';s.forEach(c=>{const x=c.val()||{};if(x.p>0)t='👑 ⭐ 1위 '+(x.name||'?')+' · ⭐ '+(+x.p).toLocaleString()});$('rk1').textContent=t||'👑 ⭐ 1위 · 아직 없어요'},()=>{})}
+function rankWatch(){if(!db)return;db.ref('giftstory/points').orderByChild('p').limitToLast(3).on('value',s=>{const a=[];s.forEach(c=>{const x=c.val()||{};if(x.p>0)a.push(x)});rkShow(a.reverse())},()=>{})}
+function rkShow(a){/* 88번: 랭킹 1·2·3위가 한 줄로 흘러가요 */const t=a.length?a.map((x,i)=>['🥇','🥈','🥉'][i]+' '+(i+1)+'등 '+(x.name||'?')+' ⭐ '+(+x.p).toLocaleString()).join('　　'):'👑 랭킹 · 아직 없어요';const e=$('rk1');e.textContent='';e.style.overflow='hidden';e.style.whiteSpace='nowrap';const sp=document.createElement('span');sp.textContent=t;sp.style.cssText='display:inline-block;padding-left:100%;animation:rkRun 16s linear infinite';e.appendChild(sp)}
 /* 77번: 판돈 자동으로 걸기 - 방에 들어오면(부른 사람·들어온 친구 모두) 내 ⭐에서 20을 빼고 방에 '걸었어요(paid)' 표시 */
 const gN=v=>v.gno||1,isPaid=(v,u)=>!!(v.players&&v.players[u]&&v.players[u].paid===gN(v));
 function payChk(v){
