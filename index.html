@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 86번: 쉼표 이름=단체방(84번에서 지워진 이름 되돌림) · 단체방 아이콘(사람 수만큼 나눠 이름 두 글자, 빈칸 '단체') · 단체방 맨 위 오른쪽 🚪 나가기 · 🎤 한 번=음성 문자(보낸 뒤 다시 안 채워짐, 5초 말 없으면 꺼짐)·길게=음성 대화 · 처음 준비하기 창(① 설치 ② 알림 ③ 홈 화면, 다 끝나야 '다 설치됐어요') · 나와의 대화창 글이 남의 폰에 알림 안 가게 · ＋공동체 메뉴에서 공동체 꾹 누르면 지우기 · 읽어 주기 1.4배 · 내 말풍선 꾹 누르면 지우기(글자 안 골라지게) · 편지 맨 밑 날짜 · 새 홈(편지 쓰기 아이콘 → 말풍선 줄 3개·좌우로 넘기기·맨 왼쪽 ＋·새것 오른쪽 → 홍보 글, 친구 목록·할 일 버튼·하단 편지 쓰기·편지함 없앰 → 편지함은 고르기 창 안, 하단 3개 오른쪽) -->
 <!-- 81번: 뒤로 가기를 CloseWatcher로 받아서 칸이 모자라도 앱이 안 꺼짐(어느 화면이든 한 단계씩 → 홈 → 한 번 더 누르면 닫힘) · 게임 들어갔다 나오면 🎮 게임 초대 말풍선 다시 안 나옴 · 홍보 글은 홈에서만(대화·게임 중 안 나옴), 2분 보이고 1시간 뒤 다시 · 이름 누르면 🔊 바로 읽어 주기 켜기/끄기(켜져 있으면 글 올 때마다 읽고, 말만 보기 누르면 전부 읽음) · 메신저 알림음 sound/msg_notify.mp3 -->
 <!-- 85번: 음성 문자 보낸 뒤 앞에 한 말 안 붙음 · 대화 중인 방 말풍선도 친구 와 있으면 계속 밝게 · 처음 안내(홈 화면 추가·알림·배터리)는 확인 눌러야 넘어감(다른 창 닫히면 차례로, 새로 고침도 기다림) -->
 <!-- 84번: 사람 구분은 계정 대표 번호 하나로만(서버 예전 번호 목록 안 합침 · 다른 계정이 쓰던 번호면 새 번호) · 이름 앞 1·2 없앰 · 1:1 방 쉼표 이름·셋째 사람 들어오던 것 고침(공지 듣기 때문에 단체방으로 보던 것) · 새 로그인·사이트 데이터 지운 뒤 예전 게임 초대 말풍선 안 뜸 -->
@@ -335,6 +336,7 @@ textarea.lined{min-height:48vh}
 #wBody{background-image:repeating-linear-gradient(to bottom,transparent 0 474px,rgba(224,50,47,.55) 474px 476px),repeating-linear-gradient(to bottom,transparent 0 33px,var(--lc) 33px 34px)}
 textarea.lined::placeholder{color:var(--ink);opacity:.38}
 .pfrom{text-align:right;font-size:22px;margin-top:6px;position:relative;z-index:1}
+.pdate{text-align:right;font-size:15px;margin-top:2px;opacity:.7;position:relative;z-index:1}   /* 86번: 편지 맨 밑 날짜 */
 .pstk{font-size:30px;text-align:center;letter-spacing:6px;position:relative;z-index:1}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{border:2px solid #3a3a42;background:#222;color:#fff;border-radius:12px;padding:5px 9px;font-size:14px}
@@ -1221,6 +1223,60 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 .pmenu.icm button,body:not(.dark) .pmenu.icm button{border:none!important;background:none!important;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;white-space:normal;text-align:center}
 .pmenu.icm button b{font-size:30px;line-height:1;font-weight:400}
 .pmenu.icm button small{font-size:12px;line-height:1.2;opacity:.9}
+/* ===== 86번 ===== */
+/* 단체방 아이콘: 사람 수만큼 나눠 이름 두 글자씩 */
+.gav{display:grid;width:100%;height:100%;gap:1px;align-items:stretch;justify-items:stretch;line-height:1}
+.gav.g2{grid-template-columns:1fr 1fr}
+.gav.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.gav em{font-style:normal;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;letter-spacing:-.5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden;white-space:nowrap}
+.gav em.dt{opacity:.75;font-weight:500}
+.hav .gav em{font-size:10px}
+#roomBar .rb .gav,#lhBubs .hb .gav{width:44px;height:26px}
+#roomBar .rb:has(.gav){padding:0 5px}
+/* 단체방 맨 위 오른쪽 나가기 */
+#leaveBar{display:none;align-items:center;gap:8px;padding:4px 8px 4px 12px;background:rgba(40,40,48,.9);border-bottom:1px solid #444;flex:none}
+#leaveBar.show{display:flex}
+body.home #leaveBar{display:none}
+#leaveNm{flex:1;min-width:0;font-size:13px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#leaveBtn{flex:none;border:none;background:none;color:#ff8a86;font-size:14px;font-weight:800;padding:4px 6px}
+body:not(.dark) #leaveBar{background:#f1f1f4;border-color:#ddd}
+body:not(.dark) #leaveNm{color:#444}
+.gmhint{font-size:12px;color:#999;padding:4px 10px 6px;text-align:center}
+/* 내 말풍선 꾹 누르면 지우기 - 글자가 골라지지 않게 */
+#msgs .row.me .bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 홈: 편지 쓰기 아이콘 → 말풍선 줄 → 홍보 글 · 아래 아이콘은 오른쪽 */
+#letterHome .lhic.r{left:auto!important;right:14px!important;justify-content:flex-end!important}
+#lhMain #lhBubs{display:flex!important;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;gap:10px;width:222px;max-width:calc(100vw - 32px);overflow-x:auto;overflow-y:hidden;padding:12px 4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;pointer-events:auto}
+#lhMain #lhBubs[style*="none"]{display:none!important}
+#lhBubs::-webkit-scrollbar{display:none}
+#lhBubs > :first-child{margin-left:auto}
+#lhBubs .hb{flex:none;position:relative;width:64px;height:34px;padding:0 6px;border-radius:16px 16px 16px 4px;border:1px solid #f0d64a;background:#ffe98a;color:#3a2e00;font-size:14px;font-weight:800;white-space:nowrap;overflow:visible;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 10px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lhBubs .hb .gav em{background:rgba(58,46,0,.12)}
+#lhBubs .hb.new,#lhBubs .hb.here{background:#fff35a;border-color:#fffbd0;color:#2a2000;box-shadow:0 0 14px rgba(255,240,90,.95),0 3px 10px rgba(0,0,0,.45);animation:rbflash 1.8s ease infinite}
+#lhBubs .hb.gm{background:#9cf07a;border-color:#d8ffc8}
+#lhBubs .hb .hbg{font-size:13px;font-weight:400}
+#lhBubs .hb .cnt{position:absolute;top:-11px;right:-4px;background:#e3302e;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:10px;padding:0 5px;line-height:16px}
+#lhBubs .hb.add{width:34px;padding:0;border:1px dashed #ffe98a;background:rgba(0,0,0,.35);color:#ffe98a;font-size:20px;font-weight:400;box-shadow:none}
+body.lview #homeList > .hadd{display:none!important}   /* 86번: 홈에서 친구 목록·할 일 바꾸기 버튼 없앰 */
+#lwGrid{grid-template-columns:1fr 1fr 1fr!important}
+#lwGrid b.pen{font-size:23px!important;white-space:nowrap}
+#lwGrid small{font-size:14px!important}
+.sgsub{color:#bbb;font-size:14px;margin-bottom:12px}
+.sgrow{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 10px;margin:8px 0;border-radius:14px;background:#26262c;border:1px solid #3a3a42;opacity:.45}
+.sgrow.now{opacity:1;border-color:#ffd54f;box-shadow:0 0 0 2px rgba(255,213,79,.25)}
+.sgrow.ok{opacity:1;border-color:#4caf50}
+.sgrow > b{font-size:22px;color:#ffd54f;flex:none}
+.sgrow.ok > b{color:#4caf50}
+.sgrow span{flex:1;min-width:0;font-size:17px;font-weight:800;color:#fff;line-height:1.3}
+.sgrow small{display:block;font-size:13px;font-weight:500;color:#bbb}
+.sgrow button{flex:none;min-width:70px;height:42px;border:none;border-radius:12px;background:#e3302e;color:#fff;font-size:16px;font-weight:800}
+.sgrow button:disabled{background:#444;color:#999}
+.sgrow.ok button{background:#2e7d32;color:#fff}
+.sglater{border:none;background:none;color:#999;font-size:14px;margin-top:10px;text-decoration:underline}
+body:not(.dark) .sgrow{background:#f4f4f6;border-color:#ddd}
+body:not(.dark) .sgrow span{color:#222}
+body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
+#lwGrid b i{position:absolute;margin:-30px 0 0 34px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -1235,6 +1291,7 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
   </div>
   <div id="gTopic"></div>
   <div id="gNote"></div>
+  <div id="leaveBar"><span id="leaveNm"></span><button id="leaveBtn" title="단체방에서 나가기">🚪 나가기</button></div>
   <div id="selfBar"><button id="sbTodo"><i>✅</i>할 일</button><button id="sbDiary"><i>📒</i>일기장</button><button id="sbBox"><i>🖼</i>사진</button><button id="sbDoc"><i>📄</i>문서</button></div>
   <div id="menuDim"></div>
   <div id="homeLogo"><img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:20px"><br>빨간 우체통<br><small>(못다한 그 말)</small></div>
@@ -1270,9 +1327,8 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
   <div id="homeList">
     <div id="letterHome">
       <div id="lhQuote"><q>소중한 분께 마음을 전하세요</q></div>
-      <div class="lhic r"><button id="lhWrite" title="편지 쓰기">✍️</button><button id="lhBox" title="편지함">📬</button><button id="lhXmas" title="크리스마스 카드"></button><button class="cardic" id="lhNY" title="연말연시 카드" style="background:rgba(25,30,70,.85)"><svg viewBox="0 0 40 40"><g stroke="#ffd54f" stroke-width="2.2" stroke-linecap="round"><path d="M20 20V8M20 20l9-6M20 20l9 6M20 20l-9 6M20 20l-9-6M20 20v12"/></g><g fill="#ff7a59"><circle cx="20" cy="6" r="2"/><circle cx="31" cy="13" r="2"/><circle cx="9" cy="27" r="2"/></g><g fill="#fff"><circle cx="31" cy="27" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="20" cy="34" r="1.6"/></g></svg></button><button class="cardic" id="lhInv" title="친구 불러오기"><svg viewBox="0 0 40 40"><circle cx="16" cy="13" r="6.5" fill="#ffd54f"/><path d="M4 34q0-12 12-12t12 12z" fill="#ffd54f"/><g stroke="#ff5a52" stroke-width="3.4" stroke-linecap="round"><path d="M32 12v12M26 18h12"/></g></svg></button></div>
+      <div class="lhic r"><button id="lhXmas" title="크리스마스 카드"></button><button class="cardic" id="lhNY" title="연말연시 카드" style="background:rgba(25,30,70,.85)"><svg viewBox="0 0 40 40"><g stroke="#ffd54f" stroke-width="2.2" stroke-linecap="round"><path d="M20 20V8M20 20l9-6M20 20l9 6M20 20l-9 6M20 20l-9-6M20 20v12"/></g><g fill="#ff7a59"><circle cx="20" cy="6" r="2"/><circle cx="31" cy="13" r="2"/><circle cx="9" cy="27" r="2"/></g><g fill="#fff"><circle cx="31" cy="27" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="20" cy="34" r="1.6"/></g></svg></button><button class="cardic" id="lhInv" title="친구 불러오기"><svg viewBox="0 0 40 40"><circle cx="16" cy="13" r="6.5" fill="#ffd54f"/><path d="M4 34q0-12 12-12t12 12z" fill="#ffd54f"/><g stroke="#ff5a52" stroke-width="3.4" stroke-linecap="round"><path d="M32 12v12M26 18h12"/></g></svg></button></div>
       <div id="lhMain"><button id="lhBig" title="편지 쓰기">✍️</button>
-        <div class="lhNav"><button data-hv="friends" id="lhFr"><b>👥</b><small>친구 목록</small></button><button data-hv="todo"><b>✅</b><small>할 일</small></button></div>
         <div id="lhBubs"></div><div id="lhPromo"></div></div>
       <div id="lhArrive"><div id="lhMsg">편지가 도착했어요!</div><div class="lhenv" id="lhEnv"><div class="f"></div><div class="t"></div></div><div id="lhHint">봉투를 누르면 편지가 열려요</div></div>
     </div>
@@ -1364,6 +1420,7 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
       <textarea class="lined" id="wBody" placeholder="친구에게 못다한 그 말을 여기에 적어 보세요..."></textarea>
       <div class="pstk" id="wStk"></div>
       <div class="pfrom">From. <span id="wFrom"></span></div>
+      <div class="pdate" id="wDate"></div>
     </div>
     <div class="chips" style="margin-top:10px"><button class="chip" id="alignBtn">≡ 가운데 정렬 (시처럼)</button><button class="chip" id="nameInsBtn">👤 이름 넣기</button></div>
     <div class="lab">스티커 (편지 끝에 붙어요)</div>
@@ -1677,6 +1734,15 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
     <button id="instGo">홈 화면에 추가</button>
   </div>
 </div>
+<!-- 86번: 처음 준비 - ① 설치 → ② 알림 허용 → ③ 홈 화면에 추가 (셋 다 끝나야 '다 설치됐어요') -->
+<div class="ov" id="setupOv"><div class="panel" style="max-width:390px;text-align:center">
+  <h2 style="margin:4px 0 2px">📮 빨간 우체통 준비하기</h2><div class="sgsub">위에서부터 차례대로 눌러 주세요</div>
+  <div class="sgrow" id="sg1"><b>①</b><span>빨간 우체통 설치하기<small id="sg1t">앱처럼 바로 열 수 있어요</small></span><button data-sg="1">설치</button></div>
+  <div class="sgrow" id="sg2"><b>②</b><span>알림 허용하기<small>화면이 꺼져 있어도 띵동 알려 드려요</small></span><button data-sg="2">허용</button></div>
+  <div class="sgrow" id="sg3"><b>③</b><span>홈 화면에 추가<small id="sg3t">홈 화면에 빨간 우체통 아이콘이 생겨요</small></span><button data-sg="3">추가</button></div>
+  <button class="big y" id="sgDone" style="display:none">✅ 다 설치됐어요 · 시작하기</button>
+  <button class="sglater" id="sgLater">나중에 할게요</button>
+</div></div>
 
 <!-- 편지지 가게 -->
 <div class="ov" id="shopOv">
@@ -1928,7 +1994,7 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 <button class="big r" id="scPlain">📮 그냥 보내기</button><button class="big y" id="scDeco" style="margin-top:10px">🎀 예쁘게 꾸며서 보내기<br><small style="font-weight:600">봉투 · 우표 · 리본 · 스티커</small></button>
 <button class="big" data-close style="margin-top:10px">닫기</button></div></div>
 <div class="ov" id="lwOv"><div class="panel" style="max-width:360px;text-align:center"><h2 style="margin:4px 0">무엇을 쓸까요?</h2>
-<div id="lwGrid"><button data-lw="pen"><b class="pen">손글씨 편지</b><small>예쁜 손글씨 편지</small></button><button data-lw="plain"><b>📄</b><small>일반 편지</small></button><button data-lw="ny"><b id="lwNY">🎍</b><small>연하장</small></button><button data-lw="xmas"><b>🎄</b><small>크리스마스 카드</small></button></div>
+<div id="lwGrid"><button data-lw="pen"><b class="pen">손글씨 편지</b><small>예쁜 손글씨 편지</small></button><button data-lw="plain"><b>📄</b><small>일반 편지</small></button><button data-lw="ny"><b id="lwNY">🎍</b><small>연하장</small></button><button data-lw="xmas"><b>🎄</b><small>크리스마스 카드</small></button><button data-lw="box" id="lwBox"><b>📬</b><small>편지함</small></button></div>
 <button class="big" data-close style="margin-top:8px">닫기</button></div></div>
 <div class="ov" id="gmOv"><div class="panel" style="max-width:340px;text-align:center"><div style="font-size:58px;line-height:1.1">🎮</div><h2 style="margin:6px 0">친구가 게임을 요청했어요</h2><div id="gmWho" style="font-size:18px;font-weight:700;color:#ffe14d;margin-bottom:14px"></div><button class="big" id="gmGo" style="background:#e0322f;color:#fff;border-color:#e0322f">👉 들어가기</button><button class="big" id="gmNo">나중에</button></div></div>
 <div class="ov" id="tsOv"><div class="panel" style="max-width:380px;text-align:center"><h2>🌙 다음 날 도착</h2><div style="color:#ccc;font-size:15px">정성 들인 톱니 우표를 골라 붙이면<br>내일 아침 8시에 도착해요</div><div id="tsList" class="tslist"></div><button class="big" data-close>취소</button></div></div>
@@ -1959,7 +2025,8 @@ const VAPID_KEY = 'BOsK11ZvoEiFeybzysMkS6PLB1P8syI6YO33JqNKc6Xu5IR3Awy5ImRPg3Ktr
 const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·효과음 파일이 있는 곳
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
-const APP_VER = '85';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
+const APP_VER = '86';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2295,7 +2362,7 @@ function lhDraw(){
   lhImg($('letterHome'), 'letter_bg.jpg');
   { const d = xmasLeft(), x = $('lhXmas'); x.style.display = d < 0 ? 'none' : ''; x.innerHTML = d < 0 ? '' : `<i>${d ? 'D-' + d : '오늘'}</i>`; }
   const un = unreadIn(), a = $('lhArrive'), env = $('lhEnv');
-  const nb = $('lhBox'); nb.innerHTML = '📬' + (un.length ? `<i>${un.length}</i>` : ''); nb.parentNode.classList.toggle('has', !!un.length);
+  setHTML('lwBox', `<b>📬${un.length ? `<i>${un.length}</i>` : ''}</b><small>편지함</small>`);   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
   a.classList.toggle('show', !!un.length);
   homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
   if (!un.length) { a._on = false; return; }
@@ -2349,7 +2416,6 @@ function drawHome(){   // 32번: 맨 위 나와의 대화 고정 → 할 일(기
   if (view === 'letter' && !grpSel) { lhDraw(); } else $('lhArrive')._on = false;
   const mN = rooms.reduce((a, x) => a + unreadN(x.id), 0);   // 49번: 새 편지·새 메시지 깜빡이 줄 없앰 (버튼 자리 고정)
   { const lb = $('hListBtn'); lb.dataset.hv = view === 'friends' ? 'todo' : 'friends'; lb.innerHTML = view !== 'friends' ? `👥${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}` : '✅'; lb.title = view !== 'friends' ? '친구 목록 보기' : '할 일 보기'; }   // 34번: 목록 바꾸기 버튼
-  setHTML('lhFr', `<b>👥</b><small>친구 목록</small>${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}`);   // 78번
   grpDrawBar(); grpDrawPanel();
   if (grpSel) return;
   $('hTodo').style.display = view === 'todo' ? '' : 'none';
@@ -2358,7 +2424,7 @@ function drawHome(){   // 32번: 맨 위 나와의 대화 고정 → 할 일(기
   const row = x => {
     const name = roomName(x.id), n = unreadN(x.id), L = lastMsg[x.id];
     const sub = L ? L.t : (FB && !othersIn(x.id).length ? '⏳ 친구가 아직 안 들어왔어요' : '대화를 시작해 보세요');
-    return `<div class="hrow" data-home="${x.id}"><div class="hav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}</div>
+    return `<div class="hrow" data-home="${x.id}"><div class="hav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}</div>
       <div class="htx"><b>${esc(name)}</b><small>${esc(sub)}</small></div>${telBtn(phoneOf(x.id))}
       <div class="hside">${L ? fmtShort(L.at) : ''}${n ? `<br><i>${n > 99 ? '99+' : n}</i>` : ''}${L && L.me && FB && !n && (othersIn(x.id).length ? othersIn(x.id).some(v => (v.seen || 0) < L.at) : true) ? '<b class="r1">1</b>' : ''}</div></div>`;   // 26번: 내가 보낸 글을 아직 안 읽었으면 1
   };
@@ -2371,11 +2437,10 @@ const fmtShort = t => { const d = new Date(t), n = new Date(); return d.toDateSt
 $('homeList').addEventListener('click', e => {
   if (e.target.closest('#homeInv')) { $('addRoom').click(); return; }
   if (e.target.closest('#lhBig')) { click(); lhBigGo(); return; }   // 78번
-  if (e.target.closest('#lhWrite')) { click(); lwOpen(); return; }   // 78번: 하단 편지 쓰기도 고르기 먼저
   if (e.target.closest('#lhXmas')) { click(); openWriter(); openCards('xmas'); return; }   // 53번
   if (e.target.closest('#lhNY')) { click(); openWriter(); openCards('ny'); return; }
   if (e.target.closest('#lhInv')) { click(); $('addRoom').click(); return; }   // 77번: 홈 친구 불러오기 (빨간 우체통·카톡·문자)
-  if (e.target.closest('#lhBox')) { click(); const un = unreadIn(); if (un.length) openBox(un); else $('pileBtn').click(); return; }
+  if (e.target.closest('[data-hadd]')) { click(); $('addRoom').click(); return; }   // 86번: 말풍선 줄 맨 왼쪽 ＋ → 친구 불러오기
   const le = e.target.closest('#lhEnv'); if (le) { const un = unreadIn(); if (un.length > 1) { click(); openBox(un); } else if (un.length) lhRip(le, un[0]); return; }
   const bx = e.target.closest('[data-bx]'); if (bx) { click(); const id = bx.dataset.bx, m = LS.get('rp_bubx', {}); m[id] = Math.max(bubAt(id), Date.now()); LS.set('rp_bubx', m); invBubDel(id); delete gmPend[id]; drawHome(); return; }   // 78번: 말풍선 ✕
   const bb = e.target.closest('[data-bub]'); if (bb) { click(); const id = bb.dataset.bub, g = gmPend[id];
@@ -2386,9 +2451,28 @@ $('homeList').addEventListener('click', e => {
   if (hlpDone) { hlpDone = false; return; }
   click(); openRoom(r.dataset.home);
 });
+/* 86번: 단체방 나가기 - 방에 '나갔어요'를 남기고, 방 사람 목록에서 내 이름을 빼요 (다시 안 나타나요) */
+$('leaveBtn').onclick = () => {
+  const id = room; if (homeOn || !id || !nameMulti(id)) return;
+  if (!confirm('🚪 이 단체방에서 나갈까요?\n나가면 방 사람들 목록에서 내 이름이 빠져요')) return;
+  click();
+  try { addMsg({ from: who().uid, name: who().name, type: 'text', text: `🚪 ${me.name || '친구'}님이 나갔어요`, left: 1, at: Date.now() }); } catch (e) {}
+  const lf = LS.get('rp_left', {}); lf[id] = Date.now(); LS.set('rp_left', lf);
+  if (FB) setTimeout(() => {
+    const mm = roomMembers[id] || {};
+    Object.keys(mm).filter(u => me.ids.includes(u) || (authUid && mm[u] && mm[u].au === authUid)).concat(me.uid)
+      .forEach(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {}));
+  }, 800);   // '나갔어요'가 먼저 올라간 뒤
+  setTimeout(() => { removeFriend(id); goHome(); toast('🚪 단체방에서 나왔어요'); }, 900);
+};
 /* 방에 들어감 표시 - 처음 들어올 때만 joined(들어온 시각)를 남겨요 → 방 만든 사람에게 딩동 */
 function joinRoom(id){
   if (me !== realMe) return;   // 테스트 친구는 방 사람 목록에 안 남김
+  if (isSelf(id) && FB) {   // 86번: 나와의 대화창엔 나만 - 예전에 섞여 들어간 다른 사람(개발자 폰 등)은 빼요 → 글을 써도 남의 폰에 알림이 안 가요
+    FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members')).then(s => {
+      Object.entries(s.val() || {}).forEach(([u, v]) => { if (u !== me.uid && !(authUid && v && v.au === authUid)) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {}); });
+    }).catch(() => {});
+  }
   const { D, db } = FB, r = D.ref(db, 'giftstory/rooms/' + id + '/members/' + me.uid), now = Date.now();
   const lg = LS.get('rp_auth', null) ? 1 : 0;   // 42번: 간편 로그인 했는지
   const ph = me.phone || null;   // 52번: 전화번호도 (없으면 지움)
@@ -2506,15 +2590,26 @@ async function readInbox(){
   } catch (e) {}
 }
 /* 방 이름: 들어온 친구가 적은 이름 → 미리 적어 둔 이름 → 대화한 사람 이름 */
-const nameMulti = id => { try { return isGroup(id) || !!(grpMeta[id] && grpMeta[id].notice); } catch (e) { return false; } };   // 84번: 공지 듣기 때문에 1:1 방까지 단체방으로 보던 것 고침 (쉼표 이름·셋째 사람 들어오던 원인)   // 78번: 공동체·단체방만 여러 이름
-function titleFor(id){
-  const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v.name);   // 82번: 나는 고유 번호로만 빼요 (이름이 나와 같은 친구도 보여요)
+/* 86번: 방 사람 이름 목록 (나 빼고 · 같은 사람은 한 번) */
+function roomPpl(id){
+  const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v && v.name && !(v.left));
   mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0));
-  const myn = LS.get('rp_mynames', []), m2 = mem.filter(([, v]) => !(v.au ? v.au === authUid : myn.includes(v.name)));   // 48번: 예전 내 번호(로그인 전)는 빼요 · 새 글은 계정 번호(au)로 확인
-  const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { per[v.au || u] = v.name; });   // 82번: 같은 사람(로그인 계정이 같으면 번호가 여러 개여도)은 한 번만
-  const ppl = Object.values(per), cnt = {}, no = {}; ppl.forEach(n => { cnt[n] = (cnt[n] || 0) + 1; });
-  let names = [...new Set(ppl)];   // 84번: 이름 앞에 1, 2 안 붙여요 (같은 이름은 한 번만)
-  if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만 ("민지, 이론머스크" → "민지")
+  const myn = LS.get('rp_mynames', []), m2 = mem.filter(([, v]) => !(v.au ? v.au === authUid : myn.includes(v.name)));
+  const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { per[v.au || u] = v.name; });
+  return [...new Set(Object.values(per))];
+}
+/* 86번: 쉼표 이름은 단체방이에요 (사람이 둘 이상 들어온 방) - 84번에서 1:1 방으로 잘못 봐서 이름이 지워졌던 것 되돌림 */
+const nameMulti = id => { try { return !isSelf(id) && (isGroup(id) || !!(grpMeta[id] && grpMeta[id].notice) || roomPpl(id).length >= 2); } catch (e) { return false; } };
+/* 86번: 단체방 아이콘 - 사람 수만큼 나눠 이름 두 글자씩 (2명=2칸, 3명=3칸+'단체', 4명 이상=4칸) */
+function gav(id){
+  if (!nameMulti(id)) return '';
+  const ns = roomPpl(id).slice(0, 4).map(n => ({ t: [...String(n).replace(/\s+/g, '')].slice(0, 2).join('') }));
+  while (ns.length < 2 || ns.length === 3) ns.push({ t: '단체', f: 1 });   // 빈칸은 '단체'
+  return `<span class="gav g${ns.length}">${ns.map(x => `<em${x.f ? ' class="dt"' : ''}>${esc(x.t)}</em>`).join('')}</span>`;
+}   // 84번: 공지 듣기 때문에 1:1 방까지 단체방으로 보던 것 고침 (쉼표 이름·셋째 사람 들어오던 원인)   // 78번: 공동체·단체방만 여러 이름
+function titleFor(id){
+  const names = roomPpl(id);   // 84번: 이름 앞에 1, 2 안 붙여요 (같은 이름은 한 번만)
+  if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만
   if (id === room) { const t = [...new Set(Object.values(msgs).filter(m => !isMine(m)).map(m => m.name))].join(', '); if (t) return t; }
   return (getRooms().find(x => x.id === id) || {}).title || '';
 }
@@ -2538,6 +2633,7 @@ function syncWatchers(){
 const rwatch = {};
 const afterRemove = (id, key, m, t) => { const k = LS.get('rp_removed_k', {})[id]; return k !== undefined ? key > k : (m.at || 0) > t; };   // 29번
 function backFromRemoved(id, m){
+  if (LS.get('rp_left', {})[id]) return;   // 86번: 내가 나간 단체방은 다시 안 생겨요
   const r = LS.get('rp_removed', {}); if (!r[id] || isBlocked(m.from)) return;   // 51번: 차단한 사람은 다시 안 나타나요
   const s = getSeen(); s[id] = Math.min(r[id], (m.at || Date.now()) - 1); LS.set('rp_seen', s);   // 지운 뒤에 온 메시지만 안 읽음으로
   delete r[id]; LS.set('rp_removed', r);
@@ -2681,17 +2777,19 @@ function isHere(id){
 setInterval(() => { if (homeOn || !document.hidden) { barHTML = ''; queueRender(); } }, 30000);
 let barHTML = '';
 function drawBar(){
+  { const lv = !homeOn && room && nameMulti(room) && !isGroup(room) && !isSelf(room), lb = $('leaveBar');   // 86번: 단체방 맨 위 오른쪽 나가기
+    lb.classList.toggle('show', !!lv); if (lv) { const t = '👥 ' + roomPpl(room).join(', '); if ($('leaveNm').textContent !== t) $('leaveNm').textContent = t; } }
   const p = getPins();
   const fill = p.filter(Boolean).length, shown = Math.max(3, fill + 1);   // 61번
   const html = p.slice(0, shown).map((id, i) => {
     if (!id) return `<button class="rb empty" data-pin="${i}">＋친구</button>`;   // 31번: 빈칸은 모두 ＋친구
     const name = roomName(id), cur = !homeOn && id === room, n = unreadN(id);
-    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gav(id) || esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('') + (() => {   // 24번: 고정 안 된 방에 들어가 있으면 더보기 바로 옆에 잠깐 보여요
     const tw = twinMap(), cr = tw[room] || room;
     if (!homeOn && room && !p.includes(cr) && getRooms().some(x => x.id === room)) {
       const name = roomName(room);
-      return `<button class="rb cur tmp" data-go="${room}" title="${esc(name)}">${esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}</button>`;
+      return `<button class="rb cur tmp" data-go="${room}" title="${esc(name)}">${gav(room) || esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}</button>`;
     }
     return '';   // 76번: 더보기 옆 분홍 새 메시지 말풍선은 없앰 (새 메시지는 메인 화면 정가운데 말풍선으로)
   })();
@@ -2732,7 +2830,7 @@ function drawMore(){
     const n = unreadN(x.id), cur = !homeOn && x.id === room;
     const nm = roomName(x.id);
     const tmp = FB && othersIn(x.id).length && !othersIn(x.id).some(v => v.lg);   // 42번: 간편 로그인 안 한 사람은 '임시'
-    return `<div class="mrow ${cur ? 'on' : ''}" data-go="${x.id}"><span class="mav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${esc([...nm.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}${tmp ? '<em class="tmpk">임시</em>' : ''}</span><div class="mt"><b>${esc(nm)}</b></div>${telBtn(phoneOf(x.id))}${n && !cur ? `<span class="mc">${n > 99 ? '99+' : n}</span>` : ''}</div>`;
+    return `<div class="mrow ${cur ? 'on' : ''}" data-go="${x.id}"><span class="mav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || esc([...nm.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}${tmp ? '<em class="tmpk">임시</em>' : ''}</span><div class="mt"><b>${esc(nm)}</b></div>${telBtn(phoneOf(x.id))}${n && !cur ? `<span class="mc">${n > 99 ? '99+' : n}</span>` : ''}</div>`;
   }).join('') : '<div class="pin-empty">아직 친구가 없어요 · 위 ＋ 새 친구 초대하기</div>');
 }
 /* 27번: 더보기 버튼 바로 밑에서 아래로 */
@@ -3504,6 +3602,7 @@ function sendText(){
 /* 25번: 화면이 꺼져 있어도 띵동 하려면 알림이 켜져 있어야 해요 → 처음 보낼 때 한 번 물어봐요 */
 function askNoti(){
   if (!('Notification' in window) || Notification.permission !== 'default' || LS.get('rp_noti_asked', 0)) return;
+  if (!LS.get('rp_setup_done', 0) && Date.now() - LS.get('rp_setup_later', 0) > 864e5) { setupAsk(); return; }   // 86번: 준비하기 창에서 차례대로
   const sh = () => { if (document.querySelector('.ov.show')) { setTimeout(sh, 3000); return; } showOv('notiAskOv'); };   // 85번: 다른 창이 닫힌 뒤 차례로 · 버튼 눌러야 끝
   setTimeout(sh, 600);
 }
@@ -3520,8 +3619,9 @@ function sentFx(){ if (navigator.vibrate) navigator.vibrate(1); if (!ac()) retur
 const sendLook = () => $('sendBtn').classList.toggle('has', !!$('txt').value.trim() || !!vm);
 $('sendBtn').onclick = () => {
   if (vm) { vmStop(true); return; }   // 녹음 중이면 목소리 보내기
-  const t = $('txt'); if (t.value.trim() && !homeOn) sentFx(); sendText();
+  const t = $('txt'), had = !!t.value.trim(); if (had && !homeOn) sentFx(); sendText();
   t.blur(); if (!homeOn) t.focus();   // 음성 키보드(마이크)가 계속 켜져 있지 않게 한 번 끊었다가 다시 쓰기 준비
+  if (had && !t.value && dictR && dictR._btn === $('micBtn')) dictKick();   // 86번: 음성 문자 보낸 뒤 → 듣기를 새로 시작(보낸 말이 다시 안 채워져요) · 5초 동안 말이 없으면 꺼져요
 };
 
 /* ----- 🎤 목소리 보내기 (대화창 · 최대 60초) ----- */
@@ -3558,11 +3658,26 @@ function vmUI(){
   $('recStrip').classList.toggle('show', !!vm);
   if (vm) $('recInfo').textContent = `● 녹음 중 ${vm.sec}초 · 🎤나 ➤ 누르면 보내요`;
 }
-$('micBtn').onclick = e => {
+/* 86번: 🎤 한 번 누르면 바로 음성 문자(빨갛게) · 길게 누르면 음성 대화 (고르는 창 없음) */
+let micLpT = 0, micLpDone = false;
+$('micBtn').addEventListener('pointerdown', () => {
+  micLpDone = false; clearTimeout(micLpT); if (vm) return;
+  micLpT = setTimeout(() => { micLpDone = true; if (navigator.vibrate) navigator.vibrate(40); if (dictR) dictOff(); micCall(); }, 650);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('micBtn').addEventListener(t, () => clearTimeout(micLpT)));
+$('micBtn').addEventListener('contextmenu', e => e.preventDefault());
+$('micBtn').onclick = () => {
+  if (micLpDone) { micLpDone = false; return; }
   if (vm) { click(); vmStop(true); return; }
   if (dictR && dictR._btn === $('micBtn')) { dictate($('txt'), $('micBtn')); return; }   // 40번: 음성 문자 끄기
-  toggleMenu('micMenu', e);
+  const go = () => { $('txt').focus(); dictate($('txt'), $('micBtn')); };
+  if (homeOn) pickFriend('📝 누구에게 말로 문자를 보낼까요?', id => { openRoom(id); setTimeout(go, 300); }); else go();
 };
+function micCall(){
+  click(); toast('📞 음성 대화로 들어갑니다');
+  if (homeOn) { pickFriend('📞 누구와 음성 대화할까요?', id => { openRoom(id); startCall('audio', false); }); return; }
+  startCall('audio', false);
+}
 $('micMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-mic]'); if (!b) return;
   click(); closeMenus();
@@ -4005,7 +4120,7 @@ $('readPaper').addEventListener('click', async e => {
 });
 function openWriter(data){ lwFrom = false;   // 79번 · 26번: 상대를 안 정해도 열려요 (받는 사람은 편지 쓰기 안에서 고르기)
   W = data || { to: homeOn ? '' : otherName(), body: '', paper: 'tulip', font: 'pen', stickers: [], voice: null, draftId: null, align: '' };
-  $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name;
+  $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name; $('wDate').textContent = dayKo() + ' 씀';
   $('wAllBtn').classList.remove('on'); $('wAllBtn').textContent = '☐ 모두';   // 36번
   buildPick(); buildStk(); applyW(); updRec(); attDraw();
   step(2);   // 34번: 바로 편지 쓰기 (편지지·글씨는 위 버튼으로)
@@ -4338,6 +4453,8 @@ function openLetter(m){
   curLetter = m; rustle(.5);   // 48번: 편지 펼치는 소리 조금 작게
   showReader();
 }
+/* 86번: 편지 맨 밑 날짜 (2026년 12월 1일 씀) */
+const dayKo = t => { const d = new Date(t || Date.now()); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
 function showReader(){
   const m = curLetter, L = m.letter, p = lp(L), f = fontOf(L.font);
   $('rStBox').style.display = m.stranger ? '' : 'none';   // 71번: 모르는 사람 편지엔 신고 · 차단
@@ -4354,6 +4471,7 @@ function showReader(){
     <div class="${bc}" style="font-size:${f.size}px">${esc(t)}</div>
     ${i === N - 1 && L.stickers && L.stickers.length ? `<div class="pstk">${L.stickers.join('')}</div>` : ''}
     ${i === N - 1 ? `<div class="pfrom">From. ${esc(L.fromName)}</div>` : ''}
+    ${i === N - 1 ? `<div class="pdate">${dayKo(m.at || L.at)} 씀</div>` : ''}
     ${i === N - 1 && m.welcome ? `<div class="wlinv"><div class="wlt">💌 친구 초대하기 <small>(친구가 가입하면 ⭐ 500)</small></div><div class="wlb"><button data-wlinv="kakao">${ICON_KAKAO}카카오톡</button><button data-wlinv="sms">${ICON_SMS}문자</button></div></div>` : ''}
     ${N > 1 ? `<div class="pno">${i + 1} / ${N}장</div>` : ''}
     <button class="rpspk" data-rpg="${i}" title="${i === 0 ? '처음부터 끝까지 읽어 주기' : '이 장 읽어 주기'}">🔊</button>
@@ -4406,7 +4524,7 @@ document.addEventListener('click', e => {
   const i = +b.dataset.rpg, pg = showReader.pages || [curLetter.letter.body || ''];
   const t = i === 0 ? pg.join('\n') : (pg[i] || ''); if (!t.trim()) return;
   if (voiceAudio) voiceAudio.pause();
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; const v = koVoice(); if (v) u.voice = v;
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
   u.onend = u.onerror = () => musicDuck(false); musicDuck(true); ss.speak(u);
 });
 /* 78번: 글 여러 줄을 차례로 읽어 주기 (읽는 중에 다시 누르면 멈춤) */
@@ -4415,7 +4533,7 @@ function sayTxt(parts, stopIfBusy){
   const ss = speechSynthesis; if (stopIfBusy && ss.speaking) { ss.cancel(); musicDuck(false); return; }
   parts = parts.map(t => String(t || '').trim()).filter(Boolean); if (!parts.length) return;
   const v = koVoice(); musicDuck(true);
-  parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => musicDuck(false); u.onerror = () => musicDuck(false); ss.speak(u); });
+  parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => musicDuck(false); u.onerror = () => musicDuck(false); ss.speak(u); });
 }
 /* 81번: 읽어 주기 온/오프 - 이름을 눌러 사람마다 켜고 끄기 (＋메뉴는 모든 사람) */
 const arWho = () => LS.get('rp_arWho', []);
@@ -4441,7 +4559,7 @@ function readAloud(){
   setTimeout(() => {
     parts.forEach((t, i) => {
       const u = new SpeechSynthesisUtterance(t);
-      u.lang = 'ko-KR'; u.rate = .95; if (v) u.voice = v;
+      u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v;
       if (i === parts.length - 1) u.onend = () => musicDuck(false);
       u.onerror = e => { musicDuck(false); if (e.error !== 'interrupted' && e.error !== 'canceled') toast('읽기가 안 돼요 (휴대폰 설정 → 텍스트 음성 변환에서 한국어 확인)'); };
       ss.speak(u);
@@ -4844,7 +4962,7 @@ svH1.addEventListener('click', () => { if (svOpenDone) { svOpenDone = false; ret
 function grpNewOpen(){ if (!FB) { toast('공동체는 서버 연결이 필요해요'); return; } click(); closeMenus(); $('grpName').value = ''; showOv('grpNewOv'); setTimeout(() => $('grpName').focus(), 300); }
 $('grpBtn').onclick = e => {
   const l = grpList(); if (!l.length) { grpNewOpen(); return; }
-  $('grpMenu').innerHTML = l.map(g => { const n = unreadN(g.id); return `<button data-gtab="${g.id}">👥 ${esc(grpName(g.id))}${n ? ` (${n > 99 ? '99+' : n})` : ''}</button>`; }).join('') + '<button data-gnew>＋ 새 공동체 만들기</button>';
+  $('grpMenu').innerHTML = l.map(g => { const n = unreadN(g.id); return `<button data-gtab="${g.id}">👥 ${esc(grpName(g.id))}${n ? ` (${n > 99 ? '99+' : n})` : ''}</button>`; }).join('') + '<button data-gnew>＋ 새 공동체 만들기</button><div class="gmhint">공동체 이름을 꾹 누르면 지워요</div>';   // 86번
   toggleMenu('grpMenu', e);
 };
 $('grpMenu').addEventListener('click', e => {
@@ -4888,28 +5006,37 @@ document.addEventListener('click', e => {
 });
 
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
-let dictR = null;
-function dictOff(){ const r = dictR; if (!r) return; dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
+let dictR = null, dictKick = () => {}, dictTick = 0;
+function dictOff(){ const r = dictR; clearInterval(dictTick); if (!r) return; dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
 function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다렸다가 이어서 적어요 (다시 누르면 꺼짐)
   const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!el) return;
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  if (dictR) { const r = dictR; dictR = null; try { r.stop(); } catch (e) {} if (r._btn === btn) return; }
+  if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
   let until = Date.now() + 60000;
-  const stop = r => { if (dictR && dictR !== r) return; dictR = null; btn.classList.remove('on'); musicDuck(false); };
+  const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
     const r = dictR = new R0(); r._btn = btn;
     r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-    let base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '', skip = 0, last = null;
-    r.onresult = e => {
-      if (last !== null && el.value !== last) { base = el.value; sep = base && !/\s$/.test(base) ? ' ' : ''; skip = e.resultIndex; }   // 85번: 보내서 칸이 비면 앞에 한 말은 버리고 새 말만
-      const t = [...e.results].slice(skip).map(x => x[0].transcript).join('').trim(); if (!t) return;
-      el.value = last = base + sep + t; el.dispatchEvent(new Event('input')); until = Date.now() + 60000; };
+    const base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '';   // 듣기를 시작할 때 칸에 있던 글 뒤에 이어 써요
+    r.onresult = e => { if (dictR !== r) return;
+      const t = [...e.results].map(x => x[0].transcript).join('').trim(); if (!t) return;
+      el.value = base + sep + t; el.dispatchEvent(new Event('input')); until = Date.now() + 60000; };
     r.onerror = e => { if (/not-allowed/.test(e.error || '')) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } };
     r.onend = () => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } else stop(r); };
-    r.start();
+    r.start(); btn.classList.add('on');
   };
+  /* 86번: 보내고 나면 지난 듣기를 버리고 새로 (보낸 말이 칸에 다시 안 채워져요) · 5초 동안 말이 없으면 마이크가 꺼져요 */
+  dictKick = () => {
+    const old = dictR; if (!old || old._btn !== btn) return;
+    until = Date.now() + 5000;
+    dictR = { _btn: btn, stop(){}, abort(){} };   // 잠깐 자리만 (그 사이 꺼짐 처리 안 되게)
+    try { old.onresult = null; old.abort(); } catch (e) {}
+    setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; if (Date.now() >= until) { stop(dictR); return; } try { go(); } catch (e) { stop(dictR); } }, 300);
+  };
+  clearInterval(dictTick);
+  dictTick = setInterval(() => { if (!dictR || dictR._btn !== btn) { clearInterval(dictTick); return; } if (Date.now() > until) dictOff(); }, 1000);
   btn.classList.add('on'); musicDuck(true);
   try { go(); toast('🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요'); } catch (e) { stop(dictR); }
 }
@@ -4934,7 +5061,7 @@ function start(){
   started = true; setTimeout(syncLayer, 500);   // 81번: 처음부터 뒤로 가기 받을 준비
   tdInit();   // 32번: 처음엔 할 일 예시 3줄
   setTimeout(askMode, 700);   // 39번
-  if (LS.get('rp_inst_ask', 0)) setTimeout(askInstall, 4000);   // 85번: 확인 안 누르고 넘어간 홈 화면 추가 안내 다시
+  if (LS.get('rp_mode_asked', 0) && !LS.get('rp_setup_done', 0)) setTimeout(setupAsk, 4000);   // 86번: 준비하기를 다 안 끝냈으면 다시
   setTimeout(battAsk, 6000);   // 52번: 배터리 제한 없음 안내 (처음 1번 · 업데이트한 사람도)
   setTimeout(reqShowNext, 2500);   // 52번: 앱을 닫아 둔 사이에 온 대화 신청
   initStore();
@@ -5184,14 +5311,61 @@ function nameScreen(){
     loginPrep().then(() => { if (LS.get('rp_login_wait', 0)) loginReturn(); }).catch(() => {});   // 처음 화면이 뜨면 로그인 미리 준비
 }
 /* 24번: 시작을 누르면 홈 화면에 추가 권하기 (✕로 닫기) */
-function askInstall(){
-  if (isStandalone() || LS.get('rp_installed', 0)) { LS.set('rp_inst_ask', 0); return; }
-  LS.set('rp_inst_ask', 1);   // 85번: 확인(추가 또는 ✕) 누를 때까지 다시 보여 줘요
-  if (document.querySelector('.ov.show')) { setTimeout(askInstall, 3000); return; }   // 39번: 화면 고르기 등 다른 창이 먼저 → 닫히면 차례로
-  showOv('instOv');
-}
+function askInstall(){ setupAsk(); }   // 86번: 준비하기 창 하나로 (설치 → 알림 → 홈 화면)
 $('instGo').onclick = () => { LS.set('rp_inst_ask', 0); hideOv('instOv'); doInstall(); };
 $('instX').onclick = () => { LS.set('rp_inst_ask', 0); click(); hideOv('instOv'); };
+/* 86번: 처음 준비하기 - 차례대로 ① 설치 ② 알림 허용 ③ 홈 화면에 추가 · 셋 다 끝나야 '다 설치됐어요' 버튼이 나와요 */
+const sgDone1 = () => isStandalone() || !!LS.get('rp_installed', 0) || !!LS.get('rp_sg1', 0);
+const sgDone2 = () => !('Notification' in window) || Notification.permission === 'granted';
+const sgDone3 = () => isStandalone() || !!LS.get('rp_sg3', 0);
+let sgHow1 = false, sgHow3 = false;
+function setupDraw(){
+  const d = [sgDone1(), sgDone2(), sgDone3()];
+  d.forEach((ok, i) => {
+    const row = $('sg' + (i + 1)), bt = row.querySelector('button'), now = !ok && d.slice(0, i).every(Boolean);
+    row.classList.toggle('ok', ok); row.classList.toggle('now', now);
+    bt.disabled = !ok && !now;
+    bt.textContent = ok ? '✓ 됐어요' : i === 0 ? (sgHow1 ? '했어요' : '설치') : i === 1 ? (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? '방법 보기' : '허용') : (sgHow3 ? '했어요' : '추가');
+  });
+  $('sgDone').style.display = d.every(Boolean) ? '' : 'none';
+  return d.every(Boolean);
+}
+function setupAsk(){
+  if (LS.get('rp_setup_done', 0) || S.on || LS.get('rp_silver_on', 0)) return;
+  if (sgDone1() && sgDone2() && sgDone3()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 다 돼 있으면 안 띄워요
+  if (Date.now() - LS.get('rp_setup_later', 0) < 864e5) return;   // '나중에' 누르면 하루 뒤에 다시
+  if ($('setupOv').classList.contains('show')) { setupDraw(); return; }
+  if (document.querySelector('.ov.show')) { setTimeout(setupAsk, 3000); return; }   // 화면 고르기 등 다른 창이 먼저
+  setupDraw(); showOv('setupOv');
+}
+$('setupOv').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sg]'); if (!b || b.disabled) return;
+  const k = b.dataset.sg; click();
+  if (k === '1') {
+    if (sgDone1()) return;
+    if (sgHow1) { LS.set('rp_sg1', 1); setupDraw(); return; }
+    if (installEv && !isIOS) { await doInstall(); setupDraw(); if (!sgDone1()) toast('설치가 안 됐어요 · 다시 눌러 주세요'); return; }
+    sgHow1 = true; $('sg1t').textContent = isIOS ? '아래 공유 버튼(□↑) → "홈 화면에 추가" 누른 뒤 [했어요]' : '크롬 메뉴(⋮) → "앱 설치" 누른 뒤 [했어요]';
+    setupDraw(); return;
+  }
+  if (k === '2') {
+    if (sgDone2()) return;
+    if (Notification.permission === 'denied') { showOv('notiHelpOv'); return; }
+    try { await setupPush(true); } catch (er) {}
+    LS.set('rp_noti_asked', 1); setupDraw(); return;
+  }
+  if (k === '3') {
+    if (sgDone3()) return;
+    if (sgHow3) { LS.set('rp_sg3', 1); setupDraw(); return; }
+    if (installEv && !isIOS) { await doInstall(); }
+    sgHow3 = true; $('sg3t').textContent = isIOS ? '공유 버튼(□↑) → "홈 화면에 추가" 누른 뒤 [했어요]' : '홈 화면에 아이콘이 없으면 앱 목록에서 빨간 우체통을 꾹 눌러 "홈 화면에 추가" → [했어요]';
+    setupDraw();
+  }
+});
+$('sgDone').onclick = () => { if (!setupDraw()) return; click(); LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); hideOv('setupOv'); toast('✅ 준비가 다 됐어요'); };
+$('sgLater').onclick = () => { click(); LS.set('rp_setup_later', Date.now()); hideOv('setupOv'); };
+addEventListener('appinstalled', () => setTimeout(setupDraw, 300));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('setupOv').classList.contains('show')) setupDraw(); });
 function nameFromLogin(){
   const au = LS.get('rp_auth', null);
   if (au) $('nameNeed').style.display = 'none';   // 60번
@@ -5306,14 +5480,26 @@ function bubRooms(){
   return [...ids].filter(id => !isSelf(id) && !(!homeOn && id === room) && !(bx[id] && bubAt(id) <= bx[id]))
     .sort((a, b) => bubAt(b) - bubAt(a)).slice(0, 3);
 }
-function homeBubDraw(letters){   // 78번: 작은 말풍선 가로로 최대 3개 · 새 메시지는 오른쪽, 먼저 온 건 왼쪽으로 밀려요 · ✕로 닫기
-  const ids = letters ? [] : bubRooms().reverse();
-  setHTML('lhBubs', ids.map(id => {
-    const n = unreadN(id), L = lastMsg[id], g = gmPend[id], nm = g && g.link ? (g.who || '친구') : isGroup(id) ? '👥 ' + grpName(id) : roomName(id);
-    const tx = g ? '🎮 게임 같이 해요' : L && !L.me ? L.t : n ? '새 메시지가 왔어요' : '눌러서 대화 시작';
-    return `<button class="lhb ${g ? 'gm' : ''}" data-bub="${esc(id)}"><span>${g ? '🎮' : '💬'} ${esc(nm)}<small>${esc(tx)}</small></span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}<b class="lbx" data-bx="${esc(id)}">✕</b></button>`;
+/* 86번: 홈 가운데 말풍선 줄 - 위 말풍선과 같은 모양 · 3개씩 보이고 좌우로 밀어서 넘겨요
+   오래된 → 새것 순서(새로 온 건 맨 오른쪽, 안 읽은 건 그보다 더 오른쪽) · 맨 왼쪽 ＋ = 친구 불러오기 · 새로 오면 오른쪽 끝으로 당겨요 */
+let hbSig = '', hbTouch = 0;
+function homeBubDraw(letters){
+  const box = $('lhBubs'); if (!box) return;
+  box.style.display = letters ? 'none' : '';   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
+  const ids = [...new Set(visibleRooms().map(x => x.id).concat(Object.keys(gmPend), invBubs()))].filter(id => !isSelf(id));
+  const hot = id => (unreadN(id) || gmPend[id]) ? 1 : 0;
+  ids.sort((a, b) => hot(a) - hot(b) || bubAt(a) - bubAt(b) || (((getRooms().find(x => x.id === a) || {}).at || 0) - ((getRooms().find(x => x.id === b) || {}).at || 0)));
+  const sh = n => esc([...String(n).replace(/\s+/g, '')].slice(0, 3).join(''));
+  setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
+    const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
+    return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join(''));
+  const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
+  if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; }); }
+  else hbSig = sig;
 }
+$('lhBubs').addEventListener('pointerdown', () => { hbTouch = Date.now(); });
+$('lhBubs').addEventListener('scroll', () => { hbTouch = Date.now(); }, { passive: true });
 /* 78번: 홍보 글은 홈에선 말풍선 바로 밑, 다른 화면에선 원래 자리 */
 function promoPlace(){
   const b = $('promoBar'), slot = $('lhPromo'); if (!b || !slot) return;
@@ -5323,17 +5509,13 @@ function promoPlace(){
 /* 78번: 편지 쓰기·읽기를 마치고 나오면 친구 목록·할 일 먼저 → 뒤로 가기 → 홈 */
 function peekAfter(){ setTimeout(() => { if (homeOn && !S.on && !anyOv()) { homePeek(); syncLayer(); } }, 120); }
 /* 78번: 가운데 편지 쓰기 → 하단 편지 쓰기 자리로 쭉 내려가는 모습 → 무엇을 쓸지 고르기 */
-function lhBigGo(){
-  const a = $('lhBig').getBoundingClientRect(), b = $('lhWrite').getBoundingClientRect(), f = document.createElement('div');
-  f.className = 'lhfly'; f.textContent = '✍️'; f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; document.body.appendChild(f);
-  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = (b.left + b.width / 2 - 14) + 'px'; f.style.top = (b.top + b.height / 2 - 14) + 'px'; f.style.fontSize = '24px'; f.style.opacity = '.4'; }));
-  setTimeout(() => { f.remove(); lwOpen(); }, 470);
-}
+function lhBigGo(){ lwOpen(); }   // 86번: 아래 편지 쓰기 아이콘이 없어져서 바로 고르기 창
 var lwFrom = false;   // 79번: 아이콘 4개에서 들어간 편지·카드 쓰기인지
 function lwOpen(){ const ny = $('lhNY'), t = $('lwNY'); if (ny && t && ny.querySelector('svg')) t.innerHTML = ny.innerHTML; showOv('lwOv'); syncLayer(); }
 $('lwGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-lw]'); if (!b) return; click(); $('lwOv').classList.remove('show');
   const k = b.dataset.lw;
+  if (k === 'box') { const un = unreadIn(); if (un.length) openBox(un); else $('pileBtn').click(); return; }   // 86번: 편지함
   if (k === 'plain') openWriter({ to: homeOn ? '' : otherName(), body: '', paper: 'plain', font: 'gothic', stickers: [], voice: null, draftId: null, align: '' });
   else { openWriter(); if (k === 'ny' || k === 'xmas') openCards(k); }
   lwFrom = true;   // 79번: 뒤로 가기 → 아이콘 4개 화면
@@ -5341,6 +5523,7 @@ $('lwGrid').addEventListener('click', e => {
 var hvAuto = false, hvAct = Date.now(), hvSw = Date.now();   // var: 먼저 불려도 괜찮게
 function homeBusy(){ return !!(unreadIn().length || bubRooms().length); }
 function homePeek(){   // 대화하고 나오면 (남은 편지·말풍선이 없을 때) 할 일이나 친구 목록을 한 번 → 뒤로 가기 한 번 더 → 홈
+  return;   // 86번: 홈에서 친구 목록·할 일 버튼을 없앴어요 → 친구는 가운데 말풍선 줄로 (저절로 바뀌는 화면도 그만)
   if (!homeOn || S.on || grpSel || homeView() !== 'letter' || homeBusy()) return;
   hvSw = Date.now(); hvAuto = true; LS.set('rp_homeview', Math.random() < .5 ? 'todo' : 'friends'); drawHome();
 }
@@ -5377,14 +5560,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=83"></script>
-<script src="together.js?v=83"></script>
-<script src="videocall.js?v=83"></script>
-<script src="silver.js?v=83"></script>
-<script src="todo.js?v=83"></script>
-<script src="storage.js?v=83"></script>
-<script src="diary.js?v=83"></script>
-<script src="community.js?v=83"></script>
+<script src="shop.js?v=86"></script>
+<script src="together.js?v=86"></script>
+<script src="videocall.js?v=86"></script>
+<script src="silver.js?v=86"></script>
+<script src="todo.js?v=86"></script>
+<script src="storage.js?v=86"></script>
+<script src="diary.js?v=86"></script>
+<script src="community.js?v=86"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -5461,7 +5644,7 @@ let tkR = null, tkQ = 0, tkN = 0;
 function tkOff(){ const r = tkR; tkR = null; clearTimeout(tkQ); clearTimeout(tkN); if (r) { try { r.abort(); } catch (e) {} musicDuck(false); } document.querySelectorAll('.tkmic.on').forEach(b => b.classList.remove('on')); }
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-tks]');
-  if (sp) { click(); const t = $(sp.dataset.tks).value.trim(); if (!('speechSynthesis' in window) || !t) return; const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; const v = koVoice(); if (v) u.voice = v; ss.speak(u); return; }
+  if (sp) { click(); const t = $(sp.dataset.tks).value.trim(); if (!('speechSynthesis' in window) || !t) return; const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v; ss.speak(u); return; }
   const b = e.target.closest('[data-tk]'); if (!b) return;
   const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (tkR) { click(); tkOff(); return; }

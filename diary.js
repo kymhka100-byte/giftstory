@@ -53,7 +53,7 @@ function speakAll(t, rate, done){
   if (!parts.length) { done && done(); return; }
   const v = typeof koVoice === 'function' ? koVoice() : null;
   parts.forEach((x, i) => {
-    const u = new SpeechSynthesisUtterance(x); u.lang = 'ko-KR'; u.rate = rate || 1; if (v) u.voice = v;
+    const u = new SpeechSynthesisUtterance(x); u.lang = 'ko-KR'; u.rate = (typeof TTS_RATE !== 'undefined' ? TTS_RATE : 1.4); if (v) u.voice = v;
     if (i === parts.length - 1) u.onend = () => done && done();
     u.onerror = e => { if (e && e.error !== 'interrupted' && e.error !== 'canceled') done && done(); };
     speechSynthesis.speak(u);

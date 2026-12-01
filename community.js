@@ -297,5 +297,26 @@ $('hGroup').addEventListener('pointerdown', e => {
 $('hGroup').addEventListener('pointermove', e => { if (Math.abs(e.clientY - glpY) > 10) clearTimeout(glpT); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('hGroup').addEventListener(t, () => clearTimeout(glpT)));
 $('hGroup').addEventListener('contextmenu', e => e.preventDefault());
+/* 86번: ＋공동체 메뉴에서 공동체 이름을 꾹 누르면 지우기 (방장은 모두에게서 · 아니면 나가기) */
+function grpDelAsk(id){
+  const nm = grpName(id), own = grpIsOwner(id);
+  if (!confirm(own ? `🗑 '${nm}' 공동체를 지울까요?\n공동체 사람 모두의 목록에서 없어져요.` : `🗑 '${nm}' 공동체를 지울까요?\n공동체에서 나가고 내 목록에서 없어져요.`)) return;
+  click(); closeMenus();
+  if (FB) {
+    if (own) FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group'), { gone: Date.now() }).catch(() => {});
+    else FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + realMe.uid)).catch(() => {});
+  }
+  grpDrop(id); if (homeOn) drawHome(); syncLayer(); toast(`🗑 '${nm}' 공동체를 지웠어요`);
+}
+let gmlT = 0, gmlDone = false, gmlXY = null;
+$('grpMenu').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-gtab]'); if (!b) return;
+  gmlDone = false; gmlXY = [e.clientX, e.clientY]; clearTimeout(gmlT);
+  gmlT = setTimeout(() => { gmlDone = true; if (navigator.vibrate) navigator.vibrate(30); grpDelAsk(b.dataset.gtab); }, 700);
+});
+$('grpMenu').addEventListener('pointermove', e => { if (gmlXY && Math.hypot(e.clientX - gmlXY[0], e.clientY - gmlXY[1]) > 12) clearTimeout(gmlT); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('grpMenu').addEventListener(t, () => clearTimeout(gmlT)));
+$('grpMenu').addEventListener('click', e => { if (gmlDone) { gmlDone = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // 꾹 누른 손을 뗄 때 공동체가 열리지 않게
+$('grpMenu').addEventListener('contextmenu', e => e.preventDefault());
 /* 앱을 열면 내 공동체들 듣기 시작 */
 (function grpBoot(){ const go = () => { if (FB && authUid) grpList().forEach(g => grpWatch(g.id)); else setTimeout(go, 1500); }; setTimeout(go, 1500); })();

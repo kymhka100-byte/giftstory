@@ -400,7 +400,7 @@ function svSpeak(t, done){
   const ss = speechSynthesis; ss.cancel();
   t = String(t).replace(/[^\p{L}\p{N}\s.,!?~]/gu, ' ').replace(/\s+/g, ' ').trim();   // 그림 글자(이모지)는 읽지 않게
   const u = new SpeechSynthesisUtterance(t), v = koVoice();
-  u.lang = 'ko-KR'; u.rate = .9; u.pitch = 1.0; if (v) u.voice = v;
+  u.lang = 'ko-KR'; u.rate = (typeof TTS_RATE !== 'undefined' ? TTS_RATE : 1.4); u.pitch = 1.0; if (v) u.voice = v;
   u.onend = end; u.onerror = end;
   musicDuck(true);
   const busy = ss.speaking || ss.pending;
