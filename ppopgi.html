@@ -9,6 +9,7 @@ if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.h
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>뽑기 - 빨간 우체통</title>
+<!-- 87번: 돼지뽑기 - 🚪입장(누구나) · 왼쪽 목록·오른쪽 ⭐ · 신청 ⭐20 · 다 신청하면 저절로 / 아니면 방장 시작 · 신청 마감 5초 전 · 인원+1장(돼지·😇기부천사·등수) · 꽝이면 묻고 더블로 가/나눠 갖기 투표(동점은 컴퓨터 랜덤) · 확인 → 다시 입장 화면 · 친구 부르기는 📮빨간 우체통·카톡·문자 창 -->
 <!-- 46번: 대화방에서 '같이 하기'를 만들면 그 방에 초대 말풍선이 가요 (누르면 바로 들어옴) · 오래전에 멈춘 판이 있어도 새로 시작돼요 -->
 <!-- 66번: 점수 규칙 - 빨간 우체통 점수(가입 500점) 그대로 · 돼지뽑기 한 사람 20점씩 · 돼지 뽑은 사람이 다 가져가요 · 20점 안 되면 못 해요 · 맨 위 점수 1위 -->
 <!-- 41번: 게임에서 나가면 음악 꺼짐 · 가위바위보 점수와 같은 점수로 이어짐 -->
@@ -83,6 +84,32 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 .sel{font-size:20px;padding:8px;border-radius:10px;background:#222;color:#fff;border:2px solid #555}
 .mark{position:fixed;right:8px;bottom:6px;font-size:11px;color:#666;z-index:50}
 #login{text-align:center}
+/* 87번: 돼지뽑기 입장 대기실 · 친구 부르기 창 */
+.scat{position:relative;width:100%;max-width:520px;height:110px;margin:4px 0}
+.scat i{position:absolute;width:42px;height:62px;border-radius:7px;background:repeating-linear-gradient(45deg,#b3122e 0 6px,#c8203d 6px 12px);border:2px solid #fff4;box-shadow:0 3px 6px #0008}
+.lr{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #333;font-size:19px}
+.lr .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .la{color:#ff6b81;font-weight:800;font-size:17px;min-width:44px;text-align:center}
+.lr .lp{color:#ffd54a;font-weight:800;min-width:64px;text-align:right}
+.lbar{display:flex;gap:8px;width:100%;max-width:520px;align-items:center;margin-top:auto;padding:10px 0 30px}
+.lbar .pts{flex:1;text-align:center;margin:0}
+.lbar .btn{flex:1;margin:0}
+.lbar .btn:disabled{opacity:.45}
+.card.deal{animation:deal .7s ease-out both}
+@keyframes deal{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:.4}to{transform:none;opacity:1}}
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:70}
+.ov .panel{background:#1d1d1d;border:2px solid #444;border-radius:18px;padding:18px;width:92%;max-width:420px;text-align:center}
+.ov h2{font-size:22px;margin-bottom:6px}
+.sharerow{display:flex;justify-content:center;gap:22px;margin:16px 0 8px}
+.shico{background:none;border:none;color:#fff;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
+.shico svg{width:62px;height:62px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.shico:active svg{transform:scale(.92)}
+#invQ{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px solid #555;background:#111;color:#fff;margin:8px 0}
+#invL{max-height:40vh;overflow:auto;text-align:left}
+#invL button{display:block;width:100%;background:#2a2a2a;border:none;color:#fff;font-size:19px;padding:12px;border-radius:10px;margin:5px 0;text-align:left}
+#invL p{color:#aaa;font-size:16px;text-align:center;padding:10px}
+#rVote{margin:8px 0;font-size:20px}
+#rDon{font-size:20px;color:#ffb3c6;margin:6px 0}
 #pop{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#222;border:3px solid #ffd54a;border-radius:16px;padding:16px 20px;font-size:20px;font-weight:700;z-index:60;display:none;max-width:88vw;text-align:center}
 </style>
 </head>
@@ -110,7 +137,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div class="top"><button class="x" onclick="goMenu()">← 나가기</button><span></span></div>
   <h1 id="modeTitle"></h1>
   <div class="sub" id="modeSub"></div>
-  <button class="btn green" style="width:90%;max-width:400px" onclick="makeGame()">👥 같이 하기 (각자 휴대폰)</button>
+  <button class="btn green" id="mTogether" style="width:90%;max-width:400px" onclick="makeGame()">👥 같이 하기 (각자 휴대폰)</button>
   <div class="box" style="text-align:center">
     <div style="font-size:19px;margin-bottom:8px">🤖 혼자 연습 (컴퓨터 친구들)</div>
     인원 <select class="sel" id="botN"></select>
@@ -123,11 +150,32 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span id="wCode" style="color:#888"></span></div>
   <h1 id="wTitle"></h1>
   <div class="sub" id="wSub"></div>
-  <button class="btn blue" onclick="shareLink()">📨 친구 부르기 (링크 보내기)</button>
+  <button class="btn blue" onclick="openInv()">📨 친구 부르기</button>
   <div class="box"><div style="font-size:19px">들어온 사람 <b id="wCnt">0</b>명</div><div class="plist" id="wList"></div></div>
   <button class="btn red" id="wStart" style="width:90%;max-width:400px">시작하기</button>
   <div class="sub" id="wInfo"></div>
 </div>
+
+<!-- 87번: 돼지뽑기 입장 대기실 -->
+<div class="scr" id="sLobby">
+  <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span id="lPot" style="color:#ffd54a;font-size:18px"></span></div>
+  <h1>🐗 돼지뽑기</h1>
+  <div class="sub">신청하면 ⭐ 20을 걸어요 · 돼지 뽑은 사람이 다 가져가요<br>😇 기부천사를 뽑으면 ⭐ 20 더 기부!</div>
+  <div class="scat" id="scat"></div>
+  <button class="btn blue" onclick="openInv()">📨 친구 부르기</button>
+  <div class="sub" id="lCarry" style="color:#7fff7f;margin:4px 0"></div>
+  <div class="box"><div style="font-size:19px;margin-bottom:4px">입장 <b id="lCnt">0</b>명 · 신청 <b id="lApp">0</b>명</div><div id="lList"></div></div>
+  <div class="sub" id="lInfo"></div>
+  <div class="lbar"><div class="pts">⭐ <b id="lMy">-</b></div><button class="btn red" id="lApply">신청</button><button class="btn green" id="lStart">시작</button></div>
+</div>
+
+<!-- 87번: 친구 부르기 창 (메인과 같은 📮빨간 우체통 · 카톡 · 문자) -->
+<div class="ov" id="inv"><div class="panel">
+  <h2>👥 친구 부르기</h2>
+  <div class="sharerow" id="invRow"></div>
+  <div id="invF" style="display:none"><input id="invQ" placeholder="🔍 친구 이름 찾기" oninput="invDraw()"><div id="invL"></div></div>
+  <button class="btn" onclick="invCopy()">🔗 주소 복사</button><button class="btn" onclick="invClose()">닫기</button>
+</div></div>
 
 <!-- 카드판 -->
 <div class="scr" id="sPlay">
@@ -144,8 +192,10 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div id="rImg"></div>
   <div class="big" id="rBig"></div>
   <div class="me" id="rMe"></div>
+  <div id="rDon"></div>
+  <div id="rVote"></div>
   <div class="lst" id="rLst"></div>
-  <div><button class="btn" onclick="closeRes()">카드 보기</button><button class="btn red" onclick="leaveGame()">나가기</button></div>
+  <div><button class="btn" id="rCards" onclick="closeRes()">카드 보기</button><button class="btn green" id="rOk" onclick="pigOk()" style="display:none">✔ 확인</button><button class="btn red" onclick="leaveGame()">나가기</button></div>
 </div>
 <div id="pop"></div>
 <div class="mark">69KYM</div>
@@ -159,7 +209,7 @@ const MEDIA = 'sound/';   // 소리 파일은 sound 폴더
 const SND = {bgm:'jebi_bgm.mp3', start:'jebi_start.mp3', hurry:'jebi_hurry.mp3', last:'jebi_last.mp3', win:'jebi_win.mp3'};
 const PIG_IMG = 'img/pig.jpg', BET = 20, PER_PAGE = 15;
 const NAMES = {jebi:'🐦 제비뽑기', pig:'🐗 돼지뽑기', partner:'💞 파트너 정하기'};
-const SUBS = {jebi:'제비 카드를 뽑은 사람이 오늘 쏘는 거예요!', pig:'모두 ⭐ 20씩 걸고, 돼지 뽑은 사람이 다 가져가요', partner:'같은 모양끼리 짝꿍이 돼요'};
+const SUBS = {jebi:'제비 카드를 뽑은 사람이 오늘 쏘는 거예요!', pig:'⭐ 20씩 신청하고, 돼지 뽑은 사람이 다 가져가요 · 😇 기부천사는 ⭐ 20 더!', partner:'같은 모양끼리 짝꿍이 돼요'};
 const SHAPES = ['♥','♠','♣','★','◆'], SCOL = ['#e0284f','#222','#1d8a3f','#e0a000','#2f6fe0'];
 const BOTS = ['철수','영희','민수','지영','동현','수진','현우','미나','준호','은지','태호','소라','재민','하늘','보람','건우','다은','시우','유나'];
 
@@ -221,16 +271,16 @@ function rtdb(){ const d=firebase.database(); return {
 };}
 const key = id=>DB.set('giftstory/rooms/'+id+'/keys/'+me.uid,true);   // index 와 같은 '열쇠' 방식
 
-async function loadPts(){ const v=await DB.get(PTS()).catch(()=>null); myPts=typeof v==='number'?v:0; $('myPts').textContent=myPts.toLocaleString(); }
+async function loadPts(){ const v=await DB.get(PTS()).catch(()=>null); myPts=typeof v==='number'?v:0; $('myPts').textContent=$('lMy').textContent=myPts.toLocaleString(); }
 async function addPts(n){ await DB.tx(PTS(),v=>{ v=+(v||0); if(v+n<0) return; return v+n; }).catch(()=>{}); await loadPts(); }   // 66번: 0점 밑으로는 안 내려가요
 function rankWatch(){ try{ firebase.database().ref('giftstory/points').orderByChild('p').limitToLast(1).on('value',s=>{ let t=''; s.forEach(c=>{ const x=c.val()||{}; if(x.p>0) t='👑 ⭐ 1위 '+(x.name||'?')+' · ⭐ '+(+x.p).toLocaleString(); }); $('rk1').textContent=t||'👑 ⭐ 1위 · 아직 없어요'; },()=>{}); }catch(e){} }
 
 // ===== 메뉴 =====
 let gType='jebi';
-document.querySelectorAll('.cute').forEach(b=>b.onclick=()=>{ ssuk(); gType=b.dataset.g; $('modeTitle').textContent=NAMES[gType]; $('modeSub').textContent=SUBS[gType]; show('sMode'); H.push(); });
+document.querySelectorAll('.cute').forEach(b=>b.onclick=()=>{ ssuk(); gType=b.dataset.g; $('modeTitle').textContent=NAMES[gType]; $('modeSub').textContent=SUBS[gType]; $('mTogether').textContent=gType==='pig'?'🚪 입장 (같이 하기)':'👥 같이 하기 (각자 휴대폰)'; show('sMode'); H.push(); });
 for(let i=2;i<=20;i++) $('botN').innerHTML+=`<option ${i==5?'selected':''}>${i}</option>`;
 function goMenu(){ stopAll(); show('sMenu'); }
-window.onpopstate=()=>{ if($('res').style.display==='flex') closeRes(); else leaveGame(); };
+window.onpopstate=()=>{ if($('inv').style.display==='flex') invClose(); else if($('res').style.display==='flex'&&$('rOk').style.display==='none') closeRes(); else leaveGame(); };
 
 // ===== 카드 만들기 =====
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -240,22 +290,23 @@ function makeCards(type,n){
     const pairs=n>>1, many=n>10;
     for(let i=0;i<pairs;i++){ const k={s:i%5,no:many?(i/5|0)+1:0}; c.push(k,{...k}); }
     if(n%2) c.push({s:-1});
-  } else { c.push({win:1}); for(let i=1;i<n;i++) c.push({rk:i}); }
+  } else if(type==='pig'){ c.push({win:1},{don:1}); for(let i=1;i<n;i++) c.push({rk:i}); }   // 87번: 신청 인원+1장 (돼지 1 · 기부천사 1 · 나머지 등수) → 꽝도 나와요
+  else { c.push({win:1}); for(let i=1;i<n;i++) c.push({rk:i}); }
   return shuffle(c);
 }
 
 // ===== 게임 상태 =====
 // G = {type,host,status:'wait'|'pick'|'reveal',players:{uid:{name}},cards:[],picks:{idx:uid},pot}
-let G=null, gameId=null, unwatch=null, local=false, myId=null, page=0, hurryT=[], revealed=false, paidFor=null;
+let G=null, gameId=null, unwatch=null, local=false, myId=null, page=0, hurryT=[], revealed=false;
 
-function stopAll(){ lastStatus=null; stopBgm(); hurryT.forEach(clearTimeout); hurryT=[]; if(unwatch){unwatch();unwatch=null;} botT.forEach(clearTimeout); botT=[]; $('count').style.display='none'; $('res').style.display='none'; G=null; gameId=null; revealed=false; }
-function leaveGame(){ goMenu(); H.url(''); }
+function stopAll(){ lastStatus=null; stopBgm(); hurryT.forEach(clearTimeout); hurryT=[]; if(unwatch){unwatch();unwatch=null;} botT.forEach(clearTimeout); botT=[]; $('count').style.display='none'; $('res').style.display='none'; invClose(); clearInterval(cdIv); clearTimeout(voteT); clearInterval(tieIv); cdAt=null; frozen=false; pigResOn=false; LIVE=null; G=null; gameId=null; revealed=false; }
+function leaveGame(){ pigLeave(); goMenu(); H.url(''); }
 
 // --- 같이 하기 ---
 async function makeGame(){
   if(!DB){ say('서버 연결이 안 돼요. 혼자 연습으로 해 보세요.'); return; }
   if(!me){ show('sMenu'); $('login').style.display='block'; return; }
-  if(gType==='pig' && myPts<BET){ say('⭐이 모자라요 (⭐ 20 필요)'); return; }
+  if(gType==='pig') return enterPig();
   const id=roomParam||'pg_'+Math.random().toString(36).slice(2,9);
   try{ await key(id); await DB.set(ROOM(id),{type:gType,host:me.uid,status:'wait',players:{[me.uid]:{name:me.name}},picks:{},created:Date.now()}); }catch(e){ say('서버에서 막혔어요 - 데이터베이스 규칙을 확인해 주세요'); return; }
   if(roomParam && !roomParam.startsWith('pg_')){   // 46번: 대화방에 초대 말풍선
@@ -264,8 +315,10 @@ async function makeGame(){
   }
   H.url('?g='+id); joinGame(id);
 }
-async function joinGame(id){
+async function joinGame(id,dep=0){
   await key(id).catch(()=>{}); const g=await DB.get(ROOM(id)).catch(()=>null);
+  if(g && g.redir && g.redir!==id && dep<2 && Date.now()-(g.created||0)<864e5) return joinGame(g.redir,dep+1);   // 87번: 빨간 우체통으로 부른 친구 → 부른 사람의 방으로
+  if(g && g.type==='pig') return pigJoin(id,g);
   const old = g && Date.now()-(g.created||0) > 30*60e3 && !(g.players&&g.players[me.uid]);   // 46번: 30분 넘게 멈춘 판은 새로
   if(!g || g.status==='reveal' || old){ roomParam=id; toast('이 대화방에서 새 뽑기를 시작해 보세요'); return; }   // 대화방에서 열었을 때
   if(g.status!=='wait' && !(g.players&&g.players[me.uid])){ say('이미 시작한 뽑기예요'); return; }
@@ -279,10 +332,170 @@ $('wStart').onclick=async()=>{
   ssuk(); const cards=makeCards(G.type,n);
   await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='wait') return; v.status='pick'; v.cards=cards; v.picks={}; v.pot=v.type==='pig'?n*BET:0; return v; });
 };
-function shareLink(){
-  const url=location.origin+location.pathname+'?g='+gameId+'&n='+encodeURIComponent((me&&me.name)||''), t=NAMES[G.type]+' 같이 해요! 눌러서 들어오세요';
-  if(navigator.share) navigator.share({title:'뽑기',text:t,url}).catch(()=>{});
-  else navigator.clipboard.writeText(t+' '+url).then(()=>say('링크를 복사했어요. 대화방에 붙여 넣으세요'));
+/* ===== 87번: 친구 부르기 창 - 메인과 같은 📮빨간 우체통 · 카톡 · 문자 ===== */
+const ICON_KAKAO=`<svg viewBox="0 0 62 62"><rect width="62" height="62" rx="16" fill="#FEE500"/><ellipse cx="31" cy="29" rx="19" ry="15" fill="#3C1E1E"/><path d="M20 39 L17 48 L27 42 Z" fill="#3C1E1E"/><text x="31" y="33" font-size="10" font-weight="700" fill="#FEE500" text-anchor="middle" font-family="Arial">TALK</text></svg>`;
+const ICON_POST=`<svg viewBox="0 0 62 62"><rect width="62" height="62" rx="16" fill="#2b1416"/><rect x="16" y="27" width="30" height="24" rx="3" fill="#e3302e"/><path d="M13 29Q13 12 31 12Q49 12 49 29Z" fill="#ff5a52"/><rect x="13" y="27" width="36" height="4" rx="1.5" fill="#9c1218"/><rect x="23" y="35" width="16" height="3.4" rx="1.7" fill="#3a0507"/><rect x="25" y="51" width="12" height="6" fill="#555"/></svg>`;
+const ICON_SMS=`<svg viewBox="0 0 62 62"><defs><linearGradient id="smsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5df17a"/><stop offset="1" stop-color="#22c33f"/></linearGradient></defs><rect width="62" height="62" rx="16" fill="url(#smsG)"/><ellipse cx="31" cy="29" rx="19" ry="15" fill="#fff"/><path d="M19 38 L15 47 L26 41 Z" fill="#fff"/></svg>`;
+$('invRow').innerHTML=`<button class="shico" data-iv="post">${ICON_POST}빨간 우체통</button><button class="shico" data-iv="kakao">${ICON_KAKAO}카카오톡</button><button class="shico" data-iv="sms">${ICON_SMS}문자</button>`;
+const myRooms=()=>{ try{ return (JSON.parse(localStorage.getItem('rp_rooms'))||[]).filter(x=>x&&x.id&&x.title); }catch(e){ return []; } };
+const invURL=()=>location.origin+location.pathname+'?g='+encodeURIComponent(gameId)+'&n='+encodeURIComponent((me&&me.name)||'');
+const invText=()=>NAMES[G.type]+' 같이 해요! 눌러서 들어오세요';
+function openInv(){ if(!gameId) return; $('invF').style.display='none'; $('inv').style.display='flex'; }
+function invClose(){ const o=$('inv'); if(o) o.style.display='none'; }
+function invCopy(){ const t=invText()+'\n'+invURL(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('주소를 복사했어요. 대화방에 붙여 넣으세요')).catch(()=>say(t)); }
+function invDraw(){
+  const q=$('invQ').value.trim(), l=myRooms().filter(x=>x.id!==gameId&&(!q||x.title.includes(q)));
+  $('invL').innerHTML=l.length?l.map(x=>`<button data-id="${esc(x.id)}" data-t="${esc(x.title)}">💌 ${esc(x.title)}</button>`).join(''):`<p>${q?'찾는 친구가 없어요':'빨간 우체통 친구가 없어요'}<br>카톡이나 문자로 불러요</p>`;
+  $('invL').querySelectorAll('button').forEach(b=>b.onclick=()=>invPost(b.dataset.id,b.dataset.t));
+}
+$('invRow').addEventListener('click',e=>{
+  const b=e.target.closest('[data-iv]'); if(!b||!gameId) return; ssuk(); const k=b.dataset.iv;
+  if(k==='post'){ $('invF').style.display='block'; $('invQ').value=''; invDraw(); return; }
+  if(k==='sms'){ location.href='sms:?body='+encodeURIComponent(invText()+'\n'+invURL()); return; }
+  if(navigator.share) navigator.share({title:'뽑기',text:invText(),url:invURL()}).catch(()=>{}); else invCopy();
+});
+async function invPost(rid,title){   // 친구 대화방에 '같이 하기' 말풍선 → 누르면 이 방으로 바로 들어와요
+  const gid=gameId; let u=me.uid; try{ const m=JSON.parse(localStorage.getItem('rp_me')); if(m&&m.uid) u=m.uid; }catch(e){}
+  try{
+    await key(rid);
+    if(rid!==gid) await DB.tx('giftstory/rooms/'+rid+'/game',v=>{ if(v&&!v.redir&&v.status&&v.status!=='reveal'&&Date.now()-(v.upd||v.created||0)<30*60e3) return; return {redir:gid,created:Date.now()}; });
+    await firebase.database().ref('giftstory/rooms/'+rid+'/msgs').push({from:u,name:me.name,type:'gm',game:'ppopgi.html',text:NAMES[G.type]+' 같이 해요!',at:Date.now()});
+    invClose(); say('📮 '+title+'님에게 초대를 보냈어요');
+  }catch(e){ say('초대를 못 보냈어요. 다시 해 주세요'); }
+}
+
+/* ===== 87번: 돼지뽑기 - 입장 → 신청(⭐20) → 마감 5초 → 카드 섞어 깔기 → 고르기 ===== */
+let pigResOn=false, LIVE=null, frozen=false, cdAt=null, cdIv=0, voteT=0, tieIv=0, decShown=false, dealNow=false;
+const nameOf=u=>(G&&G.apps&&G.apps[u])||(G&&G.players&&G.players[u]&&G.players[u].name)||'?';
+const pigWin=v=>{ const i=v.cards.findIndex(c=>c.win); return v.picks[pk(i)]; };
+const pigDon=v=>{ const i=v.cards.findIndex(c=>c.don); return i<0?null:v.picks[pk(i)]; };
+const finalPot=v=>(v.pot||0)+(pigDon(v)?BET:0);
+const needN=v=>v.type==='pig'?Object.keys(v.apps&&Object.keys(v.apps).length?v.apps:v.players).length:v.cards.length;
+function decide(votes){ let d=0,s=0; Object.values(votes||{}).forEach(x=>x==='double'?d++:s++); if(d>s) return {d:'double'}; if(s>d) return {d:'split'}; return {d:Math.random()<.5?'double':'split',tie:true}; }
+async function enterPig(){
+  const id=(roomParam&&!roomParam.startsWith('pg_'))?roomParam:'pig_open';
+  await key(id).catch(()=>{}); const g=await DB.get(ROOM(id)).catch(()=>null);
+  pigJoin(id,g);
+}
+async function pigJoin(id,g){
+  const fresh=g&&Date.now()-(g.upd||g.created||0)<3*60e3, inGame=g&&g.apps&&g.apps[me.uid];
+  if(g&&g.type==='pig'&&g.status&&g.status!=='wait'&&fresh&&!inGame){ say('게임 진행 중입니다'); return; }
+  if(!g||g.type!=='pig'||(g.status!=='wait'&&!inGame)){
+    if(g&&g.type&&g.type!=='pig'&&g.status!=='reveal'&&Date.now()-(g.created||0)<30*60e3){ say('이 방에서 다른 뽑기를 하고 있어요'); return; }
+    let carry=(g&&g.type==='pig'&&g.carry)||0;
+    if(g&&g.type==='pig'&&g.status==='reveal'&&g.cards){ g.picks=g.picks||{}; carry=(!pigWin(g)&&g.dec&&g.dec.d==='double')?finalPot(g):(pigWin(g)?0:carry); }
+    try{ await DB.set(ROOM(id),{type:'pig',status:'wait',carry,round:((g&&g.round)||0)+1,created:Date.now(),upd:Date.now()}); }catch(e){ say('서버에서 막혔어요 - 데이터베이스 규칙을 확인해 주세요'); return; }
+  }
+  local=false; gameId=id; myId=me.uid; gType='pig'; frozen=false; LIVE=null;
+  const r=firebase.database().ref(ROOM(id)+'/players/'+me.uid);
+  await r.set({name:me.name,at:Date.now()}).catch(()=>say('서버에서 막혔어요')); try{ r.onDisconnect().remove(); }catch(e){}
+  H.url('?g='+encodeURIComponent(id)); H.push();
+  unwatch=DB.watch(ROOM(id),v=>{ if(!v) return; v.picks=v.picks||{}; v.players=v.players||{}; v.apps=v.apps||{}; LIVE=v; if(frozen){ resUpd(); return; } G=v; onState(); });
+}
+function pigLeave(){
+  if(local||!gameId||!G||G.type!=='pig'||!me) return;
+  const id=gameId,u=myId,applied=G.status==='wait'&&G.apps&&G.apps[u];
+  firebase.database().ref(ROOM(id)+'/players/'+u).remove().catch(()=>{});
+  if(applied) DB.tx(ROOM(id),v=>{ if(!v||v.status!=='wait'||!v.apps||!v.apps[u]) return; delete v.apps[u]; return v; }).then(ok=>{ if(ok) addPts(BET); }).catch(()=>{});   // 시작 전에 나가면 ⭐ 돌려받아요
+}
+function scatter(){
+  const s=$('scat'); if(s.dataset.done) return; s.dataset.done=1; let h='';
+  for(let i=0;i<9;i++) h+=`<i style="left:${4+Math.random()*80}%;top:${Math.random()*42}px;transform:rotate(${(Math.random()*80-40)|0}deg)"></i>`;
+  s.innerHTML=h;
+}
+function drawLobby(){
+  show('sLobby'); scatter();
+  const pl=Object.entries(G.players).sort((a,b)=>(a[1].at||0)-(b[1].at||0)), ap=Object.keys(G.apps), host=pl.length?pl[0][0]:null;
+  $('lPot').textContent='판돈 ⭐ '+((G.carry||0)+ap.length*BET).toLocaleString();
+  $('lCarry').textContent=G.carry?'💰 지난 판 적립 ⭐ '+G.carry.toLocaleString()+' · 이번 판 돼지 뽑으면 다 가져가요':'';
+  $('lCnt').textContent=pl.length; $('lApp').textContent=ap.length;
+  $('lList').innerHTML=pl.map(([u,p])=>`<div class="lr"><span class="ln">${esc(p.name)}${u===host?' 👑':''}${u===myId?' (나)':''}</span><span class="la">${G.apps[u]?'신청':''}</span><span class="lp">⭐ ${G.apps[u]?BET:0}</span></div>`).join('');
+  const open=G.status==='wait'||G.status==='count', mine=!!G.apps[myId];
+  $('lApply').textContent=mine?'✔ 신청함':'신청'; $('lApply').disabled=mine||!open;
+  $('lStart').disabled=host!==myId||G.status!=='wait';
+  $('lInfo').textContent=!open?'🐗 게임 진행 중입니다 · 끝나면 다음 판에 신청하세요':G.status==='count'?'신청 마감 중…':host===myId?'다 신청하면 저절로 시작해요 · 아니면 시작을 눌러 주세요':'다 신청하면 저절로 시작해요 · 방장 '+(pl[0]?pl[0][1].name:'')+' 님이 시작할 수도 있어요';
+  if(G.status==='wait'&&host===myId&&ap.length>=2&&pl.every(([u])=>G.apps[u])) startCount();
+}
+$('lApply').onclick=async()=>{
+  if(!G||G.apps[myId]) return;
+  if(G.status!=='wait'&&G.status!=='count'){ say('게임 진행 중입니다'); return; }
+  if(myPts<BET){ say('⭐이 모자라요 (⭐ 20 필요)'); return; }
+  const ok=await DB.tx(ROOM(gameId),v=>{ if(!v||(v.status!=='wait'&&v.status!=='count')) return; v.apps=v.apps||{}; if(v.apps[myId]) return; v.apps[myId]=me.name; v.upd=Date.now();
+    const pl=Object.keys(v.players||{}); if(v.status==='wait'&&Object.keys(v.apps).length>=2&&pl.every(u=>v.apps[u])){ v.status='count'; v.cAt=Date.now(); } return v; }).catch(()=>false);
+  if(ok){ ssuk(); addPts(-BET); }
+};
+$('lStart').onclick=()=>{ if(!G) return; if(Object.keys(G.apps).length<2){ say('2명 이상 신청해야 시작할 수 있어요'); return; } ssuk(); startCount(); };
+function startCount(){ DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='wait'||Object.keys(v.apps||{}).length<2) return; v.status='count'; v.cAt=Date.now(); v.upd=Date.now(); return v; }).catch(()=>{}); }
+function runClose(){   // 신청 마감 5초 전입니다 5·4·3·2·1
+  if(cdAt===G.cAt) return; cdAt=G.cAt; clearInterval(cdIv);
+  $('cT').textContent='신청 마감 5초 전입니다'; $('cBox').innerHTML=''; $('count').style.display='flex';
+  let k=5; $('cN').textContent=k; tick();
+  cdIv=setInterval(()=>{ k--; if(k>0){ $('cN').textContent=k; tick(); return; }
+    clearInterval(cdIv); $('cN').textContent=''; $('cT').textContent='신청 마감!';
+    DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='count') return; const n=Object.keys(v.apps||{}).length; if(n<2){ v.status='wait'; return v; }
+      v.status='pick'; v.cards=makeCards('pig',n); v.picks={}; v.pot=(v.carry||0)+n*BET; v.upd=Date.now(); return v; }).catch(()=>{});
+    setTimeout(()=>{ if($('cT').textContent==='신청 마감!') $('count').style.display='none'; },900);
+  },1000);
+}
+function forceFinish(){   // 나간 사람이 있어도 멈추지 않게 - 안 고른 사람은 저절로
+  if(local||!gameId) return;
+  DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='pick'||!v.cards) return; v.picks=v.picks||{}; const taken=Object.values(v.picks);
+    Object.keys(v.apps||{}).filter(u=>!taken.includes(u)).forEach(u=>{ const free=v.cards.map((_,i)=>i).filter(i=>v.picks[pk(i)]==null); if(free.length) v.picks[pk(free[Math.random()*free.length|0])]=u; });
+    v.status='reveal'; v.revAt=Date.now(); v.upd=Date.now(); return v; }).catch(()=>{});
+}
+function pigState(){
+  joinChk(Object.keys(G.players).length);
+  if(G.status==='wait'||G.status==='count'||!G.apps[myId]){ drawLobby(); if(G.status==='count') runClose(); lastStatus=G.status; return; }
+  playView();
+}
+function payOnce(kind,n){ const k='pigpay_'+gameId+'_'+G.created+'_'+G.round+'_'+kind; try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,1); }catch(e){} if(n) addPts(n); }
+function pigResult(){
+  const wu=pigWin(G), du=pigDon(G), fp=finalPot(G), nm=u=>u===myId?'나':nameOf(u);
+  let img=`<img src="${PIG_IMG}" onerror="this.remove()">`, big, meTxt='', don='';
+  if(wu){ big=`🐗 오늘의 행운의 돼지는<br>${esc(nameOf(wu))} 님!`; meTxt=wu===myId?`<span style="color:#7fff7f">🎉 판돈 ⭐ ${fp.toLocaleString()}을 다 가져가요!</span>`:'아쉽다~ 다음엔 돼지 잡자!'; }
+  else { img=''; big='💥 꽝!<br>아무도 돼지를 못 뽑았어요'; meTxt=`판돈 ⭐ ${fp.toLocaleString()}`; }
+  if(du) don=du===myId?'😇 기부천사 당첨! 축하합니다~<br>⭐ 20 더 기부해 주셨어요':`😇 기부천사 당첨! 축하합니다~<br>${esc(nameOf(du))} 님이 ⭐ 20 더 기부했어요`;
+  const lst=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>x.u!=null&&x.c.rk).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${x.c.rk}등 ${esc(nm(x.u))}`).join(' · ');
+  $('rImg').innerHTML=img; $('rBig').innerHTML=big; $('rMe').innerHTML=meTxt; $('rDon').innerHTML=don; $('rLst').innerHTML=lst; $('rVote').innerHTML='';
+  pigResOn=true; $('rCards').style.display='none'; $('rOk').style.display='inline-block'; $('rOk').disabled=false;
+  if(local){ if(!wu) $('rVote').textContent='연습이라 판돈은 없어요'; }
+  else {
+    if(wu===myId) payOnce('win',fp);
+    if(du===myId) payOnce('don',-BET);
+    if(!wu){ decShown=false; $('rOk').disabled=true; clearTimeout(voteT); voteT=setTimeout(()=>{ const rd=G.round; DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd||v.dec) return; v.dec=decide(v.votes); return v; }).catch(()=>{}); },20000); resUpd(); }
+  }
+  $('res').style.display='flex'; confetti(); setTimeout(playWin,1000);   // 결과 나오면 축하 음악
+}
+function pigVote(ch){
+  const rd=G.round; ssuk();
+  DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd||v.dec) return; v.votes=v.votes||{}; v.votes[myId]=ch; if(Object.keys(v.apps||{}).every(u=>v.votes[u])) v.dec=decide(v.votes); return v; }).catch(()=>{});
+}
+function resUpd(){   // 꽝일 때 - 묻고 더블로 가 / 인원수대로 나눠 갖기
+  if(!G||local||!pigResOn||pigWin(G)||!LIVE) return;
+  const fp=finalPot(G), n=Object.keys(G.apps).length, same=LIVE.round===G.round;
+  let dec=same?LIVE.dec:{d:(LIVE.carry||0)>=fp?'double':'split'};
+  if(!dec){
+    const vs=(same&&LIVE.votes)||{}, d=Object.values(vs).filter(x=>x==='double').length, s=Object.values(vs).filter(x=>x==='split').length, my=vs[myId];
+    $('rVote').innerHTML=`<button class="btn ${my==='double'?'red':''}" onclick="pigVote('double')">🤝 묻고 더블로 가 (${d})</button><button class="btn ${my==='split'?'blue':''}" onclick="pigVote('split')">➗ 인원수대로 나눠 갖기 (${s})</button><div style="font-size:15px;color:#aaa;margin-top:4px">많이 누른 쪽으로 해요</div>`;
+    return;
+  }
+  if(decShown) return; decShown=true; clearTimeout(voteT);
+  const done=()=>{ const each=Math.floor(fp/Math.max(1,n));
+    $('rVote').innerHTML=dec.d==='double'?`<span style="color:#ffd54a">🤝 묻고 더블로 가!<br>다음 판 돼지 뽑은 사람이 ⭐ ${fp.toLocaleString()} 다 가져가요</span>`:`<span style="color:#7fff7f">➗ 인원수대로 나눠 가져요<br>한 사람에 ⭐ ${each.toLocaleString()}</span>`;
+    if(dec.d==='split') payOnce('split',each);
+    $('rOk').disabled=false; };
+  if(!dec.tie) return done();
+  let k=3; const draw=()=>$('rVote').innerHTML=`동점이 나왔기 때문에<br>컴퓨터가 랜덤으로 결정하겠습니다<div style="font-size:60px;color:#ffd54a;font-weight:900">${k}</div>`;
+  draw(); tick(); clearInterval(tieIv); tieIv=setInterval(()=>{ k--; if(k>0){ draw(); tick(); return; } clearInterval(tieIv); done(); },1000);
+}
+async function pigOk(){   // 확인 → 다시 신청할 수 있는 입장 화면으로
+  ssuk(); $('res').style.display='none'; pigResOn=false;
+  if(local){ stopAll(); show('sMode'); return; }
+  const rd=G.round; frozen=false; revealed=false; stopBgm(); clearTimeout(voteT); clearInterval(tieIv);
+  await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='reveal'||v.round!==rd) return; v.picks=v.picks||{};
+    const w=pigWin(v); if(!w&&!v.dec) return; const fp=finalPot(v);
+    v.carry=(!w&&v.dec.d==='double')?fp:0; v.status='wait'; v.apps={}; v.picks={}; v.cards=null; v.votes=null; v.dec=null; v.pot=0; v.round=rd+1; v.upd=Date.now(); return v; }).catch(()=>{});
+  if(LIVE){ G=LIVE; onState(); }
 }
 
 // --- 혼자 연습 ---
@@ -298,9 +511,10 @@ function startPractice(){
 // --- 카드 고르기 ---
 async function pick(i,uid=myId){
   if(!G||G.status!=='pick'||G.picks[pk(i)]!=null||Object.values(G.picks).includes(uid)) return;
+  if(G.type==='pig'&&!local&&!G.apps[uid]) return;
   if(uid===myId){ ssuk(); hurryT.forEach(clearTimeout); hurryT=[]; $('pMsg').textContent='다른 사람을 기다리는 중…'; }
   if(local){ G.picks[pk(i)]=uid; onState(); return; }
-  await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='pick') return; v.picks=v.picks||{}; if(v.picks[pk(i)]!=null||Object.values(v.picks).includes(uid)) return; v.picks[pk(i)]=uid; if(Object.keys(v.picks).length>=v.cards.length) v.status='reveal'; return v; });
+  await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='pick') return; v.picks=v.picks||{}; if(v.picks[pk(i)]!=null||Object.values(v.picks).includes(uid)) return; v.picks[pk(i)]=uid; if(Object.keys(v.picks).length>=needN(v)){ v.status='reveal'; v.revAt=Date.now(); } v.upd=Date.now(); return v; });
 }
 function autoPick(){ const free=G.cards.map((_,i)=>i).filter(i=>G.picks[pk(i)]==null); if(free.length) pick(free[Math.random()*free.length|0]); }
 function startHurry(){
@@ -308,6 +522,7 @@ function startHurry(){
   const t=(txt,ms,fn)=>hurryT.push(setTimeout(()=>{ if(iPicked()) return; $('pMsg').textContent=txt; if(fn) fn(); },ms));
   t('빨리 뽑아요! 시간이 없어요!',12000,()=>playV('hurry'));
   t('지금 선택 안 하면 당신이 당첨입니다! 하나, 둘, 셋…',25000,()=>playV('last',()=>{ if(!iPicked()) autoPick(); }));
+  if(G.type==='pig'&&!local) hurryT.push(setTimeout(forceFinish,36000));   // 87번
 }
 const iPicked=()=>!G||Object.values(G.picks).includes(myId);
 
@@ -315,6 +530,7 @@ const iPicked=()=>!G||Object.values(G.picks).includes(myId);
 let lastStatus=null;
 function onState(){
   if(!G) return;
+  if(G.type==='pig'&&!local) return pigState();   // 87번: 돼지뽑기는 입장 대기실
   const n=Object.keys(G.players).length;joinChk(n);
   if(G.status==='wait'){
     show('sWait'); $('wTitle').textContent=NAMES[G.type]; $('wSub').textContent=SUBS[G.type]; $('wCode').textContent='방 '+gameId;
@@ -322,26 +538,28 @@ function onState(){
     const host=G.host===myId; $('wStart').style.display=host?'block':'none';
     $('wInfo').textContent=host?'다 모이면 시작을 눌러 주세요':'방장이 시작하길 기다리는 중…';
   }
-  if(G.status==='pick'||G.status==='reveal'){
+  if(G.status==='pick'||G.status==='reveal') playView();
+  lastStatus=G.status;
+}
+function playView(){
     if(lastStatus!=='pick'&&lastStatus!=='reveal'){ // 카드판 처음 열림
-      show('sPlay'); H.push(); page=0; revealed=false; playBgm();
+      $('count').style.display='none'; show('sPlay'); H.push(); page=0; revealed=false; dealNow=true; playBgm();
       $('pTitle').textContent = G.type==='pig'?'🐗 오늘의 행운의 돼지 누구일까요?':NAMES[G.type];
       $('pMsg').textContent='이제 추첨하겠습니다! 카드를 하나 골라 주세요'; playV('start'); startHurry();
-      if(G.type==='pig' && !local && paidFor!==gameId){ paidFor=gameId; addPts(-BET); }
     }
     $('pPot').textContent = G.type==='pig' ? '판돈 ⭐ '+(G.pot||0).toLocaleString() : '';
-    if(local && G.status==='pick' && Object.keys(G.picks).length>=G.cards.length) G.status='reveal';
+    if(local && G.status==='pick' && Object.keys(G.picks).length>=needN(G)) G.status='reveal';
     drawGrid();
-    if(G.status==='reveal' && !revealed){ revealed=true; doReveal(); }
-  }
-  lastStatus=G.status;
+    if(G.status==='reveal' && !revealed){ revealed=true; if(G.type==='pig'&&!local) frozen=true; doReveal(); }
+    lastStatus=G.status;
 }
 const pk=i=>'c'+i;
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-function owner(i){ const u=G.picks[pk(i)]; return u!=null?G.players[u]:null; }
+function owner(i){ const u=G.picks[pk(i)]; return u!=null?{name:nameOf(u)}:null; }
 
 function faceHtml(c){ const W=x=>`<div class="w">${x}</div>`;
   if(G.type==='partner'){ if(c.s<0) return W(`<div style="font-size:1.2em">🙋</div><div style="font-size:.6em">혼자</div>`); return W(`<div style="font-size:1.4em;color:${SCOL[c.s]}">${SHAPES[c.s]}</div>${c.no?`<div class="rk">${c.no}</div>`:''}`); }
+  if(c.don) return W(`<div style="font-size:1.3em">😇</div><div style="color:#d63050;font-size:.5em">기부천사</div>`);
   if(c.win) return G.type==='pig' ? `<img src="${PIG_IMG}" onerror="this.outerHTML='<div style=font-size:44px>🐗</div>'" style="width:100%;height:100%;object-fit:cover">` : W(`<div style="font-size:1.4em">🐦</div><div style="color:#d63050;font-size:.7em">제비!</div>`);
   return W(`<div class="rk">${c.rk}등</div>`);
 }
@@ -369,11 +587,12 @@ function drawGrid(){
   for(let i=page*PER_PAGE;i<Math.min(tot,(page+1)*PER_PAGE);i++){
     const c=G.cards[i], o=owner(i), mine=G.picks[pk(i)]===myId;
     const label = o ? (G.type==='pig'&&!flip ? (mine?'나':'고름') : esc(o.name)) : '';
-    h+=`<div class="card${o?' taken':''}${mine?' mine':''}${flip?' flip':''}" onclick="pick(${i})"><div class="in">
+    const dl=dealNow?` deal" style="--dx:${(Math.random()*300-150)|0}px;--dy:${(Math.random()*-260-60)|0}px;--r:${(Math.random()*120-60)|0}deg;animation-delay:${(i%PER_PAGE)*45}ms`:'';
+    h+=`<div class="card${o?' taken':''}${mine?' mine':''}${flip?' flip':''}${dl}" onclick="pick(${i})"><div class="in">
       <div class="f"><div class="q">${o?'✓':'?'}</div>${label?`<div class="nm">${label}</div>`:''}</div>
       <div class="${faceCls(c)}">${faceHtml(c)}${o?`<div class="nm" style="color:#fff">${esc(o.name)}</div>`:''}</div></div></div>`;
   }
-  $('grid').innerHTML=h; drawMine();
+  $('grid').innerHTML=h; dealNow=false; drawMine();
 }
 $('pgPrev').onclick=()=>{ if(page>0){page--;drawGrid();} };
 $('pgNext').onclick=()=>{ if((page+1)*PER_PAGE<G.cards.length){page++;drawGrid();} };
@@ -391,6 +610,8 @@ function doReveal(){
 }
 function showResult(){
   if(!G) return;
+  if(G.type==='pig') return pigResult();   // 87번
+  $('rCards').style.display='inline-block'; $('rOk').style.display='none'; $('rDon').innerHTML=$('rVote').innerHTML='';
   const name=u=>u===myId?'나':(G.players[u]?.name||'?');
   let big='',meTxt='',lst='',img='',iWin=false;
   if(G.type==='partner'){
@@ -404,15 +625,8 @@ function showResult(){
   } else {
     const wi=G.cards.findIndex(c=>c.win), wu=G.picks[pk(wi)]; iWin=wu===myId;
     lst=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>!x.c.win).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${x.c.rk}등 ${esc(name(x.u))}`).join(' · ');
-    if(G.type==='pig'){
-      img=`<img src="${PIG_IMG}" onerror="this.remove()">`;
-      big=`🐗 오늘의 행운의 돼지는<br>${esc(G.players[wu]?.name||'?')} 님!`;
-      meTxt=iWin?`<span style="color:#7fff7f">🎉 판돈 ⭐ ${(G.pot||0).toLocaleString()}을 다 가져가요!</span>`:'아쉽다~ 다음엔 돼지 잡자!';
-      if(iWin&&!local) addPts(G.pot||0);
-    } else {
-      big=`🐦 제비 당첨!<br>${esc(G.players[wu]?.name||'?')} 님`;
-      meTxt=iWin?'<span style="color:#ff4d4d;font-size:34px">당신이 당첨!<br>오늘은 당신이 쏘세요!</span>':'<span style="color:#7fd0ff">휴~ 살았다!</span>';
-    }
+    big=`🐦 제비 당첨!<br>${esc(G.players[wu]?.name||'?')} 님`;
+    meTxt=iWin?'<span style="color:#ff4d4d;font-size:34px">당신이 당첨!<br>오늘은 당신이 쏘세요!</span>':'<span style="color:#7fd0ff">휴~ 살았다!</span>';
     confetti();
     if(iWin) setTimeout(playWin,1000);
   }
