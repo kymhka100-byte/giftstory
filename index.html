@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
 <!-- 89번: 대화창 상대 이름 오른쪽 🔈 스피커(누를 때마다 그 사람이 한 말 읽어 줌) · 이름 메뉴 '오토'(켜면 그 사람 글 올 때마다 읽어 줌, 이름 옆 '오토' 표시) · 이름 메뉴 짧은 아이콘(💬 한 말 · 🤫 귓속말 · 📞 전화 · 🔇 오토 · 🖼 앨범 · 🚨 신고 · 🚫 차단) · 홈 친구 목록·할 일 버튼 되살림 · 친구 목록·할 일 화면 홍보 글 6줄 없앰(홈 홍보 글은 그대로) · 홈 가운데를 한 단계 위로 -->
+<!-- 93번: 옛날 폰(노트 8) 마이크 - 한마디가 여러 번 겹쳐 적히던 것 고침(겹친 말은 한 번만) · 마이크를 껐다 켜면 '마이크를 쓸 수 없어요'로 멈추던 것 고침(마이크가 풀릴 때까지 1초씩 기다렸다 다시) -->
 <!-- 92번: 처음 준비에 📲 설치하기 되살림(설치 → 🔔 알림 차례로, 이미 설치됐으면 알림만) · 옛날 폰(노트 8) 마이크 깜빡임 고침(바로 끊기면 잠깐 쉬었다가, 되풀이되면 한 번씩 듣는 방식) · 대화창 마이크를 꺼도 키보드는 열린 채로 -->
 <!-- 91번: 새 처음 화면(왼쪽 위 아이콘 · 무료 광고 없는 / 예쁜 편지 쓰기 메신저 · 작은 홍보 두 줄 · 실버톡·카톡·구글 한 줄 · 홈 화면에 추가 없앰) · 화면 고르기(다크 모드 추천 한 줄 · 일반 모드·다크 모드·실버톡 가는 선 아이콘) · 처음 준비는 알림 버튼 하나 · 위쪽 홈 화면 추가 안내 줄 없앰 · 말풍선 이름 6글자까지(글씨 저절로 작게) · 카톡 초대하다 취소해도 빈 방이 목록에 안 생김 -->
 <!-- 86번: 쉼표 이름=단체방(84번에서 지워진 이름 되돌림) · 단체방 아이콘(사람 수만큼 나눠 이름 두 글자, 빈칸 '단체') · 단체방 맨 위 오른쪽 🚪 나가기 · 🎤 한 번=음성 문자(보낸 뒤 다시 안 채워짐, 5초 말 없으면 꺼짐)·길게=음성 대화 · 처음 준비하기 창(① 설치 ② 알림 ③ 홈 화면, 다 끝나야 '다 설치됐어요') · 나와의 대화창 글이 남의 폰에 알림 안 가게 · ＋공동체 메뉴에서 공동체 꾹 누르면 지우기 · 읽어 주기 1.4배 · 내 말풍선 꾹 누르면 지우기(글자 안 골라지게) · 편지 맨 밑 날짜 · 새 홈(편지 쓰기 아이콘 → 말풍선 줄 3개·좌우로 넘기기·맨 왼쪽 ＋·새것 오른쪽 → 홍보 글, 친구 목록·할 일 버튼·하단 편지 쓰기·편지함 없앰 → 편지함은 고르기 창 안, 하단 3개 오른쪽) -->
@@ -2077,7 +2078,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '92';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '93';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -5075,6 +5076,18 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-dict]'); if (d) { e.preventDefault(); dictate($(d.dataset.dict), d); }
 });
 
+/* 93번: 옛날 폰(노트 8 등)은 앞에서 한 말까지 겹쳐서 다시 보내요 → 겹친 부분은 한 번만 적어요 (새 폰은 그대로) */
+function dictJoin(rs){
+  let acc = '';
+  const k = x => x.replace(/\s+/g, '');
+  for (const x of rs) {
+    const t = (x[0] && x[0].transcript) || ''; if (!k(t)) continue;
+    if (!k(acc)) { acc = t; continue; }
+    if (k(t).startsWith(k(acc))) acc = t;   // 앞의 말을 다 품은 새 말 → 바꿔 끼움
+    else if (!k(acc).endsWith(k(t))) acc += t;   // 이미 적힌 말이면 건너뜀 (아니면 예전처럼 이어 붙임)
+  }
+  return acc.trim();
+}
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
 let dictR = null, dictKick = () => {}, dictTick = 0;
 function dictOff(){ const r = dictR; clearInterval(dictTick); if (!r) return; dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
@@ -5084,18 +5097,23 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
-  let until = Date.now() + 60000, quick = 0, oneShot = false;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
+  let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
   const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
     const r = dictR = new R0(); r._btn = btn;
     r.lang = 'ko-KR'; r.continuous = !oneShot; r.interimResults = true; r.maxAlternatives = 1; r._t0 = Date.now(); r._got = false;
     const base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '';   // 듣기를 시작할 때 칸에 있던 글 뒤에 이어 써요
     r.onresult = e => { if (dictR !== r) return;
-      const t = [...e.results].map(x => x[0].transcript).join('').trim(); if (!t) return; r._got = true; quick = 0;
+      const t = dictJoin(e.results); if (!t) return; r._got = true; quick = 0; capFail = 0;
       el.value = base + sep + t; el.dispatchEvent(new Event('input')); until = Date.now() + 60000; };
-    r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) { until = 0; toast('마이크를 쓸 수 없어요 · 다른 앱이 마이크를 쓰고 있는지 봐 주세요'); } };
+    r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
     r.onend = () => {
       if (dictR !== r || Date.now() >= until) { stop(r); return; }
+      if (r._cap) {   // 93번: 마이크가 풀릴 때까지 1초씩 기다렸다가 다시 (8번 넘게 안 되면 안내)
+        if (++capFail >= 8) { stop(r); toast('마이크를 쓸 수 없어요 · 다른 앱이 마이크를 쓰고 있는지 봐 주세요'); return; }
+        setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, 1000);
+        return;
+      }
       if (!r._got && Date.now() - r._t0 < 1500) {   // 92번: 아무 말도 못 받고 바로 끊김
         quick++;
         if (quick >= 2) oneShot = true;
