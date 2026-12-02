@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
 <!-- 89번: 대화창 상대 이름 오른쪽 🔈 스피커(누를 때마다 그 사람이 한 말 읽어 줌) · 이름 메뉴 '오토'(켜면 그 사람 글 올 때마다 읽어 줌, 이름 옆 '오토' 표시) · 이름 메뉴 짧은 아이콘(💬 한 말 · 🤫 귓속말 · 📞 전화 · 🔇 오토 · 🖼 앨범 · 🚨 신고 · 🚫 차단) · 홈 친구 목록·할 일 버튼 되살림 · 친구 목록·할 일 화면 홍보 글 6줄 없앰(홈 홍보 글은 그대로) · 홈 가운데를 한 단계 위로 -->
+<!-- 92번: 처음 준비에 📲 설치하기 되살림(설치 → 🔔 알림 차례로, 이미 설치됐으면 알림만) · 옛날 폰(노트 8) 마이크 깜빡임 고침(바로 끊기면 잠깐 쉬었다가, 되풀이되면 한 번씩 듣는 방식) · 대화창 마이크를 꺼도 키보드는 열린 채로 -->
 <!-- 91번: 새 처음 화면(왼쪽 위 아이콘 · 무료 광고 없는 / 예쁜 편지 쓰기 메신저 · 작은 홍보 두 줄 · 실버톡·카톡·구글 한 줄 · 홈 화면에 추가 없앰) · 화면 고르기(다크 모드 추천 한 줄 · 일반 모드·다크 모드·실버톡 가는 선 아이콘) · 처음 준비는 알림 버튼 하나 · 위쪽 홈 화면 추가 안내 줄 없앰 · 말풍선 이름 6글자까지(글씨 저절로 작게) · 카톡 초대하다 취소해도 빈 방이 목록에 안 생김 -->
 <!-- 86번: 쉼표 이름=단체방(84번에서 지워진 이름 되돌림) · 단체방 아이콘(사람 수만큼 나눠 이름 두 글자, 빈칸 '단체') · 단체방 맨 위 오른쪽 🚪 나가기 · 🎤 한 번=음성 문자(보낸 뒤 다시 안 채워짐, 5초 말 없으면 꺼짐)·길게=음성 대화 · 처음 준비하기 창(① 설치 ② 알림 ③ 홈 화면, 다 끝나야 '다 설치됐어요') · 나와의 대화창 글이 남의 폰에 알림 안 가게 · ＋공동체 메뉴에서 공동체 꾹 누르면 지우기 · 읽어 주기 1.4배 · 내 말풍선 꾹 누르면 지우기(글자 안 골라지게) · 편지 맨 밑 날짜 · 새 홈(편지 쓰기 아이콘 → 말풍선 줄 3개·좌우로 넘기기·맨 왼쪽 ＋·새것 오른쪽 → 홍보 글, 친구 목록·할 일 버튼·하단 편지 쓰기·편지함 없앰 → 편지함은 고르기 창 안, 하단 3개 오른쪽) -->
 <!-- 81번: 뒤로 가기를 CloseWatcher로 받아서 칸이 모자라도 앱이 안 꺼짐(어느 화면이든 한 단계씩 → 홈 → 한 번 더 누르면 닫힘) · 게임 들어갔다 나오면 🎮 게임 초대 말풍선 다시 안 나옴 · 홍보 글은 홈에서만(대화·게임 중 안 나옴), 2분 보이고 1시간 뒤 다시 · 이름 누르면 🔊 바로 읽어 주기 켜기/끄기(켜져 있으면 글 올 때마다 읽고, 말만 보기 누르면 전부 읽음) · 메신저 알림음 sound/msg_notify.mp3 -->
@@ -1774,7 +1775,8 @@ body:not(.dark) #modeOv .moderow button b{color:#444}
 <div class="ov" id="setupOv"><div class="panel" style="max-width:380px;text-align:center">
   <img src="icon-512.png" alt="" style="width:56px;height:56px;margin:4px auto 6px;display:block;border-radius:12px">
   <h2 style="margin:0 0 4px;font-size:18px">예쁜 편지 쓰기 빨간 우체통</h2>
-  <div class="sgsub">알림을 받으려면 눌러 주세요</div>
+  <div class="sgsub" id="sgSub">알림을 받으려면 눌러 주세요</div>
+  <button class="big y" id="sgInst" style="margin-top:14px">📲 설치하기</button>
   <button class="big y" id="sgNoti" style="margin-top:14px">🔔 알림 받기</button>
   <button class="sglater" id="sgLater">나중에 할게요</button>
 </div></div>
@@ -2075,7 +2077,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '91';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '92';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -3719,7 +3721,10 @@ function vmUI(){
 }
 /* 86번: 🎤 한 번 누르면 바로 음성 문자(빨갛게) · 길게 누르면 음성 대화 (고르는 창 없음) */
 let micLpT = 0, micLpDone = false;
+let micFocus = false;   // 92번: 마이크를 눌러도 입력 칸·키보드는 그대로
+$('micBtn').addEventListener('mousedown', e => { if (document.activeElement === $('txt')) e.preventDefault(); });
 $('micBtn').addEventListener('pointerdown', () => {
+  micFocus = document.activeElement === $('txt');
   micLpDone = false; clearTimeout(micLpT); if (vm) return;
   micLpT = setTimeout(() => { micLpDone = true; if (navigator.vibrate) navigator.vibrate(40); if (dictR) dictOff(); micCall(); }, 650);
 });
@@ -3728,7 +3733,7 @@ $('micBtn').addEventListener('contextmenu', e => e.preventDefault());
 $('micBtn').onclick = () => {
   if (micLpDone) { micLpDone = false; return; }
   if (vm) { click(); vmStop(true); return; }
-  if (dictR && dictR._btn === $('micBtn')) { dictate($('txt'), $('micBtn')); return; }   // 40번: 음성 문자 끄기
+  if (dictR && dictR._btn === $('micBtn')) { dictate($('txt'), $('micBtn')); if (micFocus) $('txt').focus(); return; }   // 40번: 음성 문자 끄기 · 92번: 키보드는 열린 채로
   const go = () => { $('txt').focus(); dictate($('txt'), $('micBtn')); };
   if (homeOn) pickFriend('📝 누구에게 말로 문자를 보낼까요?', id => { openRoom(id); setTimeout(go, 300); }); else go();
 };
@@ -5079,17 +5084,27 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
-  let until = Date.now() + 60000;
+  let until = Date.now() + 60000, quick = 0, oneShot = false;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
   const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
     const r = dictR = new R0(); r._btn = btn;
-    r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.lang = 'ko-KR'; r.continuous = !oneShot; r.interimResults = true; r.maxAlternatives = 1; r._t0 = Date.now(); r._got = false;
     const base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '';   // 듣기를 시작할 때 칸에 있던 글 뒤에 이어 써요
     r.onresult = e => { if (dictR !== r) return;
-      const t = [...e.results].map(x => x[0].transcript).join('').trim(); if (!t) return;
+      const t = [...e.results].map(x => x[0].transcript).join('').trim(); if (!t) return; r._got = true; quick = 0;
       el.value = base + sep + t; el.dispatchEvent(new Event('input')); until = Date.now() + 60000; };
-    r.onerror = e => { if (/not-allowed/.test(e.error || '')) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } };
-    r.onend = () => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } else stop(r); };
+    r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) { until = 0; toast('마이크를 쓸 수 없어요 · 다른 앱이 마이크를 쓰고 있는지 봐 주세요'); } };
+    r.onend = () => {
+      if (dictR !== r || Date.now() >= until) { stop(r); return; }
+      if (!r._got && Date.now() - r._t0 < 1500) {   // 92번: 아무 말도 못 받고 바로 끊김
+        quick++;
+        if (quick >= 2) oneShot = true;
+        if (quick >= 8) { stop(r); toast('이 폰에서는 말로 쓰기가 잘 안 돼요 · Google 앱을 업데이트해 보세요'); return; }
+        setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, 400);   // 잠깐 쉬었다가 다시 (깜빡임 막기)
+        return;
+      }
+      try { go(); } catch (e) { stop(r); }
+    };
     r.start(); btn.classList.add('on');
   };
   /* 86번: 보내고 나면 지난 듣기를 버리고 새로 (보낸 말이 칸에 다시 안 채워져요) · 5초 동안 말이 없으면 마이크가 꺼져요 */
@@ -5376,15 +5391,25 @@ function nameScreen(){
 function askInstall(){ setupAsk(); }   // 86번: 준비하기 창 하나로 (설치 → 알림 → 홈 화면)
 $('instGo').onclick = () => { LS.set('rp_inst_ask', 0); hideOv('instOv'); doInstall(); };
 $('instX').onclick = () => { LS.set('rp_inst_ask', 0); click(); hideOv('instOv'); };
-/* 91번: 처음 준비하기 - 알림 버튼 하나 (허용하면 끝) */
+/* 91번: 처음 준비하기 - 알림 버튼 하나 (허용하면 끝) · 92번: 설치가 안 돼 있으면 먼저 📲 설치 → 그다음 🔔 알림 */
 const sgDone2 = () => !('Notification' in window) || Notification.permission === 'granted';
+const sgInstNeed = () => !isIOS && !!installEv && !isStandalone() && !LS.get('rp_installed', 0);
+function sgDraw(){
+  const ni = sgInstNeed();
+  $('sgInst').style.display = ni ? '' : 'none';
+  $('sgNoti').style.display = ni ? 'none' : '';
+  $('sgSub').textContent = ni ? '빨간 우체통을 설치하려면 눌러 주세요' : '알림을 받으려면 눌러 주세요';
+}
+$('sgInst').onclick = async () => { await doInstall(); sgDraw(); if (sgDone2()) { LS.set('rp_setup_done', 1); hideOv('setupOv'); } };
+addEventListener('beforeinstallprompt', () => setTimeout(() => { if ($('setupOv').classList.contains('show')) sgDraw(); }, 0));
+addEventListener('appinstalled', () => setTimeout(() => { if ($('setupOv').classList.contains('show')) sgDraw(); }, 0));
 function setupAsk(){
   if (LS.get('rp_setup_done', 0) || S.on || LS.get('rp_silver_on', 0)) return;
-  if (sgDone2()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 켜져 있으면 안 띄워요
+  if (sgDone2() && !sgInstNeed()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 다 돼 있으면 안 띄워요
   if (Date.now() - LS.get('rp_setup_later', 0) < 864e5) return;   // '나중에' 누르면 하루 뒤에 다시
-  if ($('setupOv').classList.contains('show')) return;
+  if ($('setupOv').classList.contains('show')) { sgDraw(); return; }
   if (document.querySelector('.ov.show')) { setTimeout(setupAsk, 3000); return; }   // 화면 고르기 등 다른 창이 먼저
-  showOv('setupOv');
+  sgDraw(); showOv('setupOv');
 }
 $('sgNoti').onclick = async () => {
   click();
