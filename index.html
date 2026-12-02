@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
 <!-- 89번: 대화창 상대 이름 오른쪽 🔈 스피커(누를 때마다 그 사람이 한 말 읽어 줌) · 이름 메뉴 '오토'(켜면 그 사람 글 올 때마다 읽어 줌, 이름 옆 '오토' 표시) · 이름 메뉴 짧은 아이콘(💬 한 말 · 🤫 귓속말 · 📞 전화 · 🔇 오토 · 🖼 앨범 · 🚨 신고 · 🚫 차단) · 홈 친구 목록·할 일 버튼 되살림 · 친구 목록·할 일 화면 홍보 글 6줄 없앰(홈 홍보 글은 그대로) · 홈 가운데를 한 단계 위로 -->
+<!-- 91번: 새 처음 화면(왼쪽 위 아이콘 · 무료 광고 없는 / 예쁜 편지 쓰기 메신저 · 작은 홍보 두 줄 · 실버톡·카톡·구글 한 줄 · 홈 화면에 추가 없앰) · 화면 고르기(다크 모드 추천 한 줄 · 일반 모드·다크 모드·실버톡 가는 선 아이콘) · 처음 준비는 알림 버튼 하나 · 위쪽 홈 화면 추가 안내 줄 없앰 · 말풍선 이름 6글자까지(글씨 저절로 작게) · 카톡 초대하다 취소해도 빈 방이 목록에 안 생김 -->
 <!-- 86번: 쉼표 이름=단체방(84번에서 지워진 이름 되돌림) · 단체방 아이콘(사람 수만큼 나눠 이름 두 글자, 빈칸 '단체') · 단체방 맨 위 오른쪽 🚪 나가기 · 🎤 한 번=음성 문자(보낸 뒤 다시 안 채워짐, 5초 말 없으면 꺼짐)·길게=음성 대화 · 처음 준비하기 창(① 설치 ② 알림 ③ 홈 화면, 다 끝나야 '다 설치됐어요') · 나와의 대화창 글이 남의 폰에 알림 안 가게 · ＋공동체 메뉴에서 공동체 꾹 누르면 지우기 · 읽어 주기 1.4배 · 내 말풍선 꾹 누르면 지우기(글자 안 골라지게) · 편지 맨 밑 날짜 · 새 홈(편지 쓰기 아이콘 → 말풍선 줄 3개·좌우로 넘기기·맨 왼쪽 ＋·새것 오른쪽 → 홍보 글, 친구 목록·할 일 버튼·하단 편지 쓰기·편지함 없앰 → 편지함은 고르기 창 안, 하단 3개 오른쪽) -->
 <!-- 81번: 뒤로 가기를 CloseWatcher로 받아서 칸이 모자라도 앱이 안 꺼짐(어느 화면이든 한 단계씩 → 홈 → 한 번 더 누르면 닫힘) · 게임 들어갔다 나오면 🎮 게임 초대 말풍선 다시 안 나옴 · 홍보 글은 홈에서만(대화·게임 중 안 나옴), 2분 보이고 1시간 뒤 다시 · 이름 누르면 🔊 바로 읽어 주기 켜기/끄기(켜져 있으면 글 올 때마다 읽고, 말만 보기 누르면 전부 읽음) · 메신저 알림음 sound/msg_notify.mp3 -->
 <!-- 85번: 음성 문자 보낸 뒤 앞에 한 말 안 붙음 · 대화 중인 방 말풍선도 친구 와 있으면 계속 밝게 · 처음 안내(홈 화면 추가·알림·배터리)는 확인 눌러야 넘어감(다른 창 닫히면 차례로, 새로 고침도 기다림) -->
@@ -177,7 +178,7 @@ body:not(.dark) #mbar{background:var(--t-btn);color:var(--t-btnink);border-color
 .tfind{display:flex;gap:6px;margin-top:8px}
 .tfind button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid #555;background:#2b2b33;color:#fff;font-size:13px}
 /* 영화 볼 때: 화면 꽉, 글 쓰는 칸만 밑에 */
-body.watch .rooms,body.watch #installBar,body.watch #mbar,body.watch #tgBtn,body.watch .sign{display:none!important}
+body.watch .rooms,body.watch #mbar,body.watch #tgBtn,body.watch .sign{display:none!important}
 body.watch #app>#videoPanel{left:0;right:0;top:0;bottom:var(--fh,64px);transform:none;width:100%;max-width:none;border-radius:0;border:none;padding:8px 8px 6px;display:flex;flex-direction:column}
 body.watch #videoPanel .vbox{margin-top:30px;flex:none}
 #vChat{display:none}
@@ -214,12 +215,6 @@ body.watch #vChat{display:block;flex:1;overflow-y:auto;margin-top:6px;font-size:
 #cEnd{background:#e53935!important;transform:rotate(135deg)}
 @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
 /* 홈 화면에 추가 안내 */
-#installBar{display:none;align-items:center;gap:6px;margin:6px 10px 0;padding:8px 10px;border-radius:12px;background:#2b2b33;color:#fff;font-size:14px;border:1px solid #555;z-index:3}
-#installBar.show{display:flex}
-#installBar span{flex:1;line-height:1.35}
-#installBar button{border:none;border-radius:10px;padding:7px 12px;font-size:14px;flex:none}
-#instYes{background:var(--red);color:#fff;font-weight:700}
-#instNo{background:transparent;color:#bbb}
 /* 초대 창: 카카오톡 · 문자 아이콘 */
 .sharerow{display:flex;justify-content:center;gap:34px;margin:16px 0 6px}
 .shico{background:none;border:none;color:#fff;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
@@ -610,7 +605,6 @@ a.mlink{color:#5ab0ff;text-decoration:underline;word-break:break-all}
 #instOv p{font-size:18px;line-height:1.5;margin:18px 6px 16px;color:#fff}
 #instGo{width:100%;padding:14px;border:none;border-radius:14px;background:var(--red);color:#fff;font-size:19px;font-weight:800}
 .sv-back{display:block;margin:0 0 10px;padding:10px 14px;border-radius:12px;border:1px solid #666;background:#26262c;color:#fff;font-size:18px}
-body.kb #installBar{display:none!important}
 #vSound{display:none;margin:6px auto;padding:10px 16px;border:none;border-radius:12px;background:#ffe14d;color:#222;font-size:17px;font-weight:800}
 /* ===== 26번 ===== */
 /* 맨 위 한 줄: 작은 우체통 · 웹캠 · 고정 말풍선 3 · 임시 1 · 더보기 */
@@ -1284,6 +1278,42 @@ body:not(.dark) .sgrow{background:#f4f4f6;border-color:#ddd}
 body:not(.dark) .sgrow span{color:#222}
 body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
 #lwGrid b i{position:absolute;margin:-30px 0 0 34px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
+/* 91번: 새 처음 화면 - 왼쪽 위 작은 아이콘 + 두 줄 홍보 글 · 작은 글씨 두 줄 · 실버톡·카톡·구글 한 줄 (가늘고 샤프한 버튼) */
+.nhead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.nhead img{width:52px;height:52px;flex:none;border-radius:12px}
+.nhl{flex:1;min-width:0;white-space:nowrap}
+.nhl b{display:block;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.25}
+.nhl b.p{color:#ff6b81;padding-left:22px;font-size:clamp(15px,5.2vw,20px)}
+.nsub{font-size:clamp(9px,2.9vw,12px);color:#bdbdbd;white-space:nowrap;letter-spacing:-.04em}
+.nsub2{margin-top:4px;font-size:clamp(10px,3.3vw,13px);color:#e6e6e6;white-space:nowrap;letter-spacing:-.03em}
+.nsub2 span{color:#ffd54f}
+.nline{height:1px;background:#2e2e34;margin:14px 0 12px}
+#nameBtns.nrow3{gap:6px;margin:0 0 12px}
+#nameBtns .nbtn{min-height:48px;padding:6px 2px;border-radius:8px;font-size:13px!important;font-weight:700;background:transparent;gap:2px;flex-direction:column}
+#nameBtns .nbtn i{font-size:15px}
+#nameBtns .nbtn.g b{font-size:15px;color:#8ab4f8}
+#nameBtns .nbtn.sv{border:1px solid #7fd1ae;color:#7fd1ae;background:transparent}
+#nameBtns .nbtn.sv small{font-size:9px;font-weight:500;color:#9a9a9a;white-space:nowrap;letter-spacing:-.05em}
+#nameBtns .nbtn.kk{border:1px solid #fee500;color:#fee500;background:transparent}
+#nameBtns .nbtn.g{border:1px solid #9aa0a6;color:#e8eaed;background:transparent}
+body:not(.dark) .nhl b{color:#222}
+body:not(.dark) .nsub{color:#666}
+body:not(.dark) .nsub2{color:#333}
+body:not(.dark) #nameBtns .nbtn.kk{color:#8a6d00;border-color:#d4b800}
+body:not(.dark) #nameBtns .nbtn.g{color:#333;border-color:#999}
+body:not(.dark) #nameBtns .nbtn.sv{color:#1f8a63;border-color:#1f8a63}
+/* 91번: 화면 고르기 - 위 작은 글씨 한 줄 · 테두리 없는 가는 선 아이콘 · 아래 작은 글씨 */
+#modeOv .mdtip{font-size:12px;color:#f6c344;margin:2px 0 4px}
+#modeOv .moderow{gap:6px;margin:12px 0 4px}
+#modeOv .moderow button{border:none;background:transparent;border-radius:0;padding:8px 2px 10px;border-bottom:2px solid transparent;max-width:none;gap:6px}
+#modeOv .moderow button b{font-size:12px;font-weight:600;color:#cfcfcf}
+#modeOv .moderow button.on{box-shadow:none;border-bottom-color:#ff6b81}
+#modeOv .moderow button.on b{color:#fff}
+#modeOv .moderow button.pick{background:transparent;transform:scale(1.1);border-bottom-color:#ffe14d}
+body:not(.dark) #modeOv .moderow button b{color:#444}
+/* 91번: 말풍선 이름 4~6글자는 글씨를 줄여 한 줄로 */
+.nm4,.nm5,.nm6{display:inline-block;white-space:nowrap;line-height:1;letter-spacing:-.04em}
+.nm4{font-size:.8em}.nm5{font-size:.66em}.nm6{font-size:.56em}
 </style>
 </head>
 <body>
@@ -1304,7 +1334,6 @@ body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
   <div id="homeLogo"><img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:20px"><br>빨간 우체통<br><small>(못다한 그 말)</small></div>
   <!-- 노래 막대 (같이 듣는 중) -->
   <div id="mbar"><div id="mYTbox"><div id="mYT"></div></div><span id="mbTitle">♪</span><button id="mbPrev" title="이전 곡">⏮</button><button id="mbPlay" title="재생"></button><button id="mbNext" title="다음 곡"></button><button id="mbList" title="목록">☰</button><button id="mbClose" title="끄기">✕</button></div>
-  <div id="installBar"><span id="instText">📲 홈 화면에 빨간 우체통을 추가할까요?</span><button id="instYes">추가</button><button id="instNo">✕</button></div>
   <div id="banner"></div>
   <!-- 노래 같이 듣기 (펼친 목록) -->
   <div class="tpanel" id="musicPanel">
@@ -1704,13 +1733,13 @@ body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
 <!-- 이름 -->
 <div class="ov" id="nameOv">
   <div class="panel" style="max-width:420px">
-    <img src="icon-512.png" alt="" style="display:block;width:96px;height:96px;margin:0 auto 6px;border-radius:20px"><h2 style="text-align:center;margin-bottom:14px">빨간 우체통 <span style="font-size:.8em;color:#ffb3b1">(못다한 그 말)</span></h2>
-    <div class="npromo">💌 옛날 감성의 편지로 마음을 전하세요<br>📨 모든 사람에게 한 번에 보내기<br>👵 실버 모드로 어르신도 음성으로 편하게 문자하세요<br>🎄 예쁜 연말연시·크리스마스 카드 보내기 가능합니다</div>
-    <div class="nlab" id="nameNeed" style="text-align:center;color:#ffd76a">🔐 구글이나 카카오로 로그인해야 시작할 수 있어요</div>
-    <div class="nrow3"><button class="nbtn sv" id="nameSilver"><i>👵</i>실버 모드</button><button class="nbtn kk" id="nameKakao"><i>💬</i>카톡 인증</button><button class="nbtn g" id="nameLogin"><b>G</b>구글 인증</button></div>
-    <button class="nbtn" id="nameInstall">📲 홈 화면에 추가</button>
+    <div class="nhead"><img src="icon-512.png" alt="빨간 우체통"><div class="nhl"><b>무료 광고 없는</b><b class="p">예쁜 편지 쓰기 메신저</b></div></div>
+    <div class="nsub">연말연시 크리스마스카드 · 모든 사람에게 보내기 · 시각장애인 실버톡</div>
+    <div class="nsub2">말로 하는 톡 대화 메신저 <span>정말 혁신적이고 편합니다</span></div>
+    <div class="nline"></div>
+    <div class="nrow3" id="nameBtns"><button class="nbtn sv" id="nameSilver"><i>🎙</i>실버톡<small>인증 필요 없음</small></button><button class="nbtn kk" id="nameKakao"><i>💬</i>카톡 인증</button><button class="nbtn g" id="nameLogin"><b>G</b>구글 인증</button></div>
     <div class="nlab">이름(별명)</div>
-    <div class="namerow"><input class="in" id="nameIn" maxlength="12" placeholder="예: 영민" enterkeyhint="go"><button id="nameOk">시작</button></div>
+    <div class="namerow"><input class="in" id="nameIn" maxlength="12" placeholder="예: 영민" enterkeyhint="go" autocomplete="off"><button id="nameOk">시작</button></div>
     <div class="nlab">전화번호 <small style="opacity:.7">(안 써도 돼요 · 친구가 📞 눌러 전화할 수 있어요)</small></div>
     <input class="in" id="phoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" style="width:100%;box-sizing:border-box">
     <div class="nlab">프로필 사진 <small style="opacity:.7">(안 넣어도 돼요)</small></div>
@@ -1741,13 +1770,12 @@ body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
     <button id="instGo">홈 화면에 추가</button>
   </div>
 </div>
-<!-- 86번: 처음 준비 - ① 설치 → ② 알림 허용 → ③ 홈 화면에 추가 (셋 다 끝나야 '다 설치됐어요') -->
-<div class="ov" id="setupOv"><div class="panel" style="max-width:390px;text-align:center">
-  <h2 style="margin:4px 0 2px">📮 빨간 우체통 준비하기</h2><div class="sgsub">위에서부터 차례대로 눌러 주세요</div>
-  <div class="sgrow" id="sg1"><b>①</b><span>빨간 우체통 설치하기<small id="sg1t">앱처럼 바로 열 수 있어요</small></span><button data-sg="1">설치</button></div>
-  <div class="sgrow" id="sg2"><b>②</b><span>알림 허용하기<small>화면이 꺼져 있어도 띵동 알려 드려요</small></span><button data-sg="2">허용</button></div>
-  <div class="sgrow" id="sg3"><b>③</b><span>홈 화면에 추가<small id="sg3t">홈 화면에 빨간 우체통 아이콘이 생겨요</small></span><button data-sg="3">추가</button></div>
-  <button class="big y" id="sgDone" style="display:none">✅ 다 설치됐어요 · 시작하기</button>
+<!-- 91번: 처음 준비는 알림 버튼 하나만 (설치·홈 화면 추가 단계 없앰) -->
+<div class="ov" id="setupOv"><div class="panel" style="max-width:380px;text-align:center">
+  <img src="icon-512.png" alt="" style="width:56px;height:56px;margin:4px auto 6px;display:block;border-radius:12px">
+  <h2 style="margin:0 0 4px;font-size:18px">예쁜 편지 쓰기 빨간 우체통</h2>
+  <div class="sgsub">알림을 받으려면 눌러 주세요</div>
+  <button class="big y" id="sgNoti" style="margin-top:14px">🔔 알림 받기</button>
   <button class="sglater" id="sgLater">나중에 할게요</button>
 </div></div>
 
@@ -1960,8 +1988,8 @@ body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
 </div></div>
 <!-- 39번: 처음 한 번 화면 고르기 -->
 <div class="ov" id="modeOv"><div class="panel" style="max-width:380px;text-align:center">
-  <h2>화면을 골라 주세요</h2><div style="color:#ccc;font-size:14px">나중에 바꿀 수 있어요 · 글씨는 '큰' 버튼으로 키워요</div>
-  <div class="moderow"><button data-mode="light">☀<b>일반</b></button><button data-mode="dark" class="on">🌙<b>다크</b></button><button data-mode="silver">👵<b>실버</b></button></div>
+  <div class="mdtip">눈이 편한 다크 모드 추천 (나중에 변경 가능)</div>
+  <div class="moderow"><button data-mode="light"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#f6c344" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><b>일반 모드</b></button><button data-mode="dark" class="on"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ff6b81" stroke-width="1.6" stroke-linejoin="round"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></svg><b>다크 모드</b></button><button data-mode="silver"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#7fd1ae" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg><b>실버톡</b></button></div>
 </div></div>
 <div id="fly"></div>
 <!-- 58번: 신고 · 건의 · 관리자 · 정지 · 모르는 편지 -->
@@ -2047,7 +2075,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '90';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '91';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2119,6 +2147,8 @@ let homeOn = false;   // 18번: 친구 목록 첫 화면이 열려 있는지
 /* 32번: 나와의 대화방 (나에게 메모 · 할 일 · 일기장) - 친구 목록에는 안 들어가요 */
 const selfId = () => 'self_' + ((LS.get('rp_auth', null) || {}).uid || realMe.uid);
 const isSelf = id => typeof id === 'string' && id.startsWith('self_');
+/* 91번: 말풍선 이름은 6글자까지 - 4글자부터는 글씨가 저절로 작아져 말풍선 안에 꽉 차요 */
+const nm6 = n => { const c = [...String(n || '').replace(/\s+/g, '')].slice(0, 6), t = esc(c.join('')); return c.length <= 3 ? t : `<span class="nm${c.length}">${t}</span>`; };
 /* 방마다 마지막 메시지 (친구 목록에 보여 주기) */
 const lastMsg = LS.get('rp_last', {});
 let lastT = 0;
@@ -2447,7 +2477,7 @@ function drawHome(){   // 32번: 맨 위 나와의 대화 고정 → 할 일(기
   const row = x => {
     const name = roomName(x.id), n = unreadN(x.id), L = lastMsg[x.id];
     const sub = L ? L.t : (FB && !othersIn(x.id).length ? '⏳ 친구가 아직 안 들어왔어요' : '대화를 시작해 보세요');
-    return `<div class="hrow" data-home="${x.id}"><div class="hav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}</div>
+    return `<div class="hrow" data-home="${x.id}"><div class="hav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || nm6(name)}${dupTag(x.id)}</div>
       <div class="htx"><b>${esc(name)}</b><small>${esc(sub)}</small></div>${telBtn(phoneOf(x.id))}
       <div class="hside">${L ? fmtShort(L.at) : ''}${n ? `<br><i>${n > 99 ? '99+' : n}</i>` : ''}${L && L.me && FB && !n && (othersIn(x.id).length ? othersIn(x.id).some(v => (v.seen || 0) < L.at) : true) ? '<b class="r1">1</b>' : ''}</div></div>`;   // 26번: 내가 보낸 글을 아직 안 읽었으면 1
   };
@@ -2562,7 +2592,10 @@ function twinMap(){
   rooms.forEach(x => { const k = famKey(x.id); map[x.id] = k ? best[k].id : x.id; });
   return map;
 }
-const visibleRooms = () => { const m = twinMap(); return dedupRooms(getRooms().filter(x => m[x.id] === x.id && (x.id === room || x.title || lastMsg[x.id] || othersIn(x.id).length || aliasOf(x.id)))); };
+/* 91번: 초대하려고 만든 방은 친구가 들어오거나 대화가 생겨야 목록에 보여요 (카톡에서 친구를 안 고르고 돌아와도 빈 방이 안 생겨요) */
+const invPend = id => !!LS.get('rp_invpend', {})[id];
+const invEmpty = x => !lastMsg[x.id] && !othersIn(x.id).length && x.id !== room && (invPend(x.id) || /^초대 \d+$/.test(x.title || ''));
+const visibleRooms = () => { const m = twinMap(); return dedupRooms(getRooms().filter(x => m[x.id] === x.id && !invEmpty(x) && (x.id === room || x.title || lastMsg[x.id] || othersIn(x.id).length || aliasOf(x.id)))); };
 /* 73번: 같은 이름 친구가 여러 개면 대화 없는 빈 방은 하나만 (대화가 있는 방은 지우지 않아요) */
 function dedupRooms(list){
   const g = {}; list.forEach(x => { const n = (roomName(x.id) || '').trim(); (g[n] = g[n] || []).push(x); });
@@ -2807,12 +2840,12 @@ function drawBar(){
   const html = p.slice(0, shown).map((id, i) => {
     if (!id) return `<button class="rb empty" data-pin="${i}">＋친구</button>`;   // 31번: 빈칸은 모두 ＋친구
     const name = roomName(id), cur = !homeOn && id === room, n = unreadN(id);
-    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gav(id) || esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gav(id) || nm6(name)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('') + (() => {   // 24번: 고정 안 된 방에 들어가 있으면 더보기 바로 옆에 잠깐 보여요
     const tw = twinMap(), cr = tw[room] || room;
     if (!homeOn && room && !p.includes(cr) && getRooms().some(x => x.id === room)) {
       const name = roomName(room);
-      return `<button class="rb cur tmp" data-go="${room}" title="${esc(name)}">${gav(room) || esc([...name.replace(/\s+/g, '')].slice(0, 3).join(''))}</button>`;
+      return `<button class="rb cur tmp" data-go="${room}" title="${esc(name)}">${gav(room) || nm6(name)}</button>`;
     }
     return '';   // 76번: 더보기 옆 분홍 새 메시지 말풍선은 없앰 (새 메시지는 메인 화면 정가운데 말풍선으로)
   })();
@@ -2821,7 +2854,7 @@ function drawBar(){
   const mb = $('moreBtn'); mb.classList.toggle('has', !!mn);
   mb.innerHTML = '더보기' + (mn ? `<i class="cnt">${mn > 99 ? '99+' : mn}</i>` : '');
   if ($('morePanel').classList.contains('show')) drawMore();
-  { const mb = $('meBtn'), nm = esc([...(me.name || '나').replace(/\s+/g, '')].slice(0, 3).join('')); if (mb._n !== nm) { mb._n = nm; mb.innerHTML = nm; } mb.classList.toggle('cur', !homeOn && room === selfId()); }   // 40번: 맨 위 내 이름
+  { const mb = $('meBtn'), nm = nm6(me.name || '나'); if (mb._n !== nm) { mb._n = nm; mb.innerHTML = nm; } mb.classList.toggle('cur', !homeOn && room === selfId()); }   // 40번: 맨 위 내 이름
   if (html === barHTML) return;
   barHTML = html; $('roomBar').innerHTML = html;
 }
@@ -2853,7 +2886,7 @@ function drawMore(){
     const n = unreadN(x.id), cur = !homeOn && x.id === room;
     const nm = roomName(x.id);
     const tmp = FB && othersIn(x.id).length && !othersIn(x.id).some(v => v.lg);   // 42번: 간편 로그인 안 한 사람은 '임시'
-    return `<div class="mrow ${cur ? 'on' : ''}" data-go="${x.id}"><span class="mav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || esc([...nm.replace(/\s+/g, '')].slice(0, 3).join(''))}${dupTag(x.id)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}${tmp ? '<em class="tmpk">임시</em>' : ''}</span><div class="mt"><b>${esc(nm)}</b></div>${telBtn(phoneOf(x.id))}${n && !cur ? `<span class="mc">${n > 99 ? '99+' : n}</span>` : ''}</div>`;
+    return `<div class="mrow ${cur ? 'on' : ''}" data-go="${x.id}"><span class="mav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || nm6(nm)}${dupTag(x.id)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}${tmp ? '<em class="tmpk">임시</em>' : ''}</span><div class="mt"><b>${esc(nm)}</b></div>${telBtn(phoneOf(x.id))}${n && !cur ? `<span class="mc">${n > 99 ? '99+' : n}</span>` : ''}</div>`;
   }).join('') : '<div class="pin-empty">아직 친구가 없어요 · 위 ＋ 새 친구 초대하기</div>');
 }
 /* 27번: 더보기 버튼 바로 밑에서 아래로 */
@@ -2993,6 +3026,7 @@ $('addRoom').onclick = () => {
 };
 function makeNewRoom(){
   const id = newRoomId; if (!id || getRooms().some(x => x.id === id)) return;
+  { const pd = LS.get('rp_invpend', {}); pd[id] = Date.now(); LS.set('rp_invpend', pd); }   // 91번: 친구가 들어오기 전까지는 목록에 안 보여요
   saveRoom(id, $('newName').value.trim()); openRoom(id);
 }
 document.querySelector('#newOv [data-close]').addEventListener('click', () => { newRoomId = null; pinWant = null; });
@@ -4959,15 +4993,9 @@ applyBub();
 let installEv = null;
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-let instHidden = false;   // ✕ 는 이번에만 숨김
 if (isStandalone()) LS.set('rp_installed', 1);   // 27번: 홈 화면 아이콘으로 한 번이라도 열었으면 설치된 것
-function showInstall(){
-  const done = isStandalone() || LS.get('rp_installed', 0);
+function showInstall(){   // 91번: 위쪽 '홈 화면에 추가' 안내 줄은 안 띄워요 (설정의 설치 버튼만)
   $('installBtn2').style.display = isStandalone() ? 'none' : '';
-  if (done || instHidden) { $('installBar').classList.remove('show'); return; }
-  $('instText').textContent = isIOS ? '📲 아이폰: 아래 공유 버튼(□↑) → "홈 화면에 추가"' : '📲 빨간 우체통을 홈 화면에 추가할까요?';
-  $('instYes').style.display = isIOS ? 'none' : '';
-  $('installBar').classList.add('show');
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; showInstall(); });   // 27번: 이미 설치했으면 다시 권하지 않아요 (홈 화면에 두 개 생기지 않게)
 addEventListener('appinstalled', () => { LS.set('rp_installed', 1); showInstall(); toast('📮 홈 화면에 추가했어요 · 아이콘이 안 보이면 앱 목록(앱스)에서 찾아 보세요'); });
@@ -4985,9 +5013,7 @@ async function doInstall(){
   if (ch && ch.outcome === 'accepted') LS.set('rp_installed', 1);
   showInstall();
 }
-$('instYes').onclick = doInstall;
 $('installBtn2').onclick = doInstall;
-$('instNo').onclick = () => { instHidden = true; showInstall(); };
 setTimeout(showInstall, 1500);
 
 /* 40번: 맨 위 내 이름 - 한 번 누르면 나와의 창, 길게 누르면 실버 모드 */
@@ -5319,14 +5345,12 @@ function begin(){
 /* 처음 화면 (이름 · 로그인 · 실버 모드) - 실버 모드에서 '처음 화면으로'를 눌러도 여기로 */
 function nameScreen(){
     $('nameIn').value = me.name || ''; $('phoneIn').value = me.phone || ''; mePicD = me.pic || ''; mePicDraw();
-    $('nameNeed').style.display = (svInv && !started) || LS.get('rp_auth', null) ? 'none' : '';
     if (svInv && !started) { $('nameIn').placeholder = '어르신 이름 (예: 순자)'; $('nameOk').textContent = '시작'; $('nameSilver').style.display = 'none'; }
     else { $('nameIn').placeholder = '예: 영민'; $('nameSilver').style.display = ''; }
-    $('nameInstall').style.display = isStandalone() ? 'none' : '';
     showOv('nameOv');
     let going = false;
     const go = async silver => {
-      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { toast('🔐 먼저 구글이나 카카오로 로그인해 주세요'); const nb = $('nameNeed'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'lhwig .5s 2'; return; }   // 60번: 로그인 필수
+      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { toast('🔐 먼저 구글이나 카카오로 로그인해 주세요'); const nb = $('nameBtns'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'lhwig .5s 2'; return; }   // 60번: 로그인 필수
       const n = $('nameIn').value.trim(); if (!n) { toast('이름을 적어 주세요'); $('nameIn').focus(); return; }
       if (going) return;
       $('nameIn').blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 키보드 내리기
@@ -5339,7 +5363,6 @@ function nameScreen(){
     $('nameOk').onclick = () => go(false);
     $('nameSilver').onclick = () => go(true);
     $('nameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(false); } };
-    $('nameInstall').onclick = doInstall;
     /* 구글 간편 로그인: 구글 이름이 이름 칸에 들어가요 (고쳐 쓸 수 있음) */
     $('nameLogin').onclick = () => {   // 29번: 기다리지 않고 바로 로그인 창
       click();
@@ -5353,61 +5376,27 @@ function nameScreen(){
 function askInstall(){ setupAsk(); }   // 86번: 준비하기 창 하나로 (설치 → 알림 → 홈 화면)
 $('instGo').onclick = () => { LS.set('rp_inst_ask', 0); hideOv('instOv'); doInstall(); };
 $('instX').onclick = () => { LS.set('rp_inst_ask', 0); click(); hideOv('instOv'); };
-/* 86번: 처음 준비하기 - 차례대로 ① 설치 ② 알림 허용 ③ 홈 화면에 추가 · 셋 다 끝나야 '다 설치됐어요' 버튼이 나와요 */
-const sgDone1 = () => isStandalone() || !!LS.get('rp_installed', 0) || !!LS.get('rp_sg1', 0);
+/* 91번: 처음 준비하기 - 알림 버튼 하나 (허용하면 끝) */
 const sgDone2 = () => !('Notification' in window) || Notification.permission === 'granted';
-const sgDone3 = () => isStandalone() || !!LS.get('rp_sg3', 0);
-let sgHow1 = false, sgHow3 = false;
-function setupDraw(){
-  const d = [sgDone1(), sgDone2(), sgDone3()];
-  d.forEach((ok, i) => {
-    const row = $('sg' + (i + 1)), bt = row.querySelector('button'), now = !ok && d.slice(0, i).every(Boolean);
-    row.classList.toggle('ok', ok); row.classList.toggle('now', now);
-    bt.disabled = !ok && !now;
-    bt.textContent = ok ? '✓ 됐어요' : i === 0 ? (sgHow1 ? '했어요' : '설치') : i === 1 ? (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? '방법 보기' : '허용') : (sgHow3 ? '했어요' : '추가');
-  });
-  $('sgDone').style.display = d.every(Boolean) ? '' : 'none';
-  return d.every(Boolean);
-}
 function setupAsk(){
   if (LS.get('rp_setup_done', 0) || S.on || LS.get('rp_silver_on', 0)) return;
-  if (sgDone1() && sgDone2() && sgDone3()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 다 돼 있으면 안 띄워요
+  if (sgDone2()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 켜져 있으면 안 띄워요
   if (Date.now() - LS.get('rp_setup_later', 0) < 864e5) return;   // '나중에' 누르면 하루 뒤에 다시
-  if ($('setupOv').classList.contains('show')) { setupDraw(); return; }
+  if ($('setupOv').classList.contains('show')) return;
   if (document.querySelector('.ov.show')) { setTimeout(setupAsk, 3000); return; }   // 화면 고르기 등 다른 창이 먼저
-  setupDraw(); showOv('setupOv');
+  showOv('setupOv');
 }
-$('setupOv').addEventListener('click', async e => {
-  const b = e.target.closest('[data-sg]'); if (!b || b.disabled) return;
-  const k = b.dataset.sg; click();
-  if (k === '1') {
-    if (sgDone1()) return;
-    if (sgHow1) { LS.set('rp_sg1', 1); setupDraw(); return; }
-    if (installEv && !isIOS) { await doInstall(); setupDraw(); if (!sgDone1()) toast('설치가 안 됐어요 · 다시 눌러 주세요'); return; }
-    sgHow1 = true; $('sg1t').textContent = isIOS ? '아래 공유 버튼(□↑) → "홈 화면에 추가" 누른 뒤 [했어요]' : '크롬 메뉴(⋮) → "앱 설치" 누른 뒤 [했어요]';
-    setupDraw(); return;
-  }
-  if (k === '2') {
-    if (sgDone2()) return;
-    if (Notification.permission === 'denied') { showOv('notiHelpOv'); return; }
-    try { await setupPush(true); } catch (er) {}
-    LS.set('rp_noti_asked', 1); setupDraw(); return;
-  }
-  if (k === '3') {
-    if (sgDone3()) return;
-    if (sgHow3) { LS.set('rp_sg3', 1); setupDraw(); return; }
-    if (installEv && !isIOS) { await doInstall(); }
-    sgHow3 = true; $('sg3t').textContent = isIOS ? '공유 버튼(□↑) → "홈 화면에 추가" 누른 뒤 [했어요]' : '홈 화면에 아이콘이 없으면 앱 목록에서 빨간 우체통을 꾹 눌러 "홈 화면에 추가" → [했어요]';
-    setupDraw();
-  }
-});
-$('sgDone').onclick = () => { if (!setupDraw()) return; click(); LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); hideOv('setupOv'); toast('✅ 준비가 다 됐어요'); };
+$('sgNoti').onclick = async () => {
+  click();
+  if ('Notification' in window && Notification.permission === 'denied') { hideOv('setupOv'); showOv('notiHelpOv'); return; }
+  try { await setupPush(true); } catch (er) {}
+  LS.set('rp_noti_asked', 1);
+  if (sgDone2()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); }
+  hideOv('setupOv');
+};
 $('sgLater').onclick = () => { click(); LS.set('rp_setup_later', Date.now()); hideOv('setupOv'); };
-addEventListener('appinstalled', () => setTimeout(setupDraw, 300));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && $('setupOv').classList.contains('show')) setupDraw(); });
 function nameFromLogin(){
   const au = LS.get('rp_auth', null);
-  if (au) $('nameNeed').style.display = 'none';   // 60번
   if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작을 눌러 주세요`); return; }   // 31번
   if (au && au.name && !$('nameIn').value.trim()) $('nameIn').value = au.name.slice(0, 12);
   if ($('nameOv').classList.contains('show')) toast('✓ 로그인했어요 · 이름을 확인하고 시작을 눌러 주세요');
@@ -5528,7 +5517,7 @@ function homeBubDraw(letters){
   const ids = [...new Set(visibleRooms().map(x => x.id).concat(Object.keys(gmPend), invBubs()))].filter(id => !isSelf(id));
   const hot = id => (unreadN(id) || gmPend[id]) ? 1 : 0;
   ids.sort((a, b) => hot(a) - hot(b) || bubAt(a) - bubAt(b) || (((getRooms().find(x => x.id === a) || {}).at || 0) - ((getRooms().find(x => x.id === b) || {}).at || 0)));
-  const sh = n => esc([...String(n).replace(/\s+/g, '')].slice(0, 3).join(''));
+  const sh = n => nm6(n);
   setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
     return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
