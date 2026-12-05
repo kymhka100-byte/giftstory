@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 96번: 카카오 로그인 갔다 와도 초대 방·초대한 사람 그대로(새 방 안 생기게) · 카카오 이동은 기록 안 쌓기(홈에서 뒤로 가면 바로 닫힘) · 마이크 자동 보내기 1.8초 -->
 <!-- 95번: 설치가 끝나야 다음으로(설치 준비 중·취소하면 그대로) · 대화창 마이크 3초 쉬면 저절로 보내기·계속 켜짐·'지워 줘' · 노트 8 마이크(놓을 때까지 점점 더 기다림) · 첫 화면 큰 글씨 가운데·둘째 줄 들여쓰기·아래로, 인증 아이콘 진하게·글씨 흐리게 -->
 <!-- 94번: 새 처음 화면(큰 글씨 4줄·설명·실버톡/카톡 인증/구글 인증·흐린 시작하기 → 인증되면 밝게 → 누르면 설치·종소리·알림 허용) · 닉네임·전화번호·사진 → 다음 · 화면 고르기(누르면 바로 끝·완료) · 버튼 모두 메타 파란색·살짝 둥근 네모 · 홈 편지 쓰기·음성 문자 아이콘(음성 문자 누르면 말풍선 4칸, 빈칸은 ＋) · 편지 열면 '스피커를 켤까요?' · 배터리 안내는 플레이스토어 앱에서만 -->
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
@@ -2157,7 +2158,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '95';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '96';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2212,6 +2213,13 @@ const who = () => me;
 const isMine = m => me.ids.includes(m.from) || (!m.from && !!m.name && m.name === me.name);   // 82번: 사람은 고유 번호로만 구분 (이름이 같아도 안 섞여요 · 번호 없는 아주 예전 글만 이름으로)
 
 const urlQ = new URLSearchParams(location.search);
+/* 96번: 카카오 로그인 갔다 오면 초대 주소(방·초대한 사람)가 사라지던 것 → 가기 전에 저장해 두고 돌아오면 되살려요 */
+let kPendQ = '';
+if (urlQ.get('state') === 'rpk' && !urlQ.get('room')) {
+  const pq = LS.get('rp_pend_inv', null);
+  if (pq && pq.room && Date.now() - (pq.at || 0) < 1800000) { ['room', 'f', 'iv', 'gn'].forEach(k => { if (pq[k]) urlQ.set(k, pq[k]); }); kPendQ = '?' + ['room', 'f', 'iv', 'gn'].filter(k => pq[k]).map(k => k + '=' + encodeURIComponent(pq[k])).join('&'); }
+  LS.set('rp_pend_inv', null);
+}
 const urlRoom = urlQ.get('room');
 const urlFrom = (urlQ.get('f') || '').slice(0, 12);
 { const gi = urlQ.get('gi'), gg = urlQ.get('gg');   // 79번: 가입 안 한 친구가 게임 링크를 누르면 여기(설치·로그인)로 먼저 → 홈에 게임 바로 가기 말풍선
@@ -5200,7 +5208,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
       }
       const t = dictJoin(e.results); if (!t) return;
       el.value = base + sep + t; el.dispatchEvent(new Event('input'));
-      if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR !== r || !el.value.trim()) return; $('sendBtn').onclick(); }, 3000); }   // 95번: 3초 동안 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
+      if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR !== r || !el.value.trim()) return; $('sendBtn').onclick(); }, 1800); }   // 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
     };
     r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
     r.onend = () => {
@@ -5233,7 +5241,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   clearInterval(dictTick);
   dictTick = setInterval(() => { if (!dictR || dictR._btn !== btn) { clearInterval(dictTick); return; } if (Date.now() > until) dictOff(); }, 1000);
   btn.classList.add('on'); musicDuck(true);
-  const msg = chat ? '🎤 말씀하세요 · 3초 쉬면 저절로 보내요 · "지워 줘"라고 하면 지워요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요';
+  const msg = chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "지워 줘"라고 하면 지워요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요';
   const wait = Math.max(0, 1200 - (Date.now() - dictEnd));   // 95번: 방금 껐다가 다시 켜면 마이크가 풀릴 때까지 잠깐 기다려요 (노트 8)
   dictR = { _btn: btn, stop(){}, abort(){} };
   setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; try { go(); } catch (e) { stop(dictR); } }, wait);
@@ -5604,12 +5612,13 @@ const KAKAO_FN = 'https://asia-southeast1-giftwav-9ab6b.cloudfunctions.net/kakao
 function kakaoLogin(){
   click(); toast('카카오 로그인 화면으로 가요…');
   leaving = true;
-  location.href = 'https://kauth.kakao.com/oauth/authorize?client_id=' + KAKAO_REST + '&redirect_uri=' + encodeURIComponent(KAKAO_BACK) + '&response_type=code&state=rpk';
+  { const q = new URLSearchParams(location.search), o = { at: Date.now() }; ['room', 'f', 'iv', 'gn'].forEach(k => { if (q.get(k)) o[k] = q.get(k); }); if (!o.room && urlRoom) { o.room = urlRoom; if (urlFrom) o.f = urlFrom; if (urlQ.get('iv')) o.iv = urlQ.get('iv'); } LS.set('rp_pend_inv', o.room ? o : null); }   // 96번
+  location.replace('https://kauth.kakao.com/oauth/authorize?client_id=' + KAKAO_REST + '&redirect_uri=' + encodeURIComponent(KAKAO_BACK) + '&response_type=code&state=rpk');   // 96번: replace = 뒤로 가기 기록이 안 쌓여요 (홈에서 뒤로 가면 바로 닫히게)
 }
 async function kakaoBack(){
   const q = new URLSearchParams(location.search); if (q.get('state') !== 'rpk') return;
   const code = q.get('code');
-  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + kPendQ); } catch (e) {}   // 96번: 초대 주소를 되살려 둬요 (다시 열려도 그 방으로)
   if (!code) { toast('카카오 로그인을 취소했어요'); return; }
   toast('💬 카카오 로그인 중…');
   try {
