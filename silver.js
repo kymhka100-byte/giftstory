@@ -73,7 +73,7 @@ function svOpen(){
 }
 function svExit(){
   svStopListen(); svHush();
-  ['svSheet', 'svVoice', 'svEdit', 'svSetup', 'svLp'].forEach(o => $(o).classList.remove('show'));
+  ['svSheet', 'svVoice', 'svEdit', 'svSetup', 'svLp', 'svMenu'].forEach(o => $(o).classList.remove('show'));
   S.on = false; S.view = 'home'; LS.set('rp_silver_on', 0);
   $('silver').classList.remove('show'); syncLayer(); render();
   toast('일반 화면으로 돌아왔어요');
@@ -82,7 +82,7 @@ function svExit(){
 function svBackLayer(){
   if (!S.on) return;
   if (svShown('svVoice')) { svStopListen(); $('svVoice').classList.remove('show'); return; }
-  if (svShown('svSetup') || svShown('svEdit') || svShown('svLp') || svShown('svSheet')) { ['svSheet', 'svEdit', 'svLp', 'svSetup'].forEach(o => $(o).classList.remove('show')); svHush(); S.test = false; return; }   // 97번: 설정 창에 갇히지 않게 뒤로 가기로 닫기
+  if (svShown('svSetup') || svShown('svEdit') || svShown('svLp') || svShown('svSheet') || svShown('svMenu')) { ['svSheet', 'svEdit', 'svLp', 'svSetup', 'svMenu'].forEach(o => $(o).classList.remove('show')); svHush(); S.test = false; return; }   // 97번: 설정 창에 갇히지 않게 뒤로 가기로 닫기
   svHush(); S.test = false;
   if (S.view === 'chat') svGoHome();
 }
@@ -264,7 +264,12 @@ function svGoHome(){
   svHeadHome(); $('svPhone').classList.remove('show'); svHome(true); svMusicDraw(); syncLayer();
 }
 $('svBack').onclick = () => { click(); svHush(); svGoHome(); };
-$('svOutTop').onclick = () => { click(); svSetupShow(); };   // 97번: 일반 화면 버튼 → ⚙ 설정 (일반 화면은 설정 안에)
+$('svOutTop').onclick = () => { click(); micWaitLbl(); svOv('svMenu', true); };   // 99번: ⚙ 설정 → 일반 설정 메뉴 (어르신 정보는 안에)
+$('svmInfo').onclick = () => { click(); svOv('svMenu', false); svSetupShow(); };
+$('svmNoti').onclick = () => { svOv('svMenu', false); $('roomBtn').onclick(); };
+$('svmLock').onclick = () => { click(); svOv('svMenu', false); lkSetting(); };
+$('svmMic').onclick = () => { click(); micWaitToggle(); };
+$('svmOut').onclick = () => { click(); svOv('svMenu', false); svExit(); };   // 97번: 일반 화면 버튼 → ⚙ 설정 (일반 화면은 설정 안에)
 $('svSClose').onclick = () => { click(); svOv('svSetup', false); };
 $('svSOut').onclick = () => { click(); svOv('svSetup', false); svExit(); };
 /* 47번: 실버 편지 쓰기 · 편지함 = 일반 화면 편지 기능 그대로 (일반 화면을 바꾸면 같이 바뀌어요) */
