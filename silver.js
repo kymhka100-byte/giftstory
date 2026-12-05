@@ -73,7 +73,7 @@ function svOpen(){
 }
 function svExit(){
   svStopListen(); svHush();
-  ['svSheet', 'svVoice', 'svEdit', 'svSetup'].forEach(o => $(o).classList.remove('show'));
+  ['svSheet', 'svVoice', 'svEdit', 'svSetup', 'svLp'].forEach(o => $(o).classList.remove('show'));
   S.on = false; S.view = 'home'; LS.set('rp_silver_on', 0);
   $('silver').classList.remove('show'); syncLayer(); render();
   toast('일반 화면으로 돌아왔어요');
@@ -82,7 +82,7 @@ function svExit(){
 function svBackLayer(){
   if (!S.on) return;
   if (svShown('svVoice')) { svStopListen(); $('svVoice').classList.remove('show'); return; }
-  ['svSheet', 'svEdit'].forEach(o => $(o).classList.remove('show'));
+  if (svShown('svSetup') || svShown('svEdit') || svShown('svLp') || svShown('svSheet')) { ['svSheet', 'svEdit', 'svLp', 'svSetup'].forEach(o => $(o).classList.remove('show')); svHush(); S.test = false; return; }   // 97번: 설정 창에 갇히지 않게 뒤로 가기로 닫기
   svHush(); S.test = false;
   if (S.view === 'chat') svGoHome();
 }
@@ -93,6 +93,7 @@ function svSetupShow(){
   $('svSName').value = e.name; S.gen = e.gen;
   document.querySelectorAll('[data-gen]').forEach(b => b.classList.toggle('on', b.dataset.gen === S.gen));
   svVoicesDraw();
+  $('svSOk').textContent = svData().elder ? '저장' : '시작하기';   // 97번
   svOv('svSetup', true);
 }
 function svVoicesDraw(){
@@ -146,7 +147,7 @@ $('svHome').addEventListener('pointerdown', e => {
   if (e.target.closest('[data-tel]')) return;   // 47번: 📞 는 길게 누르기 없음
   const b = e.target.closest('[data-fam]'); if (!b) return;
   svLpDone = false; clearTimeout(svLpT);
-  svLpT = setTimeout(() => { svLpDone = true; if (navigator.vibrate) navigator.vibrate(30); svEditShow(svData().fam.find(f => f.id === b.dataset.fam)); }, 700);
+  svLpT = setTimeout(() => { svLpDone = true; if (navigator.vibrate) navigator.vibrate(30); svLpShow(svData().fam.find(f => f.id === b.dataset.fam)); }, 700);   // 97번: 꾹 누르면 지우기·고치기
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('svHome').addEventListener(t, () => clearTimeout(svLpT)));
 $('svHome').addEventListener('contextmenu', e => e.preventDefault());
@@ -163,6 +164,11 @@ $('svHome').addEventListener('click', e => {
   svEnter(f);
 });
 
+/* 97번: 꾹 누르면 나오는 창 (지우기 · 고치기) */
+let svLpF = null;
+function svLpShow(f){ if (!f) return; svLpF = f; $('svLpT').textContent = `'${f.name}'`; svOv('svLp', true); }
+$('svLpDel').onclick = () => { const f = svLpF; if (!f) return; if (!confirm(`'${f.name}' 버튼을 지울까요?`)) return; const d = svData(); d.fam = d.fam.filter(x => x.id !== f.id); svSave(d); click(); svOv('svLp', false); svHome(true); toast('지웠어요'); };
+$('svLpEdit').onclick = () => { click(); svOv('svLp', false); svEditShow(svLpF); };
 /* 고치기: 이름(크게) · 전화번호 · 닉네임(내 대화방 목록에서 고르기) */
 function svEditShow(f){
   if (!f) return;
@@ -257,7 +263,9 @@ function svGoHome(){
   svHeadHome(); $('svPhone').classList.remove('show'); svHome(true); svMusicDraw(); syncLayer();
 }
 $('svBack').onclick = () => { click(); svHush(); svGoHome(); };
-$('svOutTop').onclick = () => { click(); svExit(); };
+$('svOutTop').onclick = () => { click(); svSetupShow(); };   // 97번: 일반 화면 버튼 → ⚙ 설정 (일반 화면은 설정 안에)
+$('svSClose').onclick = () => { click(); svOv('svSetup', false); };
+$('svSOut').onclick = () => { click(); svOv('svSetup', false); svExit(); };
 /* 47번: 실버 편지 쓰기 · 편지함 = 일반 화면 편지 기능 그대로 (일반 화면을 바꾸면 같이 바뀌어요) */
 $('svWrite').onclick = () => { click(); svHush(); openWriter(S.view === 'chat' && S.fam ? { to: S.fam.name, body: '', paper: 'tulip', font: 'pen', stickers: [], voice: null, draftId: null, align: '' } : undefined); };
 /* 55번: 실버 모드에서도 편지가 오면 "편지가 왔어요" + 봉투 꿈틀 (일반 화면과 같게) */

@@ -77,12 +77,13 @@ function grpPing(pid){
 }
 /* 실버 모드 어르신: 공동체 사람이 가족 버튼으로 저절로 */
 function grpSilver(gid){
-  const d = svData(); if (!d.elder || !LS.get('rp_silver_on', 0)) return;
+  const d = svData(); if (!LS.get('rp_silver_on', 0)) return;   // 97번: 어르신 정보를 안 적었어도 공동체 사람은 저절로 저장
   let ch = false;
   grpPeople(gid).forEach(p => {
     const pid = pairId(p.uid);
-    if (d.fam.some(f => f.room === pid || (f.nick === p.name && f.gid === gid))) return;
-    d.fam.push({ id: rid(), g: 'kids', name: p.name, rn: '', phone: '', room: pid, nick: p.name, photo: '', gid });
+    const old = d.fam.find(f => f.room === pid || (f.nick === p.name && f.gid === gid));
+    if (old) { if (!old.phone && p.ph) { old.phone = p.ph; ch = true; } return; }   // 97번: 전화번호가 나중에 들어와도 채워요
+    d.fam.push({ id: rid(), g: 'kids', name: p.name, rn: '', phone: p.ph || '', room: pid, nick: p.name, photo: '', gid });   // 97번: 전화번호도 같이
     pairInfo[pid] = { gid, uid: p.uid, name: p.name, sent: false };
     saveRoom(pid, p.name); ch = true;
   });
@@ -185,7 +186,7 @@ function grpInvite(id){
 document.querySelectorAll('[data-ginvk]').forEach(b => b.onclick = () => {
   if (!grpInvId) return; click();
   if (b.dataset.ginvk === 'post') { const gid = grpInvId; hideOv('grpInvOv'); grpPick(gid); return; }   // 70번
-  const url = location.origin + location.pathname + '?room=' + grpInvId;   // 51번: 짧은 주소 (공동체 이름은 서버에서)
+  const url = location.origin + location.pathname + '?room=' + grpInvId + '&gn=' + encodeURIComponent(grpName(grpInvId));   // 97번: 공동체 이름도 같이 (서버를 못 읽어도 '우리 공동체'로 안 나오게) · 51번: 짧은 주소 (공동체 이름은 서버에서)
   shareTo(b.dataset.ginvk, url, `👥 ${me.name}님이 '${grpName(grpInvId)}' 공동체에 초대했어요. 누르면 공동체 사람들 이름이 저절로 생겨요.`, { f: me.name, t: grpName(grpInvId) });
 });
 $('hGroup').addEventListener('click', e => {

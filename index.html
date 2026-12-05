@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- 96번: 카카오 로그인 갔다 와도 초대 방·초대한 사람 그대로(새 방 안 생기게) · 카카오 이동은 기록 안 쌓기(홈에서 뒤로 가면 바로 닫힘) · 마이크 자동 보내기 1.8초 -->
 <!-- 95번: 설치가 끝나야 다음으로(설치 준비 중·취소하면 그대로) · 대화창 마이크 3초 쉬면 저절로 보내기·계속 켜짐·'지워 줘' · 노트 8 마이크(놓을 때까지 점점 더 기다림) · 첫 화면 큰 글씨 가운데·둘째 줄 들여쓰기·아래로, 인증 아이콘 진하게·글씨 흐리게 -->
+<!-- 97번: 대화창 마이크 1.3초 자동 보내기·15초 말 없으면 꺼짐·방 나가면 꺼짐·대화방에선 화면 안 꺼짐 · 음성 문자 말풍선 15초 뒤 닫힘 · 첫 화면 인증 버튼 설명 글 밑으로·버튼 글씨 밝게 · 실버톡 일반 화면 버튼 → ⚙ 설정(안에 일반 화면으로)·가족 꾹 누르면 지우기/고치기·뒤로 가기로 설정 창 닫힘 · ＋메뉴 👥 친구 초대 되살림 · 공동체 사람 실버폰에 저절로 저장(어르신 정보 없어도·전화번호도)·초대 링크에 공동체 이름 -->
 <!-- 94번: 새 처음 화면(큰 글씨 4줄·설명·실버톡/카톡 인증/구글 인증·흐린 시작하기 → 인증되면 밝게 → 누르면 설치·종소리·알림 허용) · 닉네임·전화번호·사진 → 다음 · 화면 고르기(누르면 바로 끝·완료) · 버튼 모두 메타 파란색·살짝 둥근 네모 · 홈 편지 쓰기·음성 문자 아이콘(음성 문자 누르면 말풍선 4칸, 빈칸은 ＋) · 편지 열면 '스피커를 켤까요?' · 배터리 안내는 플레이스토어 앱에서만 -->
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
 <!-- 89번: 대화창 상대 이름 오른쪽 🔈 스피커(누를 때마다 그 사람이 한 말 읽어 줌) · 이름 메뉴 '오토'(켜면 그 사람 글 올 때마다 읽어 줌, 이름 옆 '오토' 표시) · 이름 메뉴 짧은 아이콘(💬 한 말 · 🤫 귓속말 · 📞 전화 · 🔇 오토 · 🖼 앨범 · 🚨 신고 · 🚫 차단) · 홈 친구 목록·할 일 버튼 되살림 · 친구 목록·할 일 화면 홍보 글 6줄 없앰(홈 홍보 글은 그대로) · 홈 가운데를 한 단계 위로 -->
@@ -1331,8 +1332,8 @@ body:not(.dark) #modeOv .moderow button b{color:#444}
 .nsBg{position:absolute;left:22px;right:22px;top:44px;opacity:.12;pointer-events:none}
 .nsBot{position:relative;margin-top:auto;padding-top:22px}
 .nsRow{display:flex;gap:8px;margin:0 0 16px}
-.nsb{flex:1 1 0;min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border-radius:12px;border:1.5px solid #8e8e93;background:#2c2c2e;color:#a1a1a6;font-size:12px;font-weight:500;line-height:1.15;text-align:center}
-.nsb small{font-size:9px;font-weight:500;color:#7c7c80;white-space:nowrap;letter-spacing:-.05em}
+.nsb{flex:1 1 0;min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border-radius:12px;border:1.5px solid #a1a1a6;background:#2c2c2e;color:#f2f2f7;font-size:12px;font-weight:500;line-height:1.15;text-align:center}
+.nsb small{font-size:9px;font-weight:500;color:#c7c7cc;white-space:nowrap;letter-spacing:-.05em}
 #nameBtns .nsb svg{stroke-width:2.3;filter:brightness(1.25) saturate(1.3)}   /* 95번: 아이콘은 진하게 */
 .nsb.pick,#nameBtns .nsb.pick{border-color:#0064e0;box-shadow:0 0 0 1px #0064e0 inset}
 .nsGo{display:block;width:100%;height:54px;border:none;border-radius:12px;background:#0064e0;color:#fff;font-size:18px;font-weight:700;transition:opacity .2s}
@@ -1357,7 +1358,7 @@ body:not(.dark) .nsT{color:#1c1c1e}
 body:not(.dark) .nsT.r{color:#e3302e}
 body:not(.dark) .nsD{color:#3a3a3c}
 body:not(.dark) .nsS,body:not(.dark) .nsCap,body:not(.dark) #modeOv .mdtip,body:not(.dark) .nsF > span{color:#6e6e73}
-body:not(.dark) .nsb{background:#f2f2f7;border-color:#8e8e93;color:#636366}
+body:not(.dark) .nsb{background:#f2f2f7;border-color:#8e8e93;color:#1c1c1e}
 body:not(.dark) #nameBtns .nsb svg{filter:brightness(.8) saturate(1.4)}
 body:not(.dark) .nsF{background:rgba(242,242,247,.92)}
 body:not(.dark) .nsF input,body:not(.dark) .nsPic #mePicBtn{color:#1c1c1e}
@@ -1474,7 +1475,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
     </button>
     <button id="plusBtn" title="파일 · 게임 · 버그 신고">＋</button>
     <div class="pmenu" id="micMenu"><button data-mic="call">📞 음성 통화</button><button data-mic="stt">📝 음성 문자</button><button data-mic="rec">🎤 목소리 녹음 보내기</button></div>
-    <div class="pmenu" id="plusMenu"><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button><button data-tg="aread">🔊 바로 읽기</button></div>
+    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button><button data-tg="aread">🔊 바로 읽기</button></div>
     <div class="pmenu" id="topMenu">
       <button id="tmHome">🏠 메인 화면으로</button>
       <button id="tmWrite">✏ 편지 쓰기</button>
@@ -1805,9 +1806,9 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
       <p class="nsT r">받은 메시지는<br><span class="nsI">소리로 들어요</span></p>
       <p class="nsD">안녕하세요. 빨간 우체통은 개인 정보를 수집하지 않는 안전한 무료 메신저 앱입니다. 오로지 카카오톡·Google 계정만으로 간편 인증하여 사용하시면 됩니다.</p>
       <p class="nsS">개인 정보는 본인 카카오톡, Google에 있습니다</p>
+      <div class="nsRow" id="nameBtns" style="margin-top:22px"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>인증 필요 없음</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
     </div>
     <div class="nsBot">
-      <div class="nsRow" id="nameBtns"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>인증 필요 없음</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
       <button class="nsGo off" id="nsGo" type="button">시작하기</button>
       <p class="nsCap">시작 버튼을 누르면 설치를 합니다</p>
     </div>
@@ -1906,7 +1907,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
 <div id="silver">
   <!-- 48번: 윗줄은 작게 · 오른쪽에 편지함 · 편지 쓰기 / 일반 화면은 왼쪽 아래 -->
   <div class="sv-top"><button id="svBack" style="display:none">◀ 처음</button><div class="sv-ttl"><h2 id="svTitle">실버톡</h2><small id="svWho"></small></div><button id="svMusic">🎵 ▶</button><button class="sv-ic" id="svMail"><svg viewBox="0 0 44 40" width="38" height="34"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>편지함</button><button class="sv-ic" id="svWrite"><svg viewBox="0 0 40 40" width="34" height="34"><path d="M8 32l2-8L27 7l6 6-17 17z" fill="#ffd76a" stroke="#5a3a00" stroke-width="2" stroke-linejoin="round"/><path d="M27 7l6 6 2-2a2 2 0 000-3l-3-3a2 2 0 00-3 0z" fill="#ff7a9a" stroke="#5a3a00" stroke-width="2"/><path d="M8 32l2-8 6 6z" fill="#333"/></svg>편지 쓰기</button></div>
-  <button id="svOutTop">일반 화면</button>
+  <button id="svOutTop">⚙ 설정</button>
   <div class="sv-body" id="svHome"></div>
   <div class="sv-body sv-chat" id="svChat" style="display:none"></div>
   <div class="sv-bar" id="svBar" style="display:none"><button class="sv-call" id="svPhone">📞<small>전화</small></button><button class="sv-red" id="svVoiceBtn">🎤 음성 대화</button><button class="sv-gray" id="svReplyBtn">💬 답장</button></div>
@@ -1937,16 +1938,19 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
       <button class="sv-del" id="svEDel">이 버튼 지우기</button>
     </div>
   </div>
+  <!-- 97번: 가족 버튼 꾹 누르면: 지우기 · 고치기 -->
+  <div class="sv-ov" id="svLp"><div class="sv-panel"><h3 id="svLpT">이 사람</h3><button class="sv-big sv-red" id="svLpDel">🗑 지우기</button><button class="sv-big sv-gray" id="svLpEdit">✏ 고치기</button><button class="sv-big sv-close" data-svclose>취소</button></div></div>
   <!-- 어르신 정보 (처음 한 번) -->
   <div class="sv-ov" id="svSetup">
     <div class="sv-panel">
-      <h3>👵 어르신 정보</h3>
+      <h3>⚙ 설정 · 어르신 정보</h3>
       <label>어르신 이름</label><input class="sv-in big" id="svSName" maxlength="8" placeholder="예: 김순자">
       <label>가족이 부르는 호칭</label>
       <div class="sv-twin" style="margin-top:0"><button class="sv-pick" data-gen="f">👵 엄마 · 할머니</button><button class="sv-pick" data-gen="m">👴 아빠 · 할아버지</button></div>
       <label>읽어 주는 목소리 (눌러서 들어 보고 고르기)</label>
       <div class="sv-voices" id="svVoices"></div>
-      <div class="sv-twin"><button class="sv-big sv-red" id="svSOk">시작하기</button></div>
+      <div class="sv-twin"><button class="sv-big sv-red" id="svSOk">시작하기</button><button class="sv-big sv-close" style="margin-top:0" id="svSClose">닫기</button></div>
+      <button class="sv-del" id="svSOut" style="color:#8f96c0;border-color:#3a4070">일반 화면으로 가기</button>
     </div>
   </div>
 </div>
@@ -2158,7 +2162,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '96';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '97';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2400,6 +2404,7 @@ async function initStore(){
 }
 /* 방 열기 (방마다 따로 대화) - 방은 이름이 아니라 고유 번호(room)로 찾아요 */
 function openRoom(id){
+  if (typeof dictR !== 'undefined' && dictR && room !== id) dictOff();   // 97번: 다른 방으로 가면 마이크 끄기
   if (wsp && wsp.room !== id) wspSet(null);   // 65번
   reqDone(id);   // 52번
   unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
@@ -2408,6 +2413,7 @@ function openRoom(id){
   document.body.classList.toggle('selfroom', isSelf(id));
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
+  wakeOn();   // 97번
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
@@ -2485,6 +2491,7 @@ function goHome(initial){
   if (!initial && room && !homeOn) setSeen(room);
   unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
   homeOn = true; document.body.classList.add('home'); document.body.classList.remove('selfroom');
+  if (typeof dictR !== 'undefined' && dictR) dictOff(); wakeOff();   // 97번: 대화방에서 나가면 마이크 끄고 화면 절전 원래대로
   msgs = {}; fb = null;
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
   if (call) endCall(true);
@@ -2580,7 +2587,7 @@ const fmtShort = t => { const d = new Date(t), n = new Date(); return d.toDateSt
 $('homeList').addEventListener('click', e => {
   if (e.target.closest('#homeInv')) { $('addRoom').click(); return; }
   if (e.target.closest('#lhBig')) { click(); lhBigGo(); return; }   // 78번
-  if (e.target.closest('#lhVoice')) { click(); const o = document.body.classList.toggle('hbOpen'); $('lhVoice').classList.toggle('on', o); if (o) requestAnimationFrame(() => { const x = $('lhBubs'); x.scrollLeft = x.scrollWidth; }); return; }   // 94번: 음성 문자 → 말풍선 4칸
+  if (e.target.closest('#lhVoice')) { click(); const o = document.body.classList.toggle('hbOpen'); $('lhVoice').classList.toggle('on', o); clearTimeout(window._hbT); if (o) { requestAnimationFrame(() => { const x = $('lhBubs'); x.scrollLeft = x.scrollWidth; }); window._hbT = setTimeout(() => { document.body.classList.remove('hbOpen'); $('lhVoice').classList.remove('on'); }, 15000); } return; }   // 97번: 눌러서 연 말풍선은 15초 뒤 저절로 닫힘   // 94번: 음성 문자 → 말풍선 4칸
   if (e.target.closest('#lhXmas')) { click(); openWriter(); openCards('xmas'); return; }   // 53번
   if (e.target.closest('#lhNY')) { click(); openWriter(); openCards('ny'); return; }
   if (e.target.closest('#lhInv')) { click(); $('addRoom').click(); return; }   // 77번: 홈 친구 불러오기 (빨간 우체통·카톡·문자)
@@ -5184,6 +5191,11 @@ function dictJoin(rs){
   return acc.trim();
 }
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
+/* 97번: 음성 문자 대화방에 있는 동안 화면이 절전으로 안 꺼지게 */
+var wakeL = null;
+function wakeOn(){ if (!('wakeLock' in navigator) || wakeL || document.hidden) return; navigator.wakeLock.request('screen').then(w => { wakeL = w; w.addEventListener('release', () => { if (wakeL === w) wakeL = null; }); }).catch(() => {}); }
+function wakeOff(){ const w = wakeL; wakeL = null; if (w) try { w.release(); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && room && !homeOn) wakeOn(); });
 let dictR = null, dictKick = () => {}, dictTick = 0, dictEnd = 0, dictAuto = 0;   // 95번: dictEnd = 마지막으로 마이크를 놓은 때 · dictAuto = 3초 조용하면 저절로 보내기
 function dictOff(){ const r = dictR; clearInterval(dictTick); clearTimeout(dictAuto); if (!r) return; dictEnd = Date.now(); dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
 function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다렸다가 이어서 적어요 (다시 누르면 꺼짐)
@@ -5193,7 +5205,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
   let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
-  const chat = btn === $('micBtn'), LIFE = chat ? 600000 : 60000;   // 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
+  const chat = btn === $('micBtn'), LIFE = chat ? 15000 : 60000;   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
   until = Date.now() + LIFE;
   const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
@@ -5208,7 +5220,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
       }
       const t = dictJoin(e.results); if (!t) return;
       el.value = base + sep + t; el.dispatchEvent(new Event('input'));
-      if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR !== r || !el.value.trim()) return; $('sendBtn').onclick(); }, 1800); }   // 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
+      if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR !== r || !el.value.trim()) return; $('sendBtn').onclick(); }, 1300); }   // 97번: 1.3초 · 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
     };
     r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
     r.onend = () => {
@@ -5720,7 +5732,7 @@ function homeBubDraw(letters){
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
     return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('') + '<button class="hb add pad" data-hadd title="친구 불러오기">＋</button>'.repeat(Math.max(0, 3 - ids.length)));   // 94번: 말풍선은 늘 4칸 · 빈칸은 ＋ (눌러서 친구 초대)
-  if (ids.some(id => hot(id)) && !document.body.classList.contains('hbOpen')) { document.body.classList.add('hbOpen'); $('lhVoice').classList.add('on'); }   // 94번: 새 메시지가 오면 말풍선이 저절로 열려요
+  if (ids.some(id => hot(id)) && !document.body.classList.contains('hbOpen')) { clearTimeout(window._hbT); document.body.classList.add('hbOpen'); $('lhVoice').classList.add('on'); }   // 94번: 새 메시지가 오면 말풍선이 저절로 열려요
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
   if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; }); }
   else hbSig = sig;
@@ -5787,14 +5799,14 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=86"></script>
-<script src="together.js?v=86"></script>
-<script src="videocall.js?v=86"></script>
-<script src="silver.js?v=86"></script>
-<script src="todo.js?v=86"></script>
-<script src="storage.js?v=86"></script>
-<script src="diary.js?v=86"></script>
-<script src="community.js?v=86"></script>
+<script src="shop.js?v=97"></script>
+<script src="together.js?v=97"></script>
+<script src="videocall.js?v=97"></script>
+<script src="silver.js?v=97"></script>
+<script src="todo.js?v=97"></script>
+<script src="storage.js?v=97"></script>
+<script src="diary.js?v=97"></script>
+<script src="community.js?v=97"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
