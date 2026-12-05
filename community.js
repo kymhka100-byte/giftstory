@@ -87,6 +87,9 @@ function grpSilver(gid){
     pairInfo[pid] = { gid, uid: p.uid, name: p.name, sent: false };
     saveRoom(pid, p.name); ch = true;
   });
+  { const gf = d.fam.find(f => f.room === gid), gn = grpName(gid);   // 97번: 공동체 단체 대화방도 할머니 폰에 (소리만 나고 못 보던 것)
+    if (!gf) { d.fam.push({ id: rid(), g: 'friend', name: gn, rn: '', phone: '', room: gid, nick: gn, photo: '', gid, grp: 1 }); ch = true; }
+    else if (gf.grp && gf.name !== gn) { gf.name = gf.nick = gn; ch = true; } }
   if (ch) { svSave(d); if (S.on && S.view === 'home') svHome(true); }
 }
 /* 위쪽 공동체 탭 줄 */

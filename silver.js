@@ -90,7 +90,7 @@ function svBackLayer(){
 /* 어르신 정보 */
 function svSetupShow(){
   const e = svData().elder || { name: me.name || '', gen: 'f' };
-  $('svSName').value = e.name; S.gen = e.gen;
+  $('svSName').value = e.name; S.gen = e.gen; $('svSPhone').value = realMe.phone || '';   // 97번: 전화번호
   document.querySelectorAll('[data-gen]').forEach(b => b.classList.toggle('on', b.dataset.gen === S.gen));
   svVoicesDraw();
   $('svSOk').textContent = svData().elder ? '저장' : '시작하기';   // 97번
@@ -112,6 +112,7 @@ $('svSOk').onclick = () => {
   const n = $('svSName').value.trim(); if (!n) { toast('어르신 이름을 적어 주세요'); return; }
   const d = svData(); d.elder = { name: n, gen: S.gen }; svSave(d);
   if (!me.name) { me.name = n; saveMe(); }
+  { const ph = phoneClean($('svSPhone').value); if (ph !== (realMe.phone || '')) { realMe.phone = ph; LS.set('rp_me', realMe); } }   // 97번: 인증 없이 쓰는 할머니도 전화번호 저장 (공동체·친구에게 보여요)
   click(); svOv('svSetup', false); svHome(true);
 };
 
@@ -251,7 +252,7 @@ function svEnter(f, quiet){
   $('svPhone').classList.toggle('show', !!(f.phone && f.phone.replace(/\D/g, '')));
   if (room !== f.room || homeOn) openRoom(f.room);
   const hello = LS.get('rp_sv_hello', {});
-  if (!quiet && Date.now() - (hello[f.room] || 0) > 300000) {
+  if (!quiet && !f.grp && Date.now() - (hello[f.room] || 0) > 300000) {   // 97번: 공동체 방엔 인사 안 보냄
     hello[f.room] = Date.now(); LS.set('rp_sv_hello', hello);
     svSend(`${svVoc(f.name)}, ${svCall(f.g)} 들어왔다. 지금 뭐하니?`);
   }

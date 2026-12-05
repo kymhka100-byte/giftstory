@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- 96번: 카카오 로그인 갔다 와도 초대 방·초대한 사람 그대로(새 방 안 생기게) · 카카오 이동은 기록 안 쌓기(홈에서 뒤로 가면 바로 닫힘) · 마이크 자동 보내기 1.8초 -->
 <!-- 95번: 설치가 끝나야 다음으로(설치 준비 중·취소하면 그대로) · 대화창 마이크 3초 쉬면 저절로 보내기·계속 켜짐·'지워 줘' · 노트 8 마이크(놓을 때까지 점점 더 기다림) · 첫 화면 큰 글씨 가운데·둘째 줄 들여쓰기·아래로, 인증 아이콘 진하게·글씨 흐리게 -->
+<!-- 98번: 🔒 잠금(지문 먼저·핀 4자리, 처음 한 번 묻기, ＋→⚙ 설정→🔒 잠금) · 🔍 닉네임으로 친구 찾기(사진·친구 신청) · 대화방 들어가면 마이크·바로 읽기 기본 켜짐 · 할머니 폰에 공동체 단체방 · 실버 설정에 전화번호 -->
 <!-- 97번: 대화창 마이크 1.3초 자동 보내기·15초 말 없으면 꺼짐·방 나가면 꺼짐·대화방에선 화면 안 꺼짐 · 음성 문자 말풍선 15초 뒤 닫힘 · 첫 화면 인증 버튼 설명 글 밑으로·버튼 글씨 밝게 · 실버톡 일반 화면 버튼 → ⚙ 설정(안에 일반 화면으로)·가족 꾹 누르면 지우기/고치기·뒤로 가기로 설정 창 닫힘 · ＋메뉴 👥 친구 초대 되살림 · 공동체 사람 실버폰에 저절로 저장(어르신 정보 없어도·전화번호도)·초대 링크에 공동체 이름 -->
 <!-- 94번: 새 처음 화면(큰 글씨 4줄·설명·실버톡/카톡 인증/구글 인증·흐린 시작하기 → 인증되면 밝게 → 누르면 설치·종소리·알림 허용) · 닉네임·전화번호·사진 → 다음 · 화면 고르기(누르면 바로 끝·완료) · 버튼 모두 메타 파란색·살짝 둥근 네모 · 홈 편지 쓰기·음성 문자 아이콘(음성 문자 누르면 말풍선 4칸, 빈칸은 ＋) · 편지 열면 '스피커를 켤까요?' · 배터리 안내는 플레이스토어 앱에서만 -->
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
@@ -1046,6 +1047,25 @@ body:not(.dark) #tgBtn b{text-shadow:none}
 #silver.chat .sv-ic{display:none}
 #svOutTop{display:none;position:absolute;left:10px;bottom:10px;z-index:2;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid #3a4070;background:#141833;color:#8f96c0;font-weight:700}
 #svOutTop.show{display:block}
+/* 97번: 잠금 화면 */
+html.locked body>*:not(#lockOv):not(script){visibility:hidden!important}
+#lockOv{display:none;position:fixed;inset:0;z-index:99999;background:#1c1c1e;color:#fff;align-items:center;justify-content:center}
+#lockOv.show,html.locked #lockOv{display:flex}
+.lkBox{width:min(320px,90vw);text-align:center}
+.lkT{font-size:20px;font-weight:700;margin:12px 0 16px}
+.lkDots{display:flex;gap:16px;justify-content:center;margin-bottom:26px}
+.lkDots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #a1a1a6}
+.lkDots i.on{background:#fff;border-color:#fff}
+.lkDots.bad{animation:nswig .35s 2}
+.lkPad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lkPad button{height:64px;border-radius:12px;border:1.5px solid #a1a1a6;background:#2c2c2e;color:#f2f2f7;font-size:26px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.lkPad button[data-lk="bio"].off{visibility:hidden}
+.lkX{margin-top:18px;background:none;border:0;color:#a1a1a6;font-size:15px}
+#nickRes .nkRow{display:flex;align-items:center;gap:12px;padding:10px;margin-top:8px;border-radius:12px;border:1.5px solid #a1a1a6;background:#2c2c2e}
+#nickRes .nkRow img,#nickRes .nkRow .nkAv{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#3a3a3c;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex:none}
+#nickRes .nkRow b{flex:1;font-size:18px;text-align:left}
+#nickRes .nkRow button{padding:8px 12px;border-radius:10px;border:0;background:#0064e0;color:#fff;font-size:15px;font-weight:700}
+#nickRes .nkMsg{color:#c7c7cc;margin-top:10px;font-size:15px}
 .sv-btn.addb{background:none;border:3px dashed #5a6299;box-shadow:none;color:#ffd76a}
 .sv-btn.addb .plus{font-size:56px;line-height:1;font-weight:700}
 .sv-btn.addb .nk{color:#9aa2d0}
@@ -1385,6 +1405,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
 </style>
 </head>
 <body>
+<script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
 <div id="app">
   <span id="subTitle" hidden></span>
   <!-- 26번: 맨 위 한 줄 (작은 우체통 · 웹캠 · 고정 말풍선 3 · 임시 1 · 더보기) -->
@@ -1487,6 +1508,8 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
       <button id="roomBtn">🔔 알림 · 로그인</button>
       <button id="tmEng">🌐 English</button>
       <button id="tmSilver">👵 실버 모드로 가기</button>
+      <button id="tmFind">🔍 닉네임으로 친구 찾기</button>
+      <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
     </div>
     <div class="pmenu" id="gameMenu"><button data-tg="rps">✊ 가위바위보</button><button data-tg="lot">🎲 뽑기 게임</button><button data-tg="pk">⚽ 승부차기</button></div>
     <div class="pmenu" id="fileMenu"><button data-fk="audio">🎵 오디오</button><button data-fk="image">🖼 사진</button><button data-fk="doc">📄 일반 파일</button></div>
@@ -1717,6 +1740,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
 <div class="ov" id="newOv">
   <div class="panel">
     <h2>＋ 새 친구 방이 생겼어요</h2>
+    <button class="big" id="newFind">🔍 닉네임으로 친구 찾기</button>
     <input class="in" id="newName" maxlength="12" placeholder="누구를 초대해요? (예: 엄마, 철수)">
     <button class="big" id="svInvBtn">👵 어르신께 실버 모드로 초대하기</button>
     <div id="svInvBox" style="display:none">
@@ -1738,6 +1762,18 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
   </div>
 </div>
 
+<!-- 97번: 닉네임으로 친구 찾기 -->
+<div class="ov" id="nickOv">
+  <div class="panel">
+    <h2>🔍 닉네임으로 친구 찾기</h2>
+    <input class="in" id="nickQ" maxlength="12" placeholder="친구 닉네임" enterkeyhint="search">
+    <button class="big" id="nickGo">찾기</button>
+    <div id="nickRes"></div>
+    <button class="big" data-close>닫기</button>
+  </div>
+</div>
+<!-- 97번: 잠금 화면 (지문 먼저 · 안 되면 핀 번호 4자리) -->
+<div id="lockOv"><div class="lkBox"><div class="lkIc"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div><p class="lkT" id="lkT">핀 번호를 눌러 주세요</p><div class="lkDots" id="lkDots"><i></i><i></i><i></i><i></i></div><div class="lkPad" id="lkPad"><button data-lk="1">1</button><button data-lk="2">2</button><button data-lk="3">3</button><button data-lk="4">4</button><button data-lk="5">5</button><button data-lk="6">6</button><button data-lk="7">7</button><button data-lk="8">8</button><button data-lk="9">9</button><button data-lk="bio" id="lkBio" aria-label="지문"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linecap="round"><path d="M12 4a7 7 0 0 0-7 7v2M19 13v-2a7 7 0 0 0-3.5-6.1M12 8a3 3 0 0 0-3 3v3a8 8 0 0 0 1 4M15 11v3a10 10 0 0 1-1 4.5M12 11v4a6 6 0 0 1-1.2 3.6"/></svg></button><button data-lk="0">0</button><button data-lk="del" aria-label="지우기">⌫</button></div><button class="lkX" id="lkX">취소</button></div></div>
 <!-- 친구 부르기 (지금 방으로) -->
 <div class="ov" id="inviteOv">
   <div class="panel">
@@ -1945,6 +1981,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
     <div class="sv-panel">
       <h3>⚙ 설정 · 어르신 정보</h3>
       <label>어르신 이름</label><input class="sv-in big" id="svSName" maxlength="8" placeholder="예: 김순자">
+      <label>어르신 전화번호 (가족이 찾을 수 있게 · 안 써도 돼요)</label><input class="sv-in" id="svSPhone" type="tel" maxlength="15" placeholder="010-0000-0000">
       <label>가족이 부르는 호칭</label>
       <div class="sv-twin" style="margin-top:0"><button class="sv-pick" data-gen="f">👵 엄마 · 할머니</button><button class="sv-pick" data-gen="m">👴 아빠 · 할아버지</button></div>
       <label>읽어 주는 목소리 (눌러서 들어 보고 고르기)</label>
@@ -2162,7 +2199,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '97';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '98';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2414,6 +2451,7 @@ function openRoom(id){
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   wakeOn();   // 97번
+  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 700);   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
@@ -4717,8 +4755,8 @@ function sayTxt(parts, stopIfBusy){
 /* 81번: 읽어 주기 온/오프 - 이름을 눌러 사람마다 켜고 끄기 (＋메뉴는 모든 사람) */
 const arWho = () => LS.get('rp_arWho', []);
 const curNm = x => (x && x.from && ((roomMembers[room] || {})[x.from] || {}).name) || (x && x.name) || '';   // 90번: 그 사람의 지금 이름
-const arOn = n => !!LS.get('rp_autoread', 0) || arWho().includes(n);
-function arMark(){ const b = document.querySelector('#plusMenu [data-tg="aread"]'); if (b) b.classList.toggle('on', !!LS.get('rp_autoread', 0)); }
+const arOn = n => !!LS.get('rp_autoread', 1) || arWho().includes(n);
+function arMark(){ const b = document.querySelector('#plusMenu [data-tg="aread"]'); if (b) b.classList.toggle('on', !!LS.get('rp_autoread', 1)); }
 setTimeout(arMark, 600);
 document.addEventListener('click', e => {   // 78번: 그 사람이 한 말 전부 소리로
   if (!e.target.closest('[data-whosay]') || !whoF) return; click();
@@ -4816,7 +4854,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.pmenu,#plusBtn
 ['plusMenu', 'tgMenu', 'gameMenu'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('[data-tg]'); if (!b) return;
   if (['watch', 'game', 'file', 'set'].includes(b.dataset.tg)) { e.stopPropagation(); click(); closeMenus(); const m = $({ watch: 'tgMenu', game: 'gameMenu', file: 'fileMenu', set: 'topMenu' }[b.dataset.tg]); m.classList.add('show'); $('plusBtn').classList.add('on'); menuDim(); return; }   // 38번: 같이 보기·게임은 안쪽 메뉴로 · 39번: 파일도 (오디오·사진·일반 파일)
-  if (b.dataset.tg === 'aread') { closeMenus(); const on = !LS.get('rp_autoread', 0); LS.set('rp_autoread', on ? 1 : 0); arMark(); toast(on ? '🔊 이제 친구가 보낸 글을 바로 읽어 줘요' : '🔇 바로 읽기를 껐어요'); return; }   // 78번
+  if (b.dataset.tg === 'aread') { closeMenus(); const on = !LS.get('rp_autoread', 1); LS.set('rp_autoread', on ? 1 : 0); arMark(); toast(on ? '🔊 이제 친구가 보낸 글을 바로 읽어 줘요' : '🔇 바로 읽기를 껐어요'); return; }   // 78번
   if (b.dataset.tg === 'note') { closeMenus(); if (!homeOn && room) gnOpen(room); return; }   // 76번: 단체방 공지 (누구나)
   click(); closeMenus();
   if (b.dataset.tg === 'invite') { openInvite(); return; }
@@ -5799,14 +5837,16 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=97"></script>
-<script src="together.js?v=97"></script>
-<script src="videocall.js?v=97"></script>
-<script src="silver.js?v=97"></script>
-<script src="todo.js?v=97"></script>
-<script src="storage.js?v=97"></script>
-<script src="diary.js?v=97"></script>
-<script src="community.js?v=97"></script>
+<script src="shop.js?v=98"></script>
+<script src="together.js?v=98"></script>
+<script src="videocall.js?v=98"></script>
+<script src="silver.js?v=98"></script>
+<script src="todo.js?v=98"></script>
+<script src="storage.js?v=98"></script>
+<script src="diary.js?v=98"></script>
+<script src="community.js?v=98"></script>
+<script src="lock.js?v=98"></script>
+<script src="nick.js?v=98"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
