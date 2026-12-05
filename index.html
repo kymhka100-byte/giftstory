@@ -1,7 +1,4 @@
 <!DOCTYPE html>
-<!-- 96번: 카카오 로그인 갔다 와도 초대 방·초대한 사람 그대로(새 방 안 생기게) · 카카오 이동은 기록 안 쌓기(홈에서 뒤로 가면 바로 닫힘) · 마이크 자동 보내기 1.8초 -->
-<!-- 95번: 설치가 끝나야 다음으로(설치 준비 중·취소하면 그대로) · 대화창 마이크 3초 쉬면 저절로 보내기·계속 켜짐·'지워 줘' · 노트 8 마이크(놓을 때까지 점점 더 기다림) · 첫 화면 큰 글씨 가운데·둘째 줄 들여쓰기·아래로, 인증 아이콘 진하게·글씨 흐리게 -->
-<!-- 94번: 새 처음 화면(큰 글씨 4줄·설명·실버톡/카톡 인증/구글 인증·흐린 시작하기 → 인증되면 밝게 → 누르면 설치·종소리·알림 허용) · 닉네임·전화번호·사진 → 다음 · 화면 고르기(누르면 바로 끝·완료) · 버튼 모두 메타 파란색·살짝 둥근 네모 · 홈 편지 쓰기·음성 문자 아이콘(음성 문자 누르면 말풍선 4칸, 빈칸은 ＋) · 편지 열면 '스피커를 켤까요?' · 배터리 안내는 플레이스토어 앱에서만 -->
 <!-- 90번: 대화창 내 이름 옆에도 🔈 · 오토는 '오토' 글씨 대신 스피커 위 작은 A · 스피커 꾹 누르면 오토 켜기/끄기 · 이름을 바꾸면 예전 글도 새 이름으로 · 이름 메뉴 어두운 바탕·흰 글씨 · 홈 가운데 친구 목록·할 일 없앰 → 위쪽 작은 버튼 하나(✅ 할 일 ↔ 🏠 홈) -->
 <!-- 89번: 대화창 상대 이름 오른쪽 🔈 스피커(누를 때마다 그 사람이 한 말 읽어 줌) · 이름 메뉴 '오토'(켜면 그 사람 글 올 때마다 읽어 줌, 이름 옆 '오토' 표시) · 이름 메뉴 짧은 아이콘(💬 한 말 · 🤫 귓속말 · 📞 전화 · 🔇 오토 · 🖼 앨범 · 🚨 신고 · 🚫 차단) · 홈 친구 목록·할 일 버튼 되살림 · 친구 목록·할 일 화면 홍보 글 6줄 없앰(홈 홍보 글은 그대로) · 홈 가운데를 한 단계 위로 -->
 <!-- 93번: 옛날 폰(노트 8) 마이크 - 한마디가 여러 번 겹쳐 적히던 것 고침(겹친 말은 한 번만) · 마이크를 껐다 켜면 '마이크를 쓸 수 없어요'로 멈추던 것 고침(마이크가 풀릴 때까지 1초씩 기다렸다 다시) -->
@@ -1319,68 +1316,6 @@ body:not(.dark) #modeOv .moderow button b{color:#444}
 /* 91번: 말풍선 이름 4~6글자는 글씨를 줄여 한 줄로 */
 .nm4,.nm5,.nm6{display:inline-block;white-space:nowrap;line-height:1;letter-spacing:-.04em}
 .nm4{font-size:.8em}.nm5{font-size:.66em}.nm6{font-size:.56em}
-/* ===== 94번: 새 처음 화면 · 닉네임 · 화면 고르기 (버튼 위치·색·글씨 모두 같게) ===== */
-#nameOv,#modeOv{padding:0;background:#1c1c1e;align-items:stretch;justify-content:stretch}
-.ns{position:relative;display:flex;flex-direction:column;width:100%;max-width:460px;height:100%;margin:0 auto;padding:44px 22px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;color:#fff}
-.nsT{margin:0;font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.03em;color:#fff;text-align:center}
-.nsT .nsI{display:inline-block;padding-left:1.4em}   /* 95번: 둘째 줄은 탭 키처럼 살짝 오른쪽 */
-.nsTop{padding-top:11vh}   /* 95번: 글씨 덩어리를 밑으로 내려 가운데가 비지 않게 */
-.nsT.r{color:#ff4d5e;margin-top:4px;margin-bottom:22px}
-.nsD{margin:0 0 8px;font-size:17px;line-height:1.55;color:#e5e5ea}
-.nsS{margin:0;font-size:12px;line-height:1.5;color:#8e8e93}
-.nsBg{position:absolute;left:22px;right:22px;top:44px;opacity:.12;pointer-events:none}
-.nsBot{position:relative;margin-top:auto;padding-top:22px}
-.nsRow{display:flex;gap:8px;margin:0 0 16px}
-.nsb{flex:1 1 0;min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border-radius:12px;border:1.5px solid #8e8e93;background:#2c2c2e;color:#a1a1a6;font-size:12px;font-weight:500;line-height:1.15;text-align:center}
-.nsb small{font-size:9px;font-weight:500;color:#7c7c80;white-space:nowrap;letter-spacing:-.05em}
-#nameBtns .nsb svg{stroke-width:2.3;filter:brightness(1.25) saturate(1.3)}   /* 95번: 아이콘은 진하게 */
-.nsb.pick,#nameBtns .nsb.pick{border-color:#0064e0;box-shadow:0 0 0 1px #0064e0 inset}
-.nsGo{display:block;width:100%;height:54px;border:none;border-radius:12px;background:#0064e0;color:#fff;font-size:18px;font-weight:700;transition:opacity .2s}
-.nsGo.off{opacity:.35}
-.nsCap{margin:8px 0 0;min-height:18px;font-size:12px;color:#8e8e93;text-align:center}
-.nsF{display:block;margin:0 0 12px;padding:10px 16px;border-radius:14px;border:1.5px solid #8e8e93;background:rgba(44,44,46,.9)}
-.nsF > span{display:block;font-size:13px;color:#8e8e93}
-.nsF input{display:block;width:100%;margin:2px 0 0;padding:0;border:none;outline:none;background:none;color:#fff;font-size:19px}
-.nsF input::placeholder{color:#636366}
-.nsPic{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.nsPic #mePic img{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block}
-.nsPic #mePicBtn{flex:1;display:flex;align-items:center;gap:10px;border:none;background:none;color:#fff;font-size:17px;padding:0;text-align:left}
-.nsPic #mePicBtn small{font-size:12px;color:#8e8e93;margin-left:auto}
-.nsPic #mePicDel{border:1.5px solid #8e8e93;background:none;color:#ccc;border-radius:10px;padding:6px 10px;font-size:13px}
-#modeOv .mdtip{font-size:12px;color:#8e8e93;text-align:center;margin:0 0 10px}
-#modeOv .nsb.on{border-color:#0064e0}
-#modeOv .nsb.pick{transform:scale(1.05)}
-@keyframes nswig{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-body:not(.dark) #nameOv,body:not(.dark) #modeOv{background:#fff}
-body:not(.dark) .ns{color:#1c1c1e}
-body:not(.dark) .nsT{color:#1c1c1e}
-body:not(.dark) .nsT.r{color:#e3302e}
-body:not(.dark) .nsD{color:#3a3a3c}
-body:not(.dark) .nsS,body:not(.dark) .nsCap,body:not(.dark) #modeOv .mdtip,body:not(.dark) .nsF > span{color:#6e6e73}
-body:not(.dark) .nsb{background:#f2f2f7;border-color:#8e8e93;color:#636366}
-body:not(.dark) #nameBtns .nsb svg{filter:brightness(.8) saturate(1.4)}
-body:not(.dark) .nsF{background:rgba(242,242,247,.92)}
-body:not(.dark) .nsF input,body:not(.dark) .nsPic #mePicBtn{color:#1c1c1e}
-body:not(.dark) .nsF input::placeholder{color:#aeaeb2}
-body:not(.dark) .nsPic #mePicDel{color:#444}
-/* 94번: 홈 - 편지 쓰기 · 음성 문자 아이콘 (테두리 없이 아이콘만) · 음성 문자를 누르면 말풍선 4칸 */
-#lhIcons{display:flex;gap:44px;align-items:flex-start;justify-content:center}
-#lhIcons button{border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff8e7;font-size:12px;font-weight:700;text-shadow:0 2px 6px #000}
-#lhIcons #lhBig{animation:none;filter:none}
-#lhIcons #lhBig b{font-size:32px;line-height:1;font-weight:400;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
-#lhIcons #lhVoice svg{filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
-#lhIcons #lhVoice.on{color:#6ea8ff}
-body:not(.hbOpen) #lhMain #lhBubs{display:none!important}
-body.hbOpen #lhMain #lhBubs{animation:hbin .35s ease both}
-@keyframes hbin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-#lhMain #lhBubs{width:290px}
-#lhBubs .hb.add{width:64px}
-body:not(.dark) #nameKakao svg{stroke:#b39200}
-/* 94번: 편지를 열면 '스피커를 켤까요?' */
-#lrAsk{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#2c2c2e;border:1.5px solid #8e8e93;color:#fff;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap}
-#lrAsk.show{display:flex}
-#lrAsk button{border:none;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;background:#3a3a3c;color:#fff}
-#lrAsk button.y{background:#0064e0}
 </style>
 </head>
 <body>
@@ -1431,7 +1366,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
     <div id="letterHome">
       <div id="lhQuote"><q>소중한 분께 마음을 전하세요</q></div>
       <div class="lhic r"><button id="lhXmas" title="크리스마스 카드"></button><button class="cardic" id="lhNY" title="연말연시 카드" style="background:rgba(25,30,70,.85)"><svg viewBox="0 0 40 40"><g stroke="#ffd54f" stroke-width="2.2" stroke-linecap="round"><path d="M20 20V8M20 20l9-6M20 20l9 6M20 20l-9 6M20 20l-9-6M20 20v12"/></g><g fill="#ff7a59"><circle cx="20" cy="6" r="2"/><circle cx="31" cy="13" r="2"/><circle cx="9" cy="27" r="2"/></g><g fill="#fff"><circle cx="31" cy="27" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="20" cy="34" r="1.6"/></g></svg></button><button class="cardic" id="lhInv" title="친구 불러오기"><svg viewBox="0 0 40 40"><circle cx="16" cy="13" r="6.5" fill="#ffd54f"/><path d="M4 34q0-12 12-12t12 12z" fill="#ffd54f"/><g stroke="#ff5a52" stroke-width="3.4" stroke-linecap="round"><path d="M32 12v12M26 18h12"/></g></svg></button></div>
-      <div id="lhMain"><div id="lhIcons"><button id="lhBig" title="편지 쓰기"><b>✍️</b>편지 쓰기</button><button id="lhVoice" title="음성 문자"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#fff8e7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5C11.2 5 4 10.8 4 18c0 4.3 2.6 8.1 6.6 10.5L9 35l7.2-4.4c1.2.2 2.5.4 3.8.4 8.8 0 16-5.8 16-13S28.8 5 20 5z"/><path d="M13 15.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M23.5 15a4.2 4.2 0 0 1 0 6M26.5 12.5a7.6 7.6 0 0 1 0 11"/></svg>음성 문자</button></div>
+      <div id="lhMain"><button id="lhBig" title="편지 쓰기">✍️</button>
         <div class="lhNav"><button data-hv="friends" title="친구 목록"><b>👥</b><small>친구 목록</small><i id="lhFrN" style="display:none"></i></button><button data-hv="todo" title="할 일"><b>✅</b><small>할 일</small></button></div>
         <div id="lhBubs"></div><div id="lhPromo"></div></div>
       <div id="lhArrive"><div id="lhMsg">편지가 도착했어요!</div><div class="lhenv" id="lhEnv"><div class="f"></div><div class="t"></div></div><div id="lhHint">봉투를 누르면 편지가 열려요</div></div>
@@ -1797,30 +1732,20 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
   </div>
 </div>
 
-<!-- 이름 · 94번: 새 처음 화면 (① 인증 → 시작하기 ② 닉네임·전화번호·사진 → 다음) -->
+<!-- 이름 -->
 <div class="ov" id="nameOv">
-  <div class="ns" id="nsA">
-    <div class="nsTop">
-      <p class="nsT">말로 문자하고<br><span class="nsI">말로 편지 쓰고</span></p>
-      <p class="nsT r">받은 메시지는<br><span class="nsI">소리로 들어요</span></p>
-      <p class="nsD">안녕하세요. 빨간 우체통은 개인 정보를 수집하지 않는 안전한 무료 메신저 앱입니다. 오로지 카카오톡·Google 계정만으로 간편 인증하여 사용하시면 됩니다.</p>
-      <p class="nsS">개인 정보는 본인 카카오톡, Google에 있습니다</p>
-    </div>
-    <div class="nsBot">
-      <div class="nsRow" id="nameBtns"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>인증 필요 없음</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
-      <button class="nsGo off" id="nsGo" type="button">시작하기</button>
-      <p class="nsCap">시작 버튼을 누르면 설치를 합니다</p>
-    </div>
-  </div>
-  <div class="ns" id="nsB" style="display:none">
-    <div class="nsBg" aria-hidden="true"><p class="nsT">말로 문자하고<br>말로 편지 쓰고</p><p class="nsT r">받은 메시지는<br>소리로 들어요</p></div>
-    <div class="nsBot">
-      <label class="nsF"><span>닉네임</span><input id="nameIn" maxlength="12" placeholder="예: 영민" enterkeyhint="next" autocomplete="off"></label>
-      <label class="nsF"><span>전화번호 (안 써도 돼요)</span><input id="phoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="010-1234-5678"></label>
-      <div class="nsF nsPic"><span id="mePic"></span><button id="mePicBtn" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15.5" cy="9" r="1.8"/><path d="M3.5 17l5-5 4 4 2.5-2.5 5 5"/></svg>사진 넣기<small>안 넣어도 돼요</small></button><button id="mePicDel" type="button">지우기</button></div><input type="file" id="mePicFile" accept="image/*" style="display:none">
-      <button class="nsGo" id="nameOk" type="button">다음</button>
-      <p class="nsCap">&nbsp;</p>
-    </div>
+  <div class="panel" style="max-width:420px">
+    <div class="nhead"><img src="icon-512.png" alt="빨간 우체통"><div class="nhl"><b>무료 광고 없는</b><b class="p">예쁜 편지 쓰기 메신저</b></div></div>
+    <div class="nsub">연말연시 크리스마스카드 · 모든 사람에게 보내기 · 시각장애인 실버톡</div>
+    <div class="nsub2">말로 하는 톡 대화 메신저 <span>정말 혁신적이고 편합니다</span></div>
+    <div class="nline"></div>
+    <div class="nrow3" id="nameBtns"><button class="nbtn sv" id="nameSilver"><i>🎙</i>실버톡<small>인증 필요 없음</small></button><button class="nbtn kk" id="nameKakao"><i>💬</i>카톡 인증</button><button class="nbtn g" id="nameLogin"><b>G</b>구글 인증</button></div>
+    <div class="nlab">이름(별명)</div>
+    <div class="namerow"><input class="in" id="nameIn" maxlength="12" placeholder="예: 영민" enterkeyhint="go" autocomplete="off"><button id="nameOk">시작</button></div>
+    <div class="nlab">전화번호 <small style="opacity:.7">(안 써도 돼요 · 친구가 📞 눌러 전화할 수 있어요)</small></div>
+    <input class="in" id="phoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="예: 010-1234-5678" style="width:100%;box-sizing:border-box">
+    <div class="nlab">프로필 사진 <small style="opacity:.7">(안 넣어도 돼요)</small></div>
+    <div class="sv-photo"><span id="mePic"></span><button id="mePicBtn" type="button">🖼 사진 넣기</button><button id="mePicDel" type="button">지우기</button></div><input type="file" id="mePicFile" accept="image/*" style="display:none">
   </div>
 </div>
 
@@ -2064,15 +1989,10 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
   <div id="bubGrid"></div>
   <button class="big" data-close>닫기</button>
 </div></div>
-<!-- 39번: 처음 한 번 화면 고르기 · 94번: 누르면 바로 끝 (완료를 눌러도 다크 모드로 끝) -->
-<div class="ov" id="modeOv"><div class="ns">
-  <div class="nsBg" aria-hidden="true"><p class="nsT">말로 문자하고<br>말로 편지 쓰고</p><p class="nsT r">받은 메시지는<br>소리로 들어요</p></div>
-  <div class="nsBot">
-    <div class="mdtip">눈이 편한 다크 모드 추천</div>
-    <div class="nsRow"><button class="nsb" data-mode="silver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡</button><button class="nsb on" data-mode="dark" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linejoin="round"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></svg>다크 모드</button><button class="nsb" data-mode="light" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fac775" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>일반 모드</button></div>
-    <button class="nsGo" id="modeDone" type="button">완료</button>
-    <p class="nsCap">&nbsp;</p>
-  </div>
+<!-- 39번: 처음 한 번 화면 고르기 -->
+<div class="ov" id="modeOv"><div class="panel" style="max-width:380px;text-align:center">
+  <div class="mdtip">눈이 편한 다크 모드 추천 (나중에 변경 가능)</div>
+  <div class="moderow"><button data-mode="light"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#f6c344" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><b>일반 모드</b></button><button data-mode="dark" class="on"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ff6b81" stroke-width="1.6" stroke-linejoin="round"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></svg><b>다크 모드</b></button><button data-mode="silver"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#7fd1ae" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg><b>실버톡</b></button></div>
 </div></div>
 <div id="fly"></div>
 <!-- 58번: 신고 · 건의 · 관리자 · 정지 · 모르는 편지 -->
@@ -2158,7 +2078,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '96';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '93';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2213,13 +2133,6 @@ const who = () => me;
 const isMine = m => me.ids.includes(m.from) || (!m.from && !!m.name && m.name === me.name);   // 82번: 사람은 고유 번호로만 구분 (이름이 같아도 안 섞여요 · 번호 없는 아주 예전 글만 이름으로)
 
 const urlQ = new URLSearchParams(location.search);
-/* 96번: 카카오 로그인 갔다 오면 초대 주소(방·초대한 사람)가 사라지던 것 → 가기 전에 저장해 두고 돌아오면 되살려요 */
-let kPendQ = '';
-if (urlQ.get('state') === 'rpk' && !urlQ.get('room')) {
-  const pq = LS.get('rp_pend_inv', null);
-  if (pq && pq.room && Date.now() - (pq.at || 0) < 1800000) { ['room', 'f', 'iv', 'gn'].forEach(k => { if (pq[k]) urlQ.set(k, pq[k]); }); kPendQ = '?' + ['room', 'f', 'iv', 'gn'].filter(k => pq[k]).map(k => k + '=' + encodeURIComponent(pq[k])).join('&'); }
-  LS.set('rp_pend_inv', null);
-}
 const urlRoom = urlQ.get('room');
 const urlFrom = (urlQ.get('f') || '').slice(0, 12);
 { const gi = urlQ.get('gi'), gg = urlQ.get('gg');   // 79번: 가입 안 한 친구가 게임 링크를 누르면 여기(설치·로그인)로 먼저 → 홈에 게임 바로 가기 말풍선
@@ -2580,7 +2493,6 @@ const fmtShort = t => { const d = new Date(t), n = new Date(); return d.toDateSt
 $('homeList').addEventListener('click', e => {
   if (e.target.closest('#homeInv')) { $('addRoom').click(); return; }
   if (e.target.closest('#lhBig')) { click(); lhBigGo(); return; }   // 78번
-  if (e.target.closest('#lhVoice')) { click(); const o = document.body.classList.toggle('hbOpen'); $('lhVoice').classList.toggle('on', o); if (o) requestAnimationFrame(() => { const x = $('lhBubs'); x.scrollLeft = x.scrollWidth; }); return; }   // 94번: 음성 문자 → 말풍선 4칸
   if (e.target.closest('#lhXmas')) { click(); openWriter(); openCards('xmas'); return; }   // 53번
   if (e.target.closest('#lhNY')) { click(); openWriter(); openCards('ny'); return; }
   if (e.target.closest('#lhInv')) { click(); $('addRoom').click(); return; }   // 77번: 홈 친구 불러오기 (빨간 우체통·카톡·문자)
@@ -3398,7 +3310,7 @@ async function afterLogin(user, kind){
   if (!user) return;
   LS.set('rp_auth', { uid: user.uid, name: user.displayName || '', k: kind || 'google' });   // 48번: 카카오인지 구글인지
   if ($('nameOv').classList.contains('show')) {
-    { const b = kind === 'kakao' ? $('nameKakao') : $('nameLogin'), sv = b.querySelector('svg'); b.innerHTML = (sv ? sv.outerHTML : '') + '✓ ' + (kind === 'kakao' ? '카카오' : '구글') + ' 인증됨'; } nsSilver = false; nsSync(); toast('예전 대화를 찾는 중…');   // 94번
+    (kind === 'kakao' ? $('nameKakao') : $('nameLogin')).innerHTML = '<b>✓</b>' + (kind === 'kakao' ? '카톡' : '구글') + ' 됨'; toast('예전 대화를 찾는 중…');
     await syncAccount();   // 31번: 예전 번호·방·이름을 먼저 불러와요 → 원래 이름 그대로
     nameFromLogin(); ptInit(user.uid); welcomeLetter(); return;
   }
@@ -4645,14 +4557,8 @@ function showReader(){
   if (L.atts && L.atts.length) rp.insertAdjacentHTML('beforeend', `<div class="latts"><div class="lab2">📎 함께 온 파일 ${L.atts.length}개</div>${L.atts.map((x, i) => `<div class="latt">${x.kind === 'image' && x.thumb ? `<img src="${esc(x.thumb)}" alt="" data-laopen="${i}">` : `<span class="bic" style="font-size:24px" data-laopen="${i}">${x.kind === 'audio' ? '♪' : x.kind === 'video' ? '🎬' : '📄'}</span>`}<span class="bn" data-laopen="${i}">${esc(x.fname || '파일')}<small>${fmtSize(x.size || 0)}</small></span><button class="fsv" data-lasave="${i}" title="내 폰에 저장">${IC_DN}</button><button class="fsv" data-lashare="${i}" title="공유">${IC_UP}</button></div>`).join('')}</div>`);   // 65번
   if (!(L.paper === 'plain' && L.font === 'gothic')) letterBgmOn();   // 78번: 일반 편지는 배경음악 없이
   if (L.voice) setTimeout(playVoice, 1000);
-  else if (!isMine(m) && (L.body || '').trim()) lrAskShow();   // 94번: 받은 편지를 열면 '스피커를 켤까요?'
   markRead(m);
 }
-/* 94번: 편지를 열면 '스피커를 켤까요?' → 켤게요 = 처음부터 끝까지 읽어 주기 */
-let lrT = 0;
-function lrAsk(){ let d = $('lrAsk'); if (!d) { d = document.createElement('div'); d.id = 'lrAsk'; d.innerHTML = '<span>🔊 스피커를 켤까요?</span><button class="y" data-lr="on">켤게요</button><button data-lr="no">아니요</button>'; document.body.appendChild(d); d.addEventListener('click', e => { const b = e.target.closest('[data-lr]'); if (!b) return; lrHide(); if (b.dataset.lr === 'on') { const p = document.querySelector('#readPaper [data-rpg="0"]'); if (p) p.click(); } else click(); }); } return d; }
-function lrAskShow(){ clearTimeout(lrT); lrT = setTimeout(() => { if ($('readOv').classList.contains('show')) lrAsk().classList.add('show'); }, 900); }
-function lrHide(){ clearTimeout(lrT); const d = $('lrAsk'); if (d) d.classList.remove('show'); }
 /* 42번: 편지지 한 장 = 14줄 · 넘치면 다음 장으로 */
 function letterPages(el, body){
   const max = 14 * 34 + 4, fits = t => { el.textContent = t; return el.scrollHeight <= max; };
@@ -4677,7 +4583,7 @@ function playVoice(){
   voiceAudio.onended = () => musicDuck(false);
   voiceAudio.play().catch(() => musicDuck(false));
 }
-function closeReader(){ lrHide(); letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); peekAfter(); }
+function closeReader(){ letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); peekAfter(); }
 $('rVoice').onclick = playVoice;
 $('rInvite').onclick = () => { closeReader(); click(); $('addRoom').click(); };
 /* 75번: 환영 편지 맨 끝 친구 초대 - 가입 안 한 새 친구를 카톡 · 문자로 (누르면 새 방이 생기고 친구가 그 방으로 · ⭐ 500은 친구가 가입했을 때만) */
@@ -5092,7 +4998,6 @@ applyBub();
 /* ----- 홈 화면에 추가: 추가 전에는 늘 버튼, 추가하면 저절로 사라짐 ----- */
 let installEv = null;
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-if (/^android-app:\/\//.test(document.referrer || '')) LS.set('rp_twa', 1);   // 94번: 플레이스토어 앱으로 열었어요
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (isStandalone()) LS.set('rp_installed', 1);   // 27번: 홈 화면 아이콘으로 한 번이라도 열었으면 설치된 것
 function showInstall(){   // 91번: 위쪽 '홈 화면에 추가' 안내 줄은 안 띄워요 (설정의 설치 버튼만)
@@ -5184,39 +5089,29 @@ function dictJoin(rs){
   return acc.trim();
 }
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
-let dictR = null, dictKick = () => {}, dictTick = 0, dictEnd = 0, dictAuto = 0;   // 95번: dictEnd = 마지막으로 마이크를 놓은 때 · dictAuto = 3초 조용하면 저절로 보내기
-function dictOff(){ const r = dictR; clearInterval(dictTick); clearTimeout(dictAuto); if (!r) return; dictEnd = Date.now(); dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
+let dictR = null, dictKick = () => {}, dictTick = 0;
+function dictOff(){ const r = dictR; clearInterval(dictTick); if (!r) return; dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
 function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다렸다가 이어서 적어요 (다시 누르면 꺼짐)
   const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!el) return;
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
+  if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
   let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
-  const chat = btn === $('micBtn'), LIFE = chat ? 600000 : 60000;   // 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
-  until = Date.now() + LIFE;
-  const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
+  const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
     const r = dictR = new R0(); r._btn = btn;
     r.lang = 'ko-KR'; r.continuous = !oneShot; r.interimResults = true; r.maxAlternatives = 1; r._t0 = Date.now(); r._got = false;
     const base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '';   // 듣기를 시작할 때 칸에 있던 글 뒤에 이어 써요
     r.onresult = e => { if (dictR !== r) return;
-      r._got = true; quick = 0; capFail = 0; until = Date.now() + LIFE;
-      if (chat) {   // 95번: '지워 줘'만 따로 말하면 입력칸을 비워요 (문장 안의 '지워 줘'는 그냥 글)
-        const last = e.results[e.results.length - 1], lt = (last && last[0] ? last[0].transcript : '').replace(/[\s.,!?~]/g, '');
-        if (last && last.isFinal && /^(지워줘|지워줘요)$/.test(lt)) { clearTimeout(dictAuto); el.value = ''; el.dispatchEvent(new Event('input')); toast('🧹 지웠어요'); dictKick(); return; }
-      }
-      const t = dictJoin(e.results); if (!t) return;
-      el.value = base + sep + t; el.dispatchEvent(new Event('input'));
-      if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR !== r || !el.value.trim()) return; $('sendBtn').onclick(); }, 1800); }   // 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
-    };
+      const t = dictJoin(e.results); if (!t) return; r._got = true; quick = 0; capFail = 0;
+      el.value = base + sep + t; el.dispatchEvent(new Event('input')); until = Date.now() + 60000; };
     r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
     r.onend = () => {
       if (dictR !== r || Date.now() >= until) { stop(r); return; }
       if (r._cap) {   // 93번: 마이크가 풀릴 때까지 1초씩 기다렸다가 다시 (8번 넘게 안 되면 안내)
-        oneShot = true;   // 95번: 옛날 폰은 한 번씩 듣는 방식이 마이크를 더 빨리 놓아요
-        if (++capFail >= 12) { stop(r); toast('마이크를 쓸 수 없어요 · 마이크를 껐다가 잠시 뒤 다시 눌러 주세요'); return; }
-        setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, Math.min(1500 + capFail * 700, 6000));   // 95번: 마이크가 풀릴 때까지 점점 더 오래 기다려요 (노트 8)
+        if (++capFail >= 8) { stop(r); toast('마이크를 쓸 수 없어요 · 다른 앱이 마이크를 쓰고 있는지 봐 주세요'); return; }
+        setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, 1000);
         return;
       }
       if (!r._got && Date.now() - r._t0 < 1500) {   // 92번: 아무 말도 못 받고 바로 끊김
@@ -5233,19 +5128,15 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   /* 86번: 보내고 나면 지난 듣기를 버리고 새로 (보낸 말이 칸에 다시 안 채워져요) · 5초 동안 말이 없으면 마이크가 꺼져요 */
   dictKick = () => {
     const old = dictR; if (!old || old._btn !== btn) return;
-    clearTimeout(dictAuto); until = Date.now() + LIFE;   // 95번: 보낸 뒤에도 마이크는 계속 켜져 있어요
+    until = Date.now() + 5000;
     dictR = { _btn: btn, stop(){}, abort(){} };   // 잠깐 자리만 (그 사이 꺼짐 처리 안 되게)
     try { old.onresult = null; old.abort(); } catch (e) {}
-    setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; if (Date.now() >= until) { stop(dictR); return; } try { go(); } catch (e) { stop(dictR); } }, oneShot || capFail ? 1200 : 300);   // 95번: 옛날 폰은 마이크를 놓을 시간을 더 줘요
+    setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; if (Date.now() >= until) { stop(dictR); return; } try { go(); } catch (e) { stop(dictR); } }, 300);
   };
   clearInterval(dictTick);
   dictTick = setInterval(() => { if (!dictR || dictR._btn !== btn) { clearInterval(dictTick); return; } if (Date.now() > until) dictOff(); }, 1000);
   btn.classList.add('on'); musicDuck(true);
-  const msg = chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "지워 줘"라고 하면 지워요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요';
-  const wait = Math.max(0, 1200 - (Date.now() - dictEnd));   // 95번: 방금 껐다가 다시 켜면 마이크가 풀릴 때까지 잠깐 기다려요 (노트 8)
-  dictR = { _btn: btn, stop(){}, abort(){} };
-  setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; try { go(); } catch (e) { stop(dictR); } }, wait);
-  toast(msg);
+  try { go(); toast('🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요'); } catch (e) { stop(dictR); }
 }
 
 /* 31번: 서버의 새 버전 번호를 보고 다르면 저장된 옛 파일을 지우고 다시 열어요 (한 번만) */
@@ -5268,6 +5159,7 @@ function start(){
   started = true; setTimeout(syncLayer, 500);   // 81번: 처음부터 뒤로 가기 받을 준비
   tdInit();   // 32번: 처음엔 할 일 예시 3줄
   setTimeout(askMode, 700);   // 39번
+  if (LS.get('rp_mode_asked', 0) && !LS.get('rp_setup_done', 0)) setTimeout(setupAsk, 4000);   // 86번: 준비하기를 다 안 끝냈으면 다시
   setTimeout(battAsk, 6000);   // 52번: 배터리 제한 없음 안내 (처음 1번 · 업데이트한 사람도)
   setTimeout(reqShowNext, 2500);   // 52번: 앱을 닫아 둔 사이에 온 대화 신청
   initStore();
@@ -5305,7 +5197,7 @@ $('reqGo').onclick = () => { const id = reqCur; reqCur = null; hideOv('reqOv'); 
 $('reqLater').onclick = () => { reqCur = null; hideOv('reqOv'); click(); toast('💬 위쪽 꿈틀거리는 말풍선을 누르면 대화방으로 가요'); setTimeout(reqShowNext, 1500); };
 /* 52번: 배터리 '제한 없음' · 알림 허용 안내 - 처음 1번 (업데이트한 사람도 앱을 열면 1번) */
 function battAsk(){
-  if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent) || !LS.get('rp_twa', 0)) return;   // 94번: 배터리 '제한 없음'은 플레이스토어 앱에서만 (웹은 열 수 없어요)
+  if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent)) return;
   if (document.querySelector('.ov.show') || (S && S.on && svShown && (svShown('svVoice') || svShown('svEdit') || svShown('svSetup')))) { setTimeout(battAsk, 5000); return; }
   $('battSteps').style.display = 'none'; $('battGo').textContent = '허용하기';
   showOv('battOv');
@@ -5460,7 +5352,7 @@ $('nameInsBtn').onclick = () => {
 };
 /* 60번: 처음 화면 프로필 사진 (안 넣어도 돼요) - 작게 줄여서 저장 · 방 사람들에게도 */
 let mePicD = '';
-function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; const sv = $('mePicBtn').querySelector('svg'); $('mePicBtn').innerHTML = (mePicD ? '' : (sv ? sv.outerHTML : '')) + (mePicD ? '사진 바꾸기' : '사진 넣기<small>안 넣어도 돼요</small>'); }
+function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; $('mePicBtn').textContent = mePicD ? '🖼 바꾸기' : '🖼 사진 넣기'; }
 $('mePicBtn').onclick = () => { click(); $('mePicFile').click(); };
 $('mePicDel').onclick = () => { click(); mePicD = ''; mePicDraw(); };
 $('mePicFile').onchange = () => {
@@ -5483,75 +5375,31 @@ function begin(){
     nameScreen();
   } else start();
 }
-/* 처음 화면 (이름 · 로그인 · 실버 모드) - 실버 모드에서 '처음 화면으로'를 눌러도 여기로
-   94번: ① 실버톡·카카오 인증·구글 인증 → 시작하기가 밝아짐 → 누르면 설치 · 종소리 · 알림 허용 ② 닉네임·전화번호·사진 → 다음 → 화면 고르기 */
-let nsSilver = false, nsT = 0;
-const nsAuthOk = () => nsSilver || !!LS.get('rp_auth', null) || (svInv && !started);
-function nsSync(){
-  $('nsGo').classList.toggle('off', !nsAuthOk());
-  $('nameSilver').classList.toggle('pick', nsSilver);
-  const au = !!LS.get('rp_auth', null), k = au && ((LS.get('rp_auth', null) || {}).k || '') === 'kakao';
-  $('nameKakao').classList.toggle('pick', au && k); $('nameLogin').classList.toggle('pick', au && !k && !nsSilver);
-}
-function nsPage(b){ $('nsA').style.display = b ? 'none' : ''; $('nsB').style.display = b ? '' : 'none'; }
-/* 95번: 설치가 끝나야 다음으로 (기다려도 저절로 안 넘어가요) · 크롬 설치 준비가 늦으면 '설치 준비 중' */
-const nsCanInst = () => !isIOS && ('BeforeInstallPromptEvent' in window) && !isStandalone() && !LS.get('rp_installed', 0);
-let nsWait0 = 0;
-function nsGoLabel(){ const b = $('nsGo'); if (!b) return; const w = nsCanInst() && !installEv; b.textContent = w && nsWait0 ? '설치 준비 중…' : '시작하기'; }
-addEventListener('beforeinstallprompt', () => setTimeout(nsGoLabel, 0));
-async function nsInstall(){   // true = 설치됐거나 설치가 필요 없음 → 다음으로
-  if (!nsCanInst()) return true;
-  if (!installEv) {
-    if (!nsWait0) nsWait0 = Date.now();
-    nsGoLabel();
-    if (Date.now() - nsWait0 < 20000) { toast('📲 설치 준비 중이에요 · 잠시 뒤 시작하기를 다시 눌러 주세요'); return false; }
-    toast('크롬 메뉴(⋮) → "앱 설치"를 눌러 설치해 주세요 · 설치하면 아이콘이 생겨요'); return true;   // 20초가 지나도 크롬이 준비를 안 하면 막혀 있지 않게
-  }
-  const ev = installEv; ev.prompt();
-  let ch = null; try { ch = await ev.userChoice; } catch (e) {}
-  installEv = null;
-  if (ch && ch.outcome === 'accepted') { LS.set('rp_installed', 1); return true; }
-  toast('📲 설치를 눌러야 시작할 수 있어요 · 시작하기를 다시 눌러 주세요'); nsWait0 = Date.now(); nsGoLabel(); return false;
-}
-async function nsSetup(){   // 94번: 시작하기 → 설치(안 돼 있으면) → 종소리 → 알림 허용 (다른 버튼 없이)
-  try { dingdong(); } catch (e) {}
-  try { if ('Notification' in window && Notification.permission === 'default') await setupPush(true); else if (sgDone2()) setupPush(false); } catch (e) {}
-  LS.set('rp_noti_asked', 1); LS.set('rp_inst_ask', 0);
-  if (sgDone2() && !sgInstNeed()) LS.set('rp_setup_done', 1);
-}
+/* 처음 화면 (이름 · 로그인 · 실버 모드) - 실버 모드에서 '처음 화면으로'를 눌러도 여기로 */
 function nameScreen(){
     $('nameIn').value = me.name || ''; $('phoneIn').value = me.phone || ''; mePicD = me.pic || ''; mePicDraw();
-    if (svInv && !started) { $('nameIn').placeholder = '어르신 이름 (예: 순자)'; $('nameSilver').style.display = 'none'; }
+    if (svInv && !started) { $('nameIn').placeholder = '어르신 이름 (예: 순자)'; $('nameOk').textContent = '시작'; $('nameSilver').style.display = 'none'; }
     else { $('nameIn').placeholder = '예: 영민'; $('nameSilver').style.display = ''; }
-    nsPage(false); nsSync(); showOv('nameOv');
-    clearInterval(nsT); nsT = setInterval(() => { if (!$('nameOv').classList.contains('show')) { clearInterval(nsT); return; } nsSync(); }, 700);   // 구글·카카오 로그인이 끝나면 시작하기가 밝아져요
-    let going = false, setting = false;
-    const go = async () => {
-      const silver = nsSilver;
-      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { nsPage(false); toast('🔐 먼저 카카오나 구글로 인증해 주세요'); return; }   // 60번: 로그인 필수
-      const n = $('nameIn').value.trim(); if (!n) { toast('닉네임을 적어 주세요'); $('nameIn').focus(); return; }
-      if (going) return; going = true;
+    showOv('nameOv');
+    let going = false;
+    const go = async silver => {
+      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { toast('🔐 먼저 구글이나 카카오로 로그인해 주세요'); const nb = $('nameBtns'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'lhwig .5s 2'; return; }   // 60번: 로그인 필수
+      const n = $('nameIn').value.trim(); if (!n) { toast('이름을 적어 주세요'); $('nameIn').focus(); return; }
+      if (going) return;
       $('nameIn').blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 키보드 내리기
-      me.name = n; me.phone = phoneClean($('phoneIn').value); me.pic = mePicD || ''; saveMe(); clearInterval(nsT); hideOv('nameOv');   // 60번: 프로필 사진(없어도 돼요)   // 52번: 전화번호는 안 써도 돼요   // 48번: 같은 이름이 있어도 돼요
+      me.name = n; me.phone = phoneClean($('phoneIn').value); me.pic = mePicD || ''; saveMe(); hideOv('nameOv');   // 60번: 프로필 사진(없어도 돼요)   // 52번: 전화번호는 안 써도 돼요   // 48번: 같은 이름이 있어도 돼요
       if (silver || (svInv && !started)) LS.set('rp_silver_on', 1);
       click();
       if (!started) start(); else if (silver) svOpen();
+      setTimeout(askInstall, 900);
     };
-    $('nsGo').onclick = async () => {
-      if (!nsAuthOk()) { click(); toast('🔐 실버톡을 고르거나 카카오·구글로 인증해 주세요'); const nb = $('nameBtns'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'nswig .4s 2'; return; }
-      if (setting) return; setting = true; click();
-      let ok = false; try { ok = await nsInstall(); } catch (e) { ok = true; }
-      if (!ok) { setting = false; return; }   // 95번: 설치가 안 되면 이 화면에 그대로
-      await nsSetup(); setting = false;
-      nsPage(true); if (!$('nameIn').value.trim()) setTimeout(() => $('nameIn').focus(), 300);
-    };
-    $('nameOk').onclick = () => go();
-    $('nameSilver').onclick = () => { click(); nsSilver = !nsSilver; nsSync(); };
-    $('nameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('phoneIn').focus(); } };
-    /* 구글 간편 로그인: 구글 이름이 닉네임 칸에 들어가요 (고쳐 쓸 수 있음) */
+    $('nameOk').onclick = () => go(false);
+    $('nameSilver').onclick = () => go(true);
+    $('nameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(false); } };
+    /* 구글 간편 로그인: 구글 이름이 이름 칸에 들어가요 (고쳐 쓸 수 있음) */
     $('nameLogin').onclick = () => {   // 29번: 기다리지 않고 바로 로그인 창
-      click(); nsSilver = false;
-      if (LS.get('rp_auth', null)) { nameFromLogin(); nsSync(); return; }
+      click();
+      if (LS.get('rp_auth', null)) { nameFromLogin(); return; }
       googleLogin();
     };
     $('nameIn').readOnly = false; $('nameIn').disabled = false;
@@ -5592,10 +5440,9 @@ $('sgNoti').onclick = async () => {
 $('sgLater').onclick = () => { click(); LS.set('rp_setup_later', Date.now()); hideOv('setupOv'); };
 function nameFromLogin(){
   const au = LS.get('rp_auth', null);
-  if ($('nameOv').classList.contains('show')) { nsSilver = false; nsSync(); }   // 94번: 인증되면 시작하기가 밝아져요
-  if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작하기를 눌러 주세요`); return; }   // 31번
+  if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작을 눌러 주세요`); return; }   // 31번
   if (au && au.name && !$('nameIn').value.trim()) $('nameIn').value = au.name.slice(0, 12);
-  if ($('nameOv').classList.contains('show')) toast('✓ 인증됐어요 · 시작하기를 눌러 주세요');
+  if ($('nameOv').classList.contains('show')) toast('✓ 로그인했어요 · 이름을 확인하고 시작을 눌러 주세요');
 }
 /* ===== 34번 ===== */
 /* 로그인 안 한 사람: 할 일 · 일기장 · 게임은 간편 로그인부터 */
@@ -5612,13 +5459,12 @@ const KAKAO_FN = 'https://asia-southeast1-giftwav-9ab6b.cloudfunctions.net/kakao
 function kakaoLogin(){
   click(); toast('카카오 로그인 화면으로 가요…');
   leaving = true;
-  { const q = new URLSearchParams(location.search), o = { at: Date.now() }; ['room', 'f', 'iv', 'gn'].forEach(k => { if (q.get(k)) o[k] = q.get(k); }); if (!o.room && urlRoom) { o.room = urlRoom; if (urlFrom) o.f = urlFrom; if (urlQ.get('iv')) o.iv = urlQ.get('iv'); } LS.set('rp_pend_inv', o.room ? o : null); }   // 96번
-  location.replace('https://kauth.kakao.com/oauth/authorize?client_id=' + KAKAO_REST + '&redirect_uri=' + encodeURIComponent(KAKAO_BACK) + '&response_type=code&state=rpk');   // 96번: replace = 뒤로 가기 기록이 안 쌓여요 (홈에서 뒤로 가면 바로 닫히게)
+  location.href = 'https://kauth.kakao.com/oauth/authorize?client_id=' + KAKAO_REST + '&redirect_uri=' + encodeURIComponent(KAKAO_BACK) + '&response_type=code&state=rpk';
 }
 async function kakaoBack(){
   const q = new URLSearchParams(location.search); if (q.get('state') !== 'rpk') return;
   const code = q.get('code');
-  try { history.replaceState(null, '', location.pathname + kPendQ); } catch (e) {}   // 96번: 초대 주소를 되살려 둬요 (다시 열려도 그 방으로)
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
   if (!code) { toast('카카오 로그인을 취소했어요'); return; }
   toast('💬 카카오 로그인 중…');
   try {
@@ -5667,10 +5513,9 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
     LS.set('rp_mode_asked', 1); hideOv('modeOv');
     LS.set('rp_light', k === 'light'); applyDark();
     LS.set('rp_zoom', 100); zoomApply();
-    if (k === 'silver') svOpen();   // 94번: 설치·알림은 처음 화면 시작하기에서 끝 (다른 창 안 띄워요)
+    if (k === 'silver') svOpen(); else setTimeout(askInstall, 600);
   }, 380);
 });
-$('modeDone').onclick = () => { const b = document.querySelector('#modeOv [data-mode].on') || document.querySelector('#modeOv [data-mode="dark"]'); b.click(); };   // 94번: 완료 = 지금 고른 것(다크 모드)
 /* 편지 쓰기 위 버튼 */
 $('wPick').onclick = () => { click(); step(1); };
 $('wDrafts').onclick = () => $('draftBtn').click();
@@ -5719,8 +5564,7 @@ function homeBubDraw(letters){
   setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
     return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
-  }).join('') + '<button class="hb add pad" data-hadd title="친구 불러오기">＋</button>'.repeat(Math.max(0, 3 - ids.length)));   // 94번: 말풍선은 늘 4칸 · 빈칸은 ＋ (눌러서 친구 초대)
-  if (ids.some(id => hot(id)) && !document.body.classList.contains('hbOpen')) { document.body.classList.add('hbOpen'); $('lhVoice').classList.add('on'); }   // 94번: 새 메시지가 오면 말풍선이 저절로 열려요
+  }).join(''));
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
   if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; }); }
   else hbSig = sig;
