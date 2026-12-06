@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 101번: 마이크 자동 보내기 기본 1초 · 로그아웃·탈퇴하면 이 폰 정보·캐시 전부 지움(처음 설치한 것처럼, 일기·할 일은 서버에서 다시) · 탈퇴하면 모든 방에서 빠짐 · 단체방 지우면 나가기처럼 알림 끊김(예전에 지운 단체방도 한 번 정리) · 편지 쓰기 아이콘 → 누구에게 고르고 바로 편지 쓰기 · 하단 우체통 → 손글씨·일반·연하장·크리스마스·편지함 고르기 -->
 <!-- 100번: 앱 잠금 창·일기장 암호 창 이름 겹침 고침(앱 열 때 일기장 암호가 뜨던 것) · 단체방 나가면 방 열쇠도 버리고 알림 안 띄움(알림으로 다시 안 생김) · 홈 말풍선: 안 읽은 것·대화 신청 있으면 안 닫힘, 다 읽으면 15초 뒤 음성 문자 버튼 속으로 들어가며 버튼 반짝, 앱 켜면 3초 보여 줌 · 홈 아이콘 편지 쓰기·할 일·음성 문자 3개 · 🔍 친구 찾기 ＋ 메뉴로 꺼냄 · 실버 초대 링크로 연 어르신 폰만 실버로 시작(나머지는 기본 화면) · 구글 설명 글·첫 홍보 글 '말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저' -->
 <!-- 99번: 카톡 링크 → 크롬으로 열기(안드로이드) · 마이크 자동 보내기 기본 0.5초(설정에서 1초) · 다른 폰에서 말은 적히는데 안 보내지던 것 고침 · 첫 화면 인증 버튼 위로 · 버튼 밝게·테두리·글씨 진하게 · 실버톡 ⚙ 설정 = 일반 설정 메뉴 -->
 <!-- 96번: 카카오 로그인 갔다 와도 초대 방·초대한 사람 그대로(새 방 안 생기게) · 카카오 이동은 기록 안 쌓기(홈에서 뒤로 가면 바로 닫힘) · 마이크 자동 보내기 1.8초 -->
@@ -1519,7 +1520,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
       <button id="tmEng">🌐 English</button>
       <button id="tmSilver">👵 실버 모드로 가기</button>
       <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
-      <button id="tmMicW">🎤 자동 보내기 0.5초</button>
+      <button id="tmMicW">🎤 자동 보내기 1초</button>
     </div>
     <div class="pmenu" id="gameMenu"><button data-tg="rps">✊ 가위바위보</button><button data-tg="lot">🎲 뽑기 게임</button><button data-tg="pk">⚽ 승부차기</button></div>
     <div class="pmenu" id="fileMenu"><button data-fk="audio">🎵 오디오</button><button data-fk="image">🖼 사진</button><button data-fk="doc">📄 일반 파일</button></div>
@@ -1987,7 +1988,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
   <!-- 97번: 가족 버튼 꾹 누르면: 지우기 · 고치기 -->
   <div class="sv-ov" id="svLp"><div class="sv-panel"><h3 id="svLpT">이 사람</h3><button class="sv-big sv-red" id="svLpDel">🗑 지우기</button><button class="sv-big sv-gray" id="svLpEdit">✏ 고치기</button><button class="sv-big sv-close" data-svclose>취소</button></div></div>
   <!-- 99번: 실버톡 ⚙ 설정 = 일반 설정 메뉴 -->
-  <div class="sv-ov" id="svMenu"><div class="sv-panel"><h3>⚙ 설정</h3><button class="sv-big sv-gray" id="svmInfo">👵 어르신 정보 · 목소리</button><button class="sv-big sv-gray" id="svmNoti">🔔 알림 · 로그인</button><button class="sv-big sv-gray" id="svmLock">🔒 잠금</button><button class="sv-big sv-gray" id="svmMic">🎤 자동 보내기 0.5초</button><button class="sv-big sv-red" id="svmOut">↩ 일반 화면으로 가기</button><button class="sv-big sv-close" data-svclose>닫기</button></div></div>
+  <div class="sv-ov" id="svMenu"><div class="sv-panel"><h3>⚙ 설정</h3><button class="sv-big sv-gray" id="svmInfo">👵 어르신 정보 · 목소리</button><button class="sv-big sv-gray" id="svmNoti">🔔 알림 · 로그인</button><button class="sv-big sv-gray" id="svmLock">🔒 잠금</button><button class="sv-big sv-gray" id="svmMic">🎤 자동 보내기 1초</button><button class="sv-big sv-red" id="svmOut">↩ 일반 화면으로 가기</button><button class="sv-big sv-close" data-svclose>닫기</button></div></div>
   <!-- 어르신 정보 (처음 한 번) -->
   <div class="sv-ov" id="svSetup">
     <div class="sv-panel">
@@ -2219,7 +2220,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '100';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '101';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2667,15 +2668,32 @@ $('leaveBtn').onclick = () => {
   if (!confirm('🚪 이 단체방에서 나갈까요?\n나가면 방 사람들 목록에서 내 이름이 빠져요')) return;
   click();
   try { addMsg({ from: who().uid, name: who().name, type: 'text', text: `🚪 ${me.name || '친구'}님이 나갔어요`, left: 1, at: Date.now() }); } catch (e) {}
-  const lf = LS.get('rp_left', {}); lf[id] = Date.now(); LS.set('rp_left', lf); leftToSW();
-  if (FB) setTimeout(() => {
-    const mm = roomMembers[id] || {};
-    Promise.all(Object.keys(mm).filter(u => me.ids.includes(u) || (authUid && mm[u] && mm[u].au === authUid)).concat(me.uid)
-      .map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {})))
-      .then(() => { delete keyed[id]; if (authUid) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/keys/' + authUid)).catch(() => {}); });   // 100번: 다 빠진 뒤 방 열쇠도 버려요 → 서버 알림 끝
-  }, 800);   // '나갔어요'가 먼저 올라간 뒤
+  setTimeout(() => leaveSrv(id, roomMembers[id]), 800);   // '나갔어요'가 먼저 올라간 뒤
   setTimeout(() => { removeFriend(id); goHome(); toast('🚪 단체방에서 나왔어요'); }, 900);
 };
+/* 101번: 서버 방 사람 목록에서 나를 빼고 방 열쇠도 버려요 → 그 방 알림이 다시 안 와요 (나가기 · 단체방 지우기) */
+function leaveSrv(id, mm){
+  const lf = LS.get('rp_left', {}); lf[id] = Date.now(); LS.set('rp_left', lf); leftToSW();
+  if (!FB) return Promise.resolve();
+  mm = mm || {};
+  return Promise.all(Object.keys(mm).filter(u => realMe.ids.includes(u) || (authUid && mm[u] && mm[u].au === authUid)).concat(realMe.uid)
+    .map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {})))
+    .then(() => { delete keyed[id]; if (authUid) return FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/keys/' + authUid)).catch(() => {}); });
+}
+/* 101번: 예전에 지운 단체방(나가기 안 하고 지운 방)도 서버에서 빠져요 → 폰 위쪽 알림이 그만 와요 (한 번만) */
+setTimeout(async () => {
+  if (!FB || LS.get('rp_rmgrp101', 0)) return;
+  const rm = Object.keys(LS.get('rp_removed', {})), lf = LS.get('rp_left', {});
+  for (const id of rm) {
+    if (lf[id] || isSelf(id)) continue;
+    try {
+      const mm = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members'))).val() || {};
+      const others = Object.entries(mm).filter(([u, v]) => !realMe.ids.includes(u) && !(authUid && v && v.au === authUid));
+      if (others.length >= 2) await leaveSrv(id, mm);   // 다른 사람이 둘 이상 = 단체방
+    } catch (e) {}
+  }
+  LS.set('rp_rmgrp101', 1);
+}, 6000);
 /* 100번: 나간 단체방 목록을 알림 도우미(서비스 워커)에게도 알려 줘요 → 그 방 알림은 안 띄워요 */
 function leftToSW(){
   if (!('caches' in window)) return;
@@ -2778,6 +2796,7 @@ function saveRoom(id, title){
   rooms.unshift(n); LS.set('rp_rooms', rooms); pushRoomUp(n);
 }
 function removeRoom(id){
+  if (nameMulti(id)) leaveSrv(id, roomMembers[id]);   // 101번: 단체방은 지우면 나가기와 같이 (알림 끝)
   LS.set('rp_rooms', getRooms().filter(x => x.id !== id));
   const rmv = LS.get('rp_removed', {}); rmv[id] = Date.now(); LS.set('rp_removed', rmv);   // 27번: 지운 친구도 새 메시지가 오면 다시 보여요
   if (FB) FB.D.get(FB.D.query(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/msgs'), FB.D.limitToLast(1))).then(sn => {   // 29번: 지울 때 마지막 메시지 번호 (폰 시계가 달라도 정확하게)
@@ -3214,9 +3233,9 @@ $('logoutBtn').onclick = async () => {
     try { await FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/main')); await FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/ids')); } catch (e) {}
   }
   try { const A = await authModule(); if (A) await A.signOut(A.getAuth(FB.app)); } catch (e) {}
-  LS.set('rp_auth', null);
-  accReset(); LS.set('rp_owner', null); LS.set('rp_test_me', null);   // 65번 + 76번: 이 폰은 새 번호 · 예전 계정 방 목록도 지워요
-  toast('로그아웃했어요'); setTimeout(() => location.reload(), 900);
+  accReset();   // 82번: 이 폰 알림 주소를 예전 번호에서 떼요
+  await wipeAll();   // 101번: 이 폰 정보·캐시 전부 지움 (일기·할 일은 서버에 있어서 다시 로그인하면 돌아와요)
+  toast('로그아웃했어요'); setTimeout(() => location.replace(location.pathname), 900);
 };
 $('roomList').addEventListener('click', e => {
   const ck = e.target.closest('[data-ck]');
@@ -3553,6 +3572,13 @@ function accReset(){
   Object.keys(lastMsg).forEach(k => delete lastMsg[k]); Object.keys(unread).forEach(k => delete unread[k]);
   realMe.uid = rid(); realMe.ids = [realMe.uid]; LS.set('rp_me', realMe);
   LS.set('rp_since', Date.now()); LS.set('rp_gmSeen', {});   // 84번: 새 계정은 예전 게임 초대 안 띄움
+}
+/* 101번: 이 폰에 남은 빨간 우체통 정보를 전부 지워요 (로그아웃 · 탈퇴) → 처음 설치한 것처럼 */
+async function wipeAll(){
+  try { localStorage.clear(); } catch (e) {}
+  try { sessionStorage.clear(); } catch (e) {}
+  try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) indexedDB.deleteDatabase(d.name); } catch (e) {}
 }
 function pushRoomUp(r){
   const au = LS.get('rp_auth', null); if (!FB || !au) return;
@@ -4270,11 +4296,7 @@ $('msgs').addEventListener('load', e => { if (e.target.tagName === 'IMG') { cons
 
 /* ----- 우체통 누르기 ----- */
 /* 40번: 우체통은 한 번 누르면 바로 (두더지는 '큰' 위 👂 버튼 빠르게 3번) */
-$('mailbox').onclick = () => {
-  click();
-  const un = unreadIn();
-  if (un.length) openBox(un); else openWriter();
-};
+$('mailbox').onclick = () => { click(); lwOpen(); };   // 101번: 하단 우체통 → 손글씨·일반·연하장·크리스마스·편지함 고르기
 /* 71번: 👂 불편 사항 알려 주기 (한 번) · 두더지는 빠르게 3번 */
 let earN = 0, earT = 0;
 $('fbEar').onclick = e => {
@@ -5263,8 +5285,8 @@ function dictJoin(rs){
   }
   return acc.trim();
 }
-/* 99번: 대화창 마이크 자동 보내기 시간 (기본 0.5초 · 설정에서 1초) */
-function micWait(){ return +LS.get('rp_micwait', 500) === 1000 ? 1000 : 500; }
+/* 99번 · 101번: 대화창 마이크 자동 보내기 시간 (기본 1초 · 설정에서 0.5초) */
+function micWait(){ return +LS.get('rp_micwait', 1000) === 500 ? 500 : 1000; }   // 101번: 기본 1초 (설정에서 0.5초)
 function micWaitLbl(){ const t = '🎤 자동 보내기 ' + (micWait() === 1000 ? '1초' : '0.5초'); ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
 function micWaitToggle(){ LS.set('rp_micwait', micWait() === 1000 ? 500 : 1000); micWaitLbl(); toast('말을 멈추고 ' + (micWait() === 1000 ? '1초' : '0.5초') + ' 뒤에 저절로 보내요'); }
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
@@ -5852,7 +5874,7 @@ function promoPlace(){
 /* 78번: 편지 쓰기·읽기를 마치고 나오면 친구 목록·할 일 먼저 → 뒤로 가기 → 홈 */
 function peekAfter(){ setTimeout(() => { if (homeOn && !S.on && !anyOv()) { homePeek(); syncLayer(); } }, 120); }
 /* 78번: 가운데 편지 쓰기 → 하단 편지 쓰기 자리로 쭉 내려가는 모습 → 무엇을 쓸지 고르기 */
-function lhBigGo(){ lwOpen(); }   // 86번: 아래 편지 쓰기 아이콘이 없어져서 바로 고르기 창
+function lhBigGo(){ openWriter(); setTimeout(() => { $('toBtn').onclick(); }, 250); }   // 101번: 편지 쓰기 → 누구에게(빨간 우체통·카톡·문자) 고르고 → 돌아와서 편지 쓰기
 var lwFrom = false;   // 79번: 아이콘 4개에서 들어간 편지·카드 쓰기인지
 function lwOpen(){ const ny = $('lhNY'), t = $('lwNY'); if (ny && t && ny.querySelector('svg')) t.innerHTML = ny.innerHTML; showOv('lwOv'); syncLayer(); }
 $('lwGrid').addEventListener('click', e => {
@@ -6032,9 +6054,11 @@ $('quitBtn').onclick = async () => {
   click();
   if (!confirm('정말 탈퇴할까요?\n이 폰의 대화·편지·일기장이 모두 지워지고 되돌릴 수 없어요.')) return;
   if (!confirm('한 번 더 확인해요. 탈퇴할까요?')) return;
+  try { await Promise.all(getRooms().map(r => leaveSrv(r.id, roomMembers[r.id]).catch(() => {}))); } catch (e) {}   // 101번: 모든 방에서 빠져요 (알림 끝)
+  try { accReset(); } catch (e) {}
   try { if (FB && authUid) await FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + authUid)); } catch (e) {}
   try { const A = await authModule(); if (A) await A.signOut(A.getAuth(FB.app)); } catch (e) {}
-  try { Object.keys(localStorage).filter(k => k.startsWith('rp_')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  await wipeAll();   // 101번: 이 폰 정보·캐시 전부
   alert('탈퇴했어요. 그동안 고마웠어요.'); location.replace(location.pathname);
 };
 /* 🚫 강제 탈퇴(정지) 확인 */
