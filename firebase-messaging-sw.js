@@ -1,4 +1,5 @@
-/* 빨간 우체통 알림·설치 도우미 (43번: 새 버전 43번으로 바꾸기)
+/* 빨간 우체통 알림·설치 도우미 (100번: 나간 단체방 알림은 안 띄워요)
+   (43번: 새 버전 43번으로 바꾸기)
    (42번: 알림 두 번 - 첫 번째는 조용히 폰 깨우기, 두 번째가 같은 자리를 덮어쓰며 소리 · 받는 사람에겐 알림 하나)
    (41번: 첫 알림부터 소리 - 화면을 막 끈 뒤에도 '보고 있다'로 착각하지 않게 앱에 직접 물어봐요)
    (40번: 새 버전 40번으로 바꾸기)
@@ -7,7 +8,7 @@
    - 화면이 꺼져 있어도 서버가 보낸 알림을 띄워요
    - 알림이 온 방이 목록에 없으면 앱이 열릴 때 넣도록 적어 둬요
    - 앱 파일은 폰에 저장해 두고, 열 때마다 몰래 새 버전을 받아 다음에 바뀌어요 */
-const APP_CACHE = 'rp-app-43';
+const APP_CACHE = 'rp-app-100';
 const INBOX = 'rp-inbox';
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -45,6 +46,11 @@ async function noteInbox(room, name, at){
   } catch (e) {}
 }
 
+/* 100번: 내가 나간 단체방인지 (앱이 적어 둔 목록) */
+async function isLeft(room){
+  try { const r = await (await caches.open('rp-left')).match('/rp-left'); return r ? (await r.json()).includes(room) : false; } catch (e) { return false; }
+}
+
 self.addEventListener('push', e => {
   let p = {};
   try { p = e.data ? e.data.json() : {}; } catch (x) {}
@@ -52,6 +58,12 @@ self.addEventListener('push', e => {
   const room = d.room || '', title = d.title || n.title || '빨간 우체통', body = d.body || n.body || '새 메시지가 왔어요';
   const wake = d.stage === 'wake';   // 42번: 첫 번째(깨우기)는 항상 소리 없이
   e.waitUntil((async () => {
+    if (room && await isLeft(room)) {   // 100번: 내가 나간 단체방 알림은 바로 지워요 (소리 없이)
+      const tg = 'rp-left-' + room;
+      await self.registration.showNotification(title, { tag: tg, silent: true, icon: 'icon-192.png' });
+      (await self.registration.getNotifications({ tag: tg })).forEach(x => x.close());
+      return;
+    }
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (!wake) {
       if (room) await noteInbox(room, d.name || title, +d.at || Date.now());

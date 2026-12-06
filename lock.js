@@ -29,9 +29,9 @@ function lkShow(mode, title){
   const L = lkGet();
   $('lkBio').classList.toggle('off', !((mode === 'open' || mode === 'off') && L && L.bio && lkBioCan()));
   $('lkX').style.display = mode === 'open' ? 'none' : '';
-  $('lockOv').classList.add('show');
+  $('appLockOv').classList.add('show');
 }
-function lkHide(){ $('lockOv').classList.remove('show'); document.documentElement.classList.remove('locked'); lkMode = ''; lkPin = ''; }
+function lkHide(){ $('appLockOv').classList.remove('show'); document.documentElement.classList.remove('locked'); lkMode = ''; lkPin = ''; }
 function lkLock(){
   const L = lkGet(); if (!L || lkMode === 'open') return;
   document.documentElement.classList.add('locked');
@@ -89,7 +89,7 @@ $('tmLock').onclick = lkSetting;
 /* 처음 한 번 묻기 (새로 설치한 사람 · 이미 쓰던 사람 모두) - 실버톡은 묻지 않아요 */
 function lkAsk(){
   if (LS.get('rp_lock_ask', 0) || lkGet()) return;
-  if (!started || !me.name || document.querySelector('.ov.show') || $('lockOv').classList.contains('show') || (typeof S !== 'undefined' && S.on)) { setTimeout(lkAsk, 5000); return; }
+  if (!started || !me.name || document.querySelector('.ov.show') || $('appLockOv').classList.contains('show') || (typeof S !== 'undefined' && S.on)) { setTimeout(lkAsk, 5000); return; }
   LS.set('rp_lock_ask', 1);
   if (confirm('🔒 앱을 열 때 지문이나 핀 번호로 잠글까요?\n(안 써도 돼요 · 나중에 ＋ → ⚙ 설정 → 🔒 잠금에서 바꿀 수 있어요)')) lkShow('set1', '🔒 새 핀 번호 4자리를 눌러 주세요');
 }

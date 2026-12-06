@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 100번: 앱 잠금 창·일기장 암호 창 이름 겹침 고침(앱 열 때 일기장 암호가 뜨던 것) · 단체방 나가면 방 열쇠도 버리고 알림 안 띄움(알림으로 다시 안 생김) · 홈 말풍선: 안 읽은 것·대화 신청 있으면 안 닫힘, 다 읽으면 15초 뒤 음성 문자 버튼 속으로 들어가며 버튼 반짝, 앱 켜면 3초 보여 줌 · 홈 아이콘 편지 쓰기·할 일·음성 문자 3개 · 🔍 친구 찾기 ＋ 메뉴로 꺼냄 · 실버 초대 링크로 연 어르신 폰만 실버로 시작(나머지는 기본 화면) · 구글 설명 글·첫 홍보 글 '말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저' -->
 <!-- 99번: 카톡 링크 → 크롬으로 열기(안드로이드) · 마이크 자동 보내기 기본 0.5초(설정에서 1초) · 다른 폰에서 말은 적히는데 안 보내지던 것 고침 · 첫 화면 인증 버튼 위로 · 버튼 밝게·테두리·글씨 진하게 · 실버톡 ⚙ 설정 = 일반 설정 메뉴 -->
 <!-- 96번: 카카오 로그인 갔다 와도 초대 방·초대한 사람 그대로(새 방 안 생기게) · 카카오 이동은 기록 안 쌓기(홈에서 뒤로 가면 바로 닫힘) · 마이크 자동 보내기 1.8초 -->
 <!-- 95번: 설치가 끝나야 다음으로(설치 준비 중·취소하면 그대로) · 대화창 마이크 3초 쉬면 저절로 보내기·계속 켜짐·'지워 줘' · 노트 8 마이크(놓을 때까지 점점 더 기다림) · 첫 화면 큰 글씨 가운데·둘째 줄 들여쓰기·아래로, 인증 아이콘 진하게·글씨 흐리게 -->
@@ -64,6 +65,7 @@
 <!-- 27번: 실버 모드 버튼 자리(편지↑ · 전화·음성·답장↓) · 답장 추가/수정 · 실버 말풍선 · 더보기 목록 버튼 밑으로 · 홍보 글 4줄 · 홈 화면 두 개 막기 · 지운 친구도 메시지 오면 다시 · 실버 모드 접속 화면 -->
 <!-- 26번: 맨 위 한 줄(작은 우체통·웹캠·말풍선 3) · 메인에도 아래 줄 · 글 쓰는 칸 작게/누르면 길게 · 새 마이크 · ＋ 메뉴(파일·게임·친구 초대) · 우체통 아이콘 맨 앞 · 받는 사람 없이 편지 쓰기·나에게 · 실버 초대 사진 · 실버톡톡 · 음성 3.5초 · 파일 스토리지 100MB · 진동 약하게 -->
 <title>빨간 우체통 (못다한 그 말)</title>
+<meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
 <meta property="og:type" content="website">
 <meta property="og:title" content="💌">
 <meta property="og:description" content=" ">
@@ -1049,9 +1051,9 @@ body:not(.dark) #tgBtn b{text-shadow:none}
 #svOutTop{display:none;position:absolute;left:10px;bottom:10px;z-index:2;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid #3a4070;background:#141833;color:#8f96c0;font-weight:700}
 #svOutTop.show{display:block}
 /* 97번: 잠금 화면 */
-html.locked body>*:not(#lockOv):not(script){visibility:hidden!important}
-#lockOv{display:none;position:fixed;inset:0;z-index:99999;background:#1c1c1e;color:#fff;align-items:center;justify-content:center}
-#lockOv.show,html.locked #lockOv{display:flex}
+html.locked body>*:not(#appLockOv):not(script){visibility:hidden!important}
+#appLockOv{display:none;position:fixed;inset:0;z-index:99999;background:#1c1c1e;color:#fff;align-items:center;justify-content:center}
+#appLockOv.show,html.locked #appLockOv{display:flex}
 .lkBox{width:min(320px,90vw);text-align:center}
 .lkT{font-size:20px;font-weight:700;margin:12px 0 16px}
 .lkDots{display:flex;gap:16px;justify-content:center;margin-bottom:26px}
@@ -1391,6 +1393,13 @@ body:not(.dark) .nsPic #mePicDel{color:#444}
 #lhIcons #lhBig{animation:none;filter:none}
 #lhIcons #lhBig b{font-size:32px;line-height:1;font-weight:400;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7));animation:lhwig 2.4s ease-in-out infinite}
 #lhIcons #lhVoice svg{filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+#lhIcons #lhTodo svg{filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+#lhMain .lhNav{display:none!important}   /* 100번: 홈 앞 아이콘은 편지 쓰기 · 할 일 · 음성 문자 세 개만 */
+#lhIcons{gap:36px}
+#lhVoice.blink svg{animation:lhvBlink .5s ease-in-out 4 alternate}
+@keyframes lhvBlink{from{filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}to{filter:drop-shadow(0 0 14px #ffe14d) brightness(1.6)}}
+body.hbClosing #lhMain #lhBubs{animation:hbout .45s ease forwards!important}
+@keyframes hbout{to{transform:translateY(-46px) scale(.15);opacity:0}}
 #lhIcons #lhVoice.on{color:#6ea8ff}
 body:not(.hbOpen) #lhMain #lhBubs{display:none!important}
 body.hbOpen #lhMain #lhBubs{animation:hbin .35s ease both}
@@ -1454,7 +1463,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
     <div id="letterHome">
       <div id="lhQuote"><q>소중한 분께 마음을 전하세요</q></div>
       <div class="lhic r"><button id="lhXmas" title="크리스마스 카드"></button><button class="cardic" id="lhNY" title="연말연시 카드" style="background:rgba(25,30,70,.85)"><svg viewBox="0 0 40 40"><g stroke="#ffd54f" stroke-width="2.2" stroke-linecap="round"><path d="M20 20V8M20 20l9-6M20 20l9 6M20 20l-9 6M20 20l-9-6M20 20v12"/></g><g fill="#ff7a59"><circle cx="20" cy="6" r="2"/><circle cx="31" cy="13" r="2"/><circle cx="9" cy="27" r="2"/></g><g fill="#fff"><circle cx="31" cy="27" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="20" cy="34" r="1.6"/></g></svg></button><button class="cardic" id="lhInv" title="친구 불러오기"><svg viewBox="0 0 40 40"><circle cx="16" cy="13" r="6.5" fill="#ffd54f"/><path d="M4 34q0-12 12-12t12 12z" fill="#ffd54f"/><g stroke="#ff5a52" stroke-width="3.4" stroke-linecap="round"><path d="M32 12v12M26 18h12"/></g></svg></button></div>
-      <div id="lhMain"><div id="lhIcons"><button id="lhBig" title="편지 쓰기"><b>✍️</b>편지 쓰기</button><button id="lhVoice" title="음성 문자"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#fff8e7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5C11.2 5 4 10.8 4 18c0 4.3 2.6 8.1 6.6 10.5L9 35l7.2-4.4c1.2.2 2.5.4 3.8.4 8.8 0 16-5.8 16-13S28.8 5 20 5z"/><path d="M13 15.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M23.5 15a4.2 4.2 0 0 1 0 6M26.5 12.5a7.6 7.6 0 0 1 0 11"/></svg>음성 문자</button></div>
+      <div id="lhMain"><div id="lhIcons"><button id="lhBig" title="편지 쓰기"><b>✍️</b>편지 쓰기</button><button id="lhTodo" data-hv="todo" title="할 일"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#fff8e7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="5" width="26" height="30" rx="4"/><path d="M13 14l3 3 5-6M24 15h4M13 24l3 3 5-6M24 25h4"/></svg>할 일</button><button id="lhVoice" title="음성 문자"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#fff8e7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5C11.2 5 4 10.8 4 18c0 4.3 2.6 8.1 6.6 10.5L9 35l7.2-4.4c1.2.2 2.5.4 3.8.4 8.8 0 16-5.8 16-13S28.8 5 20 5z"/><path d="M13 15.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M23.5 15a4.2 4.2 0 0 1 0 6M26.5 12.5a7.6 7.6 0 0 1 0 11"/></svg>음성 문자</button></div>
         <div class="lhNav"><button data-hv="friends" title="친구 목록"><b>👥</b><small>친구 목록</small><i id="lhFrN" style="display:none"></i></button><button data-hv="todo" title="할 일"><b>✅</b><small>할 일</small></button></div>
         <div id="lhBubs"></div><div id="lhPromo"></div></div>
       <div id="lhArrive"><div id="lhMsg">편지가 도착했어요!</div><div class="lhenv" id="lhEnv"><div class="f"></div><div class="t"></div></div><div id="lhHint">봉투를 누르면 편지가 열려요</div></div>
@@ -1497,7 +1506,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
     </button>
     <button id="plusBtn" title="파일 · 게임 · 버그 신고">＋</button>
     <div class="pmenu" id="micMenu"><button data-mic="call">📞 음성 통화</button><button data-mic="stt">📝 음성 문자</button><button data-mic="rec">🎤 목소리 녹음 보내기</button></div>
-    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button><button data-tg="aread">🔊 바로 읽기</button></div>
+    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button id="tmFind">🔍 친구 찾기</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button><button data-tg="aread">🔊 바로 읽기</button></div>
     <div class="pmenu" id="topMenu">
       <button id="tmHome">🏠 메인 화면으로</button>
       <button id="tmWrite">✏ 편지 쓰기</button>
@@ -1509,7 +1518,6 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
       <button id="roomBtn">🔔 알림 · 로그인</button>
       <button id="tmEng">🌐 English</button>
       <button id="tmSilver">👵 실버 모드로 가기</button>
-      <button id="tmFind">🔍 닉네임으로 친구 찾기</button>
       <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
       <button id="tmMicW">🎤 자동 보내기 0.5초</button>
     </div>
@@ -1775,7 +1783,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
   </div>
 </div>
 <!-- 97번: 잠금 화면 (지문 먼저 · 안 되면 핀 번호 4자리) -->
-<div id="lockOv"><div class="lkBox"><div class="lkIc"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div><p class="lkT" id="lkT">핀 번호를 눌러 주세요</p><div class="lkDots" id="lkDots"><i></i><i></i><i></i><i></i></div><div class="lkPad" id="lkPad"><button data-lk="1">1</button><button data-lk="2">2</button><button data-lk="3">3</button><button data-lk="4">4</button><button data-lk="5">5</button><button data-lk="6">6</button><button data-lk="7">7</button><button data-lk="8">8</button><button data-lk="9">9</button><button data-lk="bio" id="lkBio" aria-label="지문"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linecap="round"><path d="M12 4a7 7 0 0 0-7 7v2M19 13v-2a7 7 0 0 0-3.5-6.1M12 8a3 3 0 0 0-3 3v3a8 8 0 0 0 1 4M15 11v3a10 10 0 0 1-1 4.5M12 11v4a6 6 0 0 1-1.2 3.6"/></svg></button><button data-lk="0">0</button><button data-lk="del" aria-label="지우기">⌫</button></div><button class="lkX" id="lkX">취소</button></div></div>
+<div id="appLockOv"><div class="lkBox"><div class="lkIc"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div><p class="lkT" id="lkT">핀 번호를 눌러 주세요</p><div class="lkDots" id="lkDots"><i></i><i></i><i></i><i></i></div><div class="lkPad" id="lkPad"><button data-lk="1">1</button><button data-lk="2">2</button><button data-lk="3">3</button><button data-lk="4">4</button><button data-lk="5">5</button><button data-lk="6">6</button><button data-lk="7">7</button><button data-lk="8">8</button><button data-lk="9">9</button><button data-lk="bio" id="lkBio" aria-label="지문"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linecap="round"><path d="M12 4a7 7 0 0 0-7 7v2M19 13v-2a7 7 0 0 0-3.5-6.1M12 8a3 3 0 0 0-3 3v3a8 8 0 0 0 1 4M15 11v3a10 10 0 0 1-1 4.5M12 11v4a6 6 0 0 1-1.2 3.6"/></svg></button><button data-lk="0">0</button><button data-lk="del" aria-label="지우기">⌫</button></div><button class="lkX" id="lkX">취소</button></div></div>
 <!-- 친구 부르기 (지금 방으로) -->
 <div class="ov" id="inviteOv">
   <div class="panel">
@@ -2211,7 +2219,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '99';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '100';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2280,7 +2288,7 @@ const urlFrom = (urlQ.get('f') || '').slice(0, 12);
 if (urlQ.get('iv') && !LS.get('rp_inviter', '')) LS.set('rp_inviter', urlQ.get('iv').slice(0, 64));   // 66번   // 32번: 초대한 친구 이름 (새 방 대신 바로 보이게)
 /* 22번: 가족이 보낸 실버 모드 초대 (호칭 · 이름 · 전화번호 · 닉네임) */
 const svInv = urlRoom && urlQ.get('sv') ? { g: urlQ.get('g') === 'm' ? 'm' : 'f', r: (urlQ.get('r') || '').slice(0, 8), n: (urlQ.get('n') || '').slice(0, 8), p: (urlQ.get('p') || '').slice(0, 15), k: (urlQ.get('k') || '').slice(0, 12) } : null;
-if (svInv) LS.set('rp_sv_pend', { ...svInv, room: urlRoom });   // 24번: 초대 정보를 폰에 먼저 적어 둬요 (도중에 사라지지 않게)
+if (svInv) { LS.set('rp_sv_pend', { ...svInv, room: urlRoom }); LS.set('rp_sv_fixed', 1); }   // 100번: 실버 초대 링크로 연 폰(어르신 폰)만 늘 실버 화면   // 24번: 초대 정보를 폰에 먼저 적어 둬요 (도중에 사라지지 않게)
 const SS = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 let room = urlRoom || SS.get('rp_room') || LS.get('rp_room', null) || rid();
 if (urlRoom && !LS.get('rp_rooms', []).some(x => x.id === urlRoom)) { const J = LS.get('rp_joinat', {}); J[urlRoom] = { t: Date.now(), f: urlFrom, iv: urlQ.get('iv') || '' }; LS.set('rp_joinat', J); }   // 83번: 링크로 처음 들어온 방은 들어오기 전 대화를 안 보여요 (초대한 사람 글만)
@@ -2428,6 +2436,7 @@ async function initStore(){
   /* 28번: 초대 링크·알림을 누르고 들어오면 목록이 아니라 바로 그 대화방 */
   if (urlRoom && isGroup(urlRoom)) { grpJoin(urlRoom, urlQ.get('gn') || ''); grpSel = urlRoom; goHome(true); }   // 37번: 공동체 초대 링크
   else if (urlRoom && (urlQ.has('f') || urlQ.has('iv') || !getRooms().some(x => x.id === urlRoom))) {   // 78번: 편지·초대·새 방 링크는 메인 화면으로 (편지가 있으면 편지, 없으면 그 방 말풍선)
+    if (urlQ.has('f') || urlQ.has('iv')) { const lf = LS.get('rp_left', {}); if (lf[urlRoom]) { delete lf[urlRoom]; LS.set('rp_left', lf); leftToSW(); } }   // 100번: 다시 초대받아 들어오면 나간 표시를 풀어요
     unRemove(urlRoom); saveRoom(urlRoom, urlFrom || null);
     if (FB) needKey(urlRoom).then(() => joinRoom(urlRoom)).catch(() => {});
     if (!invBubs().includes(urlRoom)) LS.set('rp_invbub', invBubs().concat(urlRoom).slice(-5));
@@ -2449,7 +2458,7 @@ async function initStore(){
   if (FB) { loginPrep().catch(() => {}); loginReturn(); }   // 로그인 미리 준비
   if (FB) { try { FB.D.onDisconnect(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid)).set(0); } catch (e) {} livePing(); setInterval(livePing, 60000); }
   if (LS.get('rp_auth', null)) syncAccount();
-  if (LS.get('rp_silver_on', 0) && !S.on) svOpen();   // 27번: 실버 모드로 쓰던 폰은 늘 실버 화면으로
+  if (LS.get('rp_silver_on', 0) && (LS.get('rp_sv_fixed', 0) || !LS.get('rp_auth', null)) && !S.on) svOpen();   // 100번: 어르신 폰만 실버로 · 나머지는 기본 화면으로 시작
 }
 /* 방 열기 (방마다 따로 대화) - 방은 이름이 아니라 고유 번호(room)로 찾아요 */
 function openRoom(id){
@@ -2637,7 +2646,7 @@ const fmtShort = t => { const d = new Date(t), n = new Date(); return d.toDateSt
 $('homeList').addEventListener('click', e => {
   if (e.target.closest('#homeInv')) { $('addRoom').click(); return; }
   if (e.target.closest('#lhBig')) { click(); lhBigGo(); return; }   // 78번
-  if (e.target.closest('#lhVoice')) { click(); const o = document.body.classList.toggle('hbOpen'); $('lhVoice').classList.toggle('on', o); clearTimeout(window._hbT); if (o) { requestAnimationFrame(() => { const x = $('lhBubs'); x.scrollLeft = x.scrollWidth; }); window._hbT = setTimeout(() => { document.body.classList.remove('hbOpen'); $('lhVoice').classList.remove('on'); }, 15000); } return; }   // 97번: 눌러서 연 말풍선은 15초 뒤 저절로 닫힘   // 94번: 음성 문자 → 말풍선 4칸
+  if (e.target.closest('#lhVoice')) { click(); hbTap(); return; }   // 100번: 음성 문자 → 말풍선 4칸 (안 읽은 게 있으면 안 닫혀요 · 눌러서 연 건 15초 뒤 닫힘)
   if (e.target.closest('#lhXmas')) { click(); openWriter(); openCards('xmas'); return; }   // 53번
   if (e.target.closest('#lhNY')) { click(); openWriter(); openCards('ny'); return; }
   if (e.target.closest('#lhInv')) { click(); $('addRoom').click(); return; }   // 77번: 홈 친구 불러오기 (빨간 우체통·카톡·문자)
@@ -2658,14 +2667,21 @@ $('leaveBtn').onclick = () => {
   if (!confirm('🚪 이 단체방에서 나갈까요?\n나가면 방 사람들 목록에서 내 이름이 빠져요')) return;
   click();
   try { addMsg({ from: who().uid, name: who().name, type: 'text', text: `🚪 ${me.name || '친구'}님이 나갔어요`, left: 1, at: Date.now() }); } catch (e) {}
-  const lf = LS.get('rp_left', {}); lf[id] = Date.now(); LS.set('rp_left', lf);
+  const lf = LS.get('rp_left', {}); lf[id] = Date.now(); LS.set('rp_left', lf); leftToSW();
   if (FB) setTimeout(() => {
     const mm = roomMembers[id] || {};
-    Object.keys(mm).filter(u => me.ids.includes(u) || (authUid && mm[u] && mm[u].au === authUid)).concat(me.uid)
-      .forEach(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {}));
+    Promise.all(Object.keys(mm).filter(u => me.ids.includes(u) || (authUid && mm[u] && mm[u].au === authUid)).concat(me.uid)
+      .map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {})))
+      .then(() => { delete keyed[id]; if (authUid) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/keys/' + authUid)).catch(() => {}); });   // 100번: 다 빠진 뒤 방 열쇠도 버려요 → 서버 알림 끝
   }, 800);   // '나갔어요'가 먼저 올라간 뒤
   setTimeout(() => { removeFriend(id); goHome(); toast('🚪 단체방에서 나왔어요'); }, 900);
 };
+/* 100번: 나간 단체방 목록을 알림 도우미(서비스 워커)에게도 알려 줘요 → 그 방 알림은 안 띄워요 */
+function leftToSW(){
+  if (!('caches' in window)) return;
+  caches.open('rp-left').then(c => c.put('/rp-left', new Response(JSON.stringify(Object.keys(LS.get('rp_left', {}))), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
+}
+setTimeout(leftToSW, 3000);   // 100번: 예전에 나간 방도 알려 둬요
 /* 방에 들어감 표시 - 처음 들어올 때만 joined(들어온 시각)를 남겨요 → 방 만든 사람에게 딩동 */
 function joinRoom(id){
   if (me !== realMe) return;   // 테스트 친구는 방 사람 목록에 안 남김
@@ -2722,7 +2738,7 @@ function memberIn(id, uid, v, t0){
     showBanner(isGroup(id) ? `👥 ${v.name}님이 '${grpName(id)}' 공동체에 들어왔어요` : `🔔 ${v.name}님이 들어왔어요`); dingdong();
     flashRoom(id);
   }
-  if (me === realMe) saveRoom(id, titleFor(id));
+  if (me === realMe && !LS.get('rp_left', {})[id]) saveRoom(id, titleFor(id));   // 100번: 나간 방은 다시 안 넣어요
   if (!mine && v.sv && (id === urlRoom || svData().elder)) {   // 25번: 가족이 실버 모드로 초대한 방 → 어르신 가족 버튼 자동 등록
     const f = svFamOf(id);
     if (!f || !f.phone || !f.rn || (!f.photo && v.sv.ph)) svApplyInvite({ ...v.sv, k: v.sv.k || v.name, room: id });
@@ -2785,7 +2801,7 @@ async function readInbox(){
     const list = await res.json(); await c.delete('/rp-inbox');
     const ids = getRooms().map(x => x.id); let ch = false;
     (Array.isArray(list) ? list : []).forEach(x => {
-      if (!x || !x.room || ids.includes(x.room)) return;
+      if (!x || !x.room || ids.includes(x.room) || LS.get('rp_left', {})[x.room]) return;   // 100번: 나간 단체방은 알림으로도 안 돌아와요
       const rmv = LS.get('rp_removed', {});
       if (rmv[x.room]) { checkRemoved(x.room); return; }   // 29번: 지운 방은 서버에서 새 메시지인지 확인
       unRemove(x.room); saveRoom(x.room, x.name || ''); ids.push(x.room); ch = true;
@@ -2848,7 +2864,7 @@ function backFromRemoved(id, m){
 function checkRemoved(only){
   if (!FB) return;
   Object.entries(LS.get('rp_removed', {})).forEach(([id, t]) => {
-    if (only && only !== id) return;
+    if ((only && only !== id) || LS.get('rp_left', {})[id]) return;
     needKey(id).then(() => FB.D.get(FB.D.query(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/msgs'), FB.D.limitToLast(1))).then(sn => sn.forEach(c => {
       const m = c.val(); if (m && !isMine(m) && afterRemove(id, c.key, m, t)) backFromRemoved(id, m);
     }))).catch(() => {});
@@ -2860,8 +2876,9 @@ function syncRemoved(){
   Object.keys(rmv).forEach(id => { if (ids.includes(id) || rmv[id] < old) { delete rmv[id]; ch = true; } });
   if (ch) LS.set('rp_removed', rmv);
   Object.keys(rwatch).forEach(id => { if (!rmv[id]) { try { rwatch[id](); } catch (e) {} delete rwatch[id]; } });
+  const lft = LS.get('rp_left', {});
   Object.entries(rmv).forEach(([id, t]) => {
-    if (rwatch[id]) return;
+    if (rwatch[id] || lft[id]) return;   // 100번: 나간 단체방은 지켜보지도 않아요 (열쇠를 다시 안 만들어요)
     let off = null, dead = false;
     rwatch[id] = () => { dead = true; if (off) off(); };   // 48번: 열쇠를 만든 뒤에 지켜봐요 (로그인 뒤에도 다시 나타나게)
     needKey(id).then(() => {
@@ -5329,7 +5346,7 @@ function checkUpdate(){
     if (!m || m[1] === APP_VER || LS.get('rp_upd_try', '') === m[1]) return;
     LS.set('rp_upd_try', m[1]); toast('🔄 새 버전으로 바꾸는 중…');
     const sw = 'serviceWorker' in navigator ? navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(x => x.update().catch(() => {})))).catch(() => {}) : Promise.resolve();
-    const cc = 'caches' in window ? caches.keys().then(ks => Promise.all(ks.filter(k => k !== 'rp-inbox').map(k => caches.delete(k)))).catch(() => {}) : Promise.resolve();
+    const cc = 'caches' in window ? caches.keys().then(ks => Promise.all(ks.filter(k => k !== 'rp-inbox' && k !== 'rp-left').map(k => caches.delete(k)))).catch(() => {}) : Promise.resolve();
     Promise.all([sw, cc]).then(() => setTimeout(() => location.reload(), 600));
   }).catch(() => {});
 }
@@ -5346,7 +5363,7 @@ function start(){
   setInterval(tdRemind, 15000); setTimeout(tdRemind, 3000);   // 32번: 할 일 알림 시간
   if (LS.get('rp_sv_pend', null)) svApplyInvite();
   if (svInv) [4000, 12000].forEach(t => setTimeout(() => svFetchInvite(urlRoom), t));
-  if (LS.get('rp_silver_on', 0) || LS.get('rp_sv_pend', null)) svOpen();
+  if ((LS.get('rp_silver_on', 0) && (LS.get('rp_sv_fixed', 0) || !LS.get('rp_auth', null))) || LS.get('rp_sv_pend', null)) svOpen();   // 100번: 기본 화면으로 시작 (실버 초대 링크로 연 어르신 폰만 실버)
   setInterval(render, 30000);
   setInterval(remindRooms, 10000);
   takeShared();
@@ -5785,17 +5802,44 @@ function homeBubDraw(letters){
   const box = $('lhBubs'); if (!box) return;
   box.style.display = letters ? 'none' : '';   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
   const ids = [...new Set(visibleRooms().map(x => x.id).concat(Object.keys(gmPend), invBubs()))].filter(id => !isSelf(id));
-  const hot = id => (unreadN(id) || gmPend[id]) ? 1 : 0;
+  const rq = reqAll(), ib = invBubs();
+  const hot = id => (unreadN(id) || gmPend[id] || rq[id] || ib.includes(id)) ? 1 : 0;   // 100번: 대화 신청·초대받은 새 방도 안 읽은 것
   ids.sort((a, b) => hot(a) - hot(b) || bubAt(a) - bubAt(b) || (((getRooms().find(x => x.id === a) || {}).at || 0) - ((getRooms().find(x => x.id === b) || {}).at || 0)));
   const sh = n => nm6(n);
   setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
     return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('') + '<button class="hb add pad" data-hadd title="친구 불러오기">＋</button>'.repeat(Math.max(0, 3 - ids.length)));   // 94번: 말풍선은 늘 4칸 · 빈칸은 ＋ (눌러서 친구 초대)
-  if (ids.some(id => hot(id)) && !document.body.classList.contains('hbOpen')) { clearTimeout(window._hbT); document.body.classList.add('hbOpen'); $('lhVoice').classList.add('on'); }   // 94번: 새 메시지가 오면 말풍선이 저절로 열려요
+  hbAuto(ids.some(id => hot(id)));   // 100번: 안 읽은 게 있으면 말풍선이 내려와 있고, 다 읽으면 15초 뒤 올라가요
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
   if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; }); }
   else hbSig = sig;
+}
+/* 100번: 홈 말풍선 열고 닫기
+   · 안 읽은 메시지·대화 신청이 있으면 늘 내려와 있어요 (눌러도 안 닫혀요)
+   · 다 읽으면 15초 뒤 음성 문자 버튼 속으로 쏙 들어가요 · 버튼이 반짝여서 거기를 누르면 된다는 걸 알려 줘요
+   · 앱을 켜면 대화가 없어도 3초 보여 줬다가 들어가요 */
+var hbHot = false, hbIntro = false;
+function hbSet(o){ document.body.classList.toggle('hbOpen', o); $('lhVoice').classList.toggle('on', o); if (o) { document.body.classList.remove('hbClosing'); requestAnimationFrame(() => { const x = $('lhBubs'); x.scrollLeft = x.scrollWidth; }); } }
+function hbClose(){
+  clearTimeout(window._hbT); window._hbT = 0;
+  if (hbHot || !document.body.classList.contains('hbOpen')) return;
+  document.body.classList.add('hbClosing');
+  setTimeout(() => {
+    document.body.classList.remove('hbClosing'); if (hbHot) return;
+    hbSet(false);
+    const v = $('lhVoice'); v.classList.remove('blink'); void v.offsetWidth; v.classList.add('blink'); setTimeout(() => v.classList.remove('blink'), 2100);
+  }, 450);
+}
+function hbLater(ms){ clearTimeout(window._hbT); window._hbT = setTimeout(hbClose, ms); }
+function hbAuto(any){
+  if (any) { clearTimeout(window._hbT); window._hbT = 0; if (!hbHot || !document.body.classList.contains('hbOpen')) hbSet(true); hbHot = true; hbIntro = true; return; }
+  if (hbHot) { hbHot = false; hbLater(15000); return; }   // 다 읽었어요 → 15초 뒤
+  if (!hbIntro && homeOn && !(typeof S !== 'undefined' && S.on)) { hbIntro = true; hbSet(true); hbLater(3000); }   // 처음 한 번 3초
+}
+function hbTap(){
+  if (hbHot) { hbSet(true); return; }   // 안 읽은 게 있으면 닫지 않아요
+  if (document.body.classList.contains('hbOpen')) hbClose(); else { hbSet(true); hbLater(15000); }
 }
 $('lhBubs').addEventListener('pointerdown', () => { hbTouch = Date.now(); });
 $('lhBubs').addEventListener('scroll', () => { hbTouch = Date.now(); }, { passive: true });
@@ -5859,16 +5903,16 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
 });
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=99"></script>
-<script src="together.js?v=99"></script>
-<script src="videocall.js?v=99"></script>
-<script src="silver.js?v=99"></script>
-<script src="todo.js?v=99"></script>
-<script src="storage.js?v=99"></script>
-<script src="diary.js?v=99"></script>
-<script src="community.js?v=99"></script>
-<script src="lock.js?v=99"></script>
-<script src="nick.js?v=99"></script>
+<script src="shop.js?v=100"></script>
+<script src="together.js?v=100"></script>
+<script src="videocall.js?v=100"></script>
+<script src="silver.js?v=100"></script>
+<script src="todo.js?v=100"></script>
+<script src="storage.js?v=100"></script>
+<script src="diary.js?v=100"></script>
+<script src="community.js?v=100"></script>
+<script src="lock.js?v=100"></script>
+<script src="nick.js?v=100"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -6086,13 +6130,16 @@ function stReply(m){
   openWriter({ to: '모르는 분', toIds: null, body: '', paper: m.letter.paperData ? 'pink' : m.letter.paper, font: m.letter.font, stickers: [], voice: null, draftId: null, stranger: { uid: m.fromUid, name: m.letter.fromName } });
 }
 /* 홍보 글 - 홈에서만 2분 보였다가 사라지고, 1시간 뒤 다시 (81번) */
-const PROMOS = ['📒 매일 일기장을 쓸 수 있어요', '✅ 할 일을 기록하고 편하게 지울 수 있어요', '🎵 ＋ → 같이 듣기로 친구와 음악을 같이 들을 수 있어요', '🎲 ＋ → 게임에서 다른 사람과 가위바위보를 할 수 있어요', '🍀 모르는 누군가에게 편지를 보낼 수 있어요', '👥 가족·회사 공동체를 만들면 연락처가 자동으로 등록돼요', '🎄 크리스마스 카드를 여러 명에게 한 번에 보낼 수 있어요',
+const PROMOS = ['🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저예요', '📒 매일 일기장을 쓸 수 있어요', '✅ 할 일을 기록하고 편하게 지울 수 있어요', '🎵 ＋ → 같이 듣기로 친구와 음악을 같이 들을 수 있어요', '🎲 ＋ → 게임에서 다른 사람과 가위바위보를 할 수 있어요', '🍀 모르는 누군가에게 편지를 보낼 수 있어요', '👥 가족·회사 공동체를 만들면 연락처가 자동으로 등록돼요', '🎄 크리스마스 카드를 여러 명에게 한 번에 보낼 수 있어요',
   '🎆 예쁜 연말연시 카드를 보낼 수 있어요', '🖼 내 보관함에 사진·문서를 30MB까지 넣어 둘 수 있어요', '📎 편지에 사진·노래·문서를 넣어 보낼 수 있어요', '🎙 편지에 내 목소리를 녹음해 넣을 수 있어요', '📄 한글·엑셀 문서도 보관함에 넣어 둘 수 있어요'];   // 65번: 기능을 늘리면 여기와 PROMO_GO에 같이
 let promoT = 0; const PROMO_GAP = 3600000;   // 81번: 홍보 글 덜 자주 (30분 → 1시간)
+promoShow.n = 0;
 function promoShow(){
   if (document.hidden || !homeOn || S.on || $('writer').classList.contains('show') || document.querySelector('.ov.show')) { promoT = setTimeout(promoShow, 60000); return; }   // 81번: 대화 중·게임 중·다른 화면에선 안 나와요 (홈에서만)
-  const last = LS.get('rp_promoI', -1); let i = Math.floor(Math.random() * PROMOS.length); if (i === last) i = (i + 1) % PROMOS.length; LS.set('rp_promoI', i);   // 65번: 랜덤
-  $('promoTx').textContent = PROMOS[i]; $('promoBar').style.display = 'block'; promoPlace();   // 78번
+  const last = LS.get('rp_promoI', -1); let i = Math.floor(Math.random() * PROMOS.length); if (i === last) i = (i + 1) % PROMOS.length;
+  if (!promoShow.n++) i = 0;   // 100번: 앱을 켜면 처음엔 늘 '말로 문자하고…' 글부터
+  LS.set('rp_promoI', i);   // 65번: 랜덤
+  $('promoTx').textContent = PROMOS[i]; $('promoTx').style.cssText = i === 0 ? 'font-weight:700;color:#ffe14d' : ''; $('promoBar').style.display = 'block'; promoPlace();   // 78번
   clearTimeout(promoT); promoT = setTimeout(() => { $('promoBar').style.display = 'none'; promoT = setTimeout(promoShow, PROMO_GAP); }, 120000);   // 81번: 2분만 보이고 1시간 뒤 다시
 }
 $('promoX').onclick = e => { e.stopPropagation(); click();   /* 73번: 홍보 글만 닫아요 (고르던 것 그대로) */ $('promoBar').style.display = 'none'; clearTimeout(promoT); promoT = setTimeout(promoShow, PROMO_GAP); };
@@ -6100,6 +6147,7 @@ setTimeout(promoShow, 60000);   // 81번: 앱 켜고 1분 뒤 처음
 
 /* 59번: 홍보 글을 누르면 그 기능으로 바로 */
 const PROMO_GO = [
+  () => { if (!document.body.classList.contains('hbOpen')) hbTap(); },   // 100번: 맨 앞 홍보 글 → 음성 문자 말풍선 펼치기
   () => diaryOpen(),
   () => $('meBtn').click(),
   () => { const b = document.querySelector('[data-tg="music"]'); if (b) b.click(); },
