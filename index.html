@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 102번: 편지 쓰기 새 모양 · 제목 줄과 위 아이콘 줄 없애고 편지지를 맨 위로 · To. 옆 작은 선 아이콘 🔍찾기·🎤마이크(켜지면 빨강·1초 말 없으면 꺼짐)·🔊스피커(읽는 동안 노랑)·📮우체통(편지지·쓰던 편지·편지함·모두에게·크리스마스 카드) · 홈 편지 쓰기 → 편지 쓰기 화면 먼저, 받는 사람 안 정하고 쓰려 하면 고르기 창 · 흐린 예시 편지(누르면 빈 종이 · ✓ 이대로 쓰기) · 🌷 튤립 스티커 하나 기본 -->
 <!-- 101번: 마이크 자동 보내기 기본 1초 · 로그아웃·탈퇴하면 이 폰 정보·캐시 전부 지움(처음 설치한 것처럼, 일기·할 일은 서버에서 다시) · 탈퇴하면 모든 방에서 빠짐 · 단체방 지우면 나가기처럼 알림 끊김(예전에 지운 단체방도 한 번 정리) · 편지 쓰기 아이콘 → 누구에게 고르고 바로 편지 쓰기 · 하단 우체통 → 손글씨·일반·연하장·크리스마스·편지함 고르기 -->
 <!-- 100번: 앱 잠금 창·일기장 암호 창 이름 겹침 고침(앱 열 때 일기장 암호가 뜨던 것) · 단체방 나가면 방 열쇠도 버리고 알림 안 띄움(알림으로 다시 안 생김) · 홈 말풍선: 안 읽은 것·대화 신청 있으면 안 닫힘, 다 읽으면 15초 뒤 음성 문자 버튼 속으로 들어가며 버튼 반짝, 앱 켜면 3초 보여 줌 · 홈 아이콘 편지 쓰기·할 일·음성 문자 3개 · 🔍 친구 찾기 ＋ 메뉴로 꺼냄 · 실버 초대 링크로 연 어르신 폰만 실버로 시작(나머지는 기본 화면) · 구글 설명 글·첫 홍보 글 '말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저' -->
 <!-- 99번: 카톡 링크 → 크롬으로 열기(안드로이드) · 마이크 자동 보내기 기본 0.5초(설정에서 1초) · 다른 폰에서 말은 적히는데 안 보내지던 것 고침 · 첫 화면 인증 버튼 위로 · 버튼 밝게·테두리·글씨 진하게 · 실버톡 ⚙ 설정 = 일반 설정 메뉴 -->
@@ -1413,6 +1414,25 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
 #lrAsk.show{display:flex}
 #lrAsk button{border:none;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;background:#3a3a3c;color:#fff}
 #lrAsk button.y{background:#0064e0}
+
+/* ===== 102번: 편지 쓰기 새 모양 ===== */
+#writer.w2 .wtop{position:absolute;top:4px;right:4px;z-index:5;border:none;padding:0}
+#writer.w2 .wtop h2{display:none}
+#writer.w2 .wtop .hbtn{width:34px;height:34px;font-size:16px;background:rgba(0,0,0,.45);border:none}
+#writer.w2 #step2{padding-top:6px}
+#writer.w2 textarea.lined{min-height:62vh}
+#wPaper .ptop.wto{padding-right:30px}
+.wico{display:flex;gap:2px;flex:none;margin-left:auto}
+.wico button{width:28px;height:28px;padding:2px;border:none;background:none;color:var(--ink);opacity:.8}
+.wico svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wico #wMic.on{color:#e0322f;opacity:1}
+.wico #wSpk.on{color:#f0b400;opacity:1}
+#wTo{cursor:pointer}
+.wpmenu{display:none;position:absolute;right:8px;top:44px;z-index:6;background:#1c1c22;border:1px solid #555;border-radius:12px;padding:6px;flex-direction:column;gap:2px;box-shadow:0 8px 20px rgba(0,0,0,.6);font-family:'Noto Sans KR',sans-serif}
+.wpmenu.show{display:flex}
+.wpmenu button{border:none;background:none;color:#fff;text-align:left;font-size:15px;padding:9px 12px;border-radius:8px}
+.wpmenu button:active{background:#333}
+.wexgo{display:block;margin:4px auto 0;position:relative;z-index:1;border:1px solid var(--lc);background:rgba(255,255,255,.6);color:var(--ink);border-radius:14px;padding:3px 14px;font-size:14px;font-family:'Noto Sans KR',sans-serif}
 </style>
 </head>
 <body>
@@ -1552,10 +1572,12 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
   </div>
   <!-- 2단계: 쓰기 -->
   <div class="wbody" id="step2" style="display:none">
-    <div class="wtopchips"><button class="chip ic" id="wPick" title="편지지·글씨">🎨</button><button class="chip ic" id="wDrafts" title="쓰던 편지">📝</button><button class="chip ic mic" data-dict="wBody" title="말로 쓰기">🎤</button><button class="chip ic wspk" data-tks="wBody" title="읽어 주기">🔊</button><button class="chip ic" id="wPile" title="내 편지함" style="margin-left:auto">📚</button></div>
+    <div class="wtopchips" style="display:none"><button class="chip ic" id="wPick" title="편지지·글씨">🎨</button><button class="chip ic" id="wDrafts" title="쓰던 편지">📝</button><button class="chip ic" id="wPile" title="내 편지함">📚</button></div>
     <div class="paperbox" id="wPaper">
-      <div class="ptop wto">To. <input id="wTo" placeholder="받는 사람"><button type="button" id="wAllBtn">☐ 모두</button><span class="toico"><button type="button" id="toBtn" title="빨간 우체통 친구"></button><button type="button" id="wCard" title="크리스마스 카드 쓰기">🎄</button></span></div>
+      <div class="ptop wto">To. <input id="wTo" placeholder="받는 사람" readonly><span class="wico"><button type="button" id="wFind" title="받는 사람 찾기"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button type="button" id="wMic" title="말로 쓰기"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" id="wSpk" title="읽어 주기"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button type="button" id="wPost" title="편지지 · 쓰던 편지 · 편지함 · 모두에게 · 카드"><svg viewBox="0 0 24 24"><path d="M6 11a6 6 0 0 1 12 0v10H6z"/><path d="M6 11h12M9.5 14.5h5M12 21v2"/></svg></button></span><span style="display:none"><button type="button" id="wAllBtn">☐ 모두</button><button type="button" id="toBtn" title="빨간 우체통 친구"></button><button type="button" id="wCard" title="크리스마스 카드 쓰기">🎄</button></span></div>
+      <div class="wpmenu" id="wPmenu"><button data-wpm="wPick">🎨 편지지 · 글씨체</button><button data-wpm="wDrafts">📝 쓰던 편지</button><button data-wpm="wPile">📚 내 편지함</button><button data-wpm="wAllBtn" id="wpmAll">☐ 빨간 우체통 친구 모두에게</button><button data-wpm="wCard">🎄 크리스마스 카드</button></div>
       <textarea class="lined" id="wBody" placeholder="친구에게 못다한 그 말을 여기에 적어 보세요..."></textarea>
+      <button type="button" class="wexgo" id="wExGo">✓ 이대로 쓰기</button>
       <div class="pstk" id="wStk"></div>
       <div class="pfrom">From. <span id="wFrom"></span></div>
       <div class="pdate" id="wDate"></div>
@@ -2220,7 +2242,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '101';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '102';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -4381,17 +4403,19 @@ $('readPaper').addEventListener('click', async e => {
   } catch (e) { toast('파일을 못 받았어요'); }
 });
 function openWriter(data){ lwFrom = false;   // 79번 · 26번: 상대를 안 정해도 열려요 (받는 사람은 편지 쓰기 안에서 고르기)
-  W = data || { to: homeOn ? '' : otherName(), body: '', paper: 'tulip', font: 'pen', stickers: [], voice: null, draftId: null, align: '' };
+  W = data || { to: homeOn ? '' : otherName(), body: '', paper: 'tulip', font: 'pen', stickers: ['🌷'], voice: null, draftId: null, align: '' };   // 102번: 튤립 스티커 하나는 기본
   $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name; $('wDate').textContent = dayKo() + ' 씀';
   $('wAllBtn').classList.remove('on'); $('wAllBtn').textContent = '☐ 모두';   // 36번
   buildPick(); buildStk(); applyW(); updRec(); attDraw();
   step(2);   // 34번: 바로 편지 쓰기 (편지지·글씨는 위 버튼으로)
   $('writer').classList.add('show'); syncLayer();
+  if (typeof wNew === 'function') wNew();   // 102번
 }
 function step(n){
   $('step1').style.display = n === 1 ? '' : 'none'; $('bar1').style.display = n === 1 ? '' : 'none';
   $('step2').style.display = n === 2 ? '' : 'none'; $('bar2').style.display = n === 2 ? '' : 'none';
   $('wTitle').textContent = n === 1 ? '📮 편지지 · 글씨체 고르기' : '✏ 편지 쓰기';
+  $('writer').classList.toggle('w2', n === 2);   // 102번: 쓰기 화면은 제목 줄 없이 편지지가 맨 위
   (n === 1 ? $('step1') : $('step2')).scrollTop = 0;
 }
 function buildPick(){
@@ -5304,7 +5328,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
   let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
-  const chat = btn === $('micBtn'), LIFE = chat ? 15000 : 60000;   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
+  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), LIFE = chat || wmic ? 15000 : 60000;   // 102번: 편지 마이크도 15초   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
   until = Date.now() + LIFE;
   const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
@@ -5319,6 +5343,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
       }
       const t = dictJoin(e.results); if (!t) return;
       el.value = base + sep + t; el.dispatchEvent(new Event('input'));
+      if (wmic) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR && dictR._btn === btn) dictate(el, btn); }, 1000); }   // 102번: 편지 마이크는 1초 말이 없으면 꺼져요
       if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (!dictR || dictR._btn !== btn || !el.value.trim()) return; $('sendBtn').onclick(); }, micWait()); }   // 99번: 듣기가 새로 이어져도 보내요(다른 폰에서 안 보내지던 것) · 기본 0.5초(설정에서 1초) · 97번: 1.3초 · 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
     };
     r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
@@ -5874,7 +5899,7 @@ function promoPlace(){
 /* 78번: 편지 쓰기·읽기를 마치고 나오면 친구 목록·할 일 먼저 → 뒤로 가기 → 홈 */
 function peekAfter(){ setTimeout(() => { if (homeOn && !S.on && !anyOv()) { homePeek(); syncLayer(); } }, 120); }
 /* 78번: 가운데 편지 쓰기 → 하단 편지 쓰기 자리로 쭉 내려가는 모습 → 무엇을 쓸지 고르기 */
-function lhBigGo(){ openWriter(); setTimeout(() => { $('toBtn').onclick(); }, 250); }   // 101번: 편지 쓰기 → 누구에게(빨간 우체통·카톡·문자) 고르고 → 돌아와서 편지 쓰기
+function lhBigGo(){ openWriter(); }   // 102번: 편지 쓰기 화면 먼저 (받는 사람을 안 정하고 쓰려 하면 그때 고르기 창)   // 101번: 편지 쓰기 → 누구에게(빨간 우체통·카톡·문자) 고르고 → 돌아와서 편지 쓰기
 var lwFrom = false;   // 79번: 아이콘 4개에서 들어간 편지·카드 쓰기인지
 function lwOpen(){ const ny = $('lhNY'), t = $('lwNY'); if (ny && t && ny.querySelector('svg')) t.innerHTML = ny.innerHTML; showOv('lwOv'); syncLayer(); }
 $('lwGrid').addEventListener('click', e => {
@@ -5923,6 +5948,47 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
   const m = $(id); if (!m) return; m.classList.add('icm');
   m.querySelectorAll(':scope > button').forEach(b => { const t = b.textContent.trim(), k = t.indexOf(' '); if (k > 0) b.innerHTML = `<b>${esc(t.slice(0, k))}</b><small>${esc(t.slice(k + 1))}</small>`; });
 });
+/* ===== 102번: 편지 쓰기 새 모양 (편지지가 맨 위 · To. 옆 🔍🎤🔊📮 · 받는 사람 먼저 · 흐린 예시 편지) ===== */
+const W_EX = `늘 고마운 당신에게
+
+요즘 날씨가 부쩍 쌀쌀해졌어요.
+문득 당신 생각이 나서 이렇게 펜을 들었어요.
+
+힘들 때마다 말없이 곁에 있어 준 것,
+따뜻한 말 한마디로 마음을 녹여 준 것,
+하나하나 다 기억하고 있어요.
+
+그동안 바쁘다는 핑계로
+고맙다는 말을 제대로 못 했네요.
+정말 고마워요. 진심으로요.
+
+감기 조심하고, 밥 잘 챙겨 먹어요.
+조만간 따뜻한 차 한잔 같이해요.
+
+늘 당신을 응원하는 사람이`;
+const W_PH = '친구에게 못다한 그 말을 여기에 적어 보세요...';
+const wHasTo = () => !!(W && ((W.to || '').trim() || (W.toIds && W.toIds.length) || W.self || W.via || W.stranger));
+function wExDraw(){ const b = $('wBody'), em = !b.value.trim(), card = W && W.card, foc = document.activeElement === b;
+  b.placeholder = em && !card && !foc ? W_EX : (foc ? '' : W_PH); $('wExGo').style.display = em && !card && !foc ? '' : 'none'; }
+function wNew(){ $('wPmenu').classList.remove('show'); $('wSpk').classList.remove('on'); wExDraw(); }
+function wAskTo(){ toast('먼저 누구에게 쓸지 골라 주세요'); $('toBtn').onclick(); }
+$('wBody').addEventListener('focus', () => { if (!wHasTo()) { $('wBody').blur(); wAskTo(); return; } wExDraw(); });
+$('wBody').addEventListener('blur', wExDraw);
+$('wBody').addEventListener('input', wExDraw);
+$('wExGo').onclick = e => { e.preventDefault(); click(); if (!wHasTo()) { wAskTo(); return; } $('wBody').value = W_EX; W.body = W_EX; wExDraw(); };
+$('wTo').addEventListener('click', () => { click(); $('toBtn').onclick(); });
+$('wFind').onclick = () => { click(); $('toBtn').onclick(); };
+$('wMic').onclick = () => { if (!wHasTo()) { click(); wAskTo(); return; } dictate($('wBody'), $('wMic')); };
+$('wSpk').onclick = () => { click(); const b = $('wSpk'), t = $('wBody').value.trim();
+  if (!('speechSynthesis' in window)) return; const ss = speechSynthesis;
+  if (ss.speaking || b.classList.contains('on')) { ss.cancel(); b.classList.remove('on'); return; }
+  if (!t) { toast('아직 쓴 글이 없어요'); return; }
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
+  u.onend = u.onerror = () => b.classList.remove('on'); b.classList.add('on'); ss.speak(u); };
+$('wPost').onclick = e => { e.stopPropagation(); click(); $('wpmAll').textContent = ($('wAllBtn').classList.contains('on') ? '☑' : '☐') + ' 빨간 우체통 친구 모두에게'; $('wPmenu').classList.toggle('show'); };
+$('wPmenu').addEventListener('click', e => { const b = e.target.closest('[data-wpm]'); if (!b) return; $('wPmenu').classList.remove('show'); $(b.dataset.wpm).click(); setTimeout(wExDraw, 50); });
+document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost')) $('wPmenu').classList.remove('show'); });
+
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
 <script src="shop.js?v=100"></script>
