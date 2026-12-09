@@ -891,7 +891,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '104';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '105';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1491,7 +1491,8 @@ async function readInbox(){
     const list = await res.json(); await c.delete('/rp-inbox');
     const ids = getRooms().map(x => x.id); let ch = false;
     (Array.isArray(list) ? list : []).forEach(x => {
-      if (!x || !x.room || ids.includes(x.room) || LS.get('rp_left', {})[x.room]) return;   // 100번: 나간 단체방은 알림으로도 안 돌아와요
+      if (!x || !x.room || ids.includes(x.room) || LS.get('rp_left', {})[x.room]) return;
+      if ((x.at || 0) && x.at < LS.get('rp_since', 0)) return;   // 105번: 이 계정 시작 전에 온 알림 방은 안 넣어요   // 100번: 나간 단체방은 알림으로도 안 돌아와요
       const rmv = LS.get('rp_removed', {});
       if (rmv[x.room]) { checkRemoved(x.room); return; }   // 29번: 지운 방은 서버에서 새 메시지인지 확인
       unRemove(x.room); saveRoom(x.room, x.name || ''); ids.push(x.room); ch = true;
@@ -1904,7 +1905,7 @@ $('logoutBtn').onclick = async () => {
     try { await FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/main')); await FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/ids')); } catch (e) {}
   }
   try { const A = await authModule(); if (A) await A.signOut(A.getAuth(FB.app)); } catch (e) {}
-  accReset();   // 82번: 이 폰 알림 주소를 예전 번호에서 떼요
+  await pushDrop();   // 105번: 알림 주소 떼기가 끝날 때까지 기다려요
   await wipeAll();   // 101번: 이 폰 정보·캐시 전부 지움 (일기·할 일은 서버에 있어서 다시 로그인하면 돌아와요)
   toast('로그아웃했어요'); setTimeout(() => location.replace(location.pathname), 900);
 };
@@ -2238,11 +2239,17 @@ async function syncAccount(){
 const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grp_new', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked'];
 function accReset(){
   const tk = LS.get('rp_tk', '');   // 82번: 이 폰 알림 주소를 예전 계정 번호들에서 떼요 (예전 계정 알림이 이 폰으로 오지 않게)
-  if (FB && tk) realMe.ids.forEach(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk)).catch(() => {}));
+  const jobs = FB && tk ? realMe.ids.map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk)).catch(() => {})) : [];
   ACC_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   Object.keys(lastMsg).forEach(k => delete lastMsg[k]); Object.keys(unread).forEach(k => delete unread[k]);
   realMe.uid = rid(); realMe.ids = [realMe.uid]; LS.set('rp_me', realMe);
   LS.set('rp_since', Date.now()); LS.set('rp_gmSeen', {});   // 84번: 새 계정은 예전 게임 초대 안 띄움
+  return Promise.all(jobs);
+}
+/* 105번: 로그아웃·탈퇴 때 이 폰 알림 주소를 서버에서 다 떼고, 알림 주소 자체도 버려요 → 예전 계정 방 알림이 와서 말풍선이 되살아나지 않게 */
+async function pushDrop(){
+  try { await Promise.race([accReset(), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+  try { if (FB && swReg) { const M = await import(FB.base + 'firebase-messaging.js'); await Promise.race([M.deleteToken(M.getMessaging(FB.app)), new Promise(r => setTimeout(r, 4000))]); } } catch (e) {}
 }
 /* 101번: 이 폰에 남은 빨간 우체통 정보를 전부 지워요 (로그아웃 · 탈퇴) → 처음 설치한 것처럼 */
 async function wipeAll(){
@@ -4772,7 +4779,7 @@ $('quitBtn').onclick = async () => {
   if (!confirm('정말 탈퇴할까요?\n이 폰의 대화·편지·일기장이 모두 지워지고 되돌릴 수 없어요.')) return;
   if (!confirm('한 번 더 확인해요. 탈퇴할까요?')) return;
   try { await Promise.all(getRooms().map(r => leaveSrv(r.id, roomMembers[r.id]).catch(() => {}))); } catch (e) {}   // 101번: 모든 방에서 빠져요 (알림 끝)
-  try { accReset(); } catch (e) {}
+  await pushDrop();   // 105번
   try { if (FB && authUid) await FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + authUid)); } catch (e) {}
   try { const A = await authModule(); if (A) await A.signOut(A.getAuth(FB.app)); } catch (e) {}
   await wipeAll();   // 101번: 이 폰 정보·캐시 전부
