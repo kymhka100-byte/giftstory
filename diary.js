@@ -70,7 +70,7 @@ $('dyRead').onclick = () => {
   $('dyRead').classList.add('on');
   speakAll(t, .9, () => $('dyRead').classList.remove('on'));   // 65번: 긴 일기도 끝까지 (조각조각 이어서)
 };
-/* 🎤 일기 마이크 하나: 누른 칸에 써져요 · 제목 말하면 본문으로 · 73번: 1초 조용하면 다음 줄 · 3초 조용하면 꺼짐 */
+/* 🎤 일기 마이크 하나: 누른 칸에 써져요 · 제목 말하면 본문으로 · 103번: 3초 조용하면 다음 줄 · 20초 조용하면 꺼짐 */
 let dyTgt = 'dyTitle', dyRec = null, dyQuiet = 0, dyNl = 0;
 $('dyTitle').addEventListener('focus', () => { dyTgt = 'dyTitle'; });
 $('dyText').addEventListener('focus', () => { dyTgt = 'dyText'; });
@@ -90,8 +90,8 @@ $('dyMic').onclick = () => {
   const r = dyRec = new R0(); r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
   let el = $(dyTgt), base = el.value, pend = false;
   const hush = () => {
-    clearTimeout(dyQuiet); dyQuiet = setTimeout(() => { if (dyRec === r) dyMicOff(); }, 3000);
-    clearTimeout(dyNl); dyNl = setTimeout(() => { if (dyRec !== r || pend || el.id !== 'dyText' || !base || base.endsWith('\n')) return; base = el.value = base + '\n'; el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('input')); }, 1000);   // 73번: 1초 조용하면 줄 바꿈
+    clearTimeout(dyQuiet); dyQuiet = setTimeout(() => { if (dyRec === r) dyMicOff(); }, 20000);   // 103번: 20초 조용하면 꺼짐
+    clearTimeout(dyNl); dyNl = setTimeout(() => { if (dyRec !== r || pend || el.id !== 'dyText' || !base || base.endsWith('\n')) return; base = el.value = base + '\n'; el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('input')); }, 3000);   // 103번: 3초 조용하면 줄 바꿈
   };
   const put = (t, fin) => {
     const sep = base && !/\s$/.test(base) ? ' ' : '';
@@ -109,7 +109,7 @@ $('dyMic').onclick = () => {
   };
   r.onerror = e => { if (/not-allowed/.test(e.error || '')) toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); };
   r.onend = () => { if (dyRec === r) dyMicOff(); };
-  try { r.start(); $('dyMic').classList.add('on'); musicDuck(true); hush(); toast('🎤 말씀하세요 · 3초 조용하면 꺼져요'); } catch (e) { dyMicOff(); }
+  try { r.start(); $('dyMic').classList.add('on'); musicDuck(true); hush(); toast('🎤 말씀하세요 · 3초 쉬면 다음 줄 · 20초 조용하면 꺼져요'); } catch (e) { dyMicOff(); }
 };
 function dyPickDraw(){
   $('dyPick').innerHTML = '<i>날씨</i>' + DY_WEATHER.map(x => `<button data-dw="${x}" class="${dyW === x ? 'on' : ''}">${x}</button>`).join('')

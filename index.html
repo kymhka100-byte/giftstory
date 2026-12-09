@@ -70,7 +70,7 @@
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
 <meta property="og:type" content="website">
 <meta property="og:title" content="💌">
-<meta property="og:description" content=" ">
+<meta property="og:description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저">
 <meta property="og:image" content="https://giftwav.com/letter_card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="760">
@@ -1541,6 +1541,7 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
       <button id="tmSilver">👵 실버 모드로 가기</button>
       <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
       <button id="tmMicW">🎤 자동 보내기 1초</button>
+      <button id="tmMicA">🎤 대화방 마이크 저절로 켜기: 켬</button>
     </div>
     <div class="pmenu" id="gameMenu"><button data-tg="rps">✊ 가위바위보</button><button data-tg="lot">🎲 뽑기 게임</button><button data-tg="pk">⚽ 승부차기</button></div>
     <div class="pmenu" id="fileMenu"><button data-fk="audio">🎵 오디오</button><button data-fk="image">🖼 사진</button><button data-fk="doc">📄 일반 파일</button></div>
@@ -2242,7 +2243,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '102';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '103';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -5264,6 +5265,9 @@ $('grpMenu').addEventListener('click', e => {
 $('tmWrite').onclick = () => { click(); openWriter(); };
 $('tmHome').onclick = () => { click(); closeAll(); if (!homeOn) goHome(); syncLayer(); };
 $('tmMicW').onclick = () => { click(); micWaitToggle(); }; micWaitLbl();
+/* 103번: 대화방에 들어가면 마이크가 저절로 켜지는 것 끄고 켜기 (노트 8 시험용) */
+function micAutoLbl(){ const b = document.getElementById('tmMicA'); if (b) b.textContent = '🎤 대화방 마이크 저절로 켜기: ' + (LS.get('rp_automic', 1) ? '켬' : '끔'); }
+$('tmMicA').onclick = () => { click(); const on = !LS.get('rp_automic', 1); LS.set('rp_automic', on ? 1 : 0); micAutoLbl(); toast(on ? '🎤 대화방에 들어가면 마이크가 저절로 켜져요' : '🎤 대화방 마이크는 눌러야 켜져요'); }; micAutoLbl();
 $('tmEng').onclick = () => { click(); toast('🌐 English version is coming soon · 준비 중이에요'); };
 $('topMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(closeMenus, 0); });
 
@@ -5328,7 +5332,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
   let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
-  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), LIFE = chat || wmic ? 15000 : 60000;   // 102번: 편지 마이크도 15초   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
+  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), LIFE = chat ? 15000 : wmic ? 20000 : 60000;   // 103번: 편지 마이크는 20초 동안 말이 없으면 꺼져요   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
   until = Date.now() + LIFE;
   const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
@@ -5343,7 +5347,6 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
       }
       const t = dictJoin(e.results); if (!t) return;
       el.value = base + sep + t; el.dispatchEvent(new Event('input'));
-      if (wmic) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (dictR && dictR._btn === btn) dictate(el, btn); }, 1000); }   // 102번: 편지 마이크는 1초 말이 없으면 꺼져요
       if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (!dictR || dictR._btn !== btn || !el.value.trim()) return; $('sendBtn').onclick(); }, micWait()); }   // 99번: 듣기가 새로 이어져도 보내요(다른 폰에서 안 보내지던 것) · 기본 0.5초(설정에서 1초) · 97번: 1.3초 · 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
     };
     r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
@@ -6072,7 +6075,7 @@ $('repSend').onclick = async () => {
     hideOv('repOv'); toast('🚨 신고했어요 · 확인해 볼게요');
   } catch (e) { toast('신고를 못 보냈어요 (서버 규칙 확인)'); }
 };
-/* 73번: 🎤 말로 쓰기 (1초 조용하면 줄 바꿈 · 3초 조용하면 꺼짐) · 🔊 쓴 글 읽어 주기 */
+/* 73번: 🎤 말로 쓰기 (103번: 3초 조용하면 줄 바꿈 · 20초 조용하면 꺼짐) · 🔊 쓴 글 읽어 주기 */
 let tkR = null, tkQ = 0, tkN = 0;
 function tkOff(){ const r = tkR; tkR = null; clearTimeout(tkQ); clearTimeout(tkN); if (r) { try { r.abort(); } catch (e) {} musicDuck(false); } document.querySelectorAll('.tkmic.on').forEach(b => b.classList.remove('on')); }
 document.addEventListener('click', e => {
@@ -6086,8 +6089,8 @@ document.addEventListener('click', e => {
   const el = $(b.dataset.tk), r = tkR = new R0(); r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
   let base = el.value, pend = false;
   const hush = () => {
-    clearTimeout(tkQ); tkQ = setTimeout(() => { if (tkR === r) tkOff(); }, 3000);
-    clearTimeout(tkN); tkN = setTimeout(() => { if (tkR !== r || pend || !base || base.endsWith('\n')) return; base = el.value = base + '\n'; el.scrollTop = el.scrollHeight; }, 1000);
+    clearTimeout(tkQ); tkQ = setTimeout(() => { if (tkR === r) tkOff(); }, 20000);
+    clearTimeout(tkN); tkN = setTimeout(() => { if (tkR !== r || pend || !base || base.endsWith('\n')) return; base = el.value = base + '\n'; el.scrollTop = el.scrollHeight; }, 3000);
   };
   r.onresult = ev => {
     let tmp = '';
@@ -6097,7 +6100,7 @@ document.addEventListener('click', e => {
   };
   r.onerror = ev => { if (/not-allowed/.test(ev.error || '')) toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); };
   r.onend = () => { if (tkR === r) tkOff(); };
-  try { r.start(); b.classList.add('on'); musicDuck(true); hush(); toast('🎤 말씀하세요 · 1초 쉬면 줄 바꿈 · 3초 조용하면 꺼져요'); } catch (er) { tkOff(); }
+  try { r.start(); b.classList.add('on'); musicDuck(true); hush(); toast('🎤 말씀하세요 · 3초 쉬면 줄 바꿈 · 20초 조용하면 꺼져요'); } catch (er) { tkOff(); }
 });
 /* 💡 건의하기 */
 let fbBug = false;
