@@ -1,0 +1,120 @@
+/* 빨간 우체통 native.js - 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+   · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
+   · 배터리 '제한 없음': "허용" 창을 바로 띄워요
+   · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
+   · 읽어 주기: 폰의 읽어 주기 엔진을 직접 써요 */
+(function(){
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  window.RP_NATIVE = true;
+  const P = n => C.registerPlugin(n);
+  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery');
+  try { localStorage.setItem('rp_installed', '1'); localStorage.setItem('rp_twa', '1'); } catch (e) {}
+
+  /* --- 알림 허용 상태 (index의 알림 버튼 글씨가 맞게 나오도록) --- */
+  let perm = 'default';
+  window.Notification = window.Notification || function(){};
+  Object.defineProperty(window.Notification, 'permission', { get: () => perm, configurable: true });
+  window.Notification.requestPermission = async () => {
+    try { let s = await Push.checkPermissions(); if (s.receive !== 'granted') s = await Push.requestPermissions(); perm = s.receive === 'granted' ? 'granted' : s.receive === 'denied' ? 'denied' : 'default'; } catch (e) {}
+    return perm;
+  };
+  Push.checkPermissions().then(s => { perm = s.receive === 'granted' ? 'granted' : s.receive === 'denied' ? 'denied' : 'default'; }).catch(() => {});
+
+  /* --- 알림 통로 (소리 = msg_notify.mp3) --- */
+  Push.createChannel({ id: 'rp_msg', name: '새 메시지·편지', description: '빨간 우체통 새 메시지', importance: 5, visibility: 1, sound: 'msg_notify.mp3', vibration: true, lights: true, lightColor: '#D6342C' }).catch(() => {});
+
+  /* 알림 주소(토큰)를 서버에 적어요 - index의 setupPush가 불러요 */
+  let tokWait = null;
+  window.rpNativePush = async function(save){
+    const p = await window.Notification.requestPermission();
+    if (p !== 'granted') return p;
+    if (!tokWait) tokWait = new Promise(ok => {
+      Push.addListener('registration', t => ok(t && t.value)).catch(() => {});
+      Push.addListener('registrationError', () => ok(null)).catch(() => {});
+      setTimeout(() => ok(null), 20000);
+    });
+    try { await Push.register(); } catch (e) {}
+    const tok = await tokWait; tokWait = null;
+    if (tok) await save(tok);
+    return tok ? 'granted' : 'error';
+  };
+
+  /* 알림을 누르면 그 대화방으로 */
+  Push.addListener('pushNotificationActionPerformed', a => {
+    const d = (a && a.notification && a.notification.data) || {}, room = d.room;
+    if (!room) return;
+    let n = 0;
+    (function go(){
+      if (typeof openRoom === 'function' && typeof saveRoom === 'function' && typeof FB !== 'undefined' && FB) {
+        try { unRemove(room); saveRoom(room, d.name || d.title || null); openRoom(room); } catch (e) {}
+      } else if (++n < 60) setTimeout(go, 250);
+    })();
+  }).catch(() => {});
+
+  /* --- 배터리 '제한 없음' --- */
+  window.rpNativeBattery = () => Bat.request().catch(() => {});
+  window.rpNativeBatteryOk = () => Bat.isIgnoring().then(r => !!(r && r.ignoring)).catch(() => false);
+
+  /* --- 말로 쓰기: webkitSpeechRecognition 대신 폰 음성 인식 --- */
+  let srOk = null;
+  async function srPerm(){
+    if (srOk) return true;
+    try { let s = await SR.checkPermissions(); if (s.speechRecognition !== 'granted') s = await SR.requestPermissions(); srOk = s.speechRecognition === 'granted'; } catch (e) { srOk = false; }
+    return srOk;
+  }
+  let srCur = null;
+  class NativeSR {
+    constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; this._txt = ''; this._hs = []; }
+    _emit(t, fin){ if (!this.onresult) return; const r = { 0: { transcript: t, confidence: 1 }, length: 1, isFinal: fin, item(i){ return this[i]; } }; const rs = { 0: r, length: 1, item(i){ return this[i]; } }; try { this.onresult({ resultIndex: 0, results: rs }); } catch (e) {} }
+    async start(){
+      if (srCur && srCur !== this) { try { srCur.abort(); } catch (e) {} }
+      srCur = this; this._on = true; this._txt = '';
+      if (!(await srPerm())) { this._err('not-allowed'); return; }
+      if (!this._on) return;
+      try {
+        this._hs.push(await SR.addListener('partialResults', d => { if (!this._on) return; const t = ((d && d.matches) || [])[0] || ''; if (t && t !== this._txt) { this._txt = t; this._emit(t, false); } }));
+        this._hs.push(await SR.addListener('listeningState', d => { if (d && d.status === 'stopped') setTimeout(() => this._fin(), 250); }));
+      } catch (e) {}
+      if (this.onstart) try { this.onstart(); } catch (e) {}
+      SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: true, popup: false })
+        .then(r => { const t = r && r.matches && r.matches[0]; if (t) { this._txt = t; } })
+        .catch(e => { const m = String((e && e.message) || e); this._err(/permission/i.test(m) ? 'not-allowed' : /busy|client/i.test(m) ? 'audio-capture' : 'no-speech'); });
+    }
+    _err(code){ if (this.onerror) try { this.onerror({ error: code }); } catch (e) {} this._fin(); }
+    _fin(){
+      if (!this._on) return; this._on = false;
+      if (this._txt) this._emit(this._txt, true);
+      this._hs.forEach(h => { try { h.remove(); } catch (e) {} }); this._hs = [];
+      if (srCur === this) srCur = null;
+      if (this.onend) try { this.onend(); } catch (e) {}
+    }
+    stop(){ SR.stop().catch(() => {}); setTimeout(() => this._fin(), 300); }
+    abort(){ this._txt = ''; this.onresult = null; SR.stop().catch(() => {}); this._fin(); }
+  }
+  window.SpeechRecognition = window.webkitSpeechRecognition = NativeSR;
+
+  /* --- 읽어 주기: speechSynthesis 대신 폰 읽어 주기 엔진 --- */
+  class Utter { constructor(t){ this.text = String(t || ''); this.lang = 'ko-KR'; this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null; this.onend = this.onerror = this.onstart = null; } }
+  const q = []; let busy = false, gen = 0;
+  const ss = {
+    get speaking(){ return busy; }, get pending(){ return q.length > 0; }, paused: false,
+    getVoices(){ return [{ name: '한국어', lang: 'ko-KR', localService: true, default: true, voiceURI: 'ko-KR' }]; },
+    onvoiceschanged: null,
+    speak(u){ q.push(u); if (!busy) next(); },
+    cancel(){ q.length = 0; gen++; busy = false; TTS.stop().catch(() => {}); },
+    pause(){}, resume(){},
+    addEventListener(){}, removeEventListener(){}
+  };
+  function next(){
+    const u = q.shift(); if (!u) { busy = false; return; }
+    busy = true; const g = gen;
+    if (u.onstart) try { u.onstart({}); } catch (e) {}
+    const rate = Math.max(.5, Math.min(2, (+u.rate || 1) * .9));   // 웹 속도와 비슷하게
+    TTS.speak({ text: u.text, lang: 'ko-KR', rate, pitch: +u.pitch || 1, volume: +u.volume || 1, category: 'playback', queueStrategy: 0 })
+      .then(() => { if (g !== gen) return; if (u.onend) try { u.onend({}); } catch (e) {} next(); })
+      .catch(() => { if (g !== gen) return; if (u.onerror) try { u.onerror({ error: 'synthesis-failed' }); } catch (e) {} next(); });
+  }
+  try { Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true, writable: true }); } catch (e) { window.speechSynthesis = ss; }
+  window.SpeechSynthesisUtterance = Utter;
+})();

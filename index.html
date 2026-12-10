@@ -872,6 +872,8 @@ body.lview #hListBtn{display:none!important}
 .big{background:#30303a;border:1.5px solid #8a8a96}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
+<script src="capacitor.js?v=107"></script>
+<script src="native.js?v=107"></script>
 <script src="secret.js?v=106"></script>
 <script>
 /* ===== 설정 ===== */
@@ -892,7 +894,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '106';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '107';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1145,7 +1147,7 @@ function openRoom(id){
   document.body.classList.toggle('selfroom', isSelf(id));
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
-  wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
+  wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
   setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 700);   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
@@ -2287,6 +2289,19 @@ function notiState(){
   t.style.display = ok ? '' : 'none';
 }
 async function setupPush(ask){
+  if (window.RP_NATIVE) {   // 107번: 설치형 앱은 앱 자체 알림 (msg_notify 소리)
+    const r = await rpNativePush(async token => {
+      if (!FB) return;
+      const tk = token.replace(/[.#$\[\]\/]/g, '_'), tv = { token, at: Date.now(), native: 1, url: 'https://giftwav.com/' };
+      await FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + me.uid + '/' + tk), tv); LS.set('rp_tk', tk);
+      realMe.ids.filter(u => u !== me.uid).slice(-5).forEach(u => FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk), tv).catch(() => {}));
+      LS.set('rp_push_ok', 1);
+    });
+    notiState();
+    if (ask) toast(r === 'granted' ? '🔔 알림이 켜졌어요' : r === 'denied' ? '알림이 막혀 있어요 · 폰 설정 → 애플리케이션 → 빨간 우체통 → 알림' : '알림 등록이 안 됐어요 · 잠시 뒤 다시 눌러 주세요');
+    if (r === 'granted' && !LS.get('rp_batt107', 0)) { LS.set('rp_batt107', 1); LS.set('rp_batt52', 1); rpNativeBatteryOk().then(ok => { if (!ok) setTimeout(rpNativeBattery, 800); }); }   // 107번: 배터리 '제한 없음' 허용 창을 바로
+    return;
+  }
   if (!('Notification' in window) || !('serviceWorker' in navigator)) { if (ask) toast('이 화면에서는 알림이 안 돼요 (크롬으로 열어 주세요)'); return; }
   let perm = Notification.permission;
   if (perm === 'denied') { if (ask) showOv('notiHelpOv'); return; }
@@ -3993,7 +4008,8 @@ var wakeIdle = 0;
 function wakePoke(){ if (!room || homeOn || document.hidden) return; wakeOn(); clearTimeout(wakeIdle); wakeIdle = setTimeout(() => { if (window.speechSynthesis && speechSynthesis.speaking) { wakePoke(); return; } const w = wakeL; wakeL = null; if (w) try { w.release(); } catch (e) {} }, 60000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && room && !homeOn) wakePoke(); });
 ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { if (wakeL || wakeIdle) wakePoke(); }, { passive: true, capture: true }));
-try { new MutationObserver(() => wakePoke()).observe(document.getElementById('msgs'), { childList: true, subtree: true }); } catch (e) {}
+var wakeTop = 0;   // 107번: 화면을 다시 그릴 때마다가 아니라, 새 메시지가 왔을 때만 (1분 뒤 꺼짐이 안 되던 것)
+try { new MutationObserver(() => { const t = Object.values(msgs || {}).reduce((a, m) => Math.max(a, (m && m.at) || 0), 0); if (t > wakeTop) { const first = !wakeTop; wakeTop = t; if (!first) wakePoke(); } }).observe(document.getElementById('msgs'), { childList: true }); } catch (e) {}
 let dictR = null, dictKick = () => {}, dictTick = 0, dictEnd = 0, dictAuto = 0;   // 95번: dictEnd = 마지막으로 마이크를 놓은 때 · dictAuto = 3초 조용하면 저절로 보내기
 function dictOff(){ const r = dictR; clearInterval(dictTick); clearTimeout(dictAuto); if (!r) return; dictEnd = Date.now(); dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
 function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다렸다가 이어서 적어요 (다시 누르면 꺼짐)
@@ -4123,6 +4139,7 @@ function battAsk(){
 $('battLater').onclick = () => { click(); hideOv('battOv'); LS.set('rp_batt52', 1); toast('나중에 ⚙ 설정에서 알림을 켤 수 있어요'); };
 $('battGo').onclick = async () => {
   click();
+  if (window.RP_NATIVE) { LS.set('rp_batt52', 1); hideOv('battOv'); try { await setupPush(true); } catch (e) {} rpNativeBattery(); return; }   // 107번: 설치형 앱은 '허용' 창을 바로 띄워요
   if ($('battSteps').style.display !== 'none') { LS.set('rp_batt52', 1); hideOv('battOv'); return; }   // 두 번째 누르면 닫기
   if ('Notification' in window && Notification.permission !== 'granted') { try { await setupPush(true); } catch (e) {} }   // 알림 허용 먼저
   $('battSteps').style.display = ''; $('battGo').textContent = '다 했어요';

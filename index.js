@@ -1,4 +1,5 @@
-// 빨간 우체통 알림 서버 (82번)
+// 빨간 우체통 알림 서버 (107번)
+//  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
 //  - 82번: 안 읽으면 30분 뒤 한 번 더 (처음 + 30분, 모두 2번)
 //  - 새 대화나 편지가 오면 앱이 닫혀 있어도 휴대폰에 알림을 보내요
@@ -24,17 +25,33 @@ async function sendTo(uids, data, why){
   const db = getDatabase(), list = [];   // [uid, key, token]
   for (const u of uids) {
     const t = (await db.ref(`giftstory/tokens/${u}`).get()).val() || {};
-    for (const [k, v] of Object.entries(t)) if (v && v.token && !list.some(x => x[2] === v.token)) list.push([u, k, v.token]);   // 75번: 같은 휴대폰에 두 번 안 가게
+    for (const [k, v] of Object.entries(t)) if (v && v.token && !list.some(x => x[2] === v.token)) list.push([u, k, v.token, !!v.native]);   // 75번: 같은 휴대폰에 두 번 안 가게
   }
   if (!list.length) { console.log(`[알림] ${why}: 받을 휴대폰 주소가 없어요 (대상 ${uids.length}명)`); return; }
-  const res = await getMessaging().sendEachForMulticast({
-    tokens: list.map(x => x[2]),
-    data,
-    webpush: { headers: { Urgency: 'high', TTL: '86400' } },
-    android: { priority: 'high' }
-  });
-  console.log(`[알림] ${why}: 대상 ${uids.length}명 · 주소 ${list.length}개 · 성공 ${res.successCount} · 실패 ${res.failureCount}`);
-  await Promise.all(res.responses.map((r, i) => {
+  const web = list.filter(x => !x[3]), app = list.filter(x => x[3]);   // 107번: 웹(크롬·예전 앱) / 설치형 앱
+  const out = [], resp = [];
+  if (web.length) {
+    const r1 = await getMessaging().sendEachForMulticast({
+      tokens: web.map(x => x[2]),
+      data,
+      webpush: { headers: { Urgency: 'high', TTL: '86400' } },
+      android: { priority: 'high' }
+    });
+    out.push(...web); resp.push(...r1.responses);
+  }
+  if (app.length) {   // 107번: 앱이 꺼져 있어도 폰이 바로 알림을 띄우고 msg_notify 소리를 내요
+    const r2 = await getMessaging().sendEachForMulticast({
+      tokens: app.map(x => x[2]),
+      data,
+      notification: { title: data.title || '빨간 우체통', body: data.body || '새 메시지가 왔어요' },
+      android: { priority: 'high', ttl: 86400000, notification: { channelId: 'rp_msg', sound: 'msg_notify', icon: 'ic_stat_notify', color: '#D6342C', tag: 'rp-' + (data.room || 'x'), defaultVibrateTimings: true } }
+    });
+    out.push(...app); resp.push(...r2.responses);
+  }
+  const ok = resp.filter(r => r.success).length;
+  console.log(`[알림] ${why}: 대상 ${uids.length}명 · 주소 ${list.length}개(앱 ${app.length}) · 성공 ${ok} · 실패 ${resp.length - ok}`);
+  list.length = 0; list.push(...out);
+  await Promise.all(resp.map((r, i) => {
     const code = (r.error && r.error.code) || '';
     if (!r.success) console.log(`[알림] 실패 ${list[i][0]}: ${code}`);
     if (!r.success && /not-registered|invalid-registration|invalid-argument/.test(code)) {
