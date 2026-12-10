@@ -39,7 +39,7 @@ async function stUpload(files){
     let blob = f, thumb = '', mime = f.type || 'application/octet-stream', name = f.name || '파일';
     if (stTab === 'image') {
       if (!/^image\//.test(mime)) { toast('사진만 올릴 수 있어요 · 문서는 📄 문서에'); continue; }
-      const sh = /gif|svg/.test(mime) ? null : await shrinkImg(f, 1600, .82, 240);   // 사진은 줄여서
+      const sh = /gif|svg/.test(mime) ? null : await shrinkImg(f, 1280, .72, 240);   // 사진은 줄여서
       if (sh) { thumb = sh.thumb; if (sh.blob.size < f.size) { blob = sh.blob; mime = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg'; } }
     }
     if (used + blob.size > stMax()) { toast(`📦 보관함이 꽉 찼어요 (${Math.round(stMax() / 1048576)}MB) · 안 쓰는 파일을 지워 주세요`); break; }
