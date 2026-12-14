@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -93,6 +93,28 @@
       kakaoLogin = nativeKakao;
     } catch (e) {}
   });
+
+  /* --- 110번: 로그인은 됐는데 시작하기가 안 켜지는 것 고치기 ---
+     앱이 잠깐 뒤로 갔다 오면(카카오·구글 창) 로그인 결과를 받던 자리가 사라져요.
+     그래서 파이어베이스에는 로그인돼 있는데 앱 기억(rp_auth)이 없어 시작하기가 흐리게 남아요.
+     → 앱이 다시 보일 때마다 파이어베이스 로그인 상태를 보고 기억을 맞춰요 */
+  async function rpRecoverAuth(){
+    try {
+      if (LS.get('rp_auth', null)) return;
+      if (typeof fbInit !== 'function' || typeof authModule !== 'function') return;
+      await fbInit();
+      const A = await authModule(), u = A.getAuth(FB.app).currentUser;
+      if (!u || u.isAnonymous) return;   // 익명 로그인(처음 열 때 자동)은 제외
+      const google = (u.providerData || []).some(p => p.providerId === 'google.com');
+      await afterLogin(u, google ? 'google' : 'kakao');
+      if (typeof nsSync === 'function') nsSync();
+    } catch (e) {}
+  }
+  rpRecoverAuth();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rpRecoverAuth(); });
+  try { C.Plugins && C.Plugins.App && C.Plugins.App.addListener('appStateChange', d => { if (d && d.isActive) rpRecoverAuth(); }); } catch (e) {}
+  /* 110번: 카카오·구글 창이 떠 있는 동안 첫 화면 버튼을 한 번 더 맞춰 줘요 */
+  setInterval(() => { if (!LS.get('rp_auth', null)) rpRecoverAuth(); }, 3000);
 
   /* --- 배터리 '제한 없음' --- */
   window.rpNativeBattery = () => Bat.request().catch(() => {});
