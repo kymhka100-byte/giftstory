@@ -1357,3 +1357,23 @@ body:not(.dark) #nameKakao svg{stroke:#b39200}
 .wpmenu button{border:none;background:none;color:#fff;text-align:left;font-size:15px;padding:9px 12px;border-radius:8px}
 .wpmenu button:active{background:#333}
 .wexgo{display:block;margin:4px auto 0;position:relative;z-index:1;border:1px solid var(--lc);background:rgba(255,255,255,.6);color:var(--ink);border-radius:14px;padding:3px 14px;font-size:14px;font-family:'Noto Sans KR',sans-serif}
+/* 108번: 마이크·스피커 전부 대화창 마이크와 똑같이 (동그라미 · 켜지면 빨간 동그라미) */
+.umic,.uspk{flex:none;width:42px;height:42px;min-height:0;border-radius:50%!important;border:1px solid #3a3a42!important;background:#232328!important;color:#fff!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;filter:none!important;opacity:1!important}
+.umic svg,.uspk svg{width:20px;height:20px;display:block}
+.umic.on,.uspk.on{background:#e0322f!important;border-color:#ff8a86!important;animation:svpulse 1.4s infinite}
+body:not(.dark) .umic:not(.on),body:not(.dark) .uspk:not(.on){background:var(--t-btn)!important;color:var(--t-btnink)!important;border-color:var(--t-btnline)!important}
+.tkb .umic,.tkb .uspk{width:38px;height:38px}
+/* 편지 쓰기 · 일기장: 하단 가운데 고정 (글이 위아래로 움직여도 그대로) */
+.umbar{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:22px;z-index:60;pointer-events:none}
+.umbar button{pointer-events:auto;width:56px;height:56px;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.umbar svg{width:26px;height:26px}
+#wMbar{bottom:calc(78px + env(safe-area-inset-bottom))}
+#writer:has(#step2[style*="none"]) #wMbar{display:none}
+#dyMbar{bottom:calc(22px + env(safe-area-inset-bottom))}
+/* 108번: 큰 글씨 모드에서 홈 말풍선 글씨가 위아래로 잘리던 것 */
+body.bigz #lhMain #lhBubs{padding-top:14px;padding-bottom:10px}
+body.bigz #lhBubs .hb{height:auto;min-height:34px;line-height:1.3;padding:3px 6px}
+/* 108번: 첫 화면 인증 창을 조금 더 위로 */
+.ns{padding-top:18px}
+.nsTop{padding-top:0}
+.nsT.r{margin-bottom:14px}
