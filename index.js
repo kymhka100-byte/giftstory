@@ -19,6 +19,7 @@ initializeApp();
 const SITE = 'https://giftwav.com/';
 const DB = { instance: 'giftwav-9ab6b-default-rtdb', region: 'asia-southeast1' };
 const KAKAO_REST = 'bccde8316aaa759eeec3370b1277ae46';
+const KAKAO_APP_ID = '1627143';   // 109번: 카카오 디벨로퍼스 '테이프 선물' 앱 번호
 
 /* 한 사람(또는 여러 사람)의 휴대폰 주소(토큰)를 모아서 알림 보내기 */
 async function sendTo(uids, data, why){
@@ -109,14 +110,22 @@ exports.pingTest = onValueWritten(
 /* 34번: 카카오 로그인 - 카카오가 준 번호(code)로 카카오 회원을 확인하고, 파이어베이스 로그인 열쇠를 만들어 줘요 */
 exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, async (req, res) => {
   try {
-    const { code, redirect } = req.body || {};
-    if (!code) { res.status(400).json({ error: '카카오 번호가 없어요' }); return; }
-    const tr = await fetch('https://kauth.kakao.com/oauth/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
-      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: KAKAO_REST, redirect_uri: redirect || SITE, code })
-    });
-    const t = await tr.json();
+    const { code, redirect, access_token } = req.body || {};
+    if (!code && !access_token) { res.status(400).json({ error: '카카오 번호가 없어요' }); return; }
+    let t;
+    if (access_token) {   // 109번: 설치형 앱 - 카카오톡 앱으로 로그인하고 받은 열쇠 (우리 카카오 앱 것인지 확인)
+      const ir = await fetch('https://kapi.kakao.com/v1/user/access_token_info', { headers: { Authorization: 'Bearer ' + access_token } });
+      const info = await ir.json().catch(() => ({}));
+      if (String(info.app_id) !== KAKAO_APP_ID) { console.log('[카카오] 다른 앱 열쇠', JSON.stringify(info)); res.status(401).json({ error: '카카오 확인 실패' }); return; }
+      t = { access_token };
+    } else {
+      const tr = await fetch('https://kauth.kakao.com/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+        body: new URLSearchParams({ grant_type: 'authorization_code', client_id: KAKAO_REST, redirect_uri: redirect || SITE, code })
+      });
+      t = await tr.json();
+    }
     if (!t.access_token) { console.log('[카카오] 토큰 실패', JSON.stringify(t)); res.status(401).json({ error: '카카오 확인 실패 ' + (t.error_code || t.error || '') }); return; }
     const ur = await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + t.access_token } });
     const u = await ur.json();

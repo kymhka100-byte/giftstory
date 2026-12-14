@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -8,7 +8,7 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   window.RP_NATIVE = true;
   const P = n => C.registerPlugin(n);
-  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery');
+  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin');
   try { localStorage.setItem('rp_installed', '1'); localStorage.setItem('rp_twa', '1'); } catch (e) {}
 
   /* --- 알림 허용 상태 (index의 알림 버튼 글씨가 맞게 나오도록) --- */
@@ -51,6 +51,48 @@
       } else if (++n < 60) setTimeout(go, 250);
     })();
   }).catch(() => {});
+
+  /* --- 109번: 앱 안 로그인 (카카오톡 앱으로 바로 · 구글 계정 고르면 바로) --- */
+  const isCancel = e => /cancel/i.test(String((e && (e.code || e.message)) || e));
+  async function nativeGoogle(A, auth){   // signInWithPopup 대신 (분홍 X 화면이 안 나와요)
+    let r;
+    try { r = await Lg.google(); } catch (e) { const er = new Error('google'); er.code = isCancel(e) ? 'auth/popup-closed-by-user' : 'auth/native-google'; throw er; }
+    return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(r.idToken));
+  }
+  async function nativeKakao(){
+    try { click(); } catch (e) {}
+    let at;
+    try { at = (await Lg.kakao()).accessToken; } catch (e) { if (!isCancel(e)) toast('카카오 로그인이 안 됐어요'); return; }
+    toast('💬 카카오 로그인 중…');
+    try {
+      await fbInit();
+      const r = await fetch(KAKAO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: at }) });
+      const j = await r.json().catch(() => ({}));
+      if (!j.token) throw new Error(j.error || ('서버 ' + r.status));
+      const A = await authModule(), res = await A.signInWithCustomToken(A.getAuth(FB.app), j.token);
+      await afterLogin({ uid: res.user.uid, displayName: j.name || '' }, 'kakao');
+      const pr = LS.get('rp_pinreset', '');
+      if (pr) {   // 일기장 암호 잊었어요 → 같은 카카오 계정이면 암호 지우기
+        LS.set('rp_pinreset', '');
+        if (pr === res.user.uid) { LS.set('rp_dpin', ''); FB.D.set(FB.D.ref(FB.db, 'giftstory/users/' + pr + '/my/pin'), null).catch(() => {}); toast('✓ 확인됐어요 · 일기장을 열면 새 암호를 정해요'); }
+        else toast('처음에 쓰던 카카오 계정으로 로그인해 주세요');
+        return;
+      }
+      toast('✓ 카카오로 로그인했어요');
+    } catch (e) { toast('카카오 로그인이 안 됐어요 (' + ((e && e.message) || e) + ')'); }
+  }
+  window.rpNativeKakaoLogout = () => Lg.kakaoLogout().catch(() => {});
+  /* index가 다 읽힌 뒤 로그인 함수를 앱용으로 바꿔요 */
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const webPrep = loginPrep, webGoogle = googleLogin;
+      const fix = () => { if (LG && !LG.native) { const W = LG; LG = { A: Object.assign({}, W.A, { signInWithPopup: (auth) => nativeGoogle(W.A, auth) }), auth: W.auth, prov: W.prov, native: true }; } };
+      loginPrep = () => webPrep().then(() => { fix(); return LG; });
+      googleLogin = () => { fix(); webGoogle(); };
+      loginPrep().catch(() => {});
+      kakaoLogin = nativeKakao;
+    } catch (e) {}
+  });
 
   /* --- 배터리 '제한 없음' --- */
   window.rpNativeBattery = () => Bat.request().catch(() => {});
