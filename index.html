@@ -346,11 +346,10 @@
 <div class="ov" id="battOv">
   <div class="panel mid">
     <div style="font-size:46px">🔋🔔</div>
-    <h2>알림이 잘 오게 해 주세요</h2>
-    <div class="mtx">휴대폰이 배터리를 아끼느라<br>빨간 우체통 알림을 막을 수 있어요.<br><b style="color:#ffe14d">배터리 '제한 없음'</b>을 허용해 주세요.</div>
-    <div id="battSteps" class="mtx" style="display:none;font-size:15px;text-align:left;background:#1c1c22;border-radius:12px;padding:10px 12px">휴대폰 <b>설정</b> → <b>애플리케이션</b> → <b>빨간 우체통</b> → <b>배터리</b> → <b style="color:#ffe14d">제한 없음</b></div>
-    <div class="mbtns"><button class="y" id="battGo" style="flex:1">허용하기</button></div>
-    <div class="mtx" style="font-size:14px;color:#aaa;margin-top:6px">꼭 허용해야 다음으로 넘어가요</div>
+    <h2>메시지 소리가 나게 해 주세요</h2>
+    <div class="mtx">휴대폰 배터리를 <b style="color:#ffe14d">'제한 없음'</b>으로 해야<br>화면이 꺼져 있어도 메시지 소리가 나요.<br><br>확인을 누르면 휴대폰 창이 떠요.<br>거기서 <b style="color:#ffe14d">'허용'</b>을 꼭 눌러 주세요.</div>
+    <div id="battSteps" class="mtx" style="display:none;font-size:15px;text-align:left;background:#1c1c22;border-radius:12px;padding:10px 12px">창이 안 떴으면: 휴대폰 <b>설정</b> → <b>애플리케이션</b> → <b>빨간 우체통</b> → <b>배터리</b> → <b style="color:#ffe14d">제한 없음</b></div>
+    <div class="mbtns"><button id="battAgain" style="display:none">다시 열기</button><button class="y" id="battGo" style="flex:1">확인</button></div>
   </div>
 </div>
 <!-- 사진 크게 보기 -->
@@ -879,7 +878,8 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="capacitor.js?v=107"></script>
 <script src="native.js?v=114"></script>
 <script src="secret.js?v=106"></script>
-<script src="mic.js?v=115"></script>
+<script src="mic.js?v=116"></script>
+<script src="login.js?v=116"></script>
 <script>
 /* ===== 설정 ===== */
 const FIREBASE_CONFIG = {
@@ -899,7 +899,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '115';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '116';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1401,21 +1401,19 @@ function joinRoom(id){
     return s; }).then(s => s && D.update(r, s.exists() ? { name: me.name, at: now, lg, ph, pic, au: authUid || null } : { name: me.name, at: now, joined: now, lg, ph, pic, au: authUid || null })).catch(() => {});
 }
 /* 25번: 이름을 바꾸면 내가 들어간 모든 방에 새 이름으로 (예전 이름 YM → 영민) */
-function renameAll(){
-  if (!FB || me !== realMe || !me.name) return;
-  getRooms().forEach(x => {
-    needKey(x.id);
-    const mem = roomMembers[x.id] || {};
-    const uids = realMe.ids.filter(u => u === realMe.uid || (mem[u] && mem[u].name !== me.name));   // 다른 폰에서 쓰던 내 번호도
-    uids.forEach(u => FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members/' + u), { name: me.name, at: Date.now() }).catch(() => {}));
-  });
-  LS.set('rp_name_synced', me.name);
-  const au = LS.get('rp_auth', null);   // 31번: 바뀐 이름을 구글 계정에도
-  if (au) FB.D.update(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/main'), { name: me.name, at: Date.now() }).catch(() => {});
-}
+/* 115번: renameAll은 login.js로 옮겼어요 */
 /* 방 사람들 */
 const roomMembers = {};
-const othersIn = id => Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v && v.name && v.name !== me.name).map(([, v]) => v);
+const othersIn = id => {   // 115번: 같은 계정(au)이 예전 닉네임으로 여러 번 들어와 있어도 한 사람으로 (1:1 방에 숫자 3·4·5 뜨던 것)
+  const per = {};
+  Object.entries(roomMembers[id] || {}).forEach(([u, v]) => {
+    if (me.ids.includes(u) || !v || !v.name || v.name === me.name || v.left || (authUid && v.au === authUid)) return;
+    const k = v.au || u, o = per[k];
+    if (!o || (v.at || 0) > (o.at || 0)) per[k] = Object.assign({}, v, { seen: Math.max(v.seen || 0, (o && o.seen) || 0) });
+    else o.seen = Math.max(o.seen || 0, v.seen || 0);
+  });
+  return Object.values(per);
+};
 /* 내가 이 방을 어디까지 읽었는지 서버에 남겨요 → 친구 화면의 숫자 1이 사라짐 */
 let seenT = 0, seenLast = 0;
 function writeSeen(){
@@ -1522,8 +1520,8 @@ function roomPpl(id){
   const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v && v.name && !(v.left));
   mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0));
   const myn = LS.get('rp_mynames', []), m2 = mem.filter(([, v]) => !(v.au ? v.au === authUid : myn.includes(v.name)));
-  const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { per[v.au || u] = v.name; });
-  return [...new Set(Object.values(per))];
+  const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { const k = v.au || u; if (!per[k] || (v.at || 0) >= per[k].at) per[k] = { n: v.name, at: v.at || 0, j: per[k] ? per[k].j : (v.joined || v.at || 0) }; });   // 115번: 같은 계정은 가장 최근 닉네임 하나만
+  return [...new Set(Object.values(per).sort((a, b) => a.j - b.j).map(x => x.n))];
 }
 /* 86번: 쉼표 이름은 단체방이에요 (사람이 둘 이상 들어온 방) - 84번에서 1:1 방으로 잘못 봐서 이름이 지워졌던 것 되돌림 */
 const nameMulti = id => { try { return !isSelf(id) && (isGroup(id) || !!(grpMeta[id] && grpMeta[id].notice) || roomPpl(id).length >= 2); } catch (e) { return false; } };
@@ -2128,169 +2126,8 @@ function kakaoShare(url, text, env){
   });
 }
 
-/* ----- 구글 로그인: 어느 기기에서나 같은 방 목록 ----- */
-let AU = null;
-/* 66번: 🎮 게임 점수 - 처음 로그인(가입)하면 500점 · 초대 링크로 들어온 친구가 가입하면 초대한 사람에게 500점 · 점수를 다시 받는 방법은 친구 초대뿐 */
-const PT_START = 500, PT_INVITE = 500;
-async function ptInit(uid){
-  if (!FB || !uid || ptInit.done === uid) return; ptInit.done = uid;
-  const { D, db } = FB, r = D.ref(db, 'giftstory/points/' + uid), iv = LS.get('rp_inviter', '');
-  try {
-    let made = false;
-    await D.runTransaction(r, v => { if (v) { made = false; return; } made = true; return { p: PT_START, name: me.name || '', at: Date.now(), by: iv && iv !== uid ? iv : null }; });
-    if (made) {
-      toast('🎁 가입 선물 ⭐ ' + PT_START + '이 들어왔어요 (게임에 써요)');
-      if (iv && iv !== uid) D.runTransaction(D.ref(db, 'giftstory/points/' + iv + '/p'), v => (typeof v === 'number' ? v : 0) + PT_INVITE).catch(() => {});
-    } else if (me.name) D.update(r, { name: me.name }).catch(() => {});   // 랭킹에 보이는 이름
-  } catch (e) { ptInit.done = null; }
-}
-/* 73번: 로그인할 때마다 (처음 · 로그아웃했다가 다시) 빨간 우체통이 보내는 환영 편지 한 통 */
-const WELCOME_BODY = '빨간 우체통에 오신 걸 환영해요! 💌\n\n이곳은 소중한 사람에게\n손편지처럼 마음을 전하는 곳이에요.\n예쁜 편지지와 우표로 편지를 꾸미고,\n친구랑 가위바위보 · 승부차기 게임도\n즐길 수 있어요.\n\n곧 다가오는 연말,\n예쁜 크리스마스 카드와 연하장도\n준비되어 있으니 마음껏 이용하세요! 🎄\n\n빨간 우체통은 2026년 12월 20일쯤\n구글 플레이 스토어에 정식으로 나와요.\n\n지금 쓰시는 비공개 버전은\n먼저 써 보시는 분들만을 위한 거라\n⭐을 훨씬 많이 드려요.\n모은 ⭐로 게임도 하고,\n우표와 편지지도 살 수 있어요.\n\n친구를 초대하면 ⭐ 500이 쌓여요!\n지금 친구를 초대할까요?';
-function welcomeLetter(){
-  const to = me.name || '친구';
-  const m = { id: 'welcome_' + rid(), self: true, welcome: true, from: 'redpost', name: '빨간 우체통', type: 'letter', at: Date.now(), read: false,
-    letter: { to, toUid: null, fromName: '빨간 우체통', body: WELCOME_BODY, paper: 'plain', font: 'pen', stickers: ['💌', '🎄', '⭐'], align: '' } };
-  LS.set('rp_selfletters', [...selfL().filter(x => !x.welcome), m].slice(-60));   // 지난 환영 편지는 빼고 새로 한 통
-  try { updateFlag(); if (homeOn) drawHome(); } catch (e) {}
-}
-async function authModule(){ if (!AU && FB) AU = await import(FB.base + 'firebase-auth.js'); return AU; }
-/* 29번: 로그인 창은 버튼을 누른 그 순간에 바로 열어야 해요 (미리 준비해 두기)
-   - 준비 없이 누르면 폰이 창을 막고, 다른 주소로 갔다 오는 방식은 처음 설치한 폰에서 로그인이 풀려 처음 화면으로 돌아왔어요 */
-let LG = null, lgP = null;
-function loginPrep(){
-  if (LG) return Promise.resolve(LG);
-  if (!lgP) lgP = (async () => {
-    await fbInit();
-    const A = await authModule(), auth = A.getAuth(FB.app), prov = new A.GoogleAuthProvider();
-    prov.setCustomParameters({ prompt: 'select_account' });
-    return LG = { A, auth, prov };
-  })().catch(e => { lgP = null; throw e; });
-  return lgP;
-}
-function googleLogin(){
-  if (!LG) { toast('로그인 준비 중이에요 · 잠깐 뒤 한 번 더 눌러 주세요'); loginPrep().catch(() => toast('인터넷 연결을 확인해 주세요')); return; }
-  const { A, auth, prov } = LG;
-  A.signInWithPopup(auth, prov).then(res => afterLogin(res.user)).catch(e => {
-    const code = (e && e.code) || '';
-    if (/popup-blocked/.test(code)) toast('로그인 창이 막혔어요 · 한 번 더 눌러 주세요');
-    else if (!/popup-closed|cancelled-popup/.test(code)) toast('로그인이 안 됐어요 ' + (code ? '(' + code + ')' : ''));
-  });
-}
-async function afterLogin(user, kind){
-  if (!user) return;
-  LS.set('rp_auth', { uid: user.uid, name: user.displayName || '', k: kind || 'google' });   // 48번: 카카오인지 구글인지
-  if ($('nameOv').classList.contains('show')) {
-    { const b = kind === 'kakao' ? $('nameKakao') : $('nameLogin'), sv = b.querySelector('svg'); b.innerHTML = (sv ? sv.outerHTML : '') + '✓ ' + (kind === 'kakao' ? '카카오' : '구글') + ' 인증됨'; } nsSilver = false; nsSync(); toast('예전 대화를 찾는 중…');   // 94번
-    await syncAccount();   // 31번: 예전 번호·방·이름을 먼저 불러와요 → 원래 이름 그대로
-    nameFromLogin(); ptInit(user.uid); welcomeLetter(); return;
-  }
-  await syncAccount(); toast('✓ 로그인했어요'); drawRooms(); ptInit(user.uid); welcomeLetter();
-  const rl = () => { if (document.querySelector('.ov.show:not(#nameOv)')) { setTimeout(rl, 1500); return; } location.reload(); };   // 85번: 안내 창은 확인 누른 뒤에
-  if (started) setTimeout(rl, 1200);   // 22번: 새 로그인 번호로 방을 다시 열기
-}
-async function loginReturn(){   // 페이지 이동 방식으로 로그인하고 돌아왔을 때
-  if (!LS.get('rp_login_wait', 0)) return;
-  LS.set('rp_login_wait', 0);
-  try { const A = await authModule(), r = await A.getRedirectResult(A.getAuth(FB.app)); if (r) await afterLogin(r.user); } catch (e) { toast('로그인이 안 됐어요'); }
-}
+/* 115번: 로그인·계정 코드는 login.js로 옮겼어요 */
 $('loginBtn').onclick = () => { if (!LS.get('rp_auth', null)) { if (!LG) loginPrep().catch(() => {}); googleLogin(); } else syncAccount().then(() => toast('방 목록을 맞췄어요')); };
-async function syncAccount(){
-  const au = LS.get('rp_auth', null); if (!FB || !au || me !== realMe) return;
-  try {
-    const A = await authModule(), auth = A.getAuth(FB.app);
-    if (auth.authStateReady) await auth.authStateReady();
-    if (!auth.currentUser) return;
-    const { D, db } = FB, base = 'giftstory/users/' + au.uid;
-    {   // 76번: 이 폰에 다른 계정이 쓰던 방·번호가 남아 있으면 먼저 지워요 (새 계정 이름이 예전 방마다 붙던 문제)
-      let m0 = null; try { m0 = (await D.get(D.ref(db, base + '/main'))).val(); } catch (e) {}
-      const prev = LS.get('rp_owner', null);
-      if ((prev && prev !== au.uid) || (!prev && (getRooms().length || realMe.ids.length > 1) && !(m0 && m0.uid && realMe.ids.includes(m0.uid)))) { accReset(); toast('새 계정으로 깨끗하게 시작해요'); }   // 82번: 이 폰 예전 정보가 이 계정 것이 아니면 무조건 지우고 시작
-      LS.set('rp_owner', au.uid);
-    }
-    if (!LS.get('rp_v84', 0)) { realMe.ids = [realMe.uid]; LS.set('rp_v84', 1); }   // 84번: 예전에 섞여 쌓인 번호들 한 번 정리
-    const ids = {};   // 84번: 서버의 예전 번호 목록은 더 이상 합치지 않아요 (다른 폰 번호가 섞여 들어오던 원인)
-    /* 31번: 이 구글 계정의 대표 번호와 이름 (앱을 지웠다 깔아도, 폰이 두 대여도 같은 사람) */
-    try {
-      const mr = D.ref(db, base + '/main'), main = (await D.get(mr)).val();
-      if (main && main.uid) {
-        let mu = main.uid;
-        try {   // 84번: 이 대표 번호를 다른 계정이 이미 쓰고 있으면(예전 테스트 때 섞임) 이 계정은 새 번호로
-          const ow = (await D.get(D.ref(db, 'giftstory/owners/' + mu))).val();
-          if (ow && ow !== au.uid) { mu = rid(); await D.update(mr, { uid: mu }); toast('다른 계정과 섞인 번호를 새로 만들었어요'); }
-          await D.set(D.ref(db, 'giftstory/owners/' + mu), au.uid);
-        } catch (e) {}
-        if (mu !== realMe.uid) { realMe.uid = mu; realMe.ids = [mu]; }   // 84번: 사람 구분은 계정 대표 번호 하나로만
-        if (main.name) au.main = main.name;
-        if (au.name && main.pn && main.pn !== au.name) {   // 83번: 카카오 닉네임을 바꿨으면 예전 이름 대신 새 이름
-          au.main = au.name;
-          if (realMe.name === main.name) { realMe.name = au.name.slice(0, 12); LS.set('rp_me', realMe); LS.set('rp_name_synced', ''); setTimeout(renameAll, 2000); }
-        }
-        if (au.name && main.pn !== au.name) D.update(mr, { pn: au.name }).catch(() => {});
-      } else { await D.set(mr, { uid: realMe.uid, name: realMe.name || au.name || '', pn: au.name || '', at: Date.now() }); D.set(D.ref(db, 'giftstory/owners/' + realMe.uid), au.uid).catch(() => {}); }
-      if (realMe.name && (!main || main.name !== realMe.name)) D.update(mr, { name: realMe.name, at: Date.now() }).catch(() => {});
-      LS.set('rp_auth', au);
-    } catch (e) {}
-    realMe.ids = [...new Set([realMe.uid, ...realMe.ids, ...Object.keys(ids)])]; LS.set('rp_me', realMe);
-    try {   // 84번: 이 계정에서 이미 한 게임 초대 기록도 서버에서 가져와요 (사이트 데이터를 지워도 예전 초대 안 떠요)
-      const gs = (await D.get(D.ref(db, base + '/gmSeen'))).val() || {}, m = LS.get('rp_gmSeen', {});
-      Object.entries(gs).forEach(([k, v]) => { if ((m[k] || 0) < v) m[k] = v; }); LS.set('rp_gmSeen', m);
-    } catch (e) {}
-    try {   // 48번: 이 계정으로 썼던 이름들 (방 이름에서 빼려고)
-      const nm = LS.get('rp_mynames', []), up = {}, k = n => encodeURIComponent(n).replace(/\./g, '%2E');
-      nm.forEach(n => { up[k(n)] = 1; }); if (nm.length) await D.update(D.ref(db, base + '/names'), up);
-      Object.keys((await D.get(D.ref(db, base + '/names'))).val() || {}).forEach(x => { const n = decodeURIComponent(x); if (!nm.includes(n)) nm.push(n); });
-      LS.set('rp_mynames', nm.slice(-30));
-    } catch (e) {}
-    const local = getRooms(), up = {};
-    local.forEach(x => up[x.id] = { title: x.title || '', at: x.at });
-    if (local.length) await D.update(D.ref(db, base + '/rooms'), up);
-    const remote = (await D.get(D.ref(db, base + '/rooms'))).val() || {};
-    getRooms().forEach(x => { if (!local.find(y => y.id === x.id)) local.push(x); });   // 28번: 기다리는 동안 새로 생긴 방도 지우지 않게
-    /* 115번: 서버에 남은 방은 내가 그 방 사람일 때만 보여요 (예전 닉네임·예전 방 말풍선이 새로 설치해도 나오던 것) */
-    const cand = Object.entries(remote).filter(([id]) => !local.find(x => x.id === id));
-    const okIds = await Promise.all(cand.map(async ([id]) => {
-      try {
-        const mm = (await D.get(D.ref(db, 'giftstory/rooms/' + id + '/members'))).val() || {};
-        const mine = Object.entries(mm).some(([u, v]) => v && !v.left && (u === realMe.uid || v.au === au.uid));
-        if (!mine) D.remove(D.ref(db, base + '/rooms/' + id)).catch(() => {});   // 내 방이 아니면 계정 방 목록에서도 빼요
-        return mine;
-      } catch (e) { return false; }
-    }));
-    cand.forEach(([id, v], i) => { if (okIds[i]) local.push({ id, title: v.title || '', at: v.at || Date.now() }); });
-    local.sort((a, b) => b.at - a.at); LS.set('rp_rooms', local);
-    render();
-    if (me === realMe && me.name) setTimeout(renameAll, 1500);   // 115번: 방 목록을 다 받은 뒤 지금 닉네임으로 모든 방 이름을 다시 맞춰요 (상대 화면의 예전 닉네임 '내부 설치' 고침)
-    if ('Notification' in window && Notification.permission === 'granted') setupPush(false);   // 32번: 바뀐 번호로도 알림 등록
-  } catch (e) {}
-}
-/* 76번: 이 폰에 남은 예전 계정 대화 정보를 지우고 새 번호로 (일기·할 일·편지지는 그대로) */
-const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grp_new', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked'];
-function accReset(){
-  const tk = LS.get('rp_tk', '');   // 82번: 이 폰 알림 주소를 예전 계정 번호들에서 떼요 (예전 계정 알림이 이 폰으로 오지 않게)
-  const jobs = FB && tk ? realMe.ids.map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk)).catch(() => {})) : [];
-  ACC_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  try { if ('caches' in window) caches.delete('rp-inbox'); } catch (e) {}   // 106번: 예전 계정 때 온 알림 방 목록도 버려요
-  Object.keys(lastMsg).forEach(k => delete lastMsg[k]); Object.keys(unread).forEach(k => delete unread[k]);
-  realMe.uid = rid(); realMe.ids = [realMe.uid]; LS.set('rp_me', realMe);
-  LS.set('rp_since', Date.now()); LS.set('rp_gmSeen', {});   // 84번: 새 계정은 예전 게임 초대 안 띄움
-  return Promise.all(jobs);
-}
-/* 105번: 로그아웃·탈퇴 때 이 폰 알림 주소를 서버에서 다 떼고, 알림 주소 자체도 버려요 → 예전 계정 방 알림이 와서 말풍선이 되살아나지 않게 */
-async function pushDrop(){
-  try { await Promise.race([accReset(), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-  try { if (FB && swReg) { const M = await import(FB.base + 'firebase-messaging.js'); await Promise.race([M.deleteToken(M.getMessaging(FB.app)), new Promise(r => setTimeout(r, 4000))]); } } catch (e) {}
-}
-/* 101번: 이 폰에 남은 빨간 우체통 정보를 전부 지워요 (로그아웃 · 탈퇴) → 처음 설치한 것처럼 */
-async function wipeAll(){
-  try { localStorage.clear(); } catch (e) {}
-  try { sessionStorage.clear(); } catch (e) {}
-  try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
-  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) indexedDB.deleteDatabase(d.name); } catch (e) {}
-}
-function pushRoomUp(r){
-  const au = LS.get('rp_auth', null); if (!FB || !au) return;
-  FB.D.update(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/rooms/' + r.id), { title: r.title || '', at: r.at }).catch(() => {});
-}
 
 /* ----- 알림 ----- */
 let swReg = null;
@@ -4090,28 +3927,34 @@ function battAsk(){   // 115번: 배터리 '제한 없음' 허용을 꼭 눌러�
   if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent) || !(LS.get('rp_twa', 0) || window.RP_NATIVE)) return;   // 94번: 플레이스토어 앱에서만 (웹은 열 수 없어요)
   if ($('battOv').classList.contains('show')) return;
   if (document.querySelector('.ov.show') || (S && S.on && svShown && (svShown('svVoice') || svShown('svEdit') || svShown('svSetup')))) { setTimeout(battAsk, 3000); return; }
-  $('battSteps').style.display = 'none'; $('battGo').textContent = '허용하기';
+  $('battSteps').style.display = 'none'; $('battAgain').style.display = 'none'; $('battGo').textContent = '확인'; battTried = false;
   showOv('battOv');
 }
 setInterval(() => { if (!LS.get('rp_batt52', 0) && !$('battOv').classList.contains('show')) battAsk(); }, 4000);   // 115번: 다른 일로 창이 닫혀도 허용할 때까지 다시 떠요
 let battTried = false;
-$('battGo').onclick = async () => {
-  click();
-  if (window.RP_NATIVE) {   // 107번: 설치형 앱은 '허용' 창을 바로 띄우고, 정말 허용됐는지 확인해요
-    try { await setupPush(true); } catch (e) {}
-    if (await rpNativeBatteryOk()) { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 배터리 제한 없음 허용됐어요'); return; }
-    rpNativeBattery();
-    setTimeout(async () => { if (await rpNativeBatteryOk()) { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 배터리 제한 없음 허용됐어요'); } else toast('🔋 \'허용\'을 눌러 주세요'); }, 2500);
-    return;
-  }
-  if (battTried && $('battSteps').style.display !== 'none') { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 고마워요'); return; }   // 설정에 다녀온 뒤 '다 했어요'
-  if ('Notification' in window && Notification.permission !== 'granted') { try { await setupPush(true); } catch (e) {} }   // 알림 허용 먼저
-  battTried = true;
-  $('battSteps').style.display = ''; $('battGo').textContent = '다 했어요';
+const battOk = () => { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 이제 화면이 꺼져 있어도 메시지 소리가 나요'); };
+function battOpen(){   // 휴대폰의 진짜 '배터리 제한 없음 허용' 창
+  if (window.RP_NATIVE) { rpNativeBattery(); return; }
   const t0 = Date.now();
-  try { location.href = 'intent:#Intent;action=android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS;end'; } catch (e) {}   // 되는 폰은 배터리 설정 화면이 바로 열려요
-  setTimeout(() => { if (Date.now() - t0 < 1800 && document.visibilityState === 'visible') toast('설정 화면이 안 열리면 위 순서대로 들어가 주세요'); }, 1500);
+  try { location.href = 'intent://com.giftwav.twa#Intent;scheme=package;action=android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS;end'; } catch (e) {}   // 허용 창 바로
+  setTimeout(() => {   // 허용 창이 안 뜨는 폰은 배터리 설정 목록으로
+    if (Date.now() - t0 < 1800 && document.visibilityState === 'visible') { try { location.href = 'intent:#Intent;action=android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS;end'; } catch (e) {} }
+  }, 1200);
+}
+$('battGo').onclick = async () => {   // 115번: 앱 창은 설명 + 확인 → 휴대폰 허용 창 · 허용할 때까지 이 창은 안 없어져요
+  click();
+  if (window.RP_NATIVE && await rpNativeBatteryOk()) { battOk(); return; }
+  if (battTried && !window.RP_NATIVE) { battOk(); return; }   // 웹 앱: 설정에 다녀와서 '다 했어요'
+  if ('Notification' in window && Notification.permission !== 'granted') { try { await setupPush(true); } catch (e) {} }   // 알림 허용 먼저
+  battTried = true; battOpen();
+  $('battSteps').style.display = ''; $('battAgain').style.display = '';
+  $('battGo').textContent = window.RP_NATIVE ? '허용했어요' : '다 했어요';
 };
+$('battAgain').onclick = () => { click(); battOpen(); };
+document.addEventListener('visibilitychange', async () => {   // 휴대폰 창에서 돌아오면 정말 허용됐는지 (설치형)
+  if (document.hidden || !window.RP_NATIVE || LS.get('rp_batt52', 0) || !battTried) return;
+  if (await rpNativeBatteryOk()) battOk(); else toast("🔋 '허용'을 눌러야 소리가 나요 · 다시 열기를 눌러 주세요");
+});
 /* ===== 53번: 크리스마스 · 연말연시 카드 · 봉투 ===== */
 const NY_SVG = (bg, c1, c2) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600"><rect width="900" height="600" fill="${bg}"/>`
   + [[180, 150, 90, c1], [700, 120, 110, c2], [470, 250, 70, c1], [790, 360, 60, c1], [110, 400, 55, c2]].map(([x, y, r, c]) => Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `<line x1="${x + Math.cos(a) * r * .25}" y1="${y + Math.sin(a) * r * .25}" x2="${x + Math.cos(a) * r}" y2="${y + Math.sin(a) * r}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x + Math.cos(a) * r * 1.12}" cy="${y + Math.sin(a) * r * 1.12}" r="4" fill="${c}"/>`; }).join('')).join('')
