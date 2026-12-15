@@ -1,4 +1,5 @@
-// 빨간 우체통 알림 서버 (107번)
+// 빨간 우체통 알림 서버 (112번)
+//  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
 //  - 82번: 안 읽으면 30분 뒤 한 번 더 (처음 + 30분, 모두 2번)
@@ -26,10 +27,10 @@ async function sendTo(uids, data, why){
   const db = getDatabase(), list = [];   // [uid, key, token]
   for (const u of uids) {
     const t = (await db.ref(`giftstory/tokens/${u}`).get()).val() || {};
-    for (const [k, v] of Object.entries(t)) if (v && v.token && !list.some(x => x[2] === v.token)) list.push([u, k, v.token, !!v.native]);   // 75번: 같은 휴대폰에 두 번 안 가게
+    for (const [k, v] of Object.entries(t)) if (v && v.token && !list.some(x => x[2] === v.token)) list.push([u, k, v.token, !!v.native, !!v.speak]);   // 75번: 같은 휴대폰에 두 번 안 가게
   }
   if (!list.length) { console.log(`[알림] ${why}: 받을 휴대폰 주소가 없어요 (대상 ${uids.length}명)`); return; }
-  const web = list.filter(x => !x[3]), app = list.filter(x => x[3]);   // 107번: 웹(크롬·예전 앱) / 설치형 앱
+  const web = list.filter(x => !x[3]), app = list.filter(x => x[3] && !x[4]), spk = list.filter(x => x[3] && x[4]);   // 107번: 웹(크롬·예전 앱) / 설치형 앱
   const out = [], resp = [];
   if (web.length) {
     const r1 = await getMessaging().sendEachForMulticast({
@@ -49,8 +50,16 @@ async function sendTo(uids, data, why){
     });
     out.push(...app); resp.push(...r2.responses);
   }
+  if (spk.length) {   // 112번: 알림 없이 데이터만 → 앱이 알림을 띄우고 문자를 읽어 줘요
+    const r3 = await getMessaging().sendEachForMulticast({
+      tokens: spk.map(x => x[2]),
+      data: Object.assign({ title: '빨간 우체통', body: '새 메시지가 왔어요' }, data),
+      android: { priority: 'high', ttl: 86400000 }
+    });
+    out.push(...spk); resp.push(...r3.responses);
+  }
   const ok = resp.filter(r => r.success).length;
-  console.log(`[알림] ${why}: 대상 ${uids.length}명 · 주소 ${list.length}개(앱 ${app.length}) · 성공 ${ok} · 실패 ${resp.length - ok}`);
+  console.log(`[알림] ${why}: 대상 ${uids.length}명 · 주소 ${list.length}개(앱 ${app.length}·읽기 ${spk.length}) · 성공 ${ok} · 실패 ${resp.length - ok}`);
   list.length = 0; list.push(...out);
   await Promise.all(resp.map((r, i) => {
     const code = (r.error && r.error.code) || '';

@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -8,7 +8,7 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   window.RP_NATIVE = true;
   const P = n => C.registerPlugin(n);
-  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin');
+  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin'), Spk = P('RpSpeak');
   try { localStorage.setItem('rp_installed', '1'); localStorage.setItem('rp_twa', '1'); } catch (e) {}
 
   /* --- 알림 허용 상태 (index의 알림 버튼 글씨가 맞게 나오도록) --- */
@@ -39,6 +39,11 @@
     if (tok) await save(tok);
     return tok ? 'granted' : 'error';
   };
+
+  /* 112번: 앱이 닫혀 있을 때 문자 읽어 주기 (설치형 8번부터) */
+  window.RP_SPEAK = !!(C.isPluginAvailable && C.isPluginAvailable('RpSpeak'));
+  window.rpSpeakGet = async () => { try { return !!(await Spk.get()).on; } catch (e) { return true; } };
+  window.rpSpeakSet = async on => { try { return !!(await Spk.set({ on: !!on })).on; } catch (e) { return !!on; } };
 
   /* 알림을 누르면 그 대화방으로 */
   Push.addListener('pushNotificationActionPerformed', a => {

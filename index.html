@@ -403,7 +403,7 @@
     <button class="big r" id="rmSelBtn" style="display:none"></button>
     <div class="lab">알림</div>
     <button class="big" id="notiBtn" style="margin-top:0">🔔 알림</button>
-    <button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
+    <button class="big" id="spkClosed" style="display:none">🔊 앱이 닫혀 있을 때 문자 읽어 주기: 켜짐</button><button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
     <div class="lab">앱</div>
     <button class="big" id="installBtn2" style="margin-top:0">📲 홈 화면에 추가</button>
     <button class="big" id="loginBtn">G 구글로 로그인 (다른 기기에서도 방 목록 보기)</button><button class="big" id="kakaoBtn" style="background:#fee500;color:#191600;border-color:#fee500">💬 카카오로 로그인</button>
@@ -875,7 +875,7 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
-<script src="native.js?v=110"></script>
+<script src="native.js?v=112"></script>
 <script src="secret.js?v=106"></script>
 <script>
 /* ===== 설정 ===== */
@@ -896,7 +896,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '108';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '112';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2295,7 +2295,7 @@ async function setupPush(ask){
   if (window.RP_NATIVE) {   // 107번: 설치형 앱은 앱 자체 알림 (msg_notify 소리)
     const r = await rpNativePush(async token => {
       if (!FB) return;
-      const tk = token.replace(/[.#$\[\]\/]/g, '_'), tv = { token, at: Date.now(), native: 1, url: 'https://giftwav.com/' };
+      const tk = token.replace(/[.#$\[\]\/]/g, '_'), tv = { token, at: Date.now(), native: 1, url: 'https://giftwav.com/' }; if (window.RP_SPEAK) tv.speak = 1;   // 112번: 앱이 닫혀 있을 때 읽어 주는 앱
       await FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + me.uid + '/' + tk), tv); LS.set('rp_tk', tk);
       realMe.ids.filter(u => u !== me.uid).slice(-5).forEach(u => FB.D.set(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk), tv).catch(() => {}));
       LS.set('rp_push_ok', 1);
@@ -2327,6 +2327,14 @@ async function setupPush(ask){
   notiState();
   if (ask && LS.get('rp_push_ok', 0)) toast('🔔 알림이 켜졌어요');
 }
+/* 112번: 앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기 (설치형 8번부터) */
+(function(){
+  const b = $('spkClosed'); if (!b) return;
+  const show = on => { b.textContent = '🔊 앱이 닫혀 있을 때 문자 읽어 주기: ' + (on ? '켜짐' : '꺼짐'); b.classList.toggle('y', !!on); };
+  const init = () => { if (!window.RP_SPEAK) return; b.style.display = ''; rpSpeakGet().then(show); };
+  init(); setTimeout(init, 1500);
+  b.onclick = async () => { const on = await rpSpeakSet(!(await rpSpeakGet())); show(on); toast(on ? '🔊 앱이 닫혀 있어도 문자를 읽어 드려요' : '🔇 앱이 닫혀 있을 때 문자를 읽지 않아요'); };
+})();
 $('notiBtn').onclick = async () => {
   const was = 'Notification' in window && Notification.permission === 'granted';
   await setupPush(true);
