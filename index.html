@@ -349,7 +349,8 @@
     <h2>알림이 잘 오게 해 주세요</h2>
     <div class="mtx">휴대폰이 배터리를 아끼느라<br>빨간 우체통 알림을 막을 수 있어요.<br><b style="color:#ffe14d">배터리 '제한 없음'</b>을 허용해 주세요.</div>
     <div id="battSteps" class="mtx" style="display:none;font-size:15px;text-align:left;background:#1c1c22;border-radius:12px;padding:10px 12px">휴대폰 <b>설정</b> → <b>애플리케이션</b> → <b>빨간 우체통</b> → <b>배터리</b> → <b style="color:#ffe14d">제한 없음</b></div>
-    <div class="mbtns"><button id="battLater">나중에</button><button class="y" id="battGo">허용하기</button></div>
+    <div class="mbtns"><button class="y" id="battGo" style="flex:1">허용하기</button></div>
+    <div class="mtx" style="font-size:14px;color:#aaa;margin-top:6px">꼭 허용해야 다음으로 넘어가요</div>
   </div>
 </div>
 <!-- 사진 크게 보기 -->
@@ -368,6 +369,7 @@
     <div class="twin"><button class="big" id="rVoice" style="display:none">🔊 목소리 다시 듣기</button><button class="big" id="rTTS">📖 편지 읽기</button></div>
     <button class="big y" id="rInvite" style="display:none">💌 지금 친구 초대하기 (⭐ 500)</button>
     <div class="twin"><button class="big r" id="rReply">✏ 답장 쓰기</button><button class="big" id="rClose">닫기</button></div>
+    <div class="umbar" id="rMbar"><button class="umic" id="rMic" title="말로 답장 쓰기"></button><button class="uspk" id="rSpk" title="편지 읽어 주기"></button></div>
     <div class="twin" id="rStBox" style="display:none"><button class="big" id="rStRep">🚨 신고</button><button class="big" id="rStBlk">🚫 차단</button></div>
   </div>
 </div>
@@ -403,7 +405,7 @@
     <button class="big r" id="rmSelBtn" style="display:none"></button>
     <div class="lab">알림</div>
     <button class="big" id="notiBtn" style="margin-top:0">🔔 알림</button>
-    <button class="big" id="kbMicBtn">🎤 마이크: 앱 마이크</button><button class="big" id="spkClosed" style="display:none">🔊 앱이 닫혀 있을 때 문자 읽어 주기: 켜짐</button><button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
+    <button class="big" id="spkClosed" style="display:none">🔊 앱이 닫혀 있을 때 문자 읽어 주기: 켜짐</button><button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
     <div class="lab">앱</div>
     <button class="big" id="installBtn2" style="margin-top:0">📲 홈 화면에 추가</button>
     <button class="big" id="loginBtn">G 구글로 로그인 (다른 기기에서도 방 목록 보기)</button><button class="big" id="kakaoBtn" style="background:#fee500;color:#191600;border-color:#fee500">💬 카카오로 로그인</button>
@@ -523,7 +525,8 @@
     <div class="nsTop">
       <p class="nsT">말로 문자하고<br><span class="nsI">말로 편지 쓰고</span></p>
       <p class="nsT r">받은 메시지는<br><span class="nsI">소리로 들어요</span></p>
-      <p class="nsS">개인 정보는 본인 카카오톡, Google에 있습니다</p>
+      <p class="nsD">안녕하세요, 빨간 우체통입니다.<br>눈이 불편하신 분들도 편하게 대화하시도록 만들었어요. 작은 글씨를 보며 치지 않아도, 말하면 글이 되어 보내지고 받은 글은 또박또박 읽어 드려요. <span style="color:#ffe14d">누구나 쓰는 안전한 무료 메신저</span>예요.</p>
+      <p class="nsS">개인 정보를 따로 모으지 않아요 · 카카오톡·Google 계정으로 간편하게 시작해요</p>
       <div class="nsRow" id="nameBtns" style="margin-top:14px"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>인증 필요 없음</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
     </div>
     <div class="nsBot">
@@ -876,6 +879,7 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="capacitor.js?v=107"></script>
 <script src="native.js?v=114"></script>
 <script src="secret.js?v=106"></script>
+<script src="mic.js?v=115"></script>
 <script>
 /* ===== 설정 ===== */
 const FIREBASE_CONFIG = {
@@ -895,7 +899,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '114';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '115';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2242,9 +2246,20 @@ async function syncAccount(){
     if (local.length) await D.update(D.ref(db, base + '/rooms'), up);
     const remote = (await D.get(D.ref(db, base + '/rooms'))).val() || {};
     getRooms().forEach(x => { if (!local.find(y => y.id === x.id)) local.push(x); });   // 28번: 기다리는 동안 새로 생긴 방도 지우지 않게
-    Object.entries(remote).forEach(([id, v]) => { if (!local.find(x => x.id === id)) local.push({ id, title: v.title || '', at: v.at || Date.now() }); });
+    /* 115번: 서버에 남은 방은 내가 그 방 사람일 때만 보여요 (예전 닉네임·예전 방 말풍선이 새로 설치해도 나오던 것) */
+    const cand = Object.entries(remote).filter(([id]) => !local.find(x => x.id === id));
+    const okIds = await Promise.all(cand.map(async ([id]) => {
+      try {
+        const mm = (await D.get(D.ref(db, 'giftstory/rooms/' + id + '/members'))).val() || {};
+        const mine = Object.entries(mm).some(([u, v]) => v && !v.left && (u === realMe.uid || v.au === au.uid));
+        if (!mine) D.remove(D.ref(db, base + '/rooms/' + id)).catch(() => {});   // 내 방이 아니면 계정 방 목록에서도 빼요
+        return mine;
+      } catch (e) { return false; }
+    }));
+    cand.forEach(([id, v], i) => { if (okIds[i]) local.push({ id, title: v.title || '', at: v.at || Date.now() }); });
     local.sort((a, b) => b.at - a.at); LS.set('rp_rooms', local);
     render();
+    if (me === realMe && me.name) setTimeout(renameAll, 1500);   // 115번: 방 목록을 다 받은 뒤 지금 닉네임으로 모든 방 이름을 다시 맞춰요 (상대 화면의 예전 닉네임 '내부 설치' 고침)
     if ('Notification' in window && Notification.permission === 'granted') setupPush(false);   // 32번: 바뀐 번호로도 알림 등록
   } catch (e) {}
 }
@@ -2301,7 +2316,7 @@ async function setupPush(ask){
     });
     notiState();
     if (ask) toast(r === 'granted' ? '🔔 알림이 켜졌어요' : r === 'denied' ? '알림이 막혀 있어요 · 폰 설정 → 애플리케이션 → 빨간 우체통 → 알림' : '알림 등록이 안 됐어요 · 잠시 뒤 다시 눌러 주세요');
-    if (r === 'granted' && !LS.get('rp_batt107', 0)) { LS.set('rp_batt107', 1); LS.set('rp_batt52', 1); rpNativeBatteryOk().then(ok => { if (!ok) setTimeout(rpNativeBattery, 800); }); }   // 107번: 배터리 '제한 없음' 허용 창을 바로
+    if (r === 'granted' && !LS.get('rp_batt107', 0)) { LS.set('rp_batt107', 1); rpNativeBatteryOk().then(ok => { if (ok) LS.set('rp_batt52', 1); else setTimeout(rpNativeBattery, 800); }); }   // 115번: 정말 허용됐을 때만 끝   // 107번: 배터리 '제한 없음' 허용 창을 바로
     return;
   }
   if (!('Notification' in window) || !('serviceWorker' in navigator)) { if (ask) toast('이 화면에서는 알림이 안 돼요 (크롬으로 열어 주세요)'); return; }
@@ -2326,9 +2341,6 @@ async function setupPush(ask){
   notiState();
   if (ask && LS.get('rp_push_ok', 0)) toast('🔔 알림이 켜졌어요');
 }
-/* 113번: 마이크 방식 바꾸기 (앱 마이크 ↔ 키보드 마이크) */
-kbMicLbl();
-$('kbMicBtn').onclick = () => { click(); LS.set('rp_kbmic', kbMic() ? 0 : 1); LS.set('rp_micfail', 0); kbMicLbl(); toast(kbMic() ? '⌨ 이제 마이크를 누르면 키보드가 떠요 · 키보드 🎤로 말씀하세요' : '🎤 앱 마이크로 돌아왔어요'); };
 /* 112번: 앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기 (설치형 8번부터) */
 (function(){
   const b = $('spkClosed'); if (!b) return;
@@ -3569,6 +3581,15 @@ $('rStRep').onclick = () => { click(); const m = curLetter; if (!m || !m.strange
 $('rStBlk').onclick = () => { click(); const m = curLetter; if (!m || !m.stranger || !m.fromUid) return;
   if (!confirm('이 분을 차단할까요?\n차단하면 이 분의 편지가 다시 오지 않아요.')) return;
   blockUid(m.fromUid); LS.set('rp_stIn', stIn().filter(x => x.fromUid !== m.fromUid)); closeReader(); toast('🚫 차단했어요'); };
+/* 115번: 편지 읽는 화면 하단 가운데 마이크·스피커 (편지 쓰기와 같은 모양) */
+$('rMic').innerHTML = $('micBtn').innerHTML; $('rSpk').innerHTML = $('wSpk').innerHTML;
+$('rSpk').onclick = () => { const p = document.querySelector('#readPaper [data-rpg="0"]'); if (p) p.click(); else $('rTTS').click(); setTimeout(() => $('rSpk').classList.toggle('on', !!(window.speechSynthesis && speechSynthesis.speaking)), 400); };
+setInterval(() => { if ($('rSpk').classList.contains('on') && !(window.speechSynthesis && speechSynthesis.speaking)) $('rSpk').classList.remove('on'); }, 800);
+$('rMic').onclick = () => {   // 말로 답장: 답장 쓰기를 열고 편지 마이크를 바로 켜요
+  if (!curLetter || isMine(curLetter) || curLetter.sample || curLetter.welcome) { toast('이 편지에는 답장할 수 없어요'); return; }
+  $('rReply').onclick();
+  setTimeout(() => { if ($('writer').classList.contains('show')) $('wMic').click(); }, 700);
+};
 $('rReply').onclick = () => {
   if (curLetter && curLetter.stranger) { stReply(curLetter); return; }   // 58번
   const to = curLetter.letter.fromName;
@@ -3719,7 +3740,7 @@ function closeAll(){
   if (voiceAudio) voiceAudio.pause();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   musicDuck(false);
-  document.querySelectorAll('.ov.show').forEach(o => { if (o.id !== 'nameOv') o.classList.remove('show'); });
+  document.querySelectorAll('.ov.show').forEach(o => { if (o.id !== 'nameOv' && !(o.id === 'battOv' && !LS.get('rp_batt52', 0))) o.classList.remove('show'); });   // 115번: 배터리 허용 창은 뒤로 가기로 안 닫혀요
   svBackLayer();
   updateFlag();
 }
@@ -3995,22 +4016,6 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-dict]'); if (d) { e.preventDefault(); dictate($(d.dataset.dict), d); }
 });
 
-/* 93번: 옛날 폰(노트 8 등)은 앞에서 한 말까지 겹쳐서 다시 보내요 → 겹친 부분은 한 번만 적어요 (새 폰은 그대로) */
-function dictJoin(rs){
-  let acc = '';
-  const k = x => x.replace(/\s+/g, '');
-  for (const x of rs) {
-    const t = (x[0] && x[0].transcript) || ''; if (!k(t)) continue;
-    if (!k(acc)) { acc = t; continue; }
-    if (k(t).startsWith(k(acc))) acc = t;   // 앞의 말을 다 품은 새 말 → 바꿔 끼움
-    else if (!k(acc).endsWith(k(t))) acc += t;   // 이미 적힌 말이면 건너뜀 (아니면 예전처럼 이어 붙임)
-  }
-  return acc.trim();
-}
-/* 99번 · 101번: 대화창 마이크 자동 보내기 시간 (기본 1초 · 설정에서 0.5초) */
-function micWait(){ return +LS.get('rp_micwait', 800) === 500 ? 500 : 800; }   // 106번: 기본 0.8초 (설정에서 0.5초)
-function micWaitLbl(){ const t = '🎤 자동 보내기 ' + (micWait() === 800 ? '0.8초' : '0.5초'); ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
-function micWaitToggle(){ LS.set('rp_micwait', micWait() === 800 ? 500 : 800); micWaitLbl(); toast('말을 멈추고 ' + (micWait() === 800 ? '0.8초' : '0.5초') + ' 뒤에 저절로 보내요'); }
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
 /* 97번: 음성 문자 대화방에 있는 동안 화면이 절전으로 안 꺼지게 */
 var wakeL = null;
@@ -4023,105 +4028,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ro
 ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { if (wakeL || wakeIdle) wakePoke(); }, { passive: true, capture: true }));
 var wakeTop = 0;   // 107번: 화면을 다시 그릴 때마다가 아니라, 새 메시지가 왔을 때만 (1분 뒤 꺼짐이 안 되던 것)
 try { new MutationObserver(() => { const t = Object.values(msgs || {}).reduce((a, m) => Math.max(a, (m && m.at) || 0), 0); if (t > wakeTop) { const first = !wakeTop; wakeTop = t; if (!first) wakePoke(); } }).observe(document.getElementById('msgs'), { childList: true }); } catch (e) {}
-let dictR = null, dictKick = () => {}, dictTick = 0, dictEnd = 0, dictAuto = 0, dictNl = 0;   // 108번: dictNl = 편지 3초 조용하면 다음 줄   // 95번: dictEnd = 마지막으로 마이크를 놓은 때 · dictAuto = 3초 조용하면 저절로 보내기
-function dictOff(){ const r = dictR; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); if (!r) return; dictEnd = Date.now(); dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
-/* 113번: 키보드 마이크로 바꾸기 - 앱 마이크가 켜져도 말을 못 받는 폰(노트 8 등)
-   앱 마이크로 글자가 한 번도 안 들어오면(두 번) 그 폰은 키보드 마이크를 써요.
-   키보드를 띄워 주고, 키보드 🎤로 말하면 글이 들어오다 1초 멈추면 저절로 보내요 (대화창) */
-var dictSid = 0;
-function kbMic(){ return !!LS.get('rp_kbmic', 0); }
-function kbMicLbl(){ const b = document.getElementById('kbMicBtn'); if (b) { b.textContent = '🎤 마이크: ' + (kbMic() ? '키보드 마이크 (옛날 폰용)' : '앱 마이크'); b.classList.toggle('y', kbMic()); } }
-function kbMicGo(el, btn){
-  dictOff(); if (!el) return;
-  const chat = btn === $('micBtn');
-  try { el.focus(); const n = el.value.length; el.setSelectionRange && el.setSelectionRange(n, n); } catch (e) {}
-  toast('⌨ 키보드의 🎤 마이크를 눌러 말씀하세요' + (chat ? ' · 1초 쉬면 저절로 보내요' : ''));
-  if (!chat || el._kbm) return;
-  el._kbm = 1; let len = el.value.length, voice = false, tm = 0;
-  el.addEventListener('input', () => {
-    if (!kbMic()) return;
-    const n = el.value.length; if (n - len >= 2) voice = true; len = n;   // 한 번에 두 글자 넘게 들어오면 말로 넣은 것 (손으로 치면 한 글자씩)
-    clearTimeout(tm);
-    if (!voice || !el.value.trim()) return;
-    tm = setTimeout(() => { if (!kbMic() || !el.value.trim()) return; if (/취소[\s.!?~]*$/.test(el.value.trim())) { el.value = ''; } else $('sendBtn').onclick(); voice = false; len = el.value.length; try { el.focus(); } catch (e) {} }, 1000);
-  });
-}
-function kbMicFail(el, btn){   // 앱 마이크가 글자를 하나도 못 받고 끝났을 때
-  const n = +LS.get('rp_micfail', 0) + 1; LS.set('rp_micfail', n);
-  if (n < 2) return false;
-  LS.set('rp_kbmic', 1); LS.set('rp_micfail', 0); kbMicLbl();
-  toast('이 폰은 키보드 마이크로 바꿨어요 (설정에서 되돌릴 수 있어요)');
-  setTimeout(() => kbMicGo(el, btn), 1500);
-  return true;
-}
-function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다렸다가 이어서 적어요 (다시 누르면 꺼짐)
-  const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!el) return;
-  if (kbMic()) { if (dictR) { dictOff(); return; } kbMicGo(el, btn); return; }   // 113번
-  if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
-  click();
-  let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0, gotAny = false, t00 = Date.now(), sid = ++dictSid;   // 113번: gotAny = 이번에 글자를 한 번이라도 받았는지   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
-  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), LIFE = chat ? 15000 : wmic ? 20000 : 60000;   // 103번: 편지 마이크는 20초 동안 말이 없으면 꺼져요   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
-  until = Date.now() + LIFE;
-  const stop = r => { if (dictR && dictR !== r) return; if (!gotAny && Date.now() - t00 > 6000 && kbMicFail(el, btn)) { dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); return; } dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
-  const go = () => {
-    const r = dictR = new R0(); r._btn = btn;
-    r.lang = 'ko-KR'; r.continuous = !oneShot; r.interimResults = true; r.maxAlternatives = 1; r._t0 = Date.now(); r._got = false;
-    const base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '';   // 듣기를 시작할 때 칸에 있던 글 뒤에 이어 써요
-    r.onresult = e => { if (dictR !== r) return; wakePoke();
-      r._got = true; quick = 0; capFail = 0; until = Date.now() + LIFE; if (!gotAny) { gotAny = true; LS.set('rp_micfail', 0); }
-      if (chat) {   // 95번: '지워 줘'만 따로 말하면 입력칸을 비워요 (문장 안의 '지워 줘'는 그냥 글)
-        const last = e.results[e.results.length - 1], lt = (last && last[0] ? last[0].transcript : '').replace(/[\s.,!?~]/g, '');
-        if (last && last.isFinal && /^(지워줘|지워줘요|취소|취소취소)$/.test(lt)) { clearTimeout(dictAuto); el.value = ''; el.dispatchEvent(new Event('input')); toast('🧹 지웠어요'); dictKick(); return; }
-      }
-      const t = dictJoin(e.results); if (!t) return;
-      el.value = base + sep + t; el.dispatchEvent(new Event('input'));
-      if (chat) { clearTimeout(dictAuto); dictAuto = setTimeout(() => { if (!dictR || dictR._btn !== btn || !el.value.trim()) return; if (/취소[\s.!?~]*$/.test(el.value.trim())) { el.value = ''; el.dispatchEvent(new Event('input')); toast('🧹 취소했어요'); dictKick(); return; } $('sendBtn').onclick(); }, micWait()); }   // 108번: 끝에 '취소'(또는 '취소 취소')라고 말하면 쓰던 글을 지워요
-      if (wmic) { clearTimeout(dictNl); dictNl = setTimeout(() => { if (dictR !== r || !el.value || /\n$/.test(el.value)) return; el.value += '\n'; el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('input')); dictKick(); }, 3000); }   // 108번: 편지 마이크 - 3초 조용하면 다음 줄로 넘어가 이어서 써요   // 99번: 듣기가 새로 이어져도 보내요(다른 폰에서 안 보내지던 것) · 기본 0.5초(설정에서 1초) · 97번: 1.3초 · 96번: 1.8초 · 95번: 말이 없으면 엔터 친 것처럼 저절로 올라가요 (마이크는 그대로 켜져 있음)
-    };
-    r.onerror = e => { const er = e.error || ''; if (/not-allowed|service-not-allowed/.test(er)) { until = 0; toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); } else if (/audio-capture/.test(er)) r._cap = true; };   // 93번: 앞의 듣기가 마이크를 아직 안 놓았을 때 → 멈추지 않고 1초 쉬었다 다시
-    r.onend = () => {
-      if (dictR !== r || Date.now() >= until) { stop(r); return; }
-      if (r._cap) {   // 93번: 마이크가 풀릴 때까지 1초씩 기다렸다가 다시 (8번 넘게 안 되면 안내)
-        oneShot = true;   // 95번: 옛날 폰은 한 번씩 듣는 방식이 마이크를 더 빨리 놓아요
-        if (++capFail >= 12) { stop(r); toast('마이크를 쓸 수 없어요 · 마이크를 껐다가 잠시 뒤 다시 눌러 주세요'); return; }
-        setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, Math.min(1500 + capFail * 700, 6000));   // 95번: 마이크가 풀릴 때까지 점점 더 오래 기다려요 (노트 8)
-        return;
-      }
-      if (!r._got && Date.now() - r._t0 < 1500) {   // 92번: 아무 말도 못 받고 바로 끊김
-        quick++;
-        if (quick >= 2) oneShot = true;
-        if (quick >= 8) { LS.set('rp_micfail', 1); t00 = 0; stop(r); return; }   // 113번: 바로 키보드 마이크로
-        setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, 400);   // 잠깐 쉬었다가 다시 (깜빡임 막기)
-        return;
-      }
-      try { go(); } catch (e) { stop(r); }
-    };
-    r.start(); btn.classList.add('on');
-  };
-  /* 86번: 보내고 나면 지난 듣기를 버리고 새로 (보낸 말이 칸에 다시 안 채워져요) · 5초 동안 말이 없으면 마이크가 꺼져요 */
-  dictKick = () => {
-    const old = dictR; if (!old || old._btn !== btn) return;
-    clearTimeout(dictAuto); until = Date.now() + LIFE;   // 95번: 보낸 뒤에도 마이크는 계속 켜져 있어요
-    dictR = { _btn: btn, stop(){}, abort(){} };   // 잠깐 자리만 (그 사이 꺼짐 처리 안 되게)
-    try { old.onresult = null; old.abort(); } catch (e) {}
-    setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; if (Date.now() >= until) { stop(dictR); return; } try { go(); } catch (e) { stop(dictR); } }, oneShot || capFail ? 1200 : 300);   // 95번: 옛날 폰은 마이크를 놓을 시간을 더 줘요
-  };
-  clearInterval(dictTick);
-  dictTick = setInterval(() => { if (!dictR || dictR._btn !== btn) { clearInterval(dictTick); return; } if (Date.now() > until) dictOff(); }, 1000);
-  setTimeout(() => {   // 113번: 마이크가 켜져 있는데 10초 동안 글자가 하나도 안 들어오면 (말을 못 받는 폰)
-    if (sid !== dictSid || gotAny || !dictR || dictR._btn !== btn || !t00) return;
-    dictOff();
-    if (!kbMicFail(el, btn)) toast('🎤 말이 안 들어왔어요 · 한 번 더 눌러 말씀해 보세요');
-  }, 10000);
-  btn.classList.add('on'); musicDuck(true);
-  const msg = chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "취소"라고 하면 지워요' : wmic ? '🎤 말씀하세요 · 3초 쉬면 다음 줄 · 다 쓰면 마이크를 다시 눌러 주세요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요';
-  const wait = Math.max(0, 1200 - (Date.now() - dictEnd));   // 95번: 방금 껐다가 다시 켜면 마이크가 풀릴 때까지 잠깐 기다려요 (노트 8)
-  dictR = { _btn: btn, stop(){}, abort(){} };
-  setTimeout(() => { if (!dictR || dictR._btn !== btn || dictR.start) return; try { go(); } catch (e) { stop(dictR); } }, wait);
-  toast(msg);
-}
+/* 115번: 마이크(말로 쓰기) 코드는 mic.js로 옮겼어요 */
 
 /* 31번: 서버의 새 버전 번호를 보고 다르면 저장된 옛 파일을 지우고 다시 열어요 (한 번만) */
 function checkUpdate(){
@@ -4179,18 +4086,27 @@ function reqShowNext(){
 $('reqGo').onclick = () => { const id = reqCur; reqCur = null; hideOv('reqOv'); click(); if (id) openRoom(id); setTimeout(reqShowNext, 1500); };
 $('reqLater').onclick = () => { reqCur = null; hideOv('reqOv'); click(); toast('💬 위쪽 꿈틀거리는 말풍선을 누르면 대화방으로 가요'); setTimeout(reqShowNext, 1500); };
 /* 52번: 배터리 '제한 없음' · 알림 허용 안내 - 처음 1번 (업데이트한 사람도 앱을 열면 1번) */
-function battAsk(){
-  if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent) || !LS.get('rp_twa', 0)) return;   // 94번: 배터리 '제한 없음'은 플레이스토어 앱에서만 (웹은 열 수 없어요)
-  if (document.querySelector('.ov.show') || (S && S.on && svShown && (svShown('svVoice') || svShown('svEdit') || svShown('svSetup')))) { setTimeout(battAsk, 5000); return; }
+function battAsk(){   // 115번: 배터리 '제한 없음' 허용을 꼭 눌러야 넘어가요 (나중에 버튼 없음 · 저절로 안 닫힘)
+  if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent) || !(LS.get('rp_twa', 0) || window.RP_NATIVE)) return;   // 94번: 플레이스토어 앱에서만 (웹은 열 수 없어요)
+  if ($('battOv').classList.contains('show')) return;
+  if (document.querySelector('.ov.show') || (S && S.on && svShown && (svShown('svVoice') || svShown('svEdit') || svShown('svSetup')))) { setTimeout(battAsk, 3000); return; }
   $('battSteps').style.display = 'none'; $('battGo').textContent = '허용하기';
   showOv('battOv');
 }
-$('battLater').onclick = () => { click(); hideOv('battOv'); LS.set('rp_batt52', 1); toast('나중에 ⚙ 설정에서 알림을 켤 수 있어요'); };
+setInterval(() => { if (!LS.get('rp_batt52', 0) && !$('battOv').classList.contains('show')) battAsk(); }, 4000);   // 115번: 다른 일로 창이 닫혀도 허용할 때까지 다시 떠요
+let battTried = false;
 $('battGo').onclick = async () => {
   click();
-  if (window.RP_NATIVE) { LS.set('rp_batt52', 1); hideOv('battOv'); try { await setupPush(true); } catch (e) {} rpNativeBattery(); return; }   // 107번: 설치형 앱은 '허용' 창을 바로 띄워요
-  if ($('battSteps').style.display !== 'none') { LS.set('rp_batt52', 1); hideOv('battOv'); return; }   // 두 번째 누르면 닫기
+  if (window.RP_NATIVE) {   // 107번: 설치형 앱은 '허용' 창을 바로 띄우고, 정말 허용됐는지 확인해요
+    try { await setupPush(true); } catch (e) {}
+    if (await rpNativeBatteryOk()) { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 배터리 제한 없음 허용됐어요'); return; }
+    rpNativeBattery();
+    setTimeout(async () => { if (await rpNativeBatteryOk()) { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 배터리 제한 없음 허용됐어요'); } else toast('🔋 \'허용\'을 눌러 주세요'); }, 2500);
+    return;
+  }
+  if (battTried && $('battSteps').style.display !== 'none') { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 고마워요'); return; }   // 설정에 다녀온 뒤 '다 했어요'
   if ('Notification' in window && Notification.permission !== 'granted') { try { await setupPush(true); } catch (e) {} }   // 알림 허용 먼저
+  battTried = true;
   $('battSteps').style.display = ''; $('battGo').textContent = '다 했어요';
   const t0 = Date.now();
   try { location.href = 'intent:#Intent;action=android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS;end'; } catch (e) {}   // 되는 폰은 배터리 설정 화면이 바로 열려요

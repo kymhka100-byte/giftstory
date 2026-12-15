@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.giftwav.twa",
-        "sha256_cert_fingerprints": ["89:73:6A:2A:CD:14:CF:80:8F:DD:DA:CE:32:8E:3D:31:DE:D5:E2:3B:8D:19:74:63:F7:1C:A5:16:C7:EF:1D:5F"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.giftwav.twa",
+    "sha256_cert_fingerprints": [
+      "6A:C5:6F:8E:89:40:F8:70:C5:73:B8:69:3B:99:B4:E9:A4:8C:D0:2B:DC:7A:C7:D7:AF:EF:FB:E0:6E:DD:10:8D",
+      "89:73:6A:2A:CD:14:CF:80:8F:DD:DA:CE:32:8E:3D:31:DE:D5:E2:3B:8D:19:74:63:F7:1C:A5:16:C7:EF:1D:5F"
+    ]
+  }
+}]
