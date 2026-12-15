@@ -523,7 +523,6 @@
     <div class="nsTop">
       <p class="nsT">말로 문자하고<br><span class="nsI">말로 편지 쓰고</span></p>
       <p class="nsT r">받은 메시지는<br><span class="nsI">소리로 들어요</span></p>
-      <p class="nsD">안녕하세요. 빨간 우체통은 개인 정보를 수집하지 않는 안전한 무료 메신저 앱입니다. 오로지 카카오톡·Google 계정만으로 간편 인증하여 사용하시면 됩니다.</p>
       <p class="nsS">개인 정보는 본인 카카오톡, Google에 있습니다</p>
       <div class="nsRow" id="nameBtns" style="margin-top:14px"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>인증 필요 없음</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
     </div>
@@ -875,7 +874,7 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
-<script src="native.js?v=113"></script>
+<script src="native.js?v=114"></script>
 <script src="secret.js?v=106"></script>
 <script>
 /* ===== 설정 ===== */
@@ -896,7 +895,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '113';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '114';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);

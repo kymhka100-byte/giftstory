@@ -1277,7 +1277,7 @@ body:not(.dark) #modeOv .moderow button b{color:#444}
 .nsTop{padding-top:2vh}   /* 99번: 인증 버튼이 화면 위쪽에 보이게 (95번 11vh → 2vh) */
 .nsT.r{color:#ff4d5e;margin-top:4px;margin-bottom:22px}
 .nsD{margin:0 0 8px;font-size:17px;line-height:1.55;color:#e5e5ea}
-.nsS{margin:0;font-size:12px;line-height:1.5;color:#8e8e93}
+.nsS{margin:0;font-size:14px;line-height:1.5;color:#f2f2f7}
 .nsBg{position:absolute;left:22px;right:22px;top:44px;opacity:.12;pointer-events:none}
 .nsBot{position:relative;margin-top:auto;padding-top:22px}
 .nsRow{display:flex;gap:8px;margin:0 0 16px}
@@ -1306,7 +1306,8 @@ body:not(.dark) .ns{color:#1c1c1e}
 body:not(.dark) .nsT{color:#1c1c1e}
 body:not(.dark) .nsT.r{color:#e3302e}
 body:not(.dark) .nsD{color:#3a3a3c}
-body:not(.dark) .nsS,body:not(.dark) .nsCap,body:not(.dark) #modeOv .mdtip,body:not(.dark) .nsF > span{color:#6e6e73}
+body:not(.dark) .nsS{color:#1c1c1e}
+body:not(.dark) .nsCap,body:not(.dark) #modeOv .mdtip,body:not(.dark) .nsF > span{color:#6e6e73}
 body:not(.dark) .nsb{background:#f2f2f7;border-color:#8e8e93;color:#1c1c1e}
 body:not(.dark) #nameBtns .nsb svg{filter:brightness(.8) saturate(1.4)}
 body:not(.dark) .nsF{background:rgba(242,242,247,.92)}
