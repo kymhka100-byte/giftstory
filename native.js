@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -57,24 +57,49 @@
     })();
   }).catch(() => {});
 
+  /* --- 113번: 로그인 단계 글씨 (첫 화면 아래 노란 작은 글씨 · 사진 찍어 Claude에게) --- */
+  const TR = () => { try { return JSON.parse(localStorage.getItem('rp_trace') || '[]'); } catch (e) { return []; } };
+  const trace = window.rpTrace = m => {
+    const d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+    const a = TR(); a.push(t + ' ' + String(m).slice(0, 120)); while (a.length > 10) a.shift();
+    try { localStorage.setItem('rp_trace', JSON.stringify(a)); } catch (e) {}
+    drawTr();
+  };
+  function drawTr(){
+    let b = document.getElementById('rpTrace');
+    if (!b) { if (!document.body) return; b = document.createElement('div'); b.id = 'rpTrace'; b.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483647;pointer-events:none;font:12px/1.35 monospace;color:#ffe14d;background:rgba(0,0,0,.78);border-radius:6px;padding:4px 6px;white-space:pre-wrap;word-break:break-all'; document.body.appendChild(b); }
+    const ov = document.getElementById('nameOv'), show = ov && ov.classList.contains('show');
+    b.style.display = show ? '' : 'none';
+    if (show) b.textContent = '[로그인 단계 · 113]\n' + TR().join('\n');
+  }
+  setInterval(drawTr, 1000);
+  document.addEventListener('DOMContentLoaded', () => { trace('앱 열림 · 로그인 부품 ' + (C.isPluginAvailable && C.isPluginAvailable('RpLogin') ? '있음' : '없음') + ' · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음')); });
+
   /* --- 109번: 앱 안 로그인 (카카오톡 앱으로 바로 · 구글 계정 고르면 바로) --- */
   const isCancel = e => /cancel/i.test(String((e && (e.code || e.message)) || e));
   async function nativeGoogle(A, auth){   // signInWithPopup 대신 (분홍 X 화면이 안 나와요)
     let r;
-    try { r = await Lg.google(); } catch (e) { const er = new Error('google'); er.code = isCancel(e) ? 'auth/popup-closed-by-user' : 'auth/native-google'; throw er; }
-    return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(r.idToken));
+    trace('구글: 계정 고르기 창 열기');
+    try { r = await Lg.google(); } catch (e) { trace('구글: 계정 창 오류 ' + ((e && (e.code || e.message)) || e)); const er = new Error('google'); er.code = isCancel(e) ? 'auth/popup-closed-by-user' : 'auth/native-google'; throw er; }
+    trace('구글: 계정 받음 (열쇠 ' + (r && r.idToken ? '있음' : '없음') + ') → 파이어베이스');
+    try { const res = await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(r.idToken)); trace('구글: 파이어베이스 로그인 됨'); return res; }
+    catch (e) { trace('구글: 파이어베이스 오류 ' + ((e && (e.code || e.message)) || e)); throw e; }
   }
   async function nativeKakao(){
     try { click(); } catch (e) {}
     let at;
-    try { at = (await Lg.kakao()).accessToken; } catch (e) { if (!isCancel(e)) toast('카카오 로그인이 안 됐어요'); return; }
+    trace('카카오: 카카오톡 열기');
+    try { at = (await Lg.kakao()).accessToken; } catch (e) { trace('카카오: 오류 ' + ((e && (e.code || e.message)) || e)); if (!isCancel(e)) toast('카카오 로그인이 안 됐어요'); return; }
+    trace('카카오: 열쇠 ' + (at ? '받음' : '없음') + ' → 서버');
     toast('💬 카카오 로그인 중…');
     try {
       await fbInit();
       const r = await fetch(KAKAO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: at }) });
       const j = await r.json().catch(() => ({}));
       if (!j.token) throw new Error(j.error || ('서버 ' + r.status));
+      trace('카카오: 서버 열쇠 받음 → 파이어베이스');
       const A = await authModule(), res = await A.signInWithCustomToken(A.getAuth(FB.app), j.token);
+      trace('카카오: 파이어베이스 로그인 됨');
       await afterLogin({ uid: res.user.uid, displayName: j.name || '' }, 'kakao');
       const pr = LS.get('rp_pinreset', '');
       if (pr) {   // 일기장 암호 잊었어요 → 같은 카카오 계정이면 암호 지우기
@@ -84,7 +109,7 @@
         return;
       }
       toast('✓ 카카오로 로그인했어요');
-    } catch (e) { toast('카카오 로그인이 안 됐어요 (' + ((e && e.message) || e) + ')'); }
+    } catch (e) { trace('카카오: 오류 ' + ((e && (e.code || e.message)) || e)); toast('카카오 로그인이 안 됐어요 (' + ((e && e.message) || e) + ')'); }
   }
   window.rpNativeKakaoLogout = () => Lg.kakaoLogout().catch(() => {});
   /* index가 다 읽힌 뒤 로그인 함수를 앱용으로 바꿔요 */
@@ -96,7 +121,13 @@
       googleLogin = () => { fix(); webGoogle(); };
       loginPrep().catch(() => {});
       kakaoLogin = nativeKakao;
-    } catch (e) {}
+      const webAfter = afterLogin;   // 113번: 로그인 뒤 처리 단계도 글씨로
+      afterLogin = async (u, k) => {
+        trace('로그인 뒤 처리 시작 (' + (k || 'google') + ')');
+        try { await webAfter(u, k); trace('로그인 뒤 처리 끝 · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음') + ' · 시작하기 ' + (typeof nsAuthOk === 'function' && nsAuthOk() ? '켜짐' : '꺼짐')); }
+        catch (e) { trace('로그인 뒤 처리 오류 ' + ((e && (e.code || e.message)) || e)); throw e; }
+      };
+    } catch (e) { trace('앱 로그인 준비 오류 ' + ((e && e.message) || e)); }
   });
 
   /* --- 110번: 로그인은 됐는데 시작하기가 안 켜지는 것 고치기 ---
@@ -109,11 +140,13 @@
       if (typeof fbInit !== 'function' || typeof authModule !== 'function') return;
       await fbInit();
       const A = await authModule(), u = A.getAuth(FB.app).currentUser;
+      const st = !u ? '없음' : u.isAnonymous ? '익명' : ((u.providerData || []).map(p => p.providerId).join(',') || '맞춤 열쇠');
+      if (st !== rpRecoverAuth._st) { rpRecoverAuth._st = st; trace('되돌아옴 확인: 파이어베이스 로그인 ' + st); }
       if (!u || u.isAnonymous) return;   // 익명 로그인(처음 열 때 자동)은 제외
       const google = (u.providerData || []).some(p => p.providerId === 'google.com');
       await afterLogin(u, google ? 'google' : 'kakao');
       if (typeof nsSync === 'function') nsSync();
-    } catch (e) {}
+    } catch (e) { trace('되돌아옴 확인 오류 ' + ((e && (e.code || e.message)) || e)); }
   }
   rpRecoverAuth();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rpRecoverAuth(); });

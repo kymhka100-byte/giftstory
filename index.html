@@ -403,7 +403,7 @@
     <button class="big r" id="rmSelBtn" style="display:none"></button>
     <div class="lab">알림</div>
     <button class="big" id="notiBtn" style="margin-top:0">🔔 알림</button>
-    <button class="big" id="spkClosed" style="display:none">🔊 앱이 닫혀 있을 때 문자 읽어 주기: 켜짐</button><button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
+    <button class="big" id="kbMicBtn">🎤 마이크: 앱 마이크</button><button class="big" id="spkClosed" style="display:none">🔊 앱이 닫혀 있을 때 문자 읽어 주기: 켜짐</button><button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
     <div class="lab">앱</div>
     <button class="big" id="installBtn2" style="margin-top:0">📲 홈 화면에 추가</button>
     <button class="big" id="loginBtn">G 구글로 로그인 (다른 기기에서도 방 목록 보기)</button><button class="big" id="kakaoBtn" style="background:#fee500;color:#191600;border-color:#fee500">💬 카카오로 로그인</button>
@@ -875,7 +875,7 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
-<script src="native.js?v=112"></script>
+<script src="native.js?v=113"></script>
 <script src="secret.js?v=106"></script>
 <script>
 /* ===== 설정 ===== */
@@ -896,7 +896,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '112';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '113';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2327,6 +2327,9 @@ async function setupPush(ask){
   notiState();
   if (ask && LS.get('rp_push_ok', 0)) toast('🔔 알림이 켜졌어요');
 }
+/* 113번: 마이크 방식 바꾸기 (앱 마이크 ↔ 키보드 마이크) */
+kbMicLbl();
+$('kbMicBtn').onclick = () => { click(); LS.set('rp_kbmic', kbMic() ? 0 : 1); LS.set('rp_micfail', 0); kbMicLbl(); toast(kbMic() ? '⌨ 이제 마이크를 누르면 키보드가 떠요 · 키보드 🎤로 말씀하세요' : '🎤 앱 마이크로 돌아왔어요'); };
 /* 112번: 앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기 (설치형 8번부터) */
 (function(){
   const b = $('spkClosed'); if (!b) return;
@@ -4023,22 +4026,52 @@ var wakeTop = 0;   // 107번: 화면을 다시 그릴 때마다가 아니라, �
 try { new MutationObserver(() => { const t = Object.values(msgs || {}).reduce((a, m) => Math.max(a, (m && m.at) || 0), 0); if (t > wakeTop) { const first = !wakeTop; wakeTop = t; if (!first) wakePoke(); } }).observe(document.getElementById('msgs'), { childList: true }); } catch (e) {}
 let dictR = null, dictKick = () => {}, dictTick = 0, dictEnd = 0, dictAuto = 0, dictNl = 0;   // 108번: dictNl = 편지 3초 조용하면 다음 줄   // 95번: dictEnd = 마지막으로 마이크를 놓은 때 · dictAuto = 3초 조용하면 저절로 보내기
 function dictOff(){ const r = dictR; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); if (!r) return; dictEnd = Date.now(); dictR = null; try { r.abort(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); musicDuck(false); }
+/* 113번: 키보드 마이크로 바꾸기 - 앱 마이크가 켜져도 말을 못 받는 폰(노트 8 등)
+   앱 마이크로 글자가 한 번도 안 들어오면(두 번) 그 폰은 키보드 마이크를 써요.
+   키보드를 띄워 주고, 키보드 🎤로 말하면 글이 들어오다 1초 멈추면 저절로 보내요 (대화창) */
+var dictSid = 0;
+function kbMic(){ return !!LS.get('rp_kbmic', 0); }
+function kbMicLbl(){ const b = document.getElementById('kbMicBtn'); if (b) { b.textContent = '🎤 마이크: ' + (kbMic() ? '키보드 마이크 (옛날 폰용)' : '앱 마이크'); b.classList.toggle('y', kbMic()); } }
+function kbMicGo(el, btn){
+  dictOff(); if (!el) return;
+  const chat = btn === $('micBtn');
+  try { el.focus(); const n = el.value.length; el.setSelectionRange && el.setSelectionRange(n, n); } catch (e) {}
+  toast('⌨ 키보드의 🎤 마이크를 눌러 말씀하세요' + (chat ? ' · 1초 쉬면 저절로 보내요' : ''));
+  if (!chat || el._kbm) return;
+  el._kbm = 1; let len = el.value.length, voice = false, tm = 0;
+  el.addEventListener('input', () => {
+    if (!kbMic()) return;
+    const n = el.value.length; if (n - len >= 2) voice = true; len = n;   // 한 번에 두 글자 넘게 들어오면 말로 넣은 것 (손으로 치면 한 글자씩)
+    clearTimeout(tm);
+    if (!voice || !el.value.trim()) return;
+    tm = setTimeout(() => { if (!kbMic() || !el.value.trim()) return; if (/취소[\s.!?~]*$/.test(el.value.trim())) { el.value = ''; } else $('sendBtn').onclick(); voice = false; len = el.value.length; try { el.focus(); } catch (e) {} }, 1000);
+  });
+}
+function kbMicFail(el, btn){   // 앱 마이크가 글자를 하나도 못 받고 끝났을 때
+  const n = +LS.get('rp_micfail', 0) + 1; LS.set('rp_micfail', n);
+  if (n < 2) return false;
+  LS.set('rp_kbmic', 1); LS.set('rp_micfail', 0); kbMicLbl();
+  toast('이 폰은 키보드 마이크로 바꿨어요 (설정에서 되돌릴 수 있어요)');
+  setTimeout(() => kbMicGo(el, btn), 1500);
+  return true;
+}
 function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다렸다가 이어서 적어요 (다시 누르면 꺼짐)
   const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!el) return;
+  if (kbMic()) { if (dictR) { dictOff(); return; } kbMicGo(el, btn); return; }   // 113번
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   if (dictR) { const r = dictR; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); dictEnd = Date.now(); try { r.stop(); } catch (e) {} if (r._btn) r._btn.classList.remove('on'); if (r._btn === btn) { musicDuck(false); return; } }
   click();
-  let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0;   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
+  let until = Date.now() + 60000, quick = 0, oneShot = false, capFail = 0, gotAny = false, t00 = Date.now(), sid = ++dictSid;   // 113번: gotAny = 이번에 글자를 한 번이라도 받았는지   // 92번: 옛날 폰(노트 8 등)은 듣자마자 끊겨요 → 바로 끊김이 되풀이되면 한 번씩 듣는 방식으로
   const chat = btn === $('micBtn'), wmic = btn === $('wMic'), LIFE = chat ? 15000 : wmic ? 20000 : 60000;   // 103번: 편지 마이크는 20초 동안 말이 없으면 꺼져요   // 97번: 대화창 마이크는 15초 동안 말이 없으면 꺼져요 · 95번: 대화창 마이크는 손으로 끌 때까지 켜져 있어요 (10분 동안 말이 없을 때만 꺼짐)
   until = Date.now() + LIFE;
-  const stop = r => { if (dictR && dictR !== r) return; dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
+  const stop = r => { if (dictR && dictR !== r) return; if (!gotAny && Date.now() - t00 > 6000 && kbMicFail(el, btn)) { dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); return; } dictR = null; clearInterval(dictTick); clearTimeout(dictAuto); clearTimeout(dictNl); dictEnd = Date.now(); btn.classList.remove('on'); musicDuck(false); };
   const go = () => {
     const r = dictR = new R0(); r._btn = btn;
     r.lang = 'ko-KR'; r.continuous = !oneShot; r.interimResults = true; r.maxAlternatives = 1; r._t0 = Date.now(); r._got = false;
     const base = el.value, sep = base && !/\s$/.test(base) ? ' ' : '';   // 듣기를 시작할 때 칸에 있던 글 뒤에 이어 써요
     r.onresult = e => { if (dictR !== r) return; wakePoke();
-      r._got = true; quick = 0; capFail = 0; until = Date.now() + LIFE;
+      r._got = true; quick = 0; capFail = 0; until = Date.now() + LIFE; if (!gotAny) { gotAny = true; LS.set('rp_micfail', 0); }
       if (chat) {   // 95번: '지워 줘'만 따로 말하면 입력칸을 비워요 (문장 안의 '지워 줘'는 그냥 글)
         const last = e.results[e.results.length - 1], lt = (last && last[0] ? last[0].transcript : '').replace(/[\s.,!?~]/g, '');
         if (last && last.isFinal && /^(지워줘|지워줘요|취소|취소취소)$/.test(lt)) { clearTimeout(dictAuto); el.value = ''; el.dispatchEvent(new Event('input')); toast('🧹 지웠어요'); dictKick(); return; }
@@ -4060,7 +4093,7 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
       if (!r._got && Date.now() - r._t0 < 1500) {   // 92번: 아무 말도 못 받고 바로 끊김
         quick++;
         if (quick >= 2) oneShot = true;
-        if (quick >= 8) { stop(r); toast('이 폰에서는 말로 쓰기가 잘 안 돼요 · Google 앱을 업데이트해 보세요'); return; }
+        if (quick >= 8) { LS.set('rp_micfail', 1); t00 = 0; stop(r); return; }   // 113번: 바로 키보드 마이크로
         setTimeout(() => { if (dictR === r && Date.now() < until) { try { go(); } catch (e) { stop(r); } } }, 400);   // 잠깐 쉬었다가 다시 (깜빡임 막기)
         return;
       }
@@ -4078,6 +4111,11 @@ function dictate(el, btn){   // 33번: 말이 끊겨도 꺼지지 않고 기다�
   };
   clearInterval(dictTick);
   dictTick = setInterval(() => { if (!dictR || dictR._btn !== btn) { clearInterval(dictTick); return; } if (Date.now() > until) dictOff(); }, 1000);
+  setTimeout(() => {   // 113번: 마이크가 켜져 있는데 10초 동안 글자가 하나도 안 들어오면 (말을 못 받는 폰)
+    if (sid !== dictSid || gotAny || !dictR || dictR._btn !== btn || !t00) return;
+    dictOff();
+    if (!kbMicFail(el, btn)) toast('🎤 말이 안 들어왔어요 · 한 번 더 눌러 말씀해 보세요');
+  }, 10000);
   btn.classList.add('on'); musicDuck(true);
   const msg = chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "취소"라고 하면 지워요' : wmic ? '🎤 말씀하세요 · 3초 쉬면 다음 줄 · 다 쓰면 마이크를 다시 눌러 주세요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요';
   const wait = Math.max(0, 1200 - (Date.now() - dictEnd));   // 95번: 방금 껐다가 다시 켜면 마이크가 풀릴 때까지 잠깐 기다려요 (노트 8)
