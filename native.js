@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -77,21 +77,45 @@
   try { Lg.keyInfo().then(r => { window.rpKeyLine = '키 해시: ' + (r.keyHash || '?') + ' / SHA-1: ' + (r.sha1 || '?'); try { console.log('[rp] ' + window.rpKeyLine); } catch (e) {} }).catch(() => {}); } catch (e) {}
   document.addEventListener('DOMContentLoaded', () => { trace('앱 열림 · 로그인 부품 ' + (C.isPluginAvailable && C.isPluginAvailable('RpLogin') ? '있음' : '없음') + ' · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음')); });
 
+  /* --- 119번: 로그인이 안 되면 왜 안 됐는지 큰 글씨 상자로 (사진 찍어 Claude에게) · 누르면 닫혀요 --- */
+  function loginErr(who, e, why){
+    const m = why || String((e && (e.code || e.message)) || e || '알 수 없음');
+    trace(who + ': 실패 ' + m);
+    const show = () => {
+      if (!document.body) { setTimeout(show, 300); return; }
+      let b = document.getElementById('rpLoginErr');
+      if (!b) { b = document.createElement('div'); b.id = 'rpLoginErr'; b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:2147483647;background:#1c0f0f;border:2px solid #ff6b5b;border-radius:14px;padding:14px 16px;color:#fff;font:18px/1.5 sans-serif;white-space:pre-wrap;word-break:break-all;box-shadow:0 6px 24px rgba(0,0,0,.6)'; b.onclick = () => b.remove(); document.body.appendChild(b); }
+      b.textContent = '⚠ ' + who + ' 로그인이 안 됐어요\n' + m.slice(0, 220) + '\n\n' + (window.rpKeyLine || '') + '\n\n이 화면을 사진 찍어 보내 주세요 · 누르면 닫혀요';
+    };
+    show();
+  }
+  function loginOk(){ const b = document.getElementById('rpLoginErr'); if (b) b.remove(); lgWait = null; }
+  /* 119번: 카카오·구글 창에서 돌아왔는데 결과가 안 오면 (앱이 결과를 잃어버림) 알려 줘요 */
+  let lgWait = null;
+  function lgBack(){
+    if (!lgWait || document.hidden) return;
+    const w = lgWait;
+    setTimeout(() => { if (lgWait === w && !LS.get('rp_auth', null)) { lgWait = null; loginErr(w.who, null, '로그인 창에서 앱으로 결과가 돌아오지 않았어요 (계속하기를 누른 뒤 앱으로 돌아옴)'); } }, 8000);
+  }
+  document.addEventListener('visibilitychange', lgBack);
+
   /* --- 109번: 앱 안 로그인 (카카오톡 앱으로 바로 · 구글 계정 고르면 바로) --- */
   const isCancel = e => /cancel/i.test(String((e && (e.code || e.message)) || e));
   async function nativeGoogle(A, auth){   // signInWithPopup 대신 (분홍 X 화면이 안 나와요)
     let r;
-    trace('구글: 계정 고르기 창 열기');
-    try { r = await Lg.google(); } catch (e) { trace('구글: 계정 창 오류 ' + ((e && (e.code || e.message)) || e)); const er = new Error('google'); er.code = isCancel(e) ? 'auth/popup-closed-by-user' : 'auth/native-google'; throw er; }
+    trace('구글: 계정 고르기 창 열기'); lgWait = { who: '구글' };
+    try { r = await Lg.google(); } catch (e) { lgWait = null; loginErr('구글', e, isCancel(e) ? '구글 계정 창이 닫혔어요 (취소 · ' + ((e && (e.code || e.message)) || e) + ')' : ''); const er = new Error('google'); er.code = isCancel(e) ? 'auth/popup-closed-by-user' : 'auth/native-google'; throw er; }
     trace('구글: 계정 받음 (열쇠 ' + (r && r.idToken ? '있음' : '없음') + ') → 파이어베이스');
-    try { const res = await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(r.idToken)); trace('구글: 파이어베이스 로그인 됨'); return res; }
-    catch (e) { trace('구글: 파이어베이스 오류 ' + ((e && (e.code || e.message)) || e)); throw e; }
+    lgWait = null;
+    try { const res = await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(r.idToken)); trace('구글: 파이어베이스 로그인 됨'); loginOk(); return res; }
+    catch (e) { loginErr('구글(파이어베이스)', e); throw e; }
   }
   async function nativeKakao(){
     try { click(); } catch (e) {}
     let at;
-    trace('카카오: 카카오톡 열기');
-    try { at = (await Lg.kakao()).accessToken; } catch (e) { trace('카카오: 오류 ' + ((e && (e.code || e.message)) || e)); if (!isCancel(e)) toast('카카오 로그인이 안 됐어요'); return; }
+    trace('카카오: 카카오톡 열기'); lgWait = { who: '카카오' };
+    try { at = (await Lg.kakao()).accessToken; } catch (e) { lgWait = null; loginErr('카카오', e, isCancel(e) ? '카카오 창이 닫혔어요 (취소) · 계속하기를 눌렀는데 이 글이 나오면 앱으로 돌아오는 길이 막힌 거예요' : ''); return; }
+    lgWait = null;
     trace('카카오: 열쇠 ' + (at ? '받음' : '없음') + ' → 서버');
     toast('💬 카카오 로그인 중…');
     try {
@@ -101,7 +125,7 @@
       if (!j.token) throw new Error(j.error || ('서버 ' + r.status));
       trace('카카오: 서버 열쇠 받음 → 파이어베이스');
       const A = await authModule(), res = await A.signInWithCustomToken(A.getAuth(FB.app), j.token);
-      trace('카카오: 파이어베이스 로그인 됨');
+      trace('카카오: 파이어베이스 로그인 됨'); loginOk();
       await afterLogin({ uid: res.user.uid, displayName: j.name || '' }, 'kakao');
       const pr = LS.get('rp_pinreset', '');
       if (pr) {   // 일기장 암호 잊었어요 → 같은 카카오 계정이면 암호 지우기
@@ -111,7 +135,7 @@
         return;
       }
       toast('✓ 카카오로 로그인했어요');
-    } catch (e) { trace('카카오: 오류 ' + ((e && (e.code || e.message)) || e)); toast('카카오 로그인이 안 됐어요 (' + ((e && e.message) || e) + ')'); }
+    } catch (e) { loginErr('카카오(서버·파이어베이스)', e); }
   }
   window.rpNativeKakaoLogout = () => Lg.kakaoLogout().catch(() => {});
   /* index가 다 읽힌 뒤 로그인 함수를 앱용으로 바꿔요 */
@@ -127,7 +151,7 @@
       afterLogin = async (u, k) => {
         trace('로그인 뒤 처리 시작 (' + (k || 'google') + ')');
         try { await webAfter(u, k); trace('로그인 뒤 처리 끝 · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음') + ' · 시작하기 ' + (typeof nsAuthOk === 'function' && nsAuthOk() ? '켜짐' : '꺼짐')); }
-        catch (e) { trace('로그인 뒤 처리 오류 ' + ((e && (e.code || e.message)) || e)); throw e; }
+        catch (e) { loginErr('로그인 뒤 처리', e); throw e; }
       };
     } catch (e) { trace('앱 로그인 준비 오류 ' + ((e && e.message) || e)); }
   });
@@ -167,35 +191,78 @@
     try { let s = await SR.checkPermissions(); if (s.speechRecognition !== 'granted') s = await SR.requestPermissions(); srOk = s.speechRecognition === 'granted'; } catch (e) { srOk = false; }
     return srOk;
   }
-  let srCur = null;
+  /* 119번: 폰 음성 인식 고침
+     · 전에는 폰 음성 인식에 오류가 나도 앱이 몰라서, 마이크는 켜진 것처럼 보이고 글은 안 써지다 15초 뒤 꺼졌어요
+       → 7초 동안 아무 말도 못 받으면 끄고 다시 켜요 (mic.js가 다시 켬)
+     · 말이 끝난 뒤 오는 마지막 글을 기다리지 않고 꺼 버리던 것 → 2초까지 기다려요 (삼성 음성 인식)
+     · 이 폰에서 두 번 연속 글을 하나도 못 받으면 '폰 음성 입력 창'(키보드 마이크와 같은 구글 창)으로 바꾸고,
+       그 폰은 다음부터 계속 그 창을 써요 */
+  let srCur = null, srBad = 0, srLastRes = 0;
+  const srPop = () => LS.get('rp_srpop', 0) === 1;
   class NativeSR {
-    constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; this._txt = ''; this._hs = []; }
+    constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; this._txt = ''; this._hs = []; this._dog = 0; this._wait = 0; }
     _emit(t, fin){ if (!this.onresult) return; const r = { 0: { transcript: t, confidence: 1 }, length: 1, isFinal: fin, item(i){ return this[i]; } }; const rs = { 0: r, length: 1, item(i){ return this[i]; } }; try { this.onresult({ resultIndex: 0, results: rs }); } catch (e) {} }
     async start(){
       if (srCur && srCur !== this) { try { srCur.abort(); } catch (e) {} }
-      srCur = this; this._on = true; this._txt = '';
+      srCur = this; this._on = true; this._txt = ''; this._stopped = false; this._heard = false;
       if (!(await srPerm())) { this._err('not-allowed'); return; }
       if (!this._on) return;
+      if (srPop()) { this._popup(); return; }
       try {
-        this._hs.push(await SR.addListener('partialResults', d => { if (!this._on) return; const t = ((d && d.matches) || [])[0] || ''; if (t && t !== this._txt) { this._txt = t; this._emit(t, false); } }));
-        this._hs.push(await SR.addListener('listeningState', d => { if (d && d.status === 'stopped') setTimeout(() => this._fin(), 250); }));
+        this._hs.push(await SR.addListener('partialResults', d => {
+          if (!this._on) return; const t = ((d && d.matches) || [])[0] || '';
+          if (t) { srBad = 0; clearTimeout(this._dog); if (t !== this._txt) { this._txt = t; this._emit(t, false); } }
+          if (this._stopped) { clearTimeout(this._wait); this._wait = setTimeout(() => this._fin(), 300); }   // 마지막 글이 왔어요
+        }));
+        this._hs.push(await SR.addListener('listeningState', d => {
+          if (!d) return;
+          if (d.status === 'started') { this._heard = true; clearTimeout(this._dog); this._dog = setTimeout(() => this._dead(), 9000); }   // 말 시작은 들었는데 글이 안 옴
+          if (d.status === 'stopped') { this._stopped = true; clearTimeout(this._wait); this._wait = setTimeout(() => this._fin(), 2000); }   // 마지막 글을 2초까지 기다려요
+        }));
       } catch (e) {}
+      try { await SR.stop(); } catch (e) {}   // 앞에 남은 음성 인식 정리
+      await new Promise(ok => setTimeout(ok, 200));
+      if (!this._on) return;
       if (this.onstart) try { this.onstart(); } catch (e) {}
+      this._dog = setTimeout(() => this._dead(), 7000);   // 7초 동안 아무것도 안 오면 (오류가 안 보이는 경우)
       SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: true, popup: false })
-        .then(r => { const t = r && r.matches && r.matches[0]; if (t) { this._txt = t; } })
-        .catch(e => { const m = String((e && e.message) || e); this._err(/permission/i.test(m) ? 'not-allowed' : /busy|client/i.test(m) ? 'audio-capture' : 'no-speech'); });
+        .catch(e => { const m = String((e && e.message) || e); trace('마이크: 시작 오류 ' + m); this._err(/permission/i.test(m) ? 'not-allowed' : /busy|client/i.test(m) ? 'audio-capture' : 'no-speech'); });
+    }
+    _dead(){   // 폰 음성 인식이 소리를 못 받는 중
+      if (!this._on || this._txt) return;
+      srBad += this._heard ? 1 : .5; trace('마이크: 글을 못 받음 (' + srBad + ')');   // 말소리는 들었는데 글이 안 옴 = 1 · 아무 소리도 없음 = 0.5
+      if (srBad >= 2 && !srPop()) { LS.set('rp_srpop', 1); srBad = 0; toast('🎤 이 폰은 음성 입력 창으로 바꿔서 들을게요'); }
+      SR.stop().catch(() => {});
+      this._fin();
+    }
+    _popup(){   // 폰 음성 입력 창 (말하면 창이 닫히며 글이 들어와요)
+      const go = () => {
+        if (!this._on) return;
+        if (this.onstart) try { this.onstart(); } catch (e) {}
+        SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: false, popup: true, prompt: '말씀하세요' })
+          .then(r => { const t = r && r.matches && r.matches[0]; srLastRes = Date.now(); if (t) { this._txt = t; this._emit(t, false); } this._fin(); })
+          .catch(e => {   // 창을 닫음(뒤로 가기) → 마이크 끄기
+            trace('마이크 창: 닫힘 ' + ((e && e.message) || e));
+            this._fin();
+            try { if (typeof dictOff === 'function') dictOff(); } catch (x) {}
+          });
+      };
+      const gap = 1300 - (Date.now() - srLastRes);   // 보낸 글이 먼저 나가게 잠깐 쉬었다가 다시 창
+      if (gap > 0) setTimeout(go, gap); else go();
     }
     _err(code){ if (this.onerror) try { this.onerror({ error: code }); } catch (e) {} this._fin(); }
     _fin(){
       if (!this._on) return; this._on = false;
+      clearTimeout(this._dog); clearTimeout(this._wait);
       if (this._txt) this._emit(this._txt, true);
       this._hs.forEach(h => { try { h.remove(); } catch (e) {} }); this._hs = [];
       if (srCur === this) srCur = null;
       if (this.onend) try { this.onend(); } catch (e) {}
     }
     stop(){ SR.stop().catch(() => {}); setTimeout(() => this._fin(), 300); }
-    abort(){ this._txt = ''; this.onresult = null; SR.stop().catch(() => {}); this._fin(); }
+    abort(){ this._txt = ''; this.onresult = null; if (!srPop()) SR.stop().catch(() => {}); this._fin(); }
   }
+  window.rpMicPopupOff = () => { LS.set('rp_srpop', 0); srBad = 0; };   // 원래 마이크로 되돌리기
   window.SpeechRecognition = window.webkitSpeechRecognition = NativeSR;
 
   /* --- 읽어 주기: speechSynthesis 대신 폰 읽어 주기 엔진 --- */
