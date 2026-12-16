@@ -2417,6 +2417,7 @@ function sendText(){
 }
 /* 25번: 화면이 꺼져 있어도 띵동 하려면 알림이 켜져 있어야 해요 → 처음 보낼 때 한 번 물어봐요 */
 function askNoti(){
+  if (window.RP_NATIVE) return;   // 118번: 설치형은 휴대폰 창만
   if (!('Notification' in window) || Notification.permission !== 'default' || LS.get('rp_noti_asked', 0)) return;
   if (!LS.get('rp_setup_done', 0) && Date.now() - LS.get('rp_setup_later', 0) > 864e5) { setupAsk(); return; }   // 86번: 준비하기 창에서 차례대로
   const sh = () => { if (document.querySelector('.ov.show')) { setTimeout(sh, 3000); return; } showOv('notiAskOv'); };   // 85번: 다른 창이 닫힌 뒤 차례로 · 버튼 눌러야 끝
@@ -3924,7 +3925,15 @@ function reqShowNext(){
 $('reqGo').onclick = () => { const id = reqCur; reqCur = null; hideOv('reqOv'); click(); if (id) openRoom(id); setTimeout(reqShowNext, 1500); };
 $('reqLater').onclick = () => { reqCur = null; hideOv('reqOv'); click(); toast('💬 위쪽 꿈틀거리는 말풍선을 누르면 대화방으로 가요'); setTimeout(reqShowNext, 1500); };
 /* 52번: 배터리 '제한 없음' · 알림 허용 안내 - 처음 1번 (업데이트한 사람도 앱을 열면 1번) */
+/* 118번: 설치형 앱은 앱이 만든 안내 창 없이 휴대폰 자체 창만 (알림 허용 1번 → 배터리 허용 1번, 앱 열 때마다 한 번만 확인) */
+async function rpNativePerms(){
+  if (rpNativePerms._on || !started || document.querySelector('.ov.show')) return;
+  rpNativePerms._on = 1;
+  try { await setupPush(true); } catch (e) {}
+  try { if (await rpNativeBatteryOk()) LS.set('rp_batt52', 1); else { setTimeout(rpNativeBattery, 700); } } catch (e) {}
+}
 function battAsk(){   // 115번: 배터리 '제한 없음' 허용을 꼭 눌러야 넘어가요 (나중에 버튼 없음 · 저절로 안 닫힘)
+  if (window.RP_NATIVE) { rpNativePerms(); return; }   // 118번: 안내 창 없음
   if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent) || !(LS.get('rp_twa', 0) || window.RP_NATIVE)) return;   // 94번: 플레이스토어 앱에서만 (웹은 열 수 없어요)
   if ($('battOv').classList.contains('show')) return;
   if (window.RP_NATIVE && !battAsk._chk) { battAsk._chk = 1; rpNativeBatteryOk().then(ok => { battAsk._chk = 0; if (ok) LS.set('rp_batt52', 1); else { battAsk._ok = 1; battAsk(); } }); if (!battAsk._ok) return; }   // 117번: 이미 '허용'했으면 안내 창 안 띄워요
@@ -3932,7 +3941,7 @@ function battAsk(){   // 115번: 배터리 '제한 없음' 허용을 꼭 눌러�
   $('battSteps').style.display = 'none'; $('battAgain').style.display = 'none'; $('battGo').textContent = '확인'; battTried = false;
   showOv('battOv');
 }
-setInterval(() => { if (!LS.get('rp_batt52', 0) && !$('battOv').classList.contains('show')) battAsk(); }, 4000);   // 115번: 다른 일로 창이 닫혀도 허용할 때까지 다시 떠요
+setInterval(() => { if (window.RP_NATIVE) { rpNativePerms(); return; } if (!LS.get('rp_batt52', 0) && !$('battOv').classList.contains('show')) battAsk(); }, 4000);   // 115번: 다른 일로 창이 닫혀도 허용할 때까지 다시 떠요
 let battTried = false;
 const battOk = () => { LS.set('rp_batt52', 1); hideOv('battOv'); toast('✓ 이제 화면이 꺼져 있어도 메시지 소리가 나요'); };
 function battOpen(){   // 휴대폰의 진짜 '배터리 제한 없음 허용' 창
@@ -4211,6 +4220,7 @@ $('sgInst').onclick = async () => { await doInstall(); sgDraw(); if (sgDone2()) 
 addEventListener('beforeinstallprompt', () => setTimeout(() => { if ($('setupOv').classList.contains('show')) sgDraw(); }, 0));
 addEventListener('appinstalled', () => setTimeout(() => { if ($('setupOv').classList.contains('show')) sgDraw(); }, 0));
 function setupAsk(){
+  if (window.RP_NATIVE) return;   // 118번: 설치형은 준비하기 창 없이 휴대폰 창만
   if (LS.get('rp_setup_done', 0) || S.on || LS.get('rp_silver_on', 0)) return;
   if (sgDone2() && !sgInstNeed()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 다 돼 있으면 안 띄워요
   if (Date.now() - LS.get('rp_setup_later', 0) < 864e5) return;   // '나중에' 누르면 하루 뒤에 다시
