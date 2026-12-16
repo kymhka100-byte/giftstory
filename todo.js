@@ -120,3 +120,71 @@ document.addEventListener('visibilitychange', () => {
 /* 나와의 대화방 위 버튼: 1 할 일 · 2 일기장 */
 $('sbTodo').onclick = () => { click(); tdShowDone = false; showOv('todoOv'); tdDraw(); };
 $('sbDiary').onclick = () => { if (needLogin()) diaryOpen(); };
+
+/* ===== 117번: 홈 '할 일' 아이콘 → 작은 창 "할 일을 말씀해 주세요"
+   · 창이 뜨면 안내 말 → 1초쯤 뒤 마이크가 저절로 켜져요
+   · 말하고 3초 쉬면 할 일 목록에 들어가요 (계속 말하면 계속 넣어요 · 15초 말 없으면 꺼져요)
+   · 글 칸을 누르면 키보드 · 🔊 쓴 글(없으면 할 일 목록) 읽어 주기 · ☰ 할 일 목록 ===== */
+(function(){
+  const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+  const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const LST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10.5l1.5 1.5 3-3M8.5 16h7"/></svg>';
+  const ov = document.createElement('div');
+  ov.className = 'ov'; ov.id = 'tdqOv';
+  ov.innerHTML = `<div class="panel mid tdq"><button class="tdqX" id="tdqX" title="닫기">✕</button>
+    <h2>할 일을 말씀해 주세요</h2>
+    <input id="tdqIn" maxlength="80" placeholder="여기를 누르면 글로 적을 수 있어요" enterkeyhint="done">
+    <div class="tdqN" id="tdqN"></div>
+    <div class="tdqB"><button class="umic" id="tdqMic" title="말로 쓰기">${MIC}</button><button class="uspk" id="tdqSpk" title="읽어 주기">${SPK}</button><button class="uspk tdqL" id="tdqList" title="할 일 목록">${LST}</button></div></div>`;
+  document.body.appendChild(ov);
+  try { $('tdqMic').innerHTML = $('micBtn').innerHTML; $('tdqSpk').innerHTML = $('wSpk').innerHTML; } catch (e) {}   // 대화창 마이크·편지 스피커와 같은 모양
+  const N = () => { const n = tdActive().length; $('tdqN').textContent = n ? `지금 할 일 ${n}개` : ''; };
+  window.tdqCommit = () => {
+    const inp = $('tdqIn'), t = inp.value.trim(); if (!t) return;
+    inp.value = '';
+    tdSave({ id: 'td' + rid(), t, done: 0, star: 0, at: Date.now() });
+    try { sentFx(); } catch (e) {}
+    toast('✅ 넣었어요 · ' + t); N();
+  };
+  let tdqT = 0;
+  function tdqClose(){ clearTimeout(tdqT); if (dictR && dictR._btn === $('tdqMic')) dictOff(); try { speechSynthesis.cancel(); } catch (e) {} $('tdqSpk').classList.remove('on'); hideOv('tdqOv'); }
+  function tdqMicOn(){ if (!$('tdqOv').classList.contains('show') || (dictR && dictR._btn === $('tdqMic'))) return; dictate($('tdqIn'), $('tdqMic')); }
+  window.tdqOpen = () => {
+    if (!needLogin()) return;
+    click(); if (dictR) dictOff();
+    $('tdqIn').value = ''; N(); showOv('tdqOv');
+    clearTimeout(tdqT);
+    /* 안내 말이 끝난 뒤 마이크 (말이 안 나오는 폰은 1초 뒤) */
+    let done = false; const go = () => { if (done) return; done = true; clearTimeout(tdqT); tdqT = setTimeout(tdqMicOn, 300); };
+    tdqT = setTimeout(go, 1000);
+    try {
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance('할 일을 말씀해 주세요'); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
+        clearTimeout(tdqT); tdqT = setTimeout(go, 3500);
+        u.onend = u.onerror = go; speechSynthesis.cancel(); speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  };
+  setInterval(() => { if (dictR && dictR._btn === $('tdqMic') && !$('tdqOv').classList.contains('show')) dictOff(); }, 700);   // 뒤로 가기로 창이 닫히면 마이크도 꺼요
+  $('lhTodo').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); tdqOpen(); }, true);
+  $('tdqX').onclick = () => { click(); tdqClose(); };
+  ov.addEventListener('click', e => { if (e.target === ov) tdqClose(); });
+  $('tdqMic').onclick = () => { clearTimeout(tdqT); dictate($('tdqIn'), $('tdqMic')); };
+  $('tdqIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tdqCommit(); } });
+  $('tdqIn').addEventListener('focus', () => { clearTimeout(tdqT); });
+  $('tdqSpk').onclick = () => {
+    click(); const b = $('tdqSpk');
+    if (!('speechSynthesis' in window)) return;
+    if (speechSynthesis.speaking || b.classList.contains('on')) { speechSynthesis.cancel(); b.classList.remove('on'); return; }
+    if (dictR && dictR._btn === $('tdqMic')) dictOff();
+    const t = $('tdqIn').value.trim(), l = tdActive();
+    const say = t || (l.length ? `할 일 ${l.length}개. ` + l.map((x, i) => `${i + 1}번, ${x.t}`).join('. ') : '할 일이 없어요');
+    const u = new SpeechSynthesisUtterance(say); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
+    u.onend = u.onerror = () => b.classList.remove('on'); b.classList.add('on'); speechSynthesis.speak(u);
+  };
+  $('tdqList').onclick = () => {   // 할 일 목록: 체크하고 지우는 곳
+    click(); tdqClose(); tdShowDone = false;
+    if (typeof homeOn !== 'undefined' && homeOn) { try { hvAuto = false; } catch (e) {} LS.set('rp_homeview', 'todo'); drawHome(); syncLayer(); }
+    else { showOv('todoOv'); tdDraw(); }
+  };
+})();

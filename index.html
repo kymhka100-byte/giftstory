@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 117번: 홈 할 일 아이콘 → "할 일을 말씀해 주세요" 작은 창(마이크 1초 뒤 저절로·3초 쉬면 목록에 넣기·15초 말 없으면 꺼짐·스피커·목록) · 대화방 마이크 1.2초 뒤에 켜기 · 배터리 이미 허용했으면 안내 창 안 뜸 · 홈 말풍선 줄 ＋ 하나만 흐리게 왼쪽·말풍선 오른쪽부터·크게 · 편지 읽기·쓰기·일기 마이크·스피커 작고 밝게 · 앱 연결 파일에 플레이 키(9A:6C) 추가 -->
 <!-- 102번: 편지 쓰기 새 모양 · 제목 줄과 위 아이콘 줄 없애고 편지지를 맨 위로 · To. 옆 작은 선 아이콘 🔍찾기·🎤마이크(켜지면 빨강·1초 말 없으면 꺼짐)·🔊스피커(읽는 동안 노랑)·📮우체통(편지지·쓰던 편지·편지함·모두에게·크리스마스 카드) · 홈 편지 쓰기 → 편지 쓰기 화면 먼저, 받는 사람 안 정하고 쓰려 하면 고르기 창 · 흐린 예시 편지(누르면 빈 종이 · ✓ 이대로 쓰기) · 🌷 튤립 스티커 하나 기본 -->
 <!-- 101번: 마이크 자동 보내기 기본 1초 · 로그아웃·탈퇴하면 이 폰 정보·캐시 전부 지움(처음 설치한 것처럼, 일기·할 일은 서버에서 다시) · 탈퇴하면 모든 방에서 빠짐 · 단체방 지우면 나가기처럼 알림 끊김(예전에 지운 단체방도 한 번 정리) · 편지 쓰기 아이콘 → 누구에게 고르고 바로 편지 쓰기 · 하단 우체통 → 손글씨·일반·연하장·크리스마스·편지함 고르기 -->
 <!-- 100번: 앱 잠금 창·일기장 암호 창 이름 겹침 고침(앱 열 때 일기장 암호가 뜨던 것) · 단체방 나가면 방 열쇠도 버리고 알림 안 띄움(알림으로 다시 안 생김) · 홈 말풍선: 안 읽은 것·대화 신청 있으면 안 닫힘, 다 읽으면 15초 뒤 음성 문자 버튼 속으로 들어가며 버튼 반짝, 앱 켜면 3초 보여 줌 · 홈 아이콘 편지 쓰기·할 일·음성 문자 3개 · 🔍 친구 찾기 ＋ 메뉴로 꺼냄 · 실버 초대 링크로 연 어르신 폰만 실버로 시작(나머지는 기본 화면) · 구글 설명 글·첫 홍보 글 '말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저' -->
@@ -81,7 +82,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=104">
+<link rel="stylesheet" href="style.css?v=117">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -878,7 +879,7 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="capacitor.js?v=107"></script>
 <script src="native.js?v=114"></script>
 <script src="secret.js?v=106"></script>
-<script src="mic.js?v=116"></script>
+<script src="mic.js?v=117"></script>
 <script src="login.js?v=116"></script>
 <script>
 /* ===== 설정 ===== */
@@ -899,7 +900,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '116';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '117';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1153,7 +1154,7 @@ function openRoom(id){
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
-  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 700);   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
+  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
@@ -3425,7 +3426,7 @@ setInterval(() => { if ($('rSpk').classList.contains('on') && !(window.speechSyn
 $('rMic').onclick = () => {   // 말로 답장: 답장 쓰기를 열고 편지 마이크를 바로 켜요
   if (!curLetter || isMine(curLetter) || curLetter.sample || curLetter.welcome) { toast('이 편지에는 답장할 수 없어요'); return; }
   $('rReply').onclick();
-  setTimeout(() => { if ($('writer').classList.contains('show')) $('wMic').click(); }, 700);
+  setTimeout(() => { if ($('writer').classList.contains('show')) $('wMic').click(); }, 1100);   // 117번: 1초쯤 뒤에
 };
 $('rReply').onclick = () => {
   if (curLetter && curLetter.stranger) { stReply(curLetter); return; }   // 58번
@@ -3926,6 +3927,7 @@ $('reqLater').onclick = () => { reqCur = null; hideOv('reqOv'); click(); toast('
 function battAsk(){   // 115번: 배터리 '제한 없음' 허용을 꼭 눌러야 넘어가요 (나중에 버튼 없음 · 저절로 안 닫힘)
   if (LS.get('rp_batt52', 0) || !/Android/i.test(navigator.userAgent) || !(LS.get('rp_twa', 0) || window.RP_NATIVE)) return;   // 94번: 플레이스토어 앱에서만 (웹은 열 수 없어요)
   if ($('battOv').classList.contains('show')) return;
+  if (window.RP_NATIVE && !battAsk._chk) { battAsk._chk = 1; rpNativeBatteryOk().then(ok => { battAsk._chk = 0; if (ok) LS.set('rp_batt52', 1); else { battAsk._ok = 1; battAsk(); } }); if (!battAsk._ok) return; }   // 117번: 이미 '허용'했으면 안내 창 안 띄워요
   if (document.querySelector('.ov.show') || (S && S.on && svShown && (svShown('svVoice') || svShown('svEdit') || svShown('svSetup')))) { setTimeout(battAsk, 3000); return; }
   $('battSteps').style.display = 'none'; $('battAgain').style.display = 'none'; $('battGo').textContent = '확인'; battTried = false;
   showOv('battOv');
@@ -4361,7 +4363,7 @@ function homeBubDraw(letters){
   setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
     return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
-  }).join('') + '<button class="hb add pad" data-hadd title="친구 불러오기">＋</button>'.repeat(Math.max(0, 3 - ids.length)));   // 94번: 말풍선은 늘 4칸 · 빈칸은 ＋ (눌러서 친구 초대)
+  }).join(''));   // 117번: ＋는 맨 왼쪽 하나만 (흐리게) · 말풍선은 오른쪽부터, 맨 오른쪽이 가장 최근
   hbAuto(ids.some(id => hot(id)));   // 100번: 안 읽은 게 있으면 말풍선이 내려와 있고, 다 읽으면 15초 뒤 올라가요
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
   if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; }); }
@@ -4500,7 +4502,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="together.js?v=100"></script>
 <script src="videocall.js?v=100"></script>
 <script src="silver.js?v=100"></script>
-<script src="todo.js?v=104"></script>
+<script src="todo.js?v=117"></script>
 <script src="storage.js?v=100"></script>
 <script src="diary.js?v=100"></script>
 <script src="community.js?v=100"></script>
