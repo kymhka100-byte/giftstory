@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -70,16 +70,11 @@
     try { localStorage.setItem('rp_trace', JSON.stringify(a)); } catch (e) {}
     drawTr();
   };
-  function drawTr(){
-    let b = document.getElementById('rpTrace');
-    if (!b) { if (!document.body) return; b = document.createElement('div'); b.id = 'rpTrace'; b.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483647;pointer-events:none;font:12px/1.35 monospace;color:#ffe14d;background:rgba(0,0,0,.78);border-radius:6px;padding:4px 6px;white-space:pre-wrap;word-break:break-all'; document.body.appendChild(b); }
-    const ov = document.getElementById('nameOv'), show = ov && ov.classList.contains('show');
-    b.style.display = show ? '' : 'none';
-    if (show) b.textContent = '[로그인 단계 · 114]\n' + (window.rpKeyLine || '키 해시: 설치형 9부터 나와요') + '\n' + TR().join('\n');
+  function drawTr(){   /* 118번: 화면 노란 글씨 없앰 (기록은 안쪽에만 남겨요) */
+    const b = document.getElementById('rpTrace'); if (b) b.remove();
   }
-  setInterval(drawTr, 1000);
   /* 114번: 이 앱이 실제로 서명된 키 해시 (카카오·파이어베이스에 넣은 값과 맞는지 보려고) */
-  try { Lg.keyInfo().then(r => { window.rpKeyLine = '키 해시: ' + (r.keyHash || '?') + '\nSHA-1: ' + (r.sha1 || '?'); drawTr(); }).catch(() => {}); } catch (e) {}
+  try { Lg.keyInfo().then(r => { window.rpKeyLine = '키 해시: ' + (r.keyHash || '?') + ' / SHA-1: ' + (r.sha1 || '?'); try { console.log('[rp] ' + window.rpKeyLine); } catch (e) {} }).catch(() => {}); } catch (e) {}
   document.addEventListener('DOMContentLoaded', () => { trace('앱 열림 · 로그인 부품 ' + (C.isPluginAvailable && C.isPluginAvailable('RpLogin') ? '있음' : '없음') + ' · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음')); });
 
   /* --- 109번: 앱 안 로그인 (카카오톡 앱으로 바로 · 구글 계정 고르면 바로) --- */
