@@ -877,7 +877,7 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
-<script src="native.js?v=119"></script>
+<script src="native.js?v=120"></script>
 <script src="secret.js?v=106"></script>
 <script src="mic.js?v=117"></script>
 <script src="login.js?v=116"></script>
@@ -3554,7 +3554,7 @@ function syncLayer(){
   setTimeout(() => {
     if (leaving) return;   // 39번: 게임으로 넘어가는 중엔 뒤로 가기를 실행하지 않아요 (그래서 메인 화면으로 튕기던 문제)
     cwSync();   // 81번
-    const w = CW_OK ? 0 : wantDepth();   // 81번: CloseWatcher가 있으면 뒤로 가기 칸은 안 쌓아요
+    const w = CW_OK || window.RP_NATIVE ? 0 : wantDepth();   // 120번: 설치형은 칸을 안 쌓아요   // 81번: CloseWatcher가 있으면 뒤로 가기 칸은 안 쌓아요
     /* 79번: 휴대폰은 화면을 만지지 않고 쌓은 칸을 뒤로 가기에서 건너뛰어요 → 칸은 화면을 만질 때만 쌓고,
        뒤로 가기 때는 쌓아 둔 칸을 하나씩 써요 (그래서 할 일·친구 목록에서 뒤로 가면 앱이 꺼지던 문제) */
     /* 80번: 한 번에 여러 칸을 쌓으면 휴대폰이 그 칸들을 건너뛰어 앱이 꺼져요 → 화면을 한 번 만질 때마다 한 칸씩만 */
@@ -3617,7 +3617,14 @@ function backStep(){
 /* 81번: 크롬은 화면을 안 만지고 쌓은 뒤로 가기 칸을 건너뛰어서, 칸이 모자라면 홈을 안 거치고 앱이 꺼졌어요.
    CloseWatcher(휴대폰 뒤로 가기를 직접 받는 기능)가 있으면 칸 대신 이걸로 받아요 →
    어느 화면이든 뒤로 = 한 단계 · 홈에서 뒤로 = "한 번 더 누르면 닫혀요" · 2.5초 안에 또 누르면 닫힘 */
-const CW_OK = typeof window.CloseWatcher === 'function';
+const CW_OK = typeof window.CloseWatcher === 'function' && !window.RP_NATIVE;   // 120번: 설치형 앱은 폰 뒤로 가기를 앱(설치형 11)이 직접 넘겨줘요
+/* 120번: 설치형 앱 뒤로 가기 - 한 단계씩, 메인에서 두 번 누르면 'exit' → 앱 닫힘 */
+window.rpBack = () => {
+  if (leaving) return 'stay';
+  if (!started) return anyOv() ? (closeAll(), 'stay') : 'exit';
+  if (exitArm) return 'exit';
+  backStep(); return 'stay';
+};
 let cw = null;
 function cwSync(){
   if (!CW_OK) return;

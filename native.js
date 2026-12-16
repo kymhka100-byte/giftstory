@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -198,7 +198,7 @@
      · 이 폰에서 두 번 연속 글을 하나도 못 받으면 '폰 음성 입력 창'(키보드 마이크와 같은 구글 창)으로 바꾸고,
        그 폰은 다음부터 계속 그 창을 써요 */
   let srCur = null, srBad = 0, srLastRes = 0;
-  const srPop = () => LS.get('rp_srpop', 0) === 1;
+  const srPop = () => true;   // 120번: 앱 마이크는 늘 폰 음성 입력 창 (노트 8에서 앱 안 음성 인식은 30초씩 막혀요)
   class NativeSR {
     constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; this._txt = ''; this._hs = []; this._dog = 0; this._wait = 0; }
     _emit(t, fin){ if (!this.onresult) return; const r = { 0: { transcript: t, confidence: 1 }, length: 1, isFinal: fin, item(i){ return this[i]; } }; const rs = { 0: r, length: 1, item(i){ return this[i]; } }; try { this.onresult({ resultIndex: 0, results: rs }); } catch (e) {} }
@@ -239,12 +239,15 @@
       const go = () => {
         if (!this._on) return;
         if (this.onstart) try { this.onstart(); } catch (e) {}
+        const t0 = Date.now();
         SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: false, popup: true, prompt: '말씀하세요' })
           .then(r => { const t = r && r.matches && r.matches[0]; srLastRes = Date.now(); if (t) { this._txt = t; this._emit(t, false); } this._fin(); })
           .catch(e => {   // 창을 닫음(뒤로 가기) → 마이크 끄기
             trace('마이크 창: 닫힘 ' + ((e && e.message) || e));
+            const fast = Date.now() - t0 < 1500, btn = srBtn();
             this._fin();
             try { if (typeof dictOff === 'function') dictOff(); } catch (x) {}
+            if (fast) kbMic(btn);   // 창이 아예 안 떴어요 → 키보드 마이크로
           });
       };
       const gap = 1300 - (Date.now() - srLastRes);   // 보낸 글이 먼저 나가게 잠깐 쉬었다가 다시 창
@@ -262,7 +265,15 @@
     stop(){ SR.stop().catch(() => {}); setTimeout(() => this._fin(), 300); }
     abort(){ this._txt = ''; this.onresult = null; if (!srPop()) SR.stop().catch(() => {}); this._fin(); }
   }
-  window.rpMicPopupOff = () => { LS.set('rp_srpop', 0); srBad = 0; };   // 원래 마이크로 되돌리기
+  /* 120번: 음성 입력 창이 안 뜨는 폰 → 글 칸에 키보드를 띄우고 키보드 🎤 안내 */
+  function srBtn(){ try { return (typeof dictR !== 'undefined' && dictR && dictR._btn) || null; } catch (e) { return null; } }
+  function kbMic(btn){
+    const map = { micBtn: 'txt', wMic: 'wBody', tdqMic: 'tdqIn' };
+    let el = btn && map[btn.id] ? document.getElementById(map[btn.id]) : null;
+    if (!el) el = document.querySelector('.ov.show textarea, .ov.show input[type=text], #txt');
+    if (el) { try { el.focus(); } catch (e) {} }
+    toast('⌨ 키보드의 🎤 마이크를 눌러 말씀하세요');
+  }
   window.SpeechRecognition = window.webkitSpeechRecognition = NativeSR;
 
   /* --- 읽어 주기: speechSynthesis 대신 폰 읽어 주기 엔진 --- */
