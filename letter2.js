@@ -6,6 +6,7 @@
    - 편지 읽기: 하단 답장·스피커 (스피커 = 보고 있는 장만, 첫 장이면 끝까지) */
 (() => {
   FONTS.push({ id: 'gaegu', name: '예쁜 손글씨', css: "'Gaegu',cursive", size: 25 });
+  FONTS.push({ id: 'gaegu_w', name: '예쁜 손글씨 (첫 편지)', css: "'Gaegu',cursive", size: 20 });   // 126번: 첫 편지가 한 장에 들어가게
 
   /* ---------- 종류별 예시 ---------- */
   const KINDS = [
@@ -152,7 +153,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
     ow(d); nameOff(); kind = 'friend';
     W.stickers = ['🌷']; try { applyW(); } catch (e) {}   // 꾸미기는 빼고 튤립 하나
     exSet();
-    if (!d) setTimeout(() => { if ($('writer').classList.contains('show') && W && !wHasTo()) $('toBtn').onclick(); }, 350);   // 새 편지는 '누구에게 보낼까요?' 먼저
+    // 126번: 편지지가 먼저 · 받는 사람 창은 편지지(예시)를 누르거나 받는 분 칸을 누를 때
   };
   openWriter = window.openWriter;
 
@@ -171,7 +172,8 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   const rm = $('rMic'); rm.classList.remove('umic'); rm.classList.add('uspk', 'ureply'); rm.title = '답장 쓰기'; rm.textContent = '답장';
   rm.onclick = () => { if (!curLetter || isMine(curLetter) || curLetter.sample || curLetter.welcome) { toast('이 편지에는 답장할 수 없어요'); return; } click(); $('rReply').onclick(); };   // 마이크는 자동으로 안 켜요
   const sr = showReader;
-  window.showReader = function(){ sr(); const m = curLetter; rm.style.display = !m || isMine(m) || m.sample || m.welcome ? 'none' : ''; };
+  window.showReader = function(){ sr(); const m = curLetter; rm.style.display = !m || isMine(m) || m.sample || m.welcome ? 'none' : '';
+    const wl = !!(m && m.welcome); $('rTTS').parentNode.style.display = wl ? 'none' : ''; $('rClose').parentNode.style.display = wl ? 'none' : ''; };   // 126번: 첫 편지 밑 예전 '편지 읽기'·'닫기' 버튼 빼기
   showReader = window.showReader;
   $('rSpk').onclick = () => {   // 보고 있는 장만 읽어 주기 (첫 장이면 끝까지)
     const ss = window.speechSynthesis;
@@ -182,4 +184,32 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
     if (b) b.click(); else $('rTTS').click();
     $('rSpk').classList.add('on');
   };
+
+  /* ---------- 126번: '누구에게 보낼까요?' 창 - 예전처럼 친구 목록 + 그림 아이콘 3개 (글자 없이) ---------- */
+  const st2 = document.createElement('style');
+  st2.textContent = `
+#toOv .panel{background:#111114;border:1px solid #3a3a40}
+#toOv h2{font-size:19px;margin:2px 0 12px}
+#toOv #toAll,#toOv .mrow{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:11px 14px;min-height:0;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:#000;color:#fff;font-size:16px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
+#toOv .mrow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#toOv .mrow .ck{flex:none}
+#toOv #toList{max-height:38vh;overflow-y:auto}
+#toOv #toStranger,#toOv .tvia{display:none!important}
+#toIcons{display:flex;justify-content:center;gap:22px;margin:12px 0 14px}
+#toIcons button{width:56px;height:56px;padding:0;border:none;background:none;box-shadow:none}
+#toIcons svg{width:56px;height:56px;display:block}
+#toOv #toSend,#toOv [data-close]{width:100%;margin:0 0 8px;padding:12px;border-radius:10px;font-size:16px;white-space:nowrap;box-shadow:none}
+#toOv #toSend{background:#e0322f;border:1px solid #e0322f;color:#fff}
+#toOv [data-close]{background:#000;border:1px solid rgba(255,255,255,.55);color:#fff}
+#readOv .panel{padding-bottom:96px}
+#lhBubs > .hb.add{position:static!important;width:30px!important;height:30px!important;font-size:18px!important;margin-right:2px;flex:none}
+`;
+  document.head.appendChild(st2);
+  const ti = document.createElement('div'); ti.id = 'toIcons';
+  ti.innerHTML = `<button type="button" data-toi="post" title="빨간 우체통 친구 찾기">${ICON_POST}</button><button type="button" data-tvia="kakao" title="카톡">${ICON_KAKAO}</button><button type="button" data-tvia="sms" title="문자">${ICON_SMS.replace(/smsG/g, 'smsG2')}</button>`;   // 그림 속 이름이 겹치면 문자 아이콘이 안 보여요
+  $('toSend').parentNode.insertBefore(ti, $('toSend'));
+  ti.querySelector('[data-toi]').onclick = e => { e.stopPropagation(); click(); hideOv('toOv'); try { nkOpen(); } catch (x) { $('tmFind').click(); } };
+  const dt = drawTo;
+  window.drawTo = function(){ dt(); const list = visibleRooms(), all = list.length && list.every(x => toSel.has(x.id)); $('toAll').textContent = (all ? '☑' : '☐') + ' 모두 선택'; };   // 체크 안 된 상태로 보이게
+  drawTo = window.drawTo;
 })();
