@@ -217,7 +217,10 @@ function mselEnd(){ if (!MS) return; mselMO.disconnect(); MS.box.classList.remov
 function makeNewRoom(){
   const id = newRoomId; if (!id || getRooms().some(x => x.id === id)) return;
   { const pd = LS.get('rp_invpend', {}); pd[id] = Date.now(); LS.set('rp_invpend', pd); }   // 91번: 친구가 들어오기 전까지는 목록에 안 보여요
-  saveRoom(id, $('newName').value.trim()); openRoom(id);
+  saveRoom(id, $('newName').value.trim());
+  if (svInvNow()) { openRoom(id); return; }   // 어르신 초대는 예전처럼 그 방으로
+  /* 133번: 카톡 갔다가 안 보내고 돌아와도 그 방으로 끌려가지 않게 - 방은 숨겨 두고(친구가 들어오면 보여요) 주소만 써요 */
+  try { if (FB && typeof joinRoom === 'function') joinRoom(id); } catch (e) {}
 }
 function openInvite(){   // 26번: ＋ 메뉴의 친구 초대 (대화방에서는 이 방에 부르기, 메인에서는 새 친구)
   click();

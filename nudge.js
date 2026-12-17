@@ -90,4 +90,22 @@ body.bigz #lhBubs > .hb.add{width:36px!important;height:36px!important}
     else if (t.closest('#grpMenu [data-gtab]')) pAfter('grp');
   }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(pT); });
+
+  /* ---------- 133번: 아무도 안 들어온 초대 방은 다음 날 지워요 (숨겨 둔 '초대 N' 방이 쌓이지 않게) ---------- */
+  async function invClean(){
+    if (typeof FB === 'undefined' || !FB || typeof realMe === 'undefined') { setTimeout(invClean, 15000); return; }
+    const pd = LS.get('rp_invpend', {}), now = Date.now();
+    for (const [id, at] of Object.entries(pd)) {
+      if (now - (at || 0) < DAY) continue;
+      if (!getRooms().some(x => x.id === id)) { delete pd[id]; continue; }
+      try {
+        const mm = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members'))).val() || {};
+        const other = Object.entries(mm).some(([u, v]) => !realMe.ids.includes(u) && v && !(typeof authUid !== 'undefined' && authUid && v.au === authUid));
+        if (other || (typeof lastMsg !== 'undefined' && lastMsg[id])) { delete pd[id]; continue; }   // 친구가 들어왔어요 → 그대로 둬요
+        if (id !== room) { removeRoom(id); delete pd[id]; }
+      } catch (e) {}
+    }
+    LS.set('rp_invpend', pd);
+  }
+  setTimeout(invClean, 30000);
 })();

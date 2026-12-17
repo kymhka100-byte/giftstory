@@ -1,4 +1,4 @@
-// 빨간 우체통 알림 서버 (112번)
+// 빨간 우체통 알림 서버 (133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
 //  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
@@ -89,6 +89,39 @@ exports.redpostNotify = onValueCreated(
     try {   // 82번: 30분 뒤 안 읽은 사람에게 한 번 더
       await getFunctions().taskQueue('locations/asia-southeast1/functions/redpostRemind').enqueue({ room, targets, title, body, at }, { scheduleDelaySeconds: 1800 });
     } catch (e) { console.log('[다시 알림] 예약 실패', String((e && e.message) || e).slice(0, 120)); }
+  }
+);
+
+/* 133번: 앱 밖에 있어도 소리 나게 - 친구 신청 · 친구가 들어옴(초대 링크·신청 수락) · 같이 듣기·같이 보기
+   (대화·편지·게임 초대는 메시지라 위 redpostNotify가 이미 보내요) */
+exports.redpostNickReq = onValueCreated(
+  { ref: '/giftstory/nicks/{uid}/req/{from}', ...DB },
+  async (event) => {
+    const v = event.data.val() || {};
+    const to = (await getDatabase().ref(`giftstory/nicks/${event.params.uid}/u`).get()).val();
+    if (!to) return;
+    await sendTo([to], { title: '빨간 우체통', body: `💌 ${v.n || '누군가'}님이 친구 신청을 했어요`, room: v.room || '', at: String(v.at || Date.now()), url: `${SITE}?room=${v.room || ''}` }, '친구 신청');
+  }
+);
+exports.redpostJoin = onValueWritten(
+  { ref: '/giftstory/rooms/{room}/members/{uid}', ...DB },
+  async (event) => {
+    const b = event.data.before.val(), a = event.data.after.val(), room = event.params.room, uid = event.params.uid;
+    if (!a || a.lg === undefined || (b && b.lg !== undefined)) return;   // 앱에서 처음 들어올 때 한 번만 (lg = 앱이 들어오며 적는 값)
+    const members = (await getDatabase().ref(`giftstory/rooms/${room}/members`).get()).val() || {};
+    const targets = Object.keys(members).filter(u => u !== uid && members[u] && members[u].lg !== undefined && !(a.au && members[u].au === a.au));   // 이미 들어와 있던 사람에게만
+    if (!targets.length) return;
+    await sendTo(targets, { title: '빨간 우체통', body: `🔔 ${a.name || '친구'}님이 들어왔어요`, room, at: String(Date.now()), url: `${SITE}?room=${room}` }, '들어옴 ' + room);
+  }
+);
+exports.redpostTogether = onValueCreated(
+  { ref: '/giftstory/rooms/{room}/together/{kind}', ...DB },
+  async (event) => {
+    const v = event.data.val() || {}, room = event.params.room, kind = event.params.kind;
+    const members = (await getDatabase().ref(`giftstory/rooms/${room}/members`).get()).val() || {};
+    const targets = Object.keys(members).filter(u => u !== v.bu);
+    if (!targets.length || !v.bu) return;
+    await sendTo(targets, { title: String(v.by || '빨간 우체통'), body: kind === 'music' ? '🎵 같이 노래 듣자고 해요' : '🎬 같이 영화 보자고 해요', room, at: String(v.at || Date.now()), url: `${SITE}?room=${room}` }, '같이 ' + kind);
   }
 );
 

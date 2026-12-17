@@ -95,7 +95,7 @@ function mCurPos(){
   if (it.type === 'local' && it.host !== me.uid) return posNow(M);
   return tAudio.currentTime || posNow(M);
 }
-function mSet(ch){ tgWrite('music', { list: mList(), idx: 0, pos: 0, playing: false, ...M, ...ch, at: Date.now(), by: me.name }); }
+function mSet(ch){ tgWrite('music', { list: mList(), idx: 0, pos: 0, playing: false, ...M, ...ch, at: Date.now(), by: me.name, bu: realMe.uid }); }
 function applyMusic(st){
   const prev = M; M = st && st.list ? st : null;
   const started = M && M.playing && (!prev || !prev.playing || prev.idx !== M.idx);
@@ -285,7 +285,7 @@ async function listenStream(host){
 /* --- 영화 (유튜브 · 스트림이라 저장 안 함) --- */
 let V = null, vPlayer = null, vApplyT = 0;
 const vApplying = () => { vApplyT = Date.now() + 1500; };
-function vSet(ch){ tgWrite('video', { vid: V && V.vid, pos: 0, playing: false, ...ch, at: Date.now(), by: me.name }); }
+function vSet(ch){ tgWrite('video', { vid: V && V.vid, pos: 0, playing: false, ...ch, at: Date.now(), by: me.name, bu: realMe.uid }); }
 function applyVideo(st){
   const prev = V; V = st && st.vid ? st : null;
   $('vBy').textContent = V ? `${V.by}님이 ${V.playing ? '틀었어요' : '멈췄어요'}` : '';

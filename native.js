@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 132번(카톡 버튼: 폰 공유 창 또는 복사 + 카카오톡 열기) / 127번(설치형 16: 카톡 편지 링크로 앱을 열거나 플레이스토어에서 설치하면 그 편지 방을 먼저 열어요) / 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 133번(옛날 폰 마이크 = 폰 음성 입력 창 · 키보드 내린 뒤 화면 되돌리기) / 132번(카톡 버튼: 폰 공유 창 또는 복사 + 카카오톡 열기) / 127번(설치형 16: 카톡 편지 링크로 앱을 열거나 플레이스토어에서 설치하면 그 편지 방을 먼저 열어요) / 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -278,10 +278,32 @@
   }
   let badN = 0;
   function engBad(){ if (++badN >= 2) { badN = 0; engNext(); } }
+  /* 133번: 옛날 폰(안드로이드 10 이하, 노트 8 등) = 키보드 마이크와 같은 '폰 음성 입력 창'(말씀하세요)을 띄워요
+     · 말하고 창이 닫히면 글이 들어가고 저절로 보낸 뒤, 창을 다시 띄워요 (손으로 다시 안 눌러도 됨)
+     · 창에서 취소(뒤로)하면 마이크를 꺼요 · rp_mic_popup: 1 = 늘 이 창, 0 = 안 씀 */
+  const popOn = () => { const v = LS.get('rp_mic_popup', -1); return v === 1 || (v !== 0 && av > 0 && av <= 10); };
+  class PopupSR {
+    constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; }
+    _emit(t){ if (!this.onresult) return; const r = { 0: { transcript: t, confidence: 1 }, length: 1, isFinal: true, item(i){ return this[i]; } }; const rs = { 0: r, length: 1, item(i){ return this[i]; } }; try { this.onresult({ resultIndex: 0, results: rs }); } catch (e) {} }
+    async start(){
+      if (srCur && srCur !== this) { try { srCur.abort(); } catch (e) {} }
+      srCur = this; this._on = true;
+      if (!(await srPerm())) { if (this.onerror) try { this.onerror({ error: 'not-allowed' }); } catch (e) {} this._fin(); return; }
+      if (!this._on) return;
+      if (this.onstart) try { this.onstart(); } catch (e) {}
+      SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: false, popup: true })
+        .then(r => { if (!this._on) return; const t = r && r.matches && r.matches[0]; if (t) { this._emit(t); this._fin(); } else this._cancel(); })
+        .catch(() => this._cancel());
+    }
+    _cancel(){ const on = this._on; this._fin(); if (on) setTimeout(() => { try { if (typeof dictOff === 'function') dictOff(); } catch (e) {} }, 0); }
+    _fin(){ if (!this._on) return; this._on = false; if (srCur === this) srCur = null; if (this.onend) try { this.onend(); } catch (e) {} }
+    stop(){}
+    abort(){ this.onresult = null; this._fin(); }
+  }
   /* 설치형 14면 MicSR, 아니면 예전 방식 */
   class AutoSR {
     constructor(){ this._r = null; this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; }
-    _make(){ const R = m14 ? new MicSR() : new NativeSR(); ['lang', 'continuous', 'interimResults', 'maxAlternatives'].forEach(k => R[k] = this[k]); ['onresult', 'onerror', 'onend', 'onstart'].forEach(k => R[k] = (...a) => this[k] && this[k](...a)); return R; }
+    _make(){ const R = popOn() ? new PopupSR() : m14 ? new MicSR() : new NativeSR(); ['lang', 'continuous', 'interimResults', 'maxAlternatives'].forEach(k => R[k] = this[k]); ['onresult', 'onerror', 'onend', 'onstart'].forEach(k => R[k] = (...a) => this[k] && this[k](...a)); return R; }
     async start(){ await m14Ready; this._r = this._make(); return this._r.start(); }
     stop(){ if (this._r) this._r.stop(); }
     abort(){ if (this._r) this._r.abort(); }
@@ -392,4 +414,9 @@
     }, 600);
   });
   document.addEventListener('focusout', () => setTimeout(() => { if (!typingEl()) kbSet(0); }, 150));
+  /* 133번: 폰 아래 '∨' 로 키보드만 내리면 앱이 알 수 없어서 화면이 줄어든 채로 남았어요(입력줄이 안 내려옴·홈이 위쪽에 눌림)
+     → 입력칸 밖을 누르거나, 뒤로 가기, 다른 앱 갔다 오면 키보드를 닫고 화면을 원래대로 */
+  window.rpKbReset = () => { if (!kbH) return false; const a = document.activeElement; try { if (a && a.blur) a.blur(); } catch (e) {} kbSet(0); return true; };
+  document.addEventListener('pointerdown', e => { if (kbH && !e.target.closest('footer,input,textarea,.tdadd,.pmenu')) window.rpKbReset(); }, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.rpKbReset(); });
 })();
