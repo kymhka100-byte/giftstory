@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 127번(설치형 16: 카톡 편지 링크로 앱을 열거나 플레이스토어에서 설치하면 그 편지 방을 먼저 열어요) / 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -311,4 +311,34 @@
   }
   try { Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true, writable: true }); } catch (e) { window.speechSynthesis = ss; }
   window.SpeechSynthesisUtterance = Utter;
+  /* --- 127번: 카톡 편지 링크 → 앱 (이미 있으면 redpost://open?room=… / 새로 설치하면 플레이스토어가 넘겨준 정보로) 그 편지 먼저 --- */
+  const SSg = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, SSs = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  function rpGoLetter(qs){
+    const q = new URLSearchParams(String(qs || '').replace(/^\?/, '')), r = q.get('room');
+    if (!r || !/^[\w-]{3,64}$/.test(r)) return false;
+    if (new URLSearchParams(location.search).get('room') === r) return false;
+    const o = new URLSearchParams(); ['room', 'f', 'iv', 'lt'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
+    location.replace(location.origin + '/?' + o.toString()); return true;
+  }
+  function rpFromUrl(u){
+    if (!u || !/^redpost:/i.test(u) || SSg('rp_lu_done') === u) return false;
+    SSs('rp_lu_done', u); const i = u.indexOf('?'); return i >= 0 && rpGoLetter(u.slice(i + 1));
+  }
+  function rpRefCheck(){
+    if (LS.get('rp_ref_done', 0)) return;
+    let Ref = null; try { Ref = P('RpReferrer'); } catch (e) { return; }
+    Ref.get().then(r => {
+      if (!r || !r.ok) return;   // 플레이스토어와 연결이 안 되면 다음에 켤 때 다시
+      LS.set('rp_ref_done', 1);
+      let s = r.ref || ''; try { s = decodeURIComponent(s); } catch (e) {}
+      if (/(^|&)room=/.test(s)) rpGoLetter(s);
+    }).catch(() => {});   // 설치형 15 이하(기능 없음)는 그냥 넘어가요
+  }
+  try {
+    const A = C.Plugins && C.Plugins.App;
+    if (A) {
+      A.addListener('appUrlOpen', d => { rpFromUrl(d && d.url); });
+      A.getLaunchUrl().then(r => { if (!rpFromUrl(r && r.url)) rpRefCheck(); }).catch(rpRefCheck);
+    } else rpRefCheck();
+  } catch (e) { rpRefCheck(); }
 })();

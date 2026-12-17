@@ -1,3 +1,4 @@
+/* 127번: 위 종류 버튼 줄·안내 글 없앰 → To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 = 하얀 바탕 그림 */
 /* ===== 125번: 출시용 편지 쓰기 · 읽기 (letter2.js) =====
    - 편지 쓰기: 맨 위 종류 버튼(흐린 예시) · 하단 고정 마이크·스피커·보내기·홈 · 꾸미기 다 뺌 · 튤립 하나
    - 보내기: 지금 보내기 / 내일 아침 6시에 보내기
@@ -57,6 +58,12 @@
 밥 잘 챙겨 먹고, 아프지 말아요.
 우리 가족 모두 늘 건강하길 바라요.` }
   ];
+  const KICO = {   // 127번: 글씨 없이 색이 들어간 아이콘
+    friend: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffe08a" stroke="#e0a100" stroke-width="1.6"/><circle cx="9" cy="10.3" r="1.1" fill="#7a4a00"/><circle cx="15" cy="10.3" r="1.1" fill="#7a4a00"/><path d="M8.3 14.2q3.7 3.4 7.4 0" fill="none" stroke="#7a4a00" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="4" fill="#bfe3ff" stroke="#3a8ad6" stroke-width="1.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="#bfe3ff" stroke="#3a8ad6" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    thanks: '<svg viewBox="0 0 24 24"><path d="M12 20.3S3.5 15.2 3.5 9.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8.5 1.9c0 5.9-8.5 11-8.5 11z" fill="#ffc2cf" stroke="#e0466e" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    family: '<svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="#e07a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="#ffd9b0" stroke="#e07a20" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18.2s-2.6-1.5-2.6-3.2a1.3 1.3 0 0 1 2.6-.4 1.3 1.3 0 0 1 2.6.4c0 1.7-2.6 3.2-2.6 3.2z" fill="#e0466e"/></svg>'
+  };
   let kind = 'friend';
   const nm = () => { const v = (($('wTo') && $('wTo').value) || (W && W.to) || '').trim(); return !v || /모든 친구|,/.test(v) || v === '모르는 분' ? '소중한 분' : v; };
   const exNow = () => (KINDS.find(x => x.k === kind) || KINDS[0]).ex(nm());
@@ -66,10 +73,11 @@
   const st = document.createElement('style');
   st.textContent = `
 #step2 .chips,#step2 .lab,#step2 .shopgo,#step2 #attList,#step2 .wico,#step2 .wtopchips,#writer #bar2{display:none!important}
-#wKinds{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
-#wKinds button{border:1px solid #555;background:#1c1c22;color:#eee;border-radius:16px;padding:5px 11px;font-size:14px}
-#wKinds button.sel{background:#e0322f;border-color:#e0322f;color:#fff}
-#wKhint{text-align:center;color:#cfcfd6;font-size:14px;margin:2px 0 6px;line-height:1.4}
+#wKinds{display:inline-flex;gap:5px;align-items:center;flex:none;margin-left:4px}
+#wKinds button{width:30px;height:30px;min-height:0;padding:0;border:none!important;background:none!important;box-shadow:none!important;opacity:.8;transition:transform .15s}
+#wKinds button svg{width:30px;height:30px;display:block}
+#wKinds button.sel{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 3px rgba(224,50,47,.55))}
+#wPaper .ptop.wto{padding-right:2px!important}
 #wTo.l2name{background:rgba(255,230,80,.25);border-bottom:2px solid #e0322f;animation:l2blink 1s infinite}
 @keyframes l2blink{50%{background:rgba(255,230,80,.05)}}
 #wMbar{bottom:calc(14px + env(safe-area-inset-bottom))!important;gap:14px!important}
@@ -78,7 +86,7 @@
 #wMbar .uspk{background:#ffb938!important;border-color:#ffb938!important;color:#fff!important}
 #wMbar .ugo{background:#22c55e!important;border-color:#22c55e!important;color:#fff!important}
 #wMbar .uhome{background:#4a8cff!important;border-color:#4a8cff!important;color:#fff!important}
-#wMbar .umic.on,#wMbar .uspk.on{background:#e0322f!important;border-color:#ffb0ad!important}
+#micBtn.on,.umic.on,.uspk.on,.mic.on,.tkmic.on,.tksp.on,.sv-mic.on,#wMbar .umic.on,#wMbar .uspk.on,#rMbar .uspk.on,#dyMbar .umic.on,#dyMbar .uspk.on,.tdqB .umic.on,.tdqB .uspk.on{background:#e0322f!important;border-color:#ff8a86!important;color:#fff!important;filter:none!important;animation:svpulse 1.4s infinite!important}
 #wMbar button{border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important}
 #wMbar svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #wMbar .umic svg,#wMbar .uspk svg{fill:revert;stroke:revert}
@@ -103,13 +111,11 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   document.head.appendChild(st);
 
   const step2 = $('step2'), paper = $('wPaper');
-  const bar = document.createElement('div'); bar.id = 'wKinds';
-  bar.innerHTML = KINDS.map(x => `<button type="button" data-wk="${x.k}">${x.t}</button>`).join('');
-  const hint = document.createElement('div'); hint.id = 'wKhint';
-  hint.innerHTML = '아는 분, 소중한 분께 마음의 편지를 한번 써 보세요.<br>위 버튼을 누르면 맞는 예시가 나와요.';
-  step2.insertBefore(hint, paper); step2.insertBefore(bar, hint);
+  const bar = document.createElement('span'); bar.id = 'wKinds';   // 127번: To. 줄 오른쪽에 가지런히 (글씨 없이 아이콘)
+  bar.innerHTML = KINDS.map(x => `<button type="button" data-wk="${x.k}" title="${x.t}" aria-label="${x.t}">${KICO[x.k]}</button>`).join('');
+  paper.querySelector('.ptop.wto').appendChild(bar);
   function kindDraw(){ bar.querySelectorAll('[data-wk]').forEach(b => b.classList.toggle('sel', b.dataset.wk === kind)); }
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; click(); kind = b.dataset.wk; exSet(); });
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; e.stopPropagation(); click(); kind = b.dataset.wk; exSet(); toast((KINDS.find(x => x.k === kind) || {}).t + ' 예시'); });
   $('wTo').addEventListener('input', () => { if (W) W.to = $('wTo').value.trim(); exSet(); });
   $('wExGo').onclick = e => { e.preventDefault(); click(); if (!wHasTo()) { wAskTo(); return; } const t = exNow(); $('wBody').value = t; W.body = t; wExDraw(); };
 
@@ -206,7 +212,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 `;
   document.head.appendChild(st2);
   const ti = document.createElement('div'); ti.id = 'toIcons';
-  ti.innerHTML = `<button type="button" data-toi="post" title="빨간 우체통 친구 찾기">${ICON_POST}</button><button type="button" data-tvia="kakao" title="카톡">${ICON_KAKAO}</button><button type="button" data-tvia="sms" title="문자">${ICON_SMS.replace(/smsG/g, 'smsG2')}</button>`;   // 그림 속 이름이 겹치면 문자 아이콘이 안 보여요
+  ti.innerHTML = `<button type="button" data-toi="post" title="빨간 우체통 친구 찾기"><img src="icon-192.png" alt="빨간 우체통" style="width:56px;height:56px;border-radius:14px;background:#fff;display:block"></button><button type="button" data-tvia="kakao" title="카톡">${ICON_KAKAO}</button><button type="button" data-tvia="sms" title="문자">${ICON_SMS.replace(/smsG/g, 'smsG2')}</button>`;   // 그림 속 이름이 겹치면 문자 아이콘이 안 보여요
   $('toSend').parentNode.insertBefore(ti, $('toSend'));
   ti.querySelector('[data-toi]').onclick = e => { e.stopPropagation(); click(); hideOv('toOv'); try { nkOpen(); } catch (x) { $('tmFind').click(); } };
   const dt = drawTo;

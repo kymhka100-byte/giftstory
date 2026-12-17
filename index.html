@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 127번: 카톡 편지 링크 → 안드로이드는 웹 대신 앱으로 (앱 없으면 플레이스토어 → 설치 뒤 그 편지 먼저, 설치형 16) · 편지 쓰기 위 종류 버튼·안내 글 없애고 To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 아이콘 하얀 바탕 그림 -->
 <!-- 117번: 홈 할 일 아이콘 → "할 일을 말씀해 주세요" 작은 창(마이크 1초 뒤 저절로·3초 쉬면 목록에 넣기·15초 말 없으면 꺼짐·스피커·목록) · 대화방 마이크 1.2초 뒤에 켜기 · 배터리 이미 허용했으면 안내 창 안 뜸 · 홈 말풍선 줄 ＋ 하나만 흐리게 왼쪽·말풍선 오른쪽부터·크게 · 편지 읽기·쓰기·일기 마이크·스피커 작고 밝게 · 앱 연결 파일에 플레이 키(9A:6C) 추가 -->
 <!-- 102번: 편지 쓰기 새 모양 · 제목 줄과 위 아이콘 줄 없애고 편지지를 맨 위로 · To. 옆 작은 선 아이콘 🔍찾기·🎤마이크(켜지면 빨강·1초 말 없으면 꺼짐)·🔊스피커(읽는 동안 노랑)·📮우체통(편지지·쓰던 편지·편지함·모두에게·크리스마스 카드) · 홈 편지 쓰기 → 편지 쓰기 화면 먼저, 받는 사람 안 정하고 쓰려 하면 고르기 창 · 흐린 예시 편지(누르면 빈 종이 · ✓ 이대로 쓰기) · 🌷 튤립 스티커 하나 기본 -->
 <!-- 101번: 마이크 자동 보내기 기본 1초 · 로그아웃·탈퇴하면 이 폰 정보·캐시 전부 지움(처음 설치한 것처럼, 일기·할 일은 서버에서 다시) · 탈퇴하면 모든 방에서 빠짐 · 단체방 지우면 나가기처럼 알림 끊김(예전에 지운 단체방도 한 번 정리) · 편지 쓰기 아이콘 → 누구에게 고르고 바로 편지 쓰기 · 하단 우체통 → 손글씨·일반·연하장·크리스마스·편지함 고르기 -->
@@ -877,7 +878,7 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
-<script src="native.js?v=124"></script>
+<script src="native.js?v=127"></script>
 <script src="secret.js?v=106"></script>
 <script src="mic.js?v=117"></script>
 <script src="login.js?v=126"></script>
@@ -900,7 +901,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '126';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '127';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -961,6 +962,20 @@ if (urlQ.get('state') === 'rpk' && !urlQ.get('room')) {
   const pq = LS.get('rp_pend_inv', null);
   if (pq && pq.room && Date.now() - (pq.at || 0) < 1800000) { ['room', 'f', 'iv', 'gn'].forEach(k => { if (pq[k]) urlQ.set(k, pq[k]); }); kPendQ = '?' + ['room', 'f', 'iv', 'gn'].filter(k => pq[k]).map(k => k + '=' + encodeURIComponent(pq[k])).join('&'); }
   LS.set('rp_pend_inv', null);
+}
+/* 127번: 카톡 편지 링크(lt=1)를 안드로이드 웹(크롬)에서 열면 → 빨간 우체통 앱으로 (앱이 없으면 플레이스토어 · 설치하면 이 편지가 먼저 나와요) */
+if (urlQ.get('lt') && urlQ.get('room') && /Android/i.test(navigator.userAgent) && !/KAKAOTALK/i.test(navigator.userAgent) && !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) {
+  const lq = new URLSearchParams(); ['room', 'f', 'iv', 'lt'].forEach(k => { if (urlQ.get(k)) lq.set(k, urlQ.get(k)); });
+  const qs = lq.toString(), play = 'https://play.google.com/store/apps/details?id=com.giftwav.twa&referrer=' + encodeURIComponent(qs);
+  const go = () => { location.href = 'intent://open?' + qs + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(play) + ';end'; };
+  const show = () => { const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font-size:21px;line-height:1.5';
+    d.innerHTML = '<img src="icon-192.png" style="width:110px;height:110px;border-radius:22px;background:#fff">' + '<div>💌 ' + (urlQ.get('f') ? urlQ.get('f').slice(0, 12).replace(/[<>&"]/g, '') + '님이 보낸 ' : '') + '편지가 도착했어요<br>빨간 우체통 앱에서 열어 보세요</div>'
+      + '<a id="lkOpen" style="display:block;width:260px;padding:15px;border-radius:14px;background:#e0322f;color:#fff;text-decoration:none;font-size:19px">앱에서 편지 열기</a>'
+      + '<a href="' + play + '" style="display:block;width:260px;padding:15px;border-radius:14px;border:1px solid #888;color:#fff;text-decoration:none;font-size:19px">플레이스토어에서 받기</a>';
+    (document.body || document.documentElement).appendChild(d); d.querySelector('#lkOpen').onclick = go; };
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  setTimeout(go, 300);
 }
 const urlRoom = urlQ.get('room');
 const urlFrom = (urlQ.get('f') || '').slice(0, 12);
@@ -3059,7 +3074,7 @@ async function sendLetterLink(kind, when){
   const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
     letter: { to: W.to, toUid: null, fromName: u.name, body: nameFill(W.body, W.to === '친구' ? '' : W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when || 0, card: W.env || null, atts: attsOf() } };
   const text = `💌 ${u.name}님이 ${W.to}님께 손편지를 보냈어요. 빨간 우체통에서 열어 보세요.`;
-  const shared = shareTo(kind, roomURL(id), text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
+  const shared = shareTo(kind, roomURL(id) + '&lt=1', text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
   if (!again) { pushTo(id, m); saveRoom(id, W.to); W.linkRoom = id; }   // 같은 편지를 다시 보내면 같은 링크
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
   const sentTo = W.to, sentLetterData = m.letter;
@@ -4525,7 +4540,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=126"></script>
+<script src="letter2.js?v=127"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
