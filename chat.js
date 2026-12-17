@@ -748,6 +748,9 @@ async function fileBlob(u, m){
   return b;
 }
 async function fileSave(u, name, m){   // 32번: 내 폰에 받아 둔 파일로 저장 (주소로만 열리면 새 창)
+  toast('⬇ 저장하는 중…');   // 129번: 누르자마자 알려 줘요
+  const C = window.Capacitor;
+  if (C && C.isNativePlatform && C.isNativePlatform() && /^https?:/.test(u || '')) { window.open(u, '_system'); toast('⬇ 열린 화면에서 사진을 꾹 눌러 저장해 주세요'); return; }   // 129번: 설치형 앱은 브라우저로 열어 저장
   const b = await fileBlob(u, m);
   if (!b) { window.open(u, '_blank'); toast('⬇ 열린 화면에서 저장(다운로드)을 눌러 주세요'); return; }
   const url = URL.createObjectURL(new Blob([b], { type: 'application/octet-stream' })), a = document.createElement('a');   // 60번: html도 열리지 않고 저장되게

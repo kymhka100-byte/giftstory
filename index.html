@@ -72,7 +72,7 @@
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
 <meta property="og:type" content="website">
 <meta property="og:title" content="🌷">
-<meta property="og:description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저">
+<meta property="og:description" content="말로 하는 편한 메신저, 빨간 우체통">
 <meta property="og:image" content="https://giftwav.com/letter_card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="760">
@@ -883,7 +883,8 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="secret.js?v=106"></script>
 <script src="mic.js?v=117"></script>
 <script src="login.js?v=126"></script>
-<script src="chat.js?v=128"></script>
+<script src="chat.js?v=129"></script>
+<script src="letter.js?v=129"></script>
 <script>
 /* ===== 설정 ===== */
 const FIREBASE_CONFIG = {
@@ -1745,7 +1746,7 @@ const ICON_KAKAO = `<svg viewBox="0 0 62 62"><rect width="62" height="62" rx="16
 const ICON_POST = `<svg viewBox="0 0 62 62"><rect width="62" height="62" rx="16" fill="#2b1416"/><rect x="16" y="27" width="30" height="24" rx="3" fill="#e3302e"/><path d="M13 29Q13 12 31 12Q49 12 49 29Z" fill="#ff5a52"/><rect x="13" y="27" width="36" height="4" rx="1.5" fill="#9c1218"/><rect x="23" y="35" width="16" height="3.4" rx="1.7" fill="#3a0507"/><rect x="25" y="51" width="12" height="6" fill="#555"/></svg>`;
 const ICON_SMS = `<svg viewBox="0 0 62 62"><defs><linearGradient id="smsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5df17a"/><stop offset="1" stop-color="#22c33f"/></linearGradient></defs><rect width="62" height="62" rx="16" fill="url(#smsG)"/><ellipse cx="31" cy="29" rx="19" ry="15" fill="#fff"/><path d="M19 38 L15 47 L26 41 Z" fill="#fff"/></svg>`;
 document.querySelectorAll('[data-shares]').forEach(d => d.innerHTML =
-  `<button class="shico" data-share="post">${ICON_POST}빨간 우체통</button><button class="shico" data-share="kakao">${ICON_KAKAO}카카오톡</button><button class="shico" data-share="sms">${ICON_SMS}문자</button>`);
+  `<button class="shico" data-share="post" title="빨간 우체통"><img class="shpost" src="icon-192.png" alt="빨간 우체통"></button><button class="shico" data-share="kakao" title="카카오톡">${ICON_KAKAO}</button><button class="shico" data-share="sms" title="문자">${ICON_SMS}</button>`);   // 129번: 하얀 우체통 · 아이콘 밑 글씨 없이
 /* 공유 창을 먼저 띄우고, 다 보내고 나서 초대 창을 닫아요 (먼저 닫으면 공유 창이 취소돼 친구 고르기가 안 나와요) */
 document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
   const kind = b.dataset.share;
@@ -1777,7 +1778,7 @@ document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
   if (kind !== 'copy') { hideOv('newOv'); hideOv('inviteOv'); }   // 돌아오면 바로 그 방 대화창
 });
 const roomURL = id => location.origin + location.pathname + '?room=' + id + (me.name ? '&f=' + encodeURIComponent(me.name) : '') + (LS.get('rp_auth', null) && authUid ? '&iv=' + authUid : '');   // 66번: 초대한 사람 (친구가 가입하면 +500점)   // 32번: 받은 사람 화면에 '새 방' 대신 내 이름
-const inviteText = () => `📮 ${me.name}님이 빨간 우체통에 초대했어요. 못다한 그 말, 편지로 주고받아요.`;
+const inviteText = () => `말로 하는 편한 메신저, 빨간 우체통\n${me.name}님이 초대했어요.`;   // 129번
 /* 22번: 어르신 초대 - 링크에 호칭 · 이름 · 전화번호 · 닉네임을 같이 넣어요 → 어르신 가족 버튼에 저절로 */
 let svInvOn = false, svInvG = 'f', svInvR = '아들', svInvPh = '';
 const svInvObj = () => ({ g: svInvG, r: svInvR, n: $('svInvName').value.trim(), p: $('svInvPhone').value.trim(), k: me.name, ph: svInvPh || '', at: Date.now() });
@@ -2040,7 +2041,7 @@ $('msgs').addEventListener('click', e => {
   const sv = e.target.closest('[data-fsave]');
   if (sv) { const m = msgs[sv.dataset.fsave]; if (m) { click(); fileFetch(room, m).then(u => fileSave(u, m.fname, m)).catch(() => toast('이 파일은 받을 수 없어요 (서버에서 지워졌어요)')); } return; }   // 32번
   const fw = e.target.closest('[data-fmsg]');   // 61번: 한 번 누르면 ⬇ ⬆ 버튼이 5초 보여요 · 그때 또 누르면 열기
-  if (fw && !fw.classList.contains('fshow')) { click(); document.querySelectorAll('#msgs .fshow').forEach(x => x.classList.remove('fshow')); fw.classList.add('fshow'); clearTimeout(fw._t); fw._t = setTimeout(() => fw.classList.remove('fshow'), 5000); return; }
+  if (fw && !fw.classList.contains('fshow') && !((msgs[fw.dataset.fmsg] || {}).kind === 'image' && e.target.closest('[data-file]'))) { click(); document.querySelectorAll('#msgs .fshow').forEach(x => x.classList.remove('fshow')); fw.classList.add('fshow'); clearTimeout(fw._t); fw._t = setTimeout(() => fw.classList.remove('fshow'), 5000); return; }
   const el = e.target.closest('[data-file]'); if (!el) return;
   const m = msgs[el.dataset.file]; if (!m) return;
   click();
@@ -2145,20 +2146,8 @@ function ripOpen(el, m){
 /* ----- 편지 쓰기 ----- */
 let W = null;
 /* 받는 사람: 이름이 달라도 방에 들어온 사람(고유 번호)으로 찾아요 */
-function uidOf(name){
-  const mem = Object.entries(roomMembers[room] || {}).filter(([u]) => !me.ids.includes(u));
-  const hit = mem.find(([, v]) => v.name === name) || (mem.length === 1 ? mem[0] : null);
-  if (hit) return hit[0];
-  const m = sorted().slice().reverse().find(x => x.name === name && !isMine(x));
-  return m ? m.from : null;
-}
-function otherName(){ const n = roomName(room); if (n && n !== '새 방' && n !== me.name) return n; const o = sorted().slice().reverse().find(m => !isMine(m) && m.name !== me.name); return o ? o.name : '';   }   // 49번: 대화 상대 이름 (내 이름 X)
 /* 65번: 📎 편지·카드에 파일 첨부 (사진은 줄여서 · 한 개 20MB까지 · 받은 쪽은 ⬇ 저장 · ⬆ 공유) */
 const attsOf = () => W && W.atts && W.atts.length ? W.atts.slice(0, 10) : null;
-function attDraw(){
-  const L = (W && W.atts) || [];
-  $('attList').innerHTML = L.length ? `<div class="latts">${L.map((x, i) => `<div class="latt">${x.kind === 'image' && x.thumb ? `<img src="${esc(x.thumb)}" alt="">` : `<span style="font-size:22px">${x.kind === 'audio' ? '♪' : '📄'}</span>`}<span class="bn">${esc(x.fname)}<small>${fmtSize(x.size || 0)}</small></span><button class="stb" data-attx="${i}">✕</button></div>`).join('')}</div>` : '';
-}
 $('attBtn').onclick = () => { click(); if (!FB) { toast('인터넷에 연결돼야 넣을 수 있어요'); return; } $('attFile').click(); };
 $('attFile').onchange = async () => {
   const fs = [...$('attFile').files]; $('attFile').value = ''; if (!fs.length || !W) return;
@@ -2192,44 +2181,6 @@ $('readPaper').addEventListener('click', async e => {
     if (k === 'lasave') fileSave(u, x.fname, m); else if (k === 'lashare') fileShare(u, m); else fileOpen(m, u);
   } catch (e) { toast('파일을 못 받았어요'); }
 });
-function openWriter(data){ lwFrom = false;   // 79번 · 26번: 상대를 안 정해도 열려요 (받는 사람은 편지 쓰기 안에서 고르기)
-  W = data || { to: homeOn ? '' : otherName(), body: '', paper: 'tulip', font: 'pen', stickers: ['🌷'], voice: null, draftId: null, align: '' };   // 102번: 튤립 스티커 하나는 기본
-  $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name; $('wDate').textContent = dayKo() + ' 씀';
-  $('wAllBtn').classList.remove('on'); $('wAllBtn').textContent = '☐ 모두';   // 36번
-  buildPick(); buildStk(); applyW(); updRec(); attDraw();
-  step(2);   // 34번: 바로 편지 쓰기 (편지지·글씨는 위 버튼으로)
-  $('writer').classList.add('show'); syncLayer();
-  if (typeof wNew === 'function') wNew();   // 102번
-}
-function step(n){
-  $('step1').style.display = n === 1 ? '' : 'none'; $('bar1').style.display = n === 1 ? '' : 'none';
-  $('step2').style.display = n === 2 ? '' : 'none'; $('bar2').style.display = n === 2 ? '' : 'none';
-  $('wTitle').textContent = n === 1 ? '📮 편지지 · 글씨체 고르기' : '✏ 편지 쓰기';
-  $('writer').classList.toggle('w2', n === 2);   // 102번: 쓰기 화면은 제목 줄 없이 편지지가 맨 위
-  (n === 1 ? $('step1') : $('step2')).scrollTop = 0;
-}
-function buildPick(){
-  const list = [...PAPERS, ...SHOP.filter(p => gotIds().includes(p.id)), ...myPapers()];
-  $('paperGrid').innerHTML = `<button class="pthumb special" data-act="make"><b>＋</b>나만의 편지지<br>만들기</button><button class="pthumb special shop" data-act="shop"><b>🏪</b>편지지 가게</button>` + list.map(p => `<button class="pthumb ${pcls(p)} ${W.paper === p.id ? 'sel' : ''}" data-p="${p.id}" style="${paperVars(p)}"><span>${p.name}</span></button>`).join('');
-  const p = paperOf(W.paper);
-  $('fontGrid').innerHTML = FONTS.map(f => `<button class="fchip ${W.font === f.id ? 'sel' : ''}" data-f="${f.id}" style="${paperVars(p)};font-family:${f.css};font-size:${f.size - 2}px">못다한 그 말<small>${f.name}</small></button>`).join('');
-}
-function buildStk(){
-  $('stkChips').innerHTML = (W.card ? XSTK : STICKERS).map(s => { const n = W.stickers.filter(x => x === s).length; return `<button class="chip ${n ? 'sel' : ''}" data-s="${s}" style="font-size:22px;padding:3px 9px;position:relative">${s}${n > 1 ? `<i class="stkn">${n}</i>` : ''}</button>`; }).join('');   // 42번: 누른 만큼 개수
-}
-function applyW(){
-  const f = fontOf(W.font);
-  const p = paperOf(W.paper);
-  $('wPaper').className = 'paperbox ' + pcls(p);
-  $('wPaper').setAttribute('style', paperVars(p) + `;font-family:${f.css}`);
-  $('wBody').style.fontSize = f.size + 'px';
-  $('wBody').classList.toggle('center', W.align === 'center');
-  $('alignBtn').classList.toggle('sel', W.align === 'center');
-  $('wStk').textContent = W.stickers.join('');
-  const c = !!W.card;   // 53번: 카드는 봉투에 담아서 보내요
-  $('wSend').style.display = $('wSlow').style.display = c ? 'none' : ''; $('wEnv').style.display = c ? '' : 'none';
-  $('wCard').textContent = c ? '🎴' : '🎄'; $('wCard').title = c ? '카드 바꾸기' : '크리스마스 카드 쓰기';
-}
 $('step1').addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) { click(); a.dataset.act === 'make' ? openMaker() : openShop(); return; }
@@ -2259,8 +2210,6 @@ $('stkChips').addEventListener('pointerdown', e => {
 $('stkChips').addEventListener('contextmenu', e => e.preventDefault());
 $('goWrite').onclick = () => { click(); applyW(); step(2); };
 $('wBack').onclick = () => { readW(); step(1); };
-function readW(){ W.to = $('wTo').value.trim(); W.body = $('wBody').value; }
-function closeWriter(){ stopRec(); $('writer').classList.remove('show'); syncLayer(); peekAfter(); }
 let closeArmed = false;
 $('wClose').onclick = () => {
   readW();
@@ -2294,45 +2243,15 @@ $('scDeco').onclick = () => {
 $('toBtn').innerHTML = ICON_POST.replace('<rect width="62" height="62" rx="16" fill="#2b1416"/>', '');   // 42번: 까만 배경 없이 우체통만
 $('wTo').addEventListener('input', () => { if (W) { W.toIds = null; W.self = false; } });   // 이름을 직접 고치면 고른 친구는 풀려요
 /* 새 방에 편지를 넣고 그 방 주소를 카톡·문자로 보내요 → 받는 사람이 열면 우체통에 편지가 와 있어요 */
-async function sendLetterLink(kind, when){
-  click(); readW();
-  if (!W.body.trim()) { toast('✏ 편지 내용을 다 써 주세요'); $('wBody').focus(); return; }
-  if (rec) await stopRec();
-  const tn = topName(); if (tn) W.to = tn;   // 54-1번: 맨 위 'OO에게' 이름으로
-  if (!W.to) W.to = '친구';   // 42번: 받는 사람은 카톡·문자에서 고르니까 이름 안 적어도 돼요
-  const id = W.linkRoom || rid(), u = who(), again = !!W.linkRoom;
-  const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to: W.to, toUid: null, fromName: u.name, body: nameFill(W.body, W.to === '친구' ? '' : W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when || 0, card: W.env || null, atts: attsOf() } };
-  const text = `💌 ${u.name}님이 ${W.to}님께 손편지를 보냈어요. 빨간 우체통에서 열어 보세요.`;
-  const shared = shareTo(kind, roomURL(id) + '&lt=1', text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
-  if (!again) { pushTo(id, m); saveRoom(id, W.to); W.linkRoom = id; }   // 같은 편지를 다시 보내면 같은 링크
-  if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
-  const sentTo = W.to, sentLetterData = m.letter;
-  whenBack(() => {   // 54-1번: 돌아오면 보낸 것으로 → 보낸 편지함 → 창 닫기
-    hideOv('envOv'); closeWriter(); W.via = null; W.linkRoom = null; saveSent(sentTo, sentLetterData);   // 61번: 창부터 닫기
-    dingdong(); bumpBox(); toast(`📮 ${sentTo === '친구' ? '' : sentTo + '님께 '}보냈어요 · 보낸 편지함에 넣었어요`);
-  });
-  await shared;
-}
 /* 71번: 🌙 다음 날 도착 = 옛날 톱니 우표를 골라 붙이면 내일 아침에 도착 (바로 보내기는 일반 우표) */
 const TSTAMPS = [{ id: 't1', e: '🌸', n: '봄꽃', c: ['#ffb3c7', '#e8557e'] }, { id: 't2', e: '🎄', n: '성탄', c: ['#7fcf8c', '#1f6b35'] }, { id: 't3', e: '🎆', n: '새해', c: ['#4b52b8', '#0b1430'] },
   { id: 't4', e: '🎂', n: '생일', c: ['#ffd36b', '#f08a24'] }, { id: 't5', e: '🍁', n: '단풍', c: ['#ffb36b', '#b8360c'] }, { id: 't6', e: '🌕', n: '한가위', c: ['#5a52a8', '#1c1840'] }];
-function tstHTML(id, big){ const t = TSTAMPS.find(x => x.id === id) || TSTAMPS[0]; return `<span class="tst${big ? ' big' : ''}"><i style="background:linear-gradient(160deg,${t.c[0]},${t.c[1]})">${t.e}<b>${t.n}</b></i></span>`; }
 $('wSlow').onclick = () => { click(); readW(); if (!W.body.trim()) { toast('✏ 편지 내용을 다 써 주세요'); return; }
   $('tsList').innerHTML = TSTAMPS.map(t => `<button data-ts="${t.id}">${tstHTML(t.id, true)}</button>`).join(''); showOv('tsOv'); };
 $('tsList').addEventListener('click', e => { const b = e.target.closest('[data-ts]'); if (!b || !W) return;
   W.tstGo = b.dataset.ts; hideOv('tsOv'); dingdong(); toast('📮 톱니 우표를 붙였어요'); sendLetter(true); });
 /* 22번: 빨간 우체통 친구 고르기 (모두 선택 가능) → 친구마다 그 방 우체통으로 */
 const toSel = new Set();
-function drawTo(){
-  const list = visibleRooms();
-  $('toMe').querySelector('.ck').textContent = toSel.has('__me') ? '☑' : '☐';
-  $('toList').innerHTML = list.length ? list.map(x => `<div class="mrow" data-to="${x.id}"><span class="ck">${toSel.has(x.id) ? '☑' : '☐'}</span><b>${esc(roomName(x.id))}${dupNo(x.id) ? ` <small class="dupt">${dupNo(x.id)}</small>` : ''}</b></div>`).join('')
-    : '<div class="pin-empty">아직 친구가 없어요 · 카톡이나 문자로 보내 주세요</div>';
-  const all = list.length && list.every(x => toSel.has(x.id));
-  $('toAll').textContent = all ? '☐ 모두 빼기' : '☑ 모두 선택';
-  $('toSend').textContent = (W && W.body.trim() ? '📮 보내기' : '✓ 받는 사람 정하기') + (toSel.size ? ' (' + toSel.size + '명)' : '');
-}
 $('toBtn').onclick = () => {   // 26번: 내용을 쓰기 전에도 받는 사람을 고를 수 있어요
   click(); readW();
   toSel.clear();
@@ -2372,99 +2291,12 @@ $('toOv').addEventListener('click', e => {
 });
 /* 54-1번: 보낸 편지함 (이 폰에 저장) */
 const sentL = () => LS.get('rp_sentletters', []);
-function saveSent(to, L){ LS.set('rp_sentletters', [...sentL(), { id: 'sent_' + rid(), from: who().uid, name: who().name, type: 'letter', at: Date.now(), read: true, sent: true, letter: { ...L, to } }].slice(-80)); }
 const topName = () => { const m = ((W && W.body) || '').trim().split('\n')[0].match(/^\s*(?:사랑하는\s*|보고\s*싶은\s*|그리운\s*)?(.{1,12}?)\s*(?:에게|께)/); return m ? m[1].trim() : ''; };
-function whenBack(fn){   // 카톡·문자에 갔다가 앱으로 돌아오면
-  let gone = false, done = false;
-  const fin = () => { if (done) return; done = true; document.removeEventListener('visibilitychange', vh); window.removeEventListener('focus', fo); window.removeEventListener('pageshow', fo); try { fn(); } catch (e) { try { closeWriter(); } catch (x) {} } };
-  const vh = () => { if (document.hidden) gone = true; else if (gone) setTimeout(fin, 300); };
-  document.addEventListener('visibilitychange', vh);
-  const fo = () => { if (gone && !document.hidden) setTimeout(fin, 300); };   // 61번: 돌아온 걸 못 알아채도 창이 닫혀요
-  window.addEventListener('focus', fo); window.addEventListener('pageshow', fo);
-  const pv = setInterval(() => { if (done) return clearInterval(pv); if (gone && !document.hidden) fin(); }, 1500);
-  setTimeout(() => { if (!gone) fin(); }, 4000);
-}
 /* 26번: 고른 친구들 · 나에게 보내기 */
-async function sendPicked(slow, at){
-  if (rec) await stopRec();
-  const u = who(), ids = W.toIds || [], when = at || (slow ? nextMorning() : 0);
-  const mk = to => ({ from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to, toUid: null, fromName: u.name, body: nameFill(W.body, to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when, card: W.env || null, atts: attsOf() } });
-  ids.forEach(id => { const m = mk(roomName(id)); if (id === room && !homeOn) addMsg(m); else pushTo(id, m); });
-  if (ids.length) saveSent(ids.map(roomName).join(', ').slice(0, 40), mk(ids.length > 1 ? '' : roomName(ids[0])).letter);   // 54-1번
-  if (W.self) LS.set('rp_selfletters', [...selfL(), { ...mk(u.name), id: 'self_' + rid(), self: true }].slice(-60));
-  if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
-  closeWriter(); dingdong(); bumpBox(); render.jump = true; queueRender(); updateFlag();
-  const n = ids.length + (W.self ? 1 : 0);
-  toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 6시에 도착해요' : W.self && !ids.length ? '📝 나에게 편지를 보냈어요 · 우체통에 도착해요' : `📮 ${n}통 보냈어요`);
-}
-function nextMorning(){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); return d.getTime(); }
-async function sendLetter(slow, at){
-  if (!slow && W) W.tstGo = '';   // 71번: 바로 보내기는 일반 우표
-  if (rec) await stopRec();
-  readW(); at = at || W.at || 0;   // 53번: 봉투에서 정한 시간
-  if (!W.body.trim()) { toast('✏ 편지 내용을 다 써 주세요'); $('wBody').focus(); return; }
-  if (W.stranger) { stSend(slow); return; }   // 58번: 모르는 사람에게
-  if (W.via) { sendLetterLink(W.via, at || (slow ? nextMorning() : 0)); return; }   // 53번
-  if ((W.toIds && W.toIds.length) || W.self) { sendPicked(slow, at); return; }
-  if (homeOn) {   // 26번: 메인 화면에서 쓴 편지 → 이름이 같은 친구 방, 없으면 고르기
-    const hit = W.to && visibleRooms().find(x => roomName(x.id) === W.to);
-    if (hit) { W.toIds = [hit.id]; sendPicked(slow, at); return; }
-    toast('받는 사람을 골라 주세요'); $('toBtn').click(); return;
-  }
-  if (!W.to) { toast('받는 사람을 골라 주세요'); $('toBtn').click(); return; }   // 54-1번: 고르기 창(카톡·문자 포함)
-  const u = who();
-  const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to: W.to, toUid: uidOf(W.to), fromName: u.name, body: nameFill(W.body, W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: at || (slow ? nextMorning() : 0), card: W.env || null, atts: attsOf() } };
-  if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
-  saveSent(W.to, m.letter);   // 54-1번
-  closeWriter();
-  flyToMailbox(m, () => { render.jump = true; addMsg(m); toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 6시에 도착해요' : '📮 편지를 우체통에 넣었어요'); });
-}
-function flyToMailbox(m, done){
-  const fly = $('fly');
-  fly.innerHTML = envHTML(m);
-  const w = 250, h = 160;
-  const sx = innerWidth / 2 - w / 2, sy = innerHeight / 2 - h / 2;
-  const r = $('mailbox').getBoundingClientRect();
-  const ex = r.left + r.width * .42 - w / 2, ey = r.top + 24 - h / 2;
-  fly.style.display = 'block';
-  const a = fly.animate([
-    { transform: `translate(${sx}px,${sy + 60}px) scale(.4)`, opacity: 0 },
-    { transform: `translate(${sx}px,${sy}px) scale(1)`, opacity: 1, offset: .3 },
-    { transform: `translate(${sx}px,${sy}px) scale(1)`, opacity: 1, offset: .5 },
-    { transform: `translate(${ex}px,${ey - 40}px) scale(.3) rotate(-8deg)`, opacity: 1, offset: .85 },
-    { transform: `translate(${ex}px,${ey}px) scale(.12)`, opacity: 0 }
-  ], { duration: 1700, easing: 'ease-in-out' });
-  a.onfinish = () => {
-    fly.style.display = 'none'; fly.innerHTML = '';
-    dingdong(); bumpBox();   // 49번: 보낼 때 띵동
-    done();
-  };
-}
 
 /* ----- 목소리 녹음 ----- */
 let rec = null, recTimer = 0, recAudio = null, sec = 0;
-function updRec(){
-  const has = W && W.voice;
-  $('recBtn').style.display = rec ? 'none' : '';
-  $('recStop').style.display = rec ? '' : 'none';
-  $('recPlay').style.display = has && !rec ? '' : 'none';
-  $('recDel').style.display = has && !rec ? '' : 'none';
-  $('recBtn').textContent = has ? '🎙 다시 녹음' : '🎙 녹음하기';
-  $('recState').classList.toggle('ok', !rec && !!has);
-  if (!rec) $('recState').textContent = has ? `✓ 녹음됐어요${W.voiceSec ? ' (' + W.voiceSec + '초)' : ''}` : '';
-}
 let recDone = null;
-function stopRec(){
-  if (!rec || rec.state === 'inactive') return Promise.resolve();
-  const p = new Promise(ok => recDone = ok);
-  rec.stop(); return p;
-}
-function pickMime(){
-  const list = isIOS ? ['audio/mp4', 'audio/webm;codecs=opus'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
-  return list.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
-}
 $('recStop').onclick = () => stopRec();
 $('recBtn').onclick = async () => {
   if (rec) { stopRec(); return; }
@@ -2513,85 +2345,12 @@ let curLetter = null, voiceAudio = null;
 /* 64번: 편지·카드 읽을 때 잔잔한 배경음악 (3곡 중 무작위 · 작게 · 닫으면 꺼짐 · 다른 노래가 나오는 중이면 안 틀어요) */
 const LETTER_BGM = ['sound/letter_bgm1.mp3', 'sound/letter_bgm2.mp3', 'sound/letter_bgm3.mp3'], LBGM_VOL = .25;
 let lbgm = null, lbgmLast = -1;
-function songOn(){
-  try { if (mPlayer && mPlayer.getPlayerState && mPlayer.getPlayerState() === 1) return true; } catch (e) {}
-  return !tAudio.paused || !rAudio.paused;
-}
-function letterBgmOn(){
-  if (lbgm || songOn()) return;
-  let i; do { i = Math.floor(Math.random() * LETTER_BGM.length); } while (i === lbgmLast && LETTER_BGM.length > 1);
-  lbgmLast = i; lbgm = loadMedia(LETTER_BGM[i]); lbgm.loop = true; lbgm.volume = LBGM_VOL;
-  lbgm.play().catch(() => {});
-}
-function letterBgmOff(){ if (lbgm) { lbgm.pause(); lbgm = null; } }
-function openLetter(m){
-  if (!m) return;
-  curLetter = m; rustle(.5);   // 48번: 편지 펼치는 소리 조금 작게
-  showReader();
-}
 /* 86번: 편지 맨 밑 날짜 (2026년 12월 1일 씀) */
 const dayKo = t => { const d = new Date(t || Date.now()); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
-function showReader(){
-  const m = curLetter, L = m.letter, p = lp(L), f = fontOf(L.font);
-  $('rStBox').style.display = m.stranger ? '' : 'none';   // 71번: 모르는 사람 편지엔 신고 · 차단
-  const rp = $('readPaper'), box = `class="paperbox ${pcls(p)}" style="${paperVars(p)};font-family:${f.css}"`, bc = `lined rbody ${L.align === 'center' ? 'center' : ''}`;
-  rp.innerHTML = `<div ${box}><div class="ptop">To. ${esc(L.to)}</div><div class="${bc}" style="font-size:${f.size}px">${esc(L.body)}</div></div>`;
-  rp.style.animation = 'none'; void rp.offsetWidth; rp.style.animation = '';
-  $('rVoice').style.display = L.voice ? '' : 'none';
-  $('rReply').style.display = isMine(m) || m.sample || m.welcome ? 'none' : '';
-  $('rInvite').style.display = 'none';   // 75번: 친구 초대는 편지 맨 끝 (카톡 · 문자)
-  showOv('readOv'); $('readOv').scrollTop = 0;
-  const pg = letterPages(rp.querySelector('.rbody'), L.body || ''), N = pg.length; showReader.pages = pg;   // 42번: 길면 한 장, 두 장… 나눠서
-  const spkSvg = $('wSpk') ? $('wSpk').innerHTML : '🔊';   // 128번: 하단 한 줄 = 날짜 · 튤립 · 스피커 · 쓴 사람
-  rp.innerHTML = pg.map((t, i) => `<div class="paperbox ${pcls(p)} rpage" data-pg="${i}" style="${paperVars(p)};font-family:${f.css}">
-    ${i === 0 ? `<div class="ptop">To. ${esc(L.to)}</div>` : ''}
-    <div class="${bc}" style="font-size:${f.size}px">${esc(t)}</div>
-    ${i === N - 1 && m.welcome ? `<div class="wlinv wl2"><div class="wlb"><button data-wl2="rp" title="빨간 우체통 친구"><img src="icon-192.png" alt="빨간 우체통"></button><button data-wl2="kakao" title="카톡 친구">${ICON_KAKAO}</button><button data-wl2="sms" title="문자 친구">${ICON_SMS}</button></div><div class="wlt">누구에게 편지 쓸까요?</div></div>` : ''}
-    <div class="rpgap"></div>
-    <div class="rpft">
-      <span class="rpd">${i === N - 1 ? dayKo(m.at || L.at) : ''}</span>
-      <span class="rpt">${i === N - 1 ? ((L.stickers && L.stickers.length ? L.stickers.join('') : '🌷')) : ''}</span>
-      <button type="button" class="rpspk2" data-rpg="${i}" title="${i === 0 ? '처음부터 끝까지 읽어 주기' : '이 장 읽어 주기'}">${spkSvg}</button>
-      <span class="rpf">${i === N - 1 ? `<span class="pfrom">${esc(L.fromName)}</span>` : ''}${N > 1 ? `<span class="pno">${i + 1} / ${N}장</span>` : ''}</span>
-    </div>
-  </div>`).join('');
-  if (L.atts && L.atts.length) rp.insertAdjacentHTML('beforeend', `<div class="latts"><div class="lab2">📎 함께 온 파일 ${L.atts.length}개</div>${L.atts.map((x, i) => `<div class="latt">${x.kind === 'image' && x.thumb ? `<img src="${esc(x.thumb)}" alt="" data-laopen="${i}">` : `<span class="bic" style="font-size:24px" data-laopen="${i}">${x.kind === 'audio' ? '♪' : x.kind === 'video' ? '🎬' : '📄'}</span>`}<span class="bn" data-laopen="${i}">${esc(x.fname || '파일')}<small>${fmtSize(x.size || 0)}</small></span><button class="fsv" data-lasave="${i}" title="내 폰에 저장">${IC_DN}</button><button class="fsv" data-lashare="${i}" title="공유">${IC_UP}</button></div>`).join('')}</div>`);   // 65번
-  if (!(L.paper === 'plain' && L.font === 'gothic')) letterBgmOn();   // 78번: 일반 편지는 배경음악 없이
-  if (L.voice) setTimeout(playVoice, 1000);
-  // 106번: '스피커를 켤까요?' 창은 없앴어요 (읽어 주기는 위쪽 스피커 버튼으로)
-  markRead(m);
-}
 /* 94번: 편지를 열면 '스피커를 켤까요?' → 켤게요 = 처음부터 끝까지 읽어 주기 */
 let lrT = 0;
-function lrAsk(){ let d = $('lrAsk'); if (!d) { d = document.createElement('div'); d.id = 'lrAsk'; d.innerHTML = '<span>🔊 스피커를 켤까요?</span><button class="y" data-lr="on">켤게요</button><button data-lr="no">아니요</button>'; document.body.appendChild(d); d.addEventListener('click', e => { const b = e.target.closest('[data-lr]'); if (!b) return; lrHide(); if (b.dataset.lr === 'on') { const p = document.querySelector('#readPaper [data-rpg="0"]'); if (p) p.click(); } else click(); }); } return d; }
-function lrAskShow(){ clearTimeout(lrT); lrT = setTimeout(() => { if ($('readOv').classList.contains('show')) lrAsk().classList.add('show'); }, 900); }
-function lrHide(){ clearTimeout(lrT); const d = $('lrAsk'); if (d) d.classList.remove('show'); }
 /* 42번: 편지지 한 장 = 14줄 · 넘치면 다음 장으로 → 128번: 한 장 = 화면 높이에 맞는 줄 수 */
 const rpLines = () => Math.max(7, Math.min(24, Math.floor(((window.innerHeight || 640) - (curLetter && curLetter.welcome ? 130 : 76) - 170) / 34)));
-function letterPages(el, body){
-  const max = rpLines() * 34 + 4, fits = t => { el.textContent = t; return el.scrollHeight <= max; };
-  if (!el || !el.offsetWidth || fits(body)) return [body];
-  const out = []; let rest = body;
-  while (rest && out.length < 30) {
-    if (fits(rest)) { out.push(rest); rest = ''; break; }
-    let lo = 1, hi = rest.length;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(rest.slice(0, mid))) lo = mid; else hi = mid - 1; }
-    let cut = lo; const sp = Math.max(rest.lastIndexOf('\n', lo), rest.lastIndexOf(' ', lo));
-    if (sp > lo * .6) cut = sp + 1;
-    out.push(rest.slice(0, cut)); rest = rest.slice(cut).replace(/^\n/, '');
-  }
-  if (rest) out.push(rest);
-  return out;
-}
-function playVoice(){
-  if (!curLetter || !curLetter.letter.voice) return;
-  if (voiceAudio) voiceAudio.pause();
-  voiceAudio = new Audio(curLetter.letter.voice);
-  musicDuck(true);
-  voiceAudio.onended = () => musicDuck(false);
-  voiceAudio.play().catch(() => musicDuck(false));
-}
-function closeReader(){ lrHide(); letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); peekAfter(); }
 $('rVoice').onclick = playVoice;
 $('rInvite').onclick = () => { closeReader(); click(); $('addRoom').click(); };
 /* 75번: 환영 편지 맨 끝 친구 초대 - 가입 안 한 새 친구를 카톡 · 문자로 (누르면 새 방이 생기고 친구가 그 방으로 · ⭐ 500은 친구가 가입했을 때만) */
@@ -2621,18 +2380,10 @@ document.addEventListener('click', e => {
     ss.speak(u); });
 });
 /* 78번: 글 여러 줄을 차례로 읽어 주기 (읽는 중에 다시 누르면 멈춤) */
-function sayTxt(parts, stopIfBusy){
-  if (!('speechSynthesis' in window)) { toast('이 화면에서는 읽어 주기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  const ss = speechSynthesis; if (stopIfBusy && ss.speaking) { ss.cancel(); musicDuck(false); return; }
-  parts = parts.map(t => String(t || '').trim()).filter(Boolean); if (!parts.length) return;
-  const v = koVoice(); musicDuck(true);
-  parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => musicDuck(false); u.onerror = () => musicDuck(false); ss.speak(u); });
-}
 /* 81번: 읽어 주기 온/오프 - 이름을 눌러 사람마다 켜고 끄기 (＋메뉴는 모든 사람) */
 const arWho = () => LS.get('rp_arWho', []);
 const curNm = x => (x && x.from && ((roomMembers[room] || {})[x.from] || {}).name) || (x && x.name) || '';   // 90번: 그 사람의 지금 이름
 const arOn = n => !!LS.get('rp_autoread', 1) || arWho().includes(n);
-function arMark(){ const b = document.querySelector('#plusMenu [data-tg="aread"]'); if (b) b.classList.toggle('on', !!LS.get('rp_autoread', 1)); }
 setTimeout(arMark, 600);
 document.addEventListener('click', e => {   // 78번: 그 사람이 한 말 전부 소리로
   if (!e.target.closest('[data-whosay]') || !whoF) return; click();
@@ -2640,36 +2391,9 @@ document.addEventListener('click', e => {   // 78번: 그 사람이 한 말 전�
   if (!t.length) { toast('읽어 줄 글이 없어요'); return; }
   sayTxt([`${n}님이 한 말이에요.`, ...t], true);
 });
-function readAloud(){
-  if (!('speechSynthesis' in window)) { toast('이 화면에서는 읽어 주기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  const ss = speechSynthesis;
-  if (ss.speaking) { ss.cancel(); musicDuck(false); return; }   // 읽는 중에 누르면 멈춤
-  if (voiceAudio) voiceAudio.pause();
-  const L = curLetter.letter;
-  const parts = [`${L.to}에게.`, ...L.body.split(/\n+/).map(t => t.trim()).filter(Boolean), `${L.fromName} 씀.`];
-  const v = koVoice();
-  musicDuck(true);
-  ss.cancel();
-  setTimeout(() => {
-    parts.forEach((t, i) => {
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v;
-      if (i === parts.length - 1) u.onend = () => musicDuck(false);
-      u.onerror = e => { musicDuck(false); if (e.error !== 'interrupted' && e.error !== 'canceled') toast('읽기가 안 돼요 (휴대폰 설정 → 텍스트 음성 변환에서 한국어 확인)'); };
-      ss.speak(u);
-    });
-  }, 400);
-}
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); if (typeof svVoicesDraw === 'function' && $('svSetup').classList.contains('show')) svVoicesDraw(); }; }
 /* 한국어 목소리: 고른 목소리 → 사람 같은(자연스러운) 목소리 → 아무 한국어 목소리 */
 const koVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(x => x.lang && x.lang.toLowerCase().replace('_', '-').startsWith('ko'));
-function koVoice(){
-  const list = koVoices(), saved = LS.get('rp_voice', '');
-  const pick = list.find(x => x.voiceURI === saved || x.name === saved);
-  if (pick) return pick;
-  const score = x => (/natural|neural|online|premium|enhanced|wavenet/i.test(x.name) ? 4 : 0) + (/google/i.test(x.name) ? 2 : 0) + (/samsung/i.test(x.name) ? 2 : 0) + (x.localService === false ? 1 : 0);
-  return list.slice().sort((a, b) => score(b) - score(a))[0] || null;
-}
 $('rTTS').onclick = readAloud;
 $('rClose').onclick = closeReader;
 $('rStRep').onclick = () => { click(); const m = curLetter; if (!m || !m.stranger) return; repOpen(null, { name: m.letter.fromName || '모르는 분', uid: m.fromUid || null }); };
@@ -2694,7 +2418,6 @@ $('rReply').onclick = () => {
 };
 
 /* ----- 보관함 (자연스럽게 쌓인 편지) ----- */
-function hashN(s, n){ let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((h % n) + n) % n; }
 /* 예시 편지: 빨간 우체부(사용 방법)는 항상, 나머지는 진짜 편지가 오면 사라짐 */
 const sampleOf = (id, from, paper, font, body, stickers, day) => ({ id, sample: true, read: true, at: Date.now() - day * 86400000,
   letter: { to: me.name || '친구', fromName: from, body, paper, font, stickers, align: '' } });
@@ -2724,14 +2447,7 @@ $('pileBtn').onclick = () => {
 };
 $('pile').addEventListener('click', e => { const w = e.target.closest('.envwrap'); if (w) { hideOv('pileOv'); const m = pileItems[w.dataset.id]; if (!m.read) { openLetter(m); return; } curLetter = m; showReader(); } });
 
-function showPanel(id, on){
-  $(id).classList.toggle('show', on);
-  if (id === 'videoPanel') { document.body.classList.toggle('watch', on); if (on) { document.documentElement.style.setProperty('--fh', document.querySelector('footer').offsetHeight + 'px'); drawVChat(); } }
-}
-function closeMenus(){ ['plusMenu', 'tgMenu', 'gameMenu', 'fileMenu', 'topMenu', 'micMenu', 'grpMenu'].forEach(id => $(id).classList.remove('show')); $('plusBtn').classList.remove('on'); menuDim(); }
 /* 32번: 메뉴가 열리면 뒤 화면을 어둡게 (뒤로 가기는 메뉴부터 닫아요) */
-function menuDim(){ const on = !!document.querySelector('.pmenu.show,#morePanel.show'); if (document.body.classList.contains('menuon') !== on) { document.body.classList.toggle('menuon', on); syncLayer(); } }
-function toggleMenu(id, e){ e.stopPropagation(); click(); const on = !$(id).classList.contains('show'); closeMenus(); $('morePanel').classList.remove('show'); $(id).classList.toggle('show', on); if (id === 'plusMenu') $('plusBtn').classList.toggle('on', on); menuDim(); }
 $('plusBtn').onclick = e => { const nb = $('plusMenu').querySelector('[data-tg="note"]'); if (nb) nb.style.display = multiRoom(room) ? '' : 'none'; toggleMenu('plusMenu', e); };   // 76번: 📢 공지는 여러 명 있는 단체방에서만
 const multiRoom = id => !homeOn && !!id && !isGroup(id) && !isSelf(id) && othersIn(id).length >= 2;
 $('tgBtn').onclick = e => { e.stopPropagation(); click(); closeMenus(); const big = LS.get('rp_zoom', 100) > 100; LS.set('rp_zoom', big ? 100 : BIG_Z); zoomApply(); toast(big ? '보통 글씨' : '큰 글씨'); };   // 38번: 한 번 누르면 큰 글씨 ⇄ 보통   // 34번: 같이 보기는 ＋ 안으로, 여기는 '큰' 글씨
@@ -2762,13 +2478,6 @@ $('fileMenu').addEventListener('click', e => {
   go();
 });
 /* ----- 쓰던 편지 ----- */
-function drawDrafts(){
-  const ds = getDrafts();
-  $('draftList').innerHTML = ds.length ? ds.map(d => `<div class="drow">
-    <div class="dt">To. ${esc(d.to || '(받는 사람 없음)')}<br><small>${esc(d.body.split('\n')[0].slice(0, 22))} · ${fmtDate(d.savedAt)} ${fmtTime(d.savedAt)}</small></div>
-    <button data-edit="${d.draftId}">이어 쓰기</button><button data-del="${d.draftId}">지우기</button></div>`).join('')
-    : '<div class="empty">임시 저장한 편지가 없어요</div>';
-}
 /* 쓰던 편지: 없으면 바로 편지 쓰기(편지지 고르기)로 */
 $('draftBtn').onclick = () => { click(); if (!getDrafts().length) openWriter(); else { drawDrafts(); showOv('draftOv'); } };
 $('draftList').addEventListener('click', e => {
@@ -2777,11 +2486,6 @@ $('draftList').addEventListener('click', e => {
   if (b.dataset.del) { setDrafts(getDrafts().filter(x => x.draftId !== b.dataset.del)); drawDrafts(); updateFlag(); }
 });
 
-function copy(t){
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('복사했어요'), () => fallbackCopy(t));
-  else fallbackCopy(t);
-}
-function fallbackCopy(t){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('복사했어요'); } catch (e) {} a.remove(); }
 
 /* ----- 창 공통 ----- */
 function showOv(id){ $(id).classList.add('show'); syncLayer(); }
@@ -3781,7 +3485,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=128"></script>
+<script src="letter2.js?v=129"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

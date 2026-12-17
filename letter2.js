@@ -1,3 +1,4 @@
+/* 129번: 편지 쓰기 편지지 끝까지(밑 까만 자리 없앰) · 종류 아이콘 크게 · 친구 부르기 창(하얀 우체통·글씨 없이·초대 칸·어르신 초대 뺌) · 홈 ＋ 밝고 크게 말풍선 바로 왼쪽 · 새 말풍선 밀려 나옴 */
 /* 128번: 편지 읽기 - 편지지 한 장 화면 가득 · 하단 한 줄(날짜·튤립·스피커·쓴 사람) · 읽는 장 따라 넘어가기 · 첫 편지 아이콘 위 · 글 밑 */
 /* 127번: 위 종류 버튼 줄·안내 글 없앰 → To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 = 하얀 바탕 그림 */
 /* ===== 125번: 출시용 편지 쓰기 · 읽기 (letter2.js) =====
@@ -254,4 +255,29 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   const sr2 = showReader;
   window.showReader = function(){ sr2(); $('readOv').classList.toggle('rdwl', !!(curLetter && curLetter.welcome)); };
   showReader = window.showReader;
+
+  /* ---------- 129번: 편지 쓰기 편지지를 끝까지 · 종류 아이콘 크게 · 친구 부르기 창 정리 · 홈 ＋ 말풍선 바로 왼쪽 ---------- */
+  const st4 = document.createElement('style');
+  st4.textContent = `
+#writer #step2{padding-bottom:0!important}
+#writer #wPaper{min-height:100%;min-height:calc(100dvh - 8px);box-sizing:border-box;padding-bottom:96px!important}
+#wKinds{gap:7px}
+#wKinds button{width:36px;height:36px;opacity:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#wKinds button svg{width:36px;height:36px}
+#newName,#svInvBtn,#svInvBox,[data-shares] + .shhint{display:none!important}
+.shico img.shpost{width:62px;height:62px;border-radius:18px;background:#fff;display:block;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.shico:active img.shpost{transform:scale(.92)}
+.sharerow .shico{font-size:0;gap:0}
+#lhBubs > .hb.add{margin-left:auto!important;margin-right:0!important;width:38px!important;height:38px!important;font-size:24px!important;border:1.5px solid rgba(255,233,138,.95)!important;color:#ffe98a!important;background:rgba(20,20,24,.75)!important}
+#lhBubs > .hb.add + .hb{margin-left:0!important}
+`;
+  document.head.appendChild(st4);
+  /* 새 말풍선이 생기면 옆에서 스르륵 밀려 나와요 */
+  let hbIds = null;
+  const hbd = homeBubDraw;
+  window.homeBubDraw = function(){ const r = hbd.apply(this, arguments);
+    const now = [...document.querySelectorAll('#lhBubs [data-bub]')];
+    if (hbIds) now.forEach(b => { if (!hbIds.has(b.dataset.bub) && b.animate) b.animate([{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 550, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
+    hbIds = new Set(now.map(b => b.dataset.bub)); return r; };
+  homeBubDraw = window.homeBubDraw;
 })();
