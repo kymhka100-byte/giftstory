@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -8,7 +8,7 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   window.RP_NATIVE = true;
   const P = n => C.registerPlugin(n);
-  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin'), Spk = P('RpSpeak');
+  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin'), Spk = P('RpSpeak'), Mic = P('RpMic');
   /* 114번: index의 LS가 아직 없을 때(앱 막 열릴 때)도 되게 - 'LS is not defined' 오류 고침 */
   const LS = {
     get: (k, d) => { try { if (window.LS && window.LS.get) return window.LS.get(k, d); } catch (e) {} try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -221,7 +221,72 @@
     stop(){ SR.stop().catch(() => {}); setTimeout(() => this._fin(), 300); }
     abort(){ this._txt = ''; this.onresult = null; SR.stop().catch(() => {}); this._fin(); }
   }
-  window.SpeechRecognition = window.webkitSpeechRecognition = NativeSR;
+  const tst = m => { try { if (typeof window.toast === 'function') window.toast(m); } catch (e) {} };
+  /* 124번(설치형 14부터): 앱 마이크 = 앱이 폰 음성 인식을 직접 켜고 끔 (RpMic)
+     · 들은 글·오류가 그대로 와요 → 오류면 화면에 '🎤 …' 작게 알려 줌
+     · 이 폰의 음성 인식 프로그램이 안 되면 다음 프로그램(삼성·구글)으로 바꿔서 기억 */
+  let m14 = null;   // 설치형 14인지 (engines가 있으면 14)
+  const m14Ready = (() => { try { return Mic.engines().then(r => { m14 = r || {}; }).catch(() => { m14 = false; }); } catch (e) { m14 = false; return Promise.resolve(); } })();
+  const ERRS = { 1: '인터넷 느림', 2: '인터넷 오류', 3: '마이크 오류', 4: '음성 서버 오류', 5: '음성 인식 오류', 6: '말소리 없음', 7: '못 알아들음', 8: '음성 인식 바쁨', 9: '마이크 권한 없음', 10: '요청 많음', 11: '음성 서버 끊김', 12: '한국어 안 됨', 13: '한국어 안 됨' };
+  const engList = () => ((m14 && m14.list) || []);
+  function engNow(){ const l = engList(), i = LS.get('rp_mic_eng', -1); return i >= 0 && i < l.length ? l[i] : ''; }
+  function engNext(){ const l = engList(); if (l.length < 2) return; let i = LS.get('rp_mic_eng', -1); i = (i + 1) % l.length; LS.set('rp_mic_eng', i); trace('마이크 프로그램 바꿈: ' + l[i]); }
+  let m14Perm = false;
+  class MicSR {
+    constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; this._txt = ''; this._h = null; this._w = 0; this._heard = false; }
+    _emit(t, fin){ if (!this.onresult) return; const r = { 0: { transcript: t, confidence: 1 }, length: 1, isFinal: fin, item(i){ return this[i]; } }; const rs = { 0: r, length: 1, item(i){ return this[i]; } }; try { this.onresult({ resultIndex: 0, results: rs }); } catch (e) {} }
+    async start(){
+      if (srCur && srCur !== this) { try { srCur.abort(); } catch (e) {} }
+      srCur = this; this._on = true; this._txt = ''; this._heard = false;
+      if (!m14Perm) { try { let s = await Mic.checkPermissions(); if (s.mic !== 'granted') s = await Mic.requestPermissions(); m14Perm = s.mic === 'granted'; } catch (e) { m14Perm = false; } }
+      if (!m14Perm) { tst('🎤 마이크 허용이 필요해요'); this._err('not-allowed'); return; }
+      if (!this._on) return;
+      try {
+        this._h = await Mic.addListener('mic', d => {
+          if (!this._on || !d) return;
+          if (d.type === 'begin') this._heard = true;
+          else if (d.type === 'partial' && d.text) { this._txt = d.text; this._emit(d.text, false); }
+          else if (d.type === 'final') { if (d.text) this._txt = d.text; else if (this._heard) engBad(); this._fin(); }
+          else if (d.type === 'end') { clearTimeout(this._w); this._w = setTimeout(() => this._fin(), 2500); }   // 마지막 글 기다리기
+          else if (d.type === 'error') {
+            const c = +d.code; trace('마이크 오류 ' + c);
+            if (c === 6 || c === 7) { if (c === 7 && this._heard && !this._txt) engBad(); this._err('no-speech'); return; }
+            tst('🎤 ' + (ERRS[c] || ('오류 ' + c)));
+            if (c === 9) m14Perm = false; else engBad();
+            this._err(c === 9 ? 'not-allowed' : c === 3 || c === 8 ? 'audio-capture' : 'network');
+          }
+        });
+      } catch (e) {}
+      if (this.onstart) try { this.onstart(); } catch (e) {}
+      Mic.start({ language: this.lang || 'ko-KR', engine: engNow() }).catch(e => {
+        trace('마이크 시작 오류 ' + ((e && (e.code || e.message)) || e));
+        if (e && e.code === 'FAIL') engBad();
+        tst('🎤 이 폰은 음성 인식을 못 켜요 - 키보드 🎤를 써 주세요');
+        this._err('audio-capture');
+      });
+    }
+    _err(code){ if (this.onerror) try { this.onerror({ error: code }); } catch (e) {} this._fin(); }
+    _fin(){
+      if (!this._on) return; this._on = false; clearTimeout(this._w);
+      if (this._txt) this._emit(this._txt, true);
+      if (this._h) { try { this._h.remove(); } catch (e) {} this._h = null; }
+      if (srCur === this) srCur = null;
+      if (this.onend) try { this.onend(); } catch (e) {}
+    }
+    stop(){ Mic.stop().catch(() => {}); clearTimeout(this._w); this._w = setTimeout(() => this._fin(), 2500); }
+    abort(){ this._txt = ''; this.onresult = null; Mic.cancel().catch(() => {}); this._fin(); }
+  }
+  let badN = 0;
+  function engBad(){ if (++badN >= 2) { badN = 0; engNext(); } }
+  /* 설치형 14면 MicSR, 아니면 예전 방식 */
+  class AutoSR {
+    constructor(){ this._r = null; this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; }
+    _make(){ const R = m14 ? new MicSR() : new NativeSR(); ['lang', 'continuous', 'interimResults', 'maxAlternatives'].forEach(k => R[k] = this[k]); ['onresult', 'onerror', 'onend', 'onstart'].forEach(k => R[k] = (...a) => this[k] && this[k](...a)); return R; }
+    async start(){ await m14Ready; this._r = this._make(); return this._r.start(); }
+    stop(){ if (this._r) this._r.stop(); }
+    abort(){ if (this._r) this._r.abort(); }
+  }
+  window.SpeechRecognition = window.webkitSpeechRecognition = AutoSR;
 
   /* --- 읽어 주기: speechSynthesis 대신 폰 읽어 주기 엔진 --- */
   class Utter { constructor(t){ this.text = String(t || ''); this.lang = 'ko-KR'; this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null; this.onend = this.onerror = this.onstart = null; } }
