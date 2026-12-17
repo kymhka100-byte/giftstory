@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -8,7 +8,8 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   window.RP_NATIVE = true;
   const P = n => C.registerPlugin(n);
-  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin'), Spk = P('RpSpeak');
+  const Push = P('PushNotifications'), SR = P('SpeechRecognition'), TTS = P('TextToSpeech'), Bat = P('RpBattery'), Lg = P('RpLogin'), Spk = P('RpSpeak'), Mic = P('RpMic');
+  const micNew = () => { try { return C.isPluginAvailable('RpMic'); } catch (e) { return false; } };   // 121번: 설치형 13부터 있는 새 음성 입력 창
   /* 114번: index의 LS가 아직 없을 때(앱 막 열릴 때)도 되게 - 'LS is not defined' 오류 고침 */
   const LS = {
     get: (k, d) => { try { if (window.LS && window.LS.get) return window.LS.get(k, d); } catch (e) {} try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -205,6 +206,7 @@
     async start(){
       if (srCur && srCur !== this) { try { srCur.abort(); } catch (e) {} }
       srCur = this; this._on = true; this._txt = ''; this._stopped = false; this._heard = false;
+      if (srPop() && micNew()) { this._popup(); return; }   // 121번: 새 창은 마이크 권한을 따로 안 물어요 (권한 묻고 나서 앱이 튕기던 것)
       if (!(await srPerm())) { this._err('not-allowed'); return; }
       if (!this._on) return;
       if (srPop()) { this._popup(); return; }
@@ -240,11 +242,12 @@
         if (!this._on) return;
         if (this.onstart) try { this.onstart(); } catch (e) {}
         const t0 = Date.now();
-        SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: false, popup: true, prompt: '말씀하세요' })
+        (micNew() ? Mic.listen({ language: this.lang || 'ko-KR', prompt: '말씀하세요' }).then(r => ({ matches: [r && r.text] }))
+                  : SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: false, popup: true, prompt: '말씀하세요' }))
           .then(r => { const t = r && r.matches && r.matches[0]; srLastRes = Date.now(); if (t) { this._txt = t; this._emit(t, false); } this._fin(); })
           .catch(e => {   // 창을 닫음(뒤로 가기) → 마이크 끄기
             trace('마이크 창: 닫힘 ' + ((e && e.message) || e));
-            const fast = Date.now() - t0 < 1500, btn = srBtn();
+            const fast = Date.now() - t0 < 1500 || (e && /NOPOPUP|FAIL/.test(e.code || '')), btn = srBtn();
             this._fin();
             try { if (typeof dictOff === 'function') dictOff(); } catch (x) {}
             if (fast) kbMic(btn);   // 창이 아예 안 떴어요 → 키보드 마이크로
