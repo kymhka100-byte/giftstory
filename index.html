@@ -153,7 +153,7 @@
     <button id="fbEar" title="불편한 점 · 에러 알려 주기"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M15 6C9 7 7 13 8 17c1 3 3 4 3 6 1 3 4 4 5 2 1-1 1-3 2-4 3-3 3-9 1-12-1-2-3-3-4-3z" fill="#F2C29B" stroke="#C98A5E" stroke-width="1.2"/><path d="M15 9c-3 1-3 4-2 6 1 1 2 2 2 4" fill="none" stroke="#C98A5E" stroke-width="1.6" stroke-linecap="round"/><path d="M21 6c3-1 5 0 5 2l-1 3c1 1 1 2 0 4 1 1 1 2 0 3 1 1 0 3-2 3-1 2-3 4-5 3l2-3c2-1 2-4 2-6 1-3 1-6-1-9z" fill="#E8B48C" stroke="#B87A50" stroke-width="1.2"/><path d="M5 12q-2 3 0 6M2 10q-2 5 0 10" fill="none" stroke="#FFD34D" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <button id="tgBtn" title="글씨 크기"><b style="font-size:22px;font-weight:900;margin:0">큰</b></button>
     <div class="pmenu" id="tgMenu"><button data-tg="music">🎵 노래 같이 듣기</button><button data-tg="video">🎬 영화 같이 보기</button></div>
-    <button id="mailbox" title="빨간 우체통">
+    <button id="mailbox" title="빨간 우체통"><img class="mbnew" src="icon-192.png" alt="빨간 우체통">
       <svg viewBox="0 0 76 66" width="54" height="47">
         <defs>
           <linearGradient id="mbBody" x1="0" x2="1"><stop offset="0" stop-color="#9c1218"/><stop offset=".35" stop-color="#e3302e"/><stop offset=".62" stop-color="#ff4b44"/><stop offset="1" stop-color="#94111a"/></linearGradient>
@@ -177,7 +177,7 @@
     </button>
     <button id="plusBtn" title="파일 · 게임 · 버그 신고">＋</button>
     <div class="pmenu" id="micMenu"><button data-mic="call">📞 음성 통화</button><button data-mic="stt">📝 음성 문자</button><button data-mic="rec">🎤 목소리 녹음 보내기</button></div>
-    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button id="tmFind">🔍 친구 찾기</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="bug">🐞 버그 신고</button><button data-tg="note">📢 공지</button><button data-tg="aread">🔊 바로 읽기</button><button data-tg="secret">🔐 비밀 대화방</button></div>
+    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button id="tmFind">🔍 친구 찾기</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="note">📢 공지</button><button data-tg="bigtxt" title="큰 글씨">큰 큰 글씨</button><button data-tg="ear" title="불편한 점 알려 주기">👂 의견</button></div>
     <div class="pmenu" id="topMenu">
       <button id="tmHome">🏠 메인 화면으로</button>
       <button id="tmWrite">✏ 편지 쓰기</button>
@@ -841,8 +841,8 @@
 <div class="ov" id="scOv"><div class="panel" style="max-width:340px;text-align:center"><h2 style="margin:4px 0 12px">어떻게 보낼까요?</h2>
 <button class="big r" id="scPlain">📮 그냥 보내기</button><button class="big y" id="scDeco" style="margin-top:10px">🎀 예쁘게 꾸며서 보내기<br><small style="font-weight:600">봉투 · 우표 · 리본 · 스티커</small></button>
 <button class="big" data-close style="margin-top:10px">닫기</button></div></div>
-<div class="ov" id="lwOv"><div class="panel" style="max-width:360px;text-align:center"><h2 style="margin:4px 0">무엇을 쓸까요?</h2>
-<div id="lwGrid"><button data-lw="pen"><b class="pen">손글씨 편지</b><small>예쁜 손글씨 편지</small></button><button data-lw="plain"><b>📄</b><small>일반 편지</small></button><button data-lw="ny"><b id="lwNY">🎍</b><small>연하장</small></button><button data-lw="xmas"><b>🎄</b><small>크리스마스 카드</small></button><button data-lw="box" id="lwBox"><b>📬</b><small>편지함</small></button></div>
+<div class="ov" id="lwOv"><div class="panel" style="max-width:360px;text-align:center">
+<div id="lwGrid"><button data-lw="pen" title="손글씨 편지"><b>✍️</b></button><button data-lw="plain" title="일반 편지"><b>✉️</b></button><button data-lw="ny" title="연하장"><b id="lwNY">🎍</b></button><button data-lw="xmas" title="크리스마스 카드"><b>🎄</b></button><button data-lw="box" id="lwBox" title="편지함"><b><svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg></b></button></div>
 <button class="big" data-close style="margin-top:8px">닫기</button></div></div>
 <div class="ov" id="gmOv"><div class="panel" style="max-width:340px;text-align:center"><div style="font-size:58px;line-height:1.1">🎮</div><h2 style="margin:6px 0">친구가 게임을 요청했어요</h2><div id="gmWho" style="font-size:18px;font-weight:700;color:#ffe14d;margin-bottom:14px"></div><button class="big" id="gmGo" style="background:#e0322f;color:#fff;border-color:#e0322f">👉 들어가기</button><button class="big" id="gmNo">나중에</button></div></div>
 <div class="ov" id="tsOv"><div class="panel" style="max-width:380px;text-align:center"><h2>🌙 다음 날 도착</h2><div style="color:#ccc;font-size:15px">정성 들인 톱니 우표를 골라 붙이면<br>내일 아침 8시에 도착해요</div><div id="tsList" class="tslist"></div><button class="big" data-close>취소</button></div></div>
@@ -880,13 +880,14 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=128"></script>
 <script src="native.js?v=127"></script>
-<script src="secret.js?v=106"></script>
 <script src="mic.js?v=117"></script>
 <script src="login.js?v=126"></script>
 <script src="chat.js?v=129"></script>
 <script src="letter.js?v=129"></script>
+<script src="todo2.js?v=130"></script>
 <script>
 /* ===== 설정 ===== */
+const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4",
   authDomain: "giftwav-9ab6b.firebaseapp.com",
@@ -1269,7 +1270,7 @@ function lhDraw(){
   lhImg($('letterHome'), 'letter_bg.jpg');
   { const d = xmasLeft(), x = $('lhXmas'); x.style.display = d < 0 ? 'none' : ''; x.innerHTML = d < 0 ? '' : `<i>${d ? 'D-' + d : '오늘'}</i>`; }
   const un = unreadIn(), a = $('lhArrive'), env = $('lhEnv');
-  setHTML('lwBox', `<b>📬${un.length ? `<i>${un.length}</i>` : ''}</b><small>편지함</small>`);   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
+  setHTML('lwBox', `<b>${LW_MAIL}${un.length ? `<i>${un.length}</i>` : ''}</b>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
   a.classList.toggle('show', !!un.length);
   homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
   if (!un.length) { a._on = false; return; }
@@ -2458,7 +2459,8 @@ document.addEventListener('click', e => { if (!e.target.closest('.pmenu,#plusBtn
   if (b.dataset.tg === 'aread') { closeMenus(); const on = !LS.get('rp_autoread', 1); LS.set('rp_autoread', on ? 1 : 0); arMark(); toast(on ? '🔊 이제 친구가 보낸 글을 바로 읽어 줘요' : '🔇 바로 읽기를 껐어요'); return; }   // 78번
   if (b.dataset.tg === 'note') { closeMenus(); if (!homeOn && room) gnOpen(room); return; }   // 76번: 단체방 공지 (누구나)
   click(); closeMenus();
-  if (b.dataset.tg === 'secret') { closeMenus(); click(); scMenu(); return; }   // 106번
+  if (b.dataset.tg === 'bigtxt') { closeMenus(); $('tgBtn').click(); return; }   // 130번: 큰 글씨는 더보기 안으로
+  if (b.dataset.tg === 'ear') { closeMenus(); $('fbEar').click(); return; }   // 130번: 의견(귀)도 더보기 안으로
   if (b.dataset.tg === 'invite') { openInvite(); return; }
   if (b.dataset.tg === 'bug') { fbOpen(true); return; }   // 70번: 🐞 버그 신고
   if (b.dataset.tg === 'pk') { if (!needLogin()) return; leaving = true; closeMenus(); if (!homeOn && room) gmGone(room); location.href = 'penalty.html' + (!homeOn && room ? '?g=' + encodeURIComponent(room) : ''); return; }   // 63번: 승부차기는 따로 (penalty.html)
@@ -2795,26 +2797,6 @@ $('topMenu').addEventListener('click', e => { if (e.target.closest('button')) se
 /* ===== 32번: 나만의 할 일 · 일기장 (서버 + 내 폰 둘 다 저장) ===== */
 const myPut = (p, v) => { if (FB && authUid) FB.D.set(FB.D.ref(FB.db, 'giftstory/users/' + authUid + '/my/' + p), v).catch(() => {}); };
 /* 서버와 내 폰을 맞춰요 (더 최근에 고친 쪽으로) */
-async function myLoad(){
-  if (!FB || !authUid) return;
-  try {
-    const v = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/users/' + authUid + '/my'))).val() || {};
-    const all = tdAll(), sv = v.todos || {}; let ch = false;
-    Object.values(sv).forEach(x => { if (x && x.id && (!all[x.id] || (all[x.id].up || 0) < (x.up || 0))) { all[x.id] = x; ch = true; } });
-    Object.values(all).forEach(x => { if (x.up && (!sv[x.id] || (sv[x.id].up || 0) < x.up)) myPut('todos/' + x.id, x); });
-    if (ch) LS.set('rp_todos', all);
-    const dl = dyAll(), sd = v.diary || {}; let dch = false;
-    Object.entries(sd).forEach(([k, e]) => {
-      if (!e || (dl[k] && (dl[k].up || 0) >= (e.up || 0))) return;
-      const { photo, ...rest } = e; dl[k] = { ...rest, ph: photo ? 1 : 0 }; dch = true;
-      (photo ? idbPut('d_' + k, photo) : idbDel('d_' + k)).catch(() => {});
-    });
-    Object.entries(dl).forEach(([k, e]) => { if (!sd[k] || (sd[k].up || 0) < (e.up || 0)) dyUp(k); });
-    if (dch) LS.set('rp_diary', dl);
-    if (v.pin && !LS.get('rp_dpin', '')) LS.set('rp_dpin', v.pin);   // 다른 폰에서 정한 일기장 암호
-    if (ch || dch) queueRender();
-  } catch (e) {}
-}
 
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-tdadd]'); if (a) { tdAdd($(a.dataset.tdadd)); return; }
@@ -2825,11 +2807,8 @@ document.addEventListener('click', e => {
 /* --- 🎤 말로 쓰기: 모든 쓰는 칸 옆 마이크 (말하면 글로 적혀요 · 키보드도 그대로) --- */
 /* 97번: 음성 문자 대화방에 있는 동안 화면이 절전으로 안 꺼지게 */
 var wakeL = null;
-function wakeOn(){ if (!('wakeLock' in navigator) || wakeL || document.hidden) return; navigator.wakeLock.request('screen').then(w => { wakeL = w; w.addEventListener('release', () => { if (wakeL === w) wakeL = null; }); }).catch(() => {}); }
-function wakeOff(){ clearTimeout(wakeIdle); const w = wakeL; wakeL = null; if (w) try { w.release(); } catch (e) {} }
 /* 106번: 대화가 1분 동안 없으면(말·글·읽어 주기·손 안 댐) 화면이 원래대로 꺼질 수 있게 */
 var wakeIdle = 0;
-function wakePoke(){ if (!room || homeOn || document.hidden) return; wakeOn(); clearTimeout(wakeIdle); wakeIdle = setTimeout(() => { if (window.speechSynthesis && speechSynthesis.speaking) { wakePoke(); return; } const w = wakeL; wakeL = null; if (w) try { w.release(); } catch (e) {} }, 60000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && room && !homeOn) wakePoke(); });
 ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { if (wakeL || wakeIdle) wakePoke(); }, { passive: true, capture: true }));
 var wakeTop = 0;   // 107번: 화면을 다시 그릴 때마다가 아니라, 새 메시지가 왔을 때만 (1분 뒤 꺼짐이 안 되던 것)
@@ -2837,18 +2816,6 @@ try { new MutationObserver(() => { const t = Object.values(msgs || {}).reduce((a
 /* 115번: 마이크(말로 쓰기) 코드는 mic.js로 옮겼어요 */
 
 /* 31번: 서버의 새 버전 번호를 보고 다르면 저장된 옛 파일을 지우고 다시 열어요 (한 번만) */
-function checkUpdate(){
-  if (call || $('writer').classList.contains('show') || vm) return;
-  if (document.querySelector('.ov.show')) { setTimeout(checkUpdate, 8000); return; }   // 85번: 안내 창이 떠 있으면 확인 누를 때까지 새로 고치지 않아요
-  fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
-    const m = String(t).match(/const APP_VER = '(\d+)'/);
-    if (!m || m[1] === APP_VER || LS.get('rp_upd_try', '') === m[1]) return;
-    LS.set('rp_upd_try', m[1]); toast('🔄 새 버전으로 바꾸는 중…');
-    const sw = 'serviceWorker' in navigator ? navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(x => x.update().catch(() => {})))).catch(() => {}) : Promise.resolve();
-    const cc = 'caches' in window ? caches.keys().then(ks => Promise.all(ks.filter(k => k !== 'rp-inbox' && k !== 'rp-left').map(k => caches.delete(k)))).catch(() => {}) : Promise.resolve();
-    Promise.all([sw, cc]).then(() => setTimeout(() => location.reload(), 600));
-  }).catch(() => {});
-}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 1500); });
 /* ----- 시작 ----- */
 function start(){
@@ -3485,7 +3452,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=129"></script>
+<script src="letter2.js?v=130"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

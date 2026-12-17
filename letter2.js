@@ -1,3 +1,4 @@
+/* 130번: 종류 아이콘 상자 없이 색만·같은 크기·10초마다 차례로 반짝(글 쓰면 멈춤) · 하단 맨 왼쪽 '이름' 버튼(홈 뺌, "이름"이라고 말해도 들어감) · 보내기 글씨 들어오면 색 차오름 · 여러 사람이면 예시 글 {이름} · 홈 하단 하얀 우체통 · 편지함 메뉴·더보기 아이콘만 · 큰 글씨·의견은 더보기 안으로 · 비밀 대화방 없앰 · 할 일·일기장 분리 */
 /* 129번: 편지 쓰기 편지지 끝까지(밑 까만 자리 없앰) · 종류 아이콘 크게 · 친구 부르기 창(하얀 우체통·글씨 없이·초대 칸·어르신 초대 뺌) · 홈 ＋ 밝고 크게 말풍선 바로 왼쪽 · 새 말풍선 밀려 나옴 */
 /* 128번: 편지 읽기 - 편지지 한 장 화면 가득 · 하단 한 줄(날짜·튤립·스피커·쓴 사람) · 읽는 장 따라 넘어가기 · 첫 편지 아이콘 위 · 글 밑 */
 /* 127번: 위 종류 버튼 줄·안내 글 없앰 → To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 = 하얀 바탕 그림 */
@@ -67,7 +68,7 @@
     family: '<svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="#e07a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="#ffd9b0" stroke="#e07a20" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18.2s-2.6-1.5-2.6-3.2a1.3 1.3 0 0 1 2.6-.4 1.3 1.3 0 0 1 2.6.4c0 1.7-2.6 3.2-2.6 3.2z" fill="#e0466e"/></svg>'
   };
   let kind = 'friend';
-  const nm = () => { const v = (($('wTo') && $('wTo').value) || (W && W.to) || '').trim(); return !v || /모든 친구|,/.test(v) || v === '모르는 분' ? '소중한 분' : v; };
+  const nm = () => { const v = (($('wTo') && $('wTo').value) || (W && W.to) || '').trim(); if (/모든 친구|,/.test(v)) return NAME_TAG; return !v || v === '모르는 분' ? '소중한 분' : v; };   // 130번: 여러 사람이면 {이름}
   const exNow = () => (KINDS.find(x => x.k === kind) || KINDS[0]).ex(nm());
   function exSet(){ W_EX = exNow(); try { wExDraw(); } catch (e) {} kindDraw(); }
 
@@ -280,4 +281,57 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
     if (hbIds) now.forEach(b => { if (!hbIds.has(b.dataset.bub) && b.animate) b.animate([{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 550, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
     hbIds = new Set(now.map(b => b.dataset.bub)); return r; };
   homeBubDraw = window.homeBubDraw;
+
+  /* ---------- 130번: 종류 아이콘(상자 없이 색만·같은 크기·간격·10초마다 차례로 반짝) · 이름 버튼 · 보내기 색 차오름 · 홈 하단 우체통 · 편지함 메뉴·더보기 아이콘만 ---------- */
+  const st5 = document.createElement('style');
+  st5.textContent = `
+#wKinds{gap:12px!important;margin-left:6px}
+#wKinds button{width:32px!important;height:32px!important;opacity:1!important;filter:none!important;transform:none}
+#wKinds button svg{width:32px!important;height:32px!important}
+#wKinds button.sel{transform:scale(1.15)!important;filter:drop-shadow(0 0 4px rgba(224,50,47,.6))!important}
+#wKinds button.blink{animation:wkblink .9s ease}
+@keyframes wkblink{0%,100%{transform:scale(1);filter:none}45%{transform:scale(1.28);filter:drop-shadow(0 0 7px rgba(255,190,60,.95)) brightness(1.15)}}
+#wMbar #wHome{display:none!important}
+#wMbar .uname{background:#9b7bff!important;border-color:#9b7bff!important;color:#fff!important;font-size:15px;font-weight:800;padding:0!important}
+#wMbar .ugo{background:transparent!important;border:2px solid #22c55e!important;color:#22c55e!important;transition:background .25s,color .25s}
+#wMbar .ugo.has{background:#22c55e!important;color:#fff!important}
+#mailbox svg{display:none!important}
+#mailbox img.mbnew{width:44px;height:44px;border-radius:12px;background:#fff;display:block;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#mailbox{position:relative}
+#mailbox.has::after{content:'';position:absolute;top:-2px;right:0;width:12px;height:12px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
+#lwGrid small{display:none!important}
+#lwGrid b{height:64px!important;font-size:50px!important}
+#lwGrid b svg{width:58px!important;height:54px!important}
+#plusMenu.icm button small{display:none!important}
+#plusMenu.icm button b{font-size:32px!important}
+#plusMenu [data-tg="bigtxt"] b{font-size:26px!important;font-weight:900!important}
+footer #fbEar,footer #tgBtn{display:none!important}
+`;
+  document.head.appendChild(st5);
+
+  /* 이름 버튼 (맨 왼쪽): 누르면 {이름} 자리 → 보낼 때 받는 사람마다 그 사람 이름 */
+  const nb = document.createElement('button'); nb.type = 'button'; nb.id = 'wName'; nb.className = 'uname'; nb.title = '이름 넣기 (보낼 때 받는 사람 이름으로 바뀌어요)'; nb.textContent = '이름';
+  mb.insertBefore(nb, mb.firstChild);
+  nb.onclick = e => { e.preventDefault(); $('nameInsBtn').onclick(); goDraw(); };
+  /* 말로 쓸 때 "이름"이라고 말하면 {이름} 자리로 */
+  setInterval(() => {
+    const m = $('wMic'), ta = $('wBody'); if (!m || !ta || !m.classList.contains('on')) return;
+    const v = ta.value, nv = v.replace(/(^|[\s,.!?])이름(?=[\s,.!?]|$)/g, (x, a) => a + NAME_TAG);
+    if (nv !== v) { ta.value = nv; try { readW(); } catch (x) {} }
+  }, 500);
+  /* 보내기: 글씨가 들어오면 색이 차올라요 */
+  function goDraw(){ const t = (($('wBody') && $('wBody').value) || '').trim(); $('wGo').classList.toggle('has', !!t); }
+  $('wBody').addEventListener('input', goDraw); setInterval(() => { if ($('writer').classList.contains('show')) goDraw(); }, 700);
+
+  /* 종류 아이콘: 10초마다 하나씩 차례로 반짝 · 글을 쓰기 시작하면 멈춤 */
+  function kBlink(){
+    if (!$('writer').classList.contains('show')) return;
+    if ((($('wBody') && $('wBody').value) || '').trim()) return;
+    [...bar.querySelectorAll('[data-wk]')].forEach((b, i) => setTimeout(() => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); setTimeout(() => b.classList.remove('blink'), 950); }, i * 450));
+  }
+  setInterval(kBlink, 10000);
+  const ow2 = openWriter;
+  window.openWriter = function(d){ ow2(d); goDraw(); setTimeout(kBlink, 800); };
+  openWriter = window.openWriter;
+  /* 여러 사람에게 보낼 땐 예시 글 이름 자리가 {이름} (받는 사람마다 바뀜) */
 })();
