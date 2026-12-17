@@ -237,6 +237,7 @@ function invRoom(){   // 83번: 이미 다른 사람과 대화 중인 1:1 방에
 async function shareTo(kind, url, text, env){
   if (kind === 'copy') { copy(text + '\n' + url); return; }
   if (kind === 'sms') { location.href = 'sms:?body=' + encodeURIComponent(text + '\n' + url); return; }
+  if (kind === 'kakao' && window.rpNativeKakao && await rpNativeKakao(text, url)) return;   // 132번: 설치형 앱 카톡 버튼
   if (KAKAO_JS_KEY && await kakaoShare(url, text, env)) return;
   if (navigator.share) { try { await navigator.share(kind === 'kakao' ? { url } : { title: '빨간 우체통', text, url }); } catch (e) {} }   // 51번: 카톡은 글씨 없이 봉투 그림 카드만
   else copy(text + '\n' + url);

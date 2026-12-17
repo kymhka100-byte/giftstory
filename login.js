@@ -132,6 +132,16 @@ async function syncAccount(){
       Object.keys((await D.get(D.ref(db, base + '/names'))).val() || {}).forEach(x => { const n = decodeURIComponent(x); if (!nm.includes(n)) nm.push(n); });
       LS.set('rp_mynames', nm.slice(-30));
     } catch (e) {}
+    try {   // 132번: 서버에서 지운 예전 방(사람도 글도 없음)은 폰 목록에서도 빼요 - 서버를 비웠는데 예전 방 이름이 그대로 나오던 것
+      const old = getRooms().filter(x => x.id !== room && Date.now() - (x.at || 0) > 864e5);
+      const gone = (await Promise.all(old.map(async x => {
+        try {
+          if ((await D.get(D.ref(db, 'giftstory/rooms/' + x.id + '/members'))).exists()) return null;
+          return (await D.get(D.query(D.ref(db, 'giftstory/rooms/' + x.id + '/msgs'), D.limitToLast(1)))).exists() ? null : x.id;
+        } catch (e) { return null; }
+      }))).filter(Boolean);
+      if (gone.length) { LS.set('rp_rooms', getRooms().filter(x => !gone.includes(x.id))); gone.forEach(id => D.remove(D.ref(db, base + '/rooms/' + id)).catch(() => {})); }
+    } catch (e) {}
     const local = getRooms(), up = {};
     local.forEach(x => up[x.id] = { title: x.title || '', at: x.at });
     if (local.length) await D.update(D.ref(db, base + '/rooms'), up);

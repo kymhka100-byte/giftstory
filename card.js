@@ -111,7 +111,6 @@ function nameScreen(){
     $('nameIn').readOnly = false; $('nameIn').disabled = false;
     loginPrep().then(() => { if (LS.get('rp_login_wait', 0)) loginReturn(); }).catch(() => {});   // 처음 화면이 뜨면 로그인 미리 준비
 }
-function askInstall(){ setupAsk(); }   // 86번: 준비하기 창 하나로 (설치 → 알림 → 홈 화면)
 function sgDraw(){
   const ni = sgInstNeed();
   $('sgInst').style.display = ni ? '' : 'none';

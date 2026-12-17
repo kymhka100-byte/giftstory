@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 132번: 설치형 앱 카톡 버튼(폰 공유 창 또는 복사+카카오톡 열기) · 카톡 친구 불러볼까요? 창(처음+5일마다·음성 문자 친구 0~3명) · 홍보 글은 들어간 곳에 맞게 1분 뒤 한 번(하루 2개) · 안드로이드 15+ 키보드에 입력줄 가려짐 · 큰 글씨 홈 말풍선 맞춤 · 대화방 YMwav 숨김 · 서버에서 지운 예전 방 목록에서 빼기 -->
 <!-- 127번: 카톡 편지 링크 → 안드로이드는 웹 대신 앱으로 (앱 없으면 플레이스토어 → 설치 뒤 그 편지 먼저, 설치형 16) · 편지 쓰기 위 종류 버튼·안내 글 없애고 To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 아이콘 하얀 바탕 그림 -->
 <!-- 117번: 홈 할 일 아이콘 → "할 일을 말씀해 주세요" 작은 창(마이크 1초 뒤 저절로·3초 쉬면 목록에 넣기·15초 말 없으면 꺼짐·스피커·목록) · 대화방 마이크 1.2초 뒤에 켜기 · 배터리 이미 허용했으면 안내 창 안 뜸 · 홈 말풍선 줄 ＋ 하나만 흐리게 왼쪽·말풍선 오른쪽부터·크게 · 편지 읽기·쓰기·일기 마이크·스피커 작고 밝게 · 앱 연결 파일에 플레이 키(9A:6C) 추가 -->
 <!-- 102번: 편지 쓰기 새 모양 · 제목 줄과 위 아이콘 줄 없애고 편지지를 맨 위로 · To. 옆 작은 선 아이콘 🔍찾기·🎤마이크(켜지면 빨강·1초 말 없으면 꺼짐)·🔊스피커(읽는 동안 노랑)·📮우체통(편지지·쓰던 편지·편지함·모두에게·크리스마스 카드) · 홈 편지 쓰기 → 편지 쓰기 화면 먼저, 받는 사람 안 정하고 쓰려 하면 고르기 창 · 흐린 예시 편지(누르면 빈 종이 · ✓ 이대로 쓰기) · 🌷 튤립 스티커 하나 기본 -->
@@ -879,14 +880,14 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=128"></script>
-<script src="native.js?v=127"></script>
+<script src="native.js?v=132"></script>
 <script src="mic.js?v=117"></script>
-<script src="login.js?v=126"></script>
-<script src="chat.js?v=129"></script>
-<script src="letter.js?v=129"></script>
+<script src="login.js?v=132"></script>
+<script src="chat.js?v=132"></script>
+<script src="letter.js?v=132"></script>
 <script src="todo2.js?v=130"></script>
 <script src="room.js?v=131"></script>
-<script src="card.js?v=131"></script>
+<script src="card.js?v=132"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -907,7 +908,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '127';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '132';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1710,7 +1711,7 @@ document.querySelector('#imgOv [data-close]').addEventListener('click', () => { 
 if (window.visualViewport) {
   let lastH = 0, maxH = 0;
   const fit = () => {
-    const h = Math.round(visualViewport.height); if (h === lastH) return;   // 25번: 높이가 그대로면 아무것도 안 해요 (스크롤해도 안 내려감)
+    const h = Math.round(visualViewport.height - (window.rpKbH || 0)); if (h === lastH) return;   // 132번: 안드로이드 15+ 앱은 키보드 높이를 따로 빼요   // 25번: 높이가 그대로면 아무것도 안 해요 (스크롤해도 안 내려감)
     const box = $('msgs'), near = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
     const prevH = lastH; lastH = h; maxH = Math.max(maxH, h);
     const ae = document.activeElement, typing = ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName);
@@ -1720,7 +1721,7 @@ if (window.visualViewport) {
     if (near) requestAnimationFrame(() => box.scrollTop = box.scrollHeight);
   };
   document.addEventListener('focusout', () => setTimeout(() => { const ae = document.activeElement; if (!ae || !/^(TEXTAREA|INPUT)$/.test(ae.tagName)) document.body.classList.remove('kb'); }, 200));
-  visualViewport.addEventListener('resize', fit); fit();
+  visualViewport.addEventListener('resize', fit); addEventListener('rpkb', fit); fit();
 }
 $('txt').addEventListener('focus', () => setTimeout(() => { const b = $('msgs'); b.scrollTop = b.scrollHeight; }, 350));
 $('msgs').addEventListener('load', e => { if (e.target.tagName === 'IMG') { const b = $('msgs'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 400) b.scrollTop = b.scrollHeight; } }, true);
@@ -2707,7 +2708,7 @@ const BIG_Z = 120;   // 38번: 화면이 깨지지 않는 가장 큰 글씨
 /* 39번: 대화 화면만 크게 하고, 넓이·높이는 폰 화면에 꼭 맞춰요 → '큰' 버튼이 밖으로 밀려나지 않아요 */
 function zNow(){ return Math.min(LS.get('rp_zoom', 100), 120) / 100; }
 function zoomApply(){
-  const z = zNow(), a = $('app'), h = window.visualViewport ? visualViewport.height : innerHeight;
+  const z = zNow(), a = $('app'), h = (window.visualViewport ? visualViewport.height : innerHeight) - (window.rpKbH || 0);
   document.body.style.zoom = '';
   a.style.zoom = z === 1 ? '' : z;
   a.style.width = z === 1 ? '' : Math.floor(Math.min(innerWidth, 640 * z) / z) + 'px';
@@ -2929,13 +2930,14 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="together.js?v=100"></script>
 <script src="videocall.js?v=100"></script>
 <script src="silver.js?v=100"></script>
-<script src="todo.js?v=125"></script>
+<script src="todo.js?v=132"></script>
 <script src="storage.js?v=100"></script>
 <script src="diary.js?v=100"></script>
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
 <script src="letter2.js?v=131"></script>
+<script src="nudge.js?v=132"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -3154,21 +3156,10 @@ function stReply(m){
   closeReader();
   openWriter({ to: '모르는 분', toIds: null, body: '', paper: m.letter.paperData ? 'pink' : m.letter.paper, font: m.letter.font, stickers: [], voice: null, draftId: null, stranger: { uid: m.fromUid, name: m.letter.fromName } });
 }
-/* 홍보 글 - 홈에서만 2분 보였다가 사라지고, 1시간 뒤 다시 (81번) */
+/* 홍보 글 목록 (132번: 보여 주는 건 nudge.js) */
 const PROMOS = ['🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저예요', '📒 매일 일기장을 쓸 수 있어요', '✅ 할 일을 기록하고 편하게 지울 수 있어요', '🎵 ＋ → 같이 듣기로 친구와 음악을 같이 들을 수 있어요', '🎲 ＋ → 게임에서 다른 사람과 가위바위보를 할 수 있어요', '🍀 모르는 누군가에게 편지를 보낼 수 있어요', '👥 가족·회사 공동체를 만들면 연락처가 자동으로 등록돼요', '🎄 크리스마스 카드를 여러 명에게 한 번에 보낼 수 있어요',
   '🎆 예쁜 연말연시 카드를 보낼 수 있어요', '🖼 내 보관함에 사진·문서를 30MB까지 넣어 둘 수 있어요', '📎 편지에 사진·노래·문서를 넣어 보낼 수 있어요', '🎙 편지에 내 목소리를 녹음해 넣을 수 있어요', '📄 한글·엑셀 문서도 보관함에 넣어 둘 수 있어요'];   // 65번: 기능을 늘리면 여기와 PROMO_GO에 같이
-let promoT = 0; const PROMO_GAP = 3600000;   // 81번: 홍보 글 덜 자주 (30분 → 1시간)
-promoShow.n = 0;
-function promoShow(){
-  if (document.hidden || !homeOn || S.on || $('writer').classList.contains('show') || document.querySelector('.ov.show')) { promoT = setTimeout(promoShow, 60000); return; }   // 81번: 대화 중·게임 중·다른 화면에선 안 나와요 (홈에서만)
-  const last = LS.get('rp_promoI', -1); let i = Math.floor(Math.random() * PROMOS.length); if (i === last) i = (i + 1) % PROMOS.length;
-  if (!promoShow.n++) i = 0;   // 100번: 앱을 켜면 처음엔 늘 '말로 문자하고…' 글부터
-  LS.set('rp_promoI', i);   // 65번: 랜덤
-  $('promoTx').textContent = PROMOS[i]; $('promoTx').style.cssText = i === 0 ? 'font-weight:700;color:#ffe14d' : ''; $('promoBar').style.display = 'block'; promoPlace();   // 78번
-  clearTimeout(promoT); promoT = setTimeout(() => { $('promoBar').style.display = 'none'; promoT = setTimeout(promoShow, PROMO_GAP); }, 120000);   // 81번: 2분만 보이고 1시간 뒤 다시
-}
-$('promoX').onclick = e => { e.stopPropagation(); click();   /* 73번: 홍보 글만 닫아요 (고르던 것 그대로) */ $('promoBar').style.display = 'none'; clearTimeout(promoT); promoT = setTimeout(promoShow, PROMO_GAP); };
-setTimeout(promoShow, 60000);   // 81번: 앱 켜고 1분 뒤 처음
+/* 132번: 저절로 나오는 홍보 글 없앰 → nudge.js (들어간 곳에 맞는 글만 1분 뒤 한 번) */
 
 /* 59번: 홍보 글을 누르면 그 기능으로 바로 */
 const PROMO_GO = [
@@ -3187,7 +3178,7 @@ const PROMO_GO = [
   () => stOpen('doc')
 ];
 $('promoGo').onclick = () => $('promoTx').onclick();
-$('promoTx').onclick = () => { click(); $('promoBar').style.display = 'none'; clearTimeout(promoT); promoT = setTimeout(promoShow, PROMO_GAP); const f = PROMO_GO[LS.get('rp_promoI', 0)]; try { f && f(); } catch (e) {} };
+$('promoTx').onclick = () => { click(); $('promoBar').style.display = 'none'; const f = PROMO_GO[LS.get('rp_promoI', 0)]; try { f && f(); } catch (e) {} };
 new MutationObserver(() => { if ($('roomOv').classList.contains('show')) devUi(); }).observe($('roomOv'), { attributes: true, attributeFilter: ['class'] });
 </script>
 </body>

@@ -1,4 +1,4 @@
-/* 빨간 우체통 native.js - 127번(설치형 16: 카톡 편지 링크로 앱을 열거나 플레이스토어에서 설치하면 그 편지 방을 먼저 열어요) / 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
+/* 빨간 우체통 native.js - 132번(카톡 버튼: 폰 공유 창 또는 복사 + 카카오톡 열기) / 127번(설치형 16: 카톡 편지 링크로 앱을 열거나 플레이스토어에서 설치하면 그 편지 방을 먼저 열어요) / 124번(설치형 14: 앱이 폰 음성 인식을 직접 켜고 끔 · 오류를 화면에 알려 줌 · 안 되는 음성 인식 프로그램이면 다음 것으로) / 123번(앱 마이크 115번 방식으로 되돌림) / 122번(앱 마이크가 키보드 대신 폰 음성 인식을 바로 켬 · 1초 뒤 보내고 다시 켜기 그대로) / 121번(설치형 13: 새 폰 음성 입력 창 RpMic - 권한 안 묻고 바로 창 · 튕기지 않게) / 120번(앱 마이크 = 늘 폰 음성 입력 창 · 창이 바로 안 뜨면 키보드 마이크 안내) / 119번(로그인 실패하면 왜 안 됐는지 큰 글씨 상자 · 결과가 안 돌아오면 알려 줌 / 폰 마이크 오류가 안 보이던 것 고침 · 안 되면 폰 음성 입력 창으로) / 118번(로그인 단계 노란 글씨 화면에서 없앰) / 114번(LS is not defined 고침 · 앱 실제 키 해시 보여 주기) / 113번(로그인 단계 글씨: 첫 화면 아래에 어디까지 됐는지) / 112번(앱이 닫혀 있을 때 문자 읽어 주기 켜기·끄기) / 110번(로그인 뒤 시작하기 안 켜지던 것 · 앱이 돌아오면 로그인 상태 맞추기) / 109번(앱 안 카카오톡·구글 로그인) / 107번: 설치형 앱(플레이스토어 4번부터)에서만 움직여요 · 웹·크롬에서는 아무것도 안 해요
    · 알림: 앱 자체 알림 (msg_notify.mp3 소리 · 앱이 꺼져 있어도)
    · 배터리 '제한 없음': "허용" 창을 바로 띄워요
    · 말로 쓰기: 폰의 음성 인식을 직접 써요 (노트 8 같은 옛날 폰도)
@@ -341,4 +341,55 @@
       A.getLaunchUrl().then(r => { if (!rpFromUrl(r && r.url)) rpRefCheck(); }).catch(rpRefCheck);
     } else rpRefCheck();
   } catch (e) { rpRefCheck(); }
+
+  /* --- 132번: 설치형 앱에는 웹의 '공유하기'(navigator.share)가 없어서 카톡 버튼이 '복사했어요'만 나왔어요
+     · 앱에 공유 부품(Share)이 있으면 → 폰 공유 창 (카톡 골라 친구 선택)
+     · 없으면 → 글을 복사하고 카카오톡을 바로 열어요 (친구 골라 붙여 넣기) --- */
+  const shareOk = !!(C.isPluginAvailable && C.isPluginAvailable('Share'));
+  async function nShare(o){
+    o = o || {};
+    const body = [o.text, o.url].filter(Boolean).join('\n');
+    if (shareOk) { try { await P('Share').share({ title: o.title || '빨간 우체통', text: body, dialogTitle: '카카오톡을 골라 주세요' }); return true; } catch (e) { return !/cancel/i.test(String(e && e.message)) ? false : true; } }
+    return false;
+  }
+  if (shareOk) try { Object.defineProperty(navigator, 'share', { value: nShare, configurable: true, writable: true }); } catch (e) {}
+  window.rpNativeKakao = async function(text, url){
+    if (shareOk && await nShare({ text, url })) return true;
+    const body = [text, url].filter(Boolean).join('\n');
+    try { await navigator.clipboard.writeText(body); } catch (e) { const a = document.createElement('textarea'); a.value = body; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); }
+    try { if (typeof toast === 'function') toast('📋 초대 글을 복사했어요 · 카톡에서 친구를 골라 붙여 넣어 주세요'); } catch (e) {}
+    setTimeout(() => { location.href = 'kakaotalk://launch'; }, 600);   // 앱이 카카오톡을 바로 열어요 (sms: 와 같은 길)
+    return true;
+  };
+
+  /* --- 132번: 안드로이드 15 이상(S26 등)은 키보드가 올라와도 앱 화면이 안 줄어서 보내기·마이크 줄이 키보드 밑에 가려졌어요
+     → 화면이 스스로 안 줄 때만 키보드 높이만큼 화면을 줄여요 (예전 폰은 그대로) --- */
+  const av = (navigator.userAgent.match(/Android (\d+)/) || [])[1] | 0;
+  let kbH = 0, kbBase = 0;
+  const vh = () => window.visualViewport ? visualViewport.height : innerHeight;
+  const kbSet = h => { h = Math.max(0, Math.round(h || 0)); if (h === kbH) return; kbH = h; window.rpKbH = h; try { window.dispatchEvent(new Event('rpkb')); } catch (e) {} };
+  const shrunk = () => kbBase && vh() < kbBase * .85;   // 화면이 스스로 줄었으면 손대지 않아요
+  const typingEl = () => { const a = document.activeElement; return a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !/^(checkbox|radio|file|button)$/i.test(a.type || ''); };
+  let kbSig = false;
+  if (av >= 15 && navigator.virtualKeyboard) {
+    try {
+      navigator.virtualKeyboard.overlaysContent = true;
+      navigator.virtualKeyboard.addEventListener('geometrychange', e => { kbSig = true; const r = e.target.boundingRect; kbSet(typingEl() ? (r && r.height) : 0); });
+    } catch (e) {}
+  }
+  const KB = C.isPluginAvailable && C.isPluginAvailable('Keyboard') ? P('Keyboard') : null;
+  if (KB) {
+    KB.addListener('keyboardDidShow', i => { kbSig = true; setTimeout(() => { if (!shrunk()) kbSet(i && i.keyboardHeight); }, 120); }).catch(() => {});
+    KB.addListener('keyboardDidHide', () => kbSet(0)).catch(() => {});
+  }
+  document.addEventListener('focusin', () => {
+    if (!typingEl()) return;
+    if (!kbH) kbBase = vh();
+    if (av < 15) return;
+    setTimeout(() => {   // 아무 신호도 없고 화면도 안 줄었으면 → 화면 높이의 40%를 키보드로 봐요
+      if (kbSig || kbH || shrunk() || !typingEl()) return;
+      kbSet((window.screen && screen.height ? Math.min(screen.height, innerHeight + 200) : innerHeight) * .4);
+    }, 600);
+  });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typingEl()) kbSet(0); }, 150));
 })();

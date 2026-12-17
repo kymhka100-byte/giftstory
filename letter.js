@@ -218,7 +218,6 @@ function showReader(){
   markRead(m);
 }
 function lrAsk(){ let d = $('lrAsk'); if (!d) { d = document.createElement('div'); d.id = 'lrAsk'; d.innerHTML = '<span>🔊 스피커를 켤까요?</span><button class="y" data-lr="on">켤게요</button><button data-lr="no">아니요</button>'; document.body.appendChild(d); d.addEventListener('click', e => { const b = e.target.closest('[data-lr]'); if (!b) return; lrHide(); if (b.dataset.lr === 'on') { const p = document.querySelector('#readPaper [data-rpg="0"]'); if (p) p.click(); } else click(); }); } return d; }
-function lrAskShow(){ clearTimeout(lrT); lrT = setTimeout(() => { if ($('readOv').classList.contains('show')) lrAsk().classList.add('show'); }, 900); }
 function lrHide(){ clearTimeout(lrT); const d = $('lrAsk'); if (d) d.classList.remove('show'); }
 function letterPages(el, body){
   const max = rpLines() * 34 + 4, fits = t => { el.textContent = t; return el.scrollHeight <= max; };

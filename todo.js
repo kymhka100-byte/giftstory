@@ -148,7 +148,6 @@ $('sbDiary').onclick = () => { if (needLogin()) diaryOpen(); };
   };
   let tdqT = 0;
   function tdqClose(){ clearTimeout(tdqT); if (dictR && dictR._btn === $('tdqMic')) dictOff(); try { speechSynthesis.cancel(); } catch (e) {} $('tdqSpk').classList.remove('on'); hideOv('tdqOv'); }
-  function tdqMicOn(){ if (!$('tdqOv').classList.contains('show') || (dictR && dictR._btn === $('tdqMic'))) return; dictate($('tdqIn'), $('tdqMic')); }
   window.tdqOpen = () => {
     if (!needLogin()) return;
     click(); if (dictR) dictOff();
