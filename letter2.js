@@ -1,3 +1,4 @@
+/* 128번: 편지 읽기 - 편지지 한 장 화면 가득 · 하단 한 줄(날짜·튤립·스피커·쓴 사람) · 읽는 장 따라 넘어가기 · 첫 편지 아이콘 위 · 글 밑 */
 /* 127번: 위 종류 버튼 줄·안내 글 없앰 → To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 = 하얀 바탕 그림 */
 /* ===== 125번: 출시용 편지 쓰기 · 읽기 (letter2.js) =====
    - 편지 쓰기: 맨 위 종류 버튼(흐린 예시) · 하단 고정 마이크·스피커·보내기·홈 · 꾸미기 다 뺌 · 튤립 하나
@@ -218,4 +219,39 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   const dt = drawTo;
   window.drawTo = function(){ dt(); const list = visibleRooms(), all = list.length && list.every(x => toSel.has(x.id)); $('toAll').textContent = (all ? '☑' : '☐') + ' 모두 선택'; };   // 체크 안 된 상태로 보이게
   drawTo = window.drawTo;
+
+  /* ---------- 128번: 편지 읽기 - 편지지 한 장이 화면에 꽉 차게 · 하단 한 줄(날짜·튤립·스피커·쓴 사람) · 첫 편지 아이콘 바로 밑 글 ---------- */
+  const st3 = document.createElement('style');
+  st3.textContent = `
+#readOv{padding:0!important}
+#readOv .panel{max-height:none!important;height:100%;height:100dvh;padding:0!important;padding-bottom:76px!important;box-sizing:border-box;scroll-behavior:smooth}
+#readOv.rdwl .panel{padding-bottom:0!important}
+#readOv .rpage{min-height:calc(100vh - 76px);min-height:calc(100dvh - 76px);box-sizing:border-box;display:flex;flex-direction:column;margin:0 0 8px;border-radius:4px}
+#readOv.rdwl .rpage{min-height:100vh;min-height:100dvh}
+#readOv .rpage .rbody{flex:none}
+#readOv .rpgap{flex:1 1 auto;min-height:6px}
+#readOv .rpft{display:flex;align-items:center;gap:8px;padding-top:8px;margin-top:6px;border-top:1px dashed rgba(0,0,0,.18);position:relative;z-index:1}
+#readOv .rpd{flex:0 1 auto;font-size:12px;opacity:.65;font-family:'Noto Sans KR',sans-serif;white-space:nowrap}
+#readOv .rpt{flex:none;font-size:24px;line-height:1}
+#readOv .rpspk2{flex:none;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#ffb938!important;border:none!important;color:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#readOv .rpspk2 svg{width:24px;height:24px}
+#readOv .rpspk2.on{background:#e0322f!important;animation:svpulse 1.4s infinite}
+#readOv .rpf{flex:1 1 0;text-align:right;min-width:0;display:flex;flex-direction:column;align-items:flex-end}
+#readOv .rpf .pfrom{margin:0;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#readOv .rpf .pno{padding:0;font-size:12px}
+#readOv #rSpk{display:none!important}
+#readOv .wl2{margin:14px 0 4px}
+#readOv .wl2 .wlb{gap:22px;margin:0 0 8px}
+#readOv .wl2 .wlb button{width:66px;height:66px;border-radius:18px;overflow:hidden;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28));animation:wlpop 2.4s ease-in-out infinite}
+#readOv .wl2 .wlb button:nth-child(2){animation-delay:.3s}
+#readOv .wl2 .wlb button:nth-child(3){animation-delay:.6s}
+#readOv .wl2 .wlb button svg,#readOv .wl2 .wlb button img{width:66px;height:66px;display:block;border-radius:18px}
+#readOv .wl2 .wlb button img{background:#fff}
+#readOv .wl2 .wlt{font-size:20px;font-weight:700}
+@keyframes wlpop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.12)}90%{transform:scale(.97)}}
+`;
+  document.head.appendChild(st3);
+  const sr2 = showReader;
+  window.showReader = function(){ sr2(); $('readOv').classList.toggle('rdwl', !!(curLetter && curLetter.welcome)); };
+  showReader = window.showReader;
 })();
