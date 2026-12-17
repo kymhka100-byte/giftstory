@@ -885,6 +885,8 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="chat.js?v=129"></script>
 <script src="letter.js?v=129"></script>
 <script src="todo2.js?v=130"></script>
+<script src="room.js?v=131"></script>
+<script src="card.js?v=131"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -1078,268 +1080,19 @@ function fbInit(){
 let authUid = null, authP = null;
 /* 57번: 개발자 = 서버 giftstory/admin/<내 번호> 가 true 인 사람 (모두에게 보내기 · 공지 쓰기 · 파일 10GB) */
 let isDev = !!LS.get('rp_dev', false); document.body.classList.toggle('dev', isDev);
-async function devCheck(){
-  if (!FB || !authUid) return;
-  try { isDev = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/admin/' + authUid))).val() === true; } catch (e) { isDev = false; }
-  LS.set('rp_dev', isDev); document.body.classList.toggle('dev', isDev);
-  if (isDev) devFill();
-}
 /* 78번: 개발자 점수는 늘 ⭐ 500 이상 - 떨어지면 다시 채워요 */
-function devFill(){
-  if (!FB || !authUid || devFill.on === authUid) return; devFill.on = authUid;
-  const r = FB.D.ref(FB.db, 'giftstory/points/' + authUid + '/p');
-  FB.D.onValue(r, s => { const v = s.val(); if (isDev && (typeof v !== 'number' || v < 500)) FB.D.set(r, 500).catch(() => {}); }, () => {});
-}
 /* 48번: 방 열쇠를 다 만든 뒤에 듣기·쓰기 (먼저 들으면 서버가 막아서, 처음 들어온 친구가 대화를 못 하던 문제) */
 let keyed = {};
-function needKey(id){
-  if (!FB || !authUid || !id) return Promise.resolve();
-  if (keyed[id]) return keyed[id];
-  const ref = FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/keys/' + authUid);
-  const p = keyed[id] = (async () => {   // 로그인 직후엔 서버에 로그인이 늦게 붙어서 막힐 수 있어요 → 잠깐 쉬고 다시 (최대 6번)
-    for (let i = 0; i < 6; i++) {
-      try { await FB.D.set(ref, true); return true; } catch (e) { await new Promise(r => setTimeout(r, 600 * (i + 1))); }
-    }
-    if (keyed[id] === p) delete keyed[id];
-    return false;
-  })();
-  return p;
-}
-async function ensureAuth(){
-  try {
-    const A = await authModule(), auth = A.getAuth(FB.app);
-    if (auth.authStateReady) await auth.authStateReady();
-    if (!auth.currentUser) await A.signInAnonymously(auth);
-    authUid = auth.currentUser ? auth.currentUser.uid : null;
-    A.onAuthStateChanged(auth, u => {   // 구글 로그인 등으로 로그인 번호가 바뀌면 열쇠를 다시 만들어요
-      const n = u ? u.uid : null;
-      if (n && n !== authUid) {   // 48번: 카카오·구글 로그인으로 번호가 바뀌면 열쇠를 새로 만들고 듣기도 다시
-        authUid = n; keyed = {}; devCheck();
-        Promise.all(getRooms().map(x => needKey(x.id))).then(() => {
-          Object.keys(watch).forEach(stopWatch); Object.keys(rwatch).forEach(k => { try { rwatch[k](); } catch (e) {} delete rwatch[k]; });
-          if (!homeOn && room) openRoom(room); else syncWatchers();
-        });
-      }
-    });
-    getRooms().forEach(x => needKey(x.id));
-  } catch (e) { toast('보안 연결이 안 됐어요 - 인터넷을 확인해 주세요'); }
-}
-async function initStore(){
-  if (FIREBASE_CONFIG && !FB) {
-    try { await fbInit(); } catch (e) { FB = null; toast('서버 연결 실패 - 연습 모드로 열려요'); }
-  }
-  if (FB) { if (!authP) authP = ensureAuth(); await authP; }   // 22번: 로그인이 끝난 뒤에 대화 읽기
-  if (FB && authUid) { devCheck(); noticeCheck(); banCheck(); setTimeout(stCheck, 4000); }   // 57번 · 58번
-  if (FB && authUid && LS.get('rp_auth', null)) ptInit(authUid);   // 66번: 게임 점수
-  if (FB && authUid) myLoad();   // 32번: 할 일 · 일기 (서버 ↔ 내 폰)
-  if (FB && me.name && LS.get('rp_name_synced', '') !== me.name) setTimeout(renameAll, 3000);   // 25번: 예전 이름으로 남은 방도 한 번에 고쳐요
-  /* 28번: 초대 링크·알림을 누르고 들어오면 목록이 아니라 바로 그 대화방 */
-  if (urlRoom && isGroup(urlRoom)) { grpJoin(urlRoom, urlQ.get('gn') || ''); grpSel = urlRoom; goHome(true); }   // 37번: 공동체 초대 링크
-  else if (urlRoom && (urlQ.has('f') || urlQ.has('iv') || !getRooms().some(x => x.id === urlRoom))) {   // 78번: 편지·초대·새 방 링크는 메인 화면으로 (편지가 있으면 편지, 없으면 그 방 말풍선)
-    if (urlQ.has('f') || urlQ.has('iv')) { const lf = LS.get('rp_left', {}); if (lf[urlRoom]) { delete lf[urlRoom]; LS.set('rp_left', lf); leftToSW(); } }   // 100번: 다시 초대받아 들어오면 나간 표시를 풀어요
-    unRemove(urlRoom); saveRoom(urlRoom, urlFrom || null);
-    if (FB) needKey(urlRoom).then(() => joinRoom(urlRoom)).catch(() => {});
-    if (!invBubs().includes(urlRoom)) LS.set('rp_invbub', invBubs().concat(urlRoom).slice(-5));
-    goHome(true);
-  }
-  else if (urlRoom) { unRemove(urlRoom); saveRoom(urlRoom, urlFrom || null); openRoom(urlRoom); }   // 게임 끝나고 돌아오기 등은 그 대화방으로   // openRoom 안에서 들어왔다고 딩동(joinRoom)
-  else goHome(true);
-  readInbox();
-  if ('Notification' in window && Notification.permission === 'granted') setupPush(false);
-  else if ('serviceWorker' in navigator) navigator.serviceWorker.register('firebase-messaging-sw.js', { updateViaCache: 'none' }).then(x => { swReg = x; x.update().catch(() => {}); }).catch(() => {});   // 앱 설치용
-  ['pointerdown', 'keydown', 'scroll'].forEach(t => addEventListener(t, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
-  if ('serviceWorker' in navigator)   // 알림을 누르면 그 알림이 온 방으로
-    navigator.serviceWorker.addEventListener('message', e => {
-      const d = e.data || {};
-      if (d.ask) { const looking = document.visibilityState === 'visible' && document.hasFocus() && Date.now() - lastTouch < 60000; if (e.ports && e.ports[0]) e.ports[0].postMessage({ looking }); return; }   // 41번: 1분 안에 화면을 만졌을 때만 '보고 있음'
-      if (d.inbox) { readInbox(); return; }   // 28번: 알림이 온 방이 목록에 없으면 바로 넣어요
-      const r = d.room; if (r && (homeOn || r !== room)) { unRemove(r); saveRoom(r, d.name || null); openRoom(r); }
-    });
-  if (FB) { loginPrep().catch(() => {}); loginReturn(); }   // 로그인 미리 준비
-  if (FB) { try { FB.D.onDisconnect(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid)).set(0); } catch (e) {} livePing(); setInterval(livePing, 60000); }
-  if (LS.get('rp_auth', null)) syncAccount();
-  if (LS.get('rp_silver_on', 0) && (LS.get('rp_sv_fixed', 0) || !LS.get('rp_auth', null)) && !S.on) svOpen();   // 100번: 어르신 폰만 실버로 · 나머지는 기본 화면으로 시작
-}
 /* 방 열기 (방마다 따로 대화) - 방은 이름이 아니라 고유 번호(room)로 찾아요 */
-function openRoom(id){
-  if (typeof scGate === 'function' && scGate(id, () => openRoom(id))) { if (!homeOn && room === id) goHome(); return; }   // 106번: 비밀 대화방은 비밀번호부터
-  if (typeof dictR !== 'undefined' && dictR && room !== id) dictOff();   // 97번: 다른 방으로 가면 마이크 끄기
-  if (wsp && wsp.room !== id) wspSet(null);   // 65번
-  reqDone(id);   // 52번
-  unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
-  if (room !== id && !homeOn) setSeen(room);
-  homeOn = false; document.body.classList.remove('home'); $('lhArrive')._on = false; { const pb = $('promoBar'); if (pb) pb.style.display = 'none'; }   // 81번: 대화방에 들어가면 홍보 글 바로 숨김
-  document.body.classList.toggle('selfroom', isSelf(id));
-  if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
-  room = id; LS.set('rp_room', room); SS.set('rp_room', room);
-  wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
-  if (0) setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
-  try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
-  msgs = {}; loadedAt = Date.now(); render.jump = true;
-  delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
-  try { autoPin(id); } catch (e) {}   // 60번
-  stopWatch(room);
-  saveRoom(room, null);
-  if (FB) {
-    const kp = needKey(room), rid0 = room;
-    const { D, db } = FB, path = 'giftstory/rooms/' + room, t0 = loadedAt;
-    const list = D.ref(db, path + '/msgs');
-    fb = {
-      push: m => kp.then(() => D.push(list, m)),
-      read: id => D.update(D.ref(db, path + '/msgs/' + id), { read: true })
-    };
-    const put = snap => {
-      { const J = (LS.get('rp_joinat', {}) || {})[rid0], v = snap.val() || {};   // 83번: 들어오기 전 다른 사람 대화는 안 보이게
-        if (J && (v.at || 0) < J.t - 60000 && !(v.from && realMe.ids.includes(v.from)) && v.name !== J.f && !(J.iv && v.au === J.iv)) return; }
-      const isNew = !msgs[snap.key];
-      msgs[snap.key] = { ...snap.val(), id: snap.key };
-      if (isNew) {
-        const nm = msgs[snap.key]; noteLast(room, nm); notifyNew(nm);
-        if (nm.at >= t0 - 3000) { svIncoming(room, nm); if (!isMine(nm)) { hereNote(room, nm.from); if (nm.type === 'gm') gmAsk(nm, room, nm.id); } }   // 76번
-        if (nm.at >= t0 - 3000) { if (!isMine(nm)) { const b = $('msgs'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 160) render.jump = true; else toast('💬 새 메시지가 왔어요 · 맨 아래에 있어요'); } }   // 새 메시지는 키보드 위로 보이게
-        if (nm.at >= t0 - 3000 && !isMine(nm) && nm.type === 'text' && !S.on && arOn(curNm(nm)) && !(nm.wt != null && !forWsp(nm))) sayTxt([`${nm.name || '친구'}님.`, String(nm.text || '')]);   // 78번: 친구 글 바로 읽어 주기
-        if (nm.type === 'file' && !isMine(nm)) fileFetch(room, nm).then(queueRender).catch(() => {});   // 사진·파일은 내 폰에 받아 두기
-      }
-      queueRender();
-    };
-    const myUnsub = unsub;
-    kp.then(() => {
-      if (unsub !== myUnsub || room !== rid0 || homeOn) return;   // 그 사이에 다른 방으로 갔으면 그만
-      let tries = 0;
-      const listen = () => {   // 막히면 열쇠를 다시 만들고 한 번 더 (최대 3번)
-        unsub.push(D.onChildAdded(list, put, () => {
-          if (unsub !== myUnsub || ++tries > 3) { toast('서버에서 막혔어요 - 데이터베이스 규칙을 확인해 주세요'); return; }
-          delete keyed[rid0]; setTimeout(() => needKey(rid0).then(listen), 800 * tries);
-        }));
-      };
-      listen();
-      unsub.push(D.onChildChanged(list, put));
-      const mems = D.ref(db, path + '/members');
-      unsub.push(D.onChildAdded(mems, s => memberIn(rid0, s.key, s.val(), t0)));
-      unsub.push(D.onChildChanged(mems, s => memberIn(rid0, s.key, s.val(), Infinity)));
-      if (!isGroup(rid0)) unsub.push(D.onValue(D.ref(db, path + '/group/notice'), s => { (grpMeta[rid0] || (grpMeta[rid0] = {})).notice = s.val() || null; grpRoomNote(); }, () => {}));   // 76번: 단체방 공지
-      joinRoom(rid0);
-    });
-  } else {
-    fb = null;
-    msgs = LS.get(demoKey(), {});
-  }
-  tgListen();
-  render(); syncLayer();
-}
 /* 48번: 사람 목록마다 맨 위에 🔍 찾기 (4명 넘으면 보여요) */
-function srchSetup(id, rowSel){
-  const box = $(id); if (!box) return;
-  const w = document.createElement('div'); w.className = 'srch';
-  w.innerHTML = '<span>🔍</span><input type="search" placeholder="이름 찾기" enterkeyhint="search"><button aria-label="지우기">✕</button>';
-  box.insertAdjacentElement('beforebegin', w);
-  const inp = w.querySelector('input');
-  const apply = () => {
-    const q = inp.value.replace(/\s+/g, '').toLowerCase(), rows = box.querySelectorAll(rowSel);
-    w.style.display = rows.length > 4 || q ? '' : 'none';
-    w.querySelector('button').style.visibility = q ? '' : 'hidden';
-    rows.forEach(r => { r.style.display = !q || r.textContent.replace(/\s+/g, '').toLowerCase().includes(q) ? '' : 'none'; });
-  };
-  inp.addEventListener('input', apply);
-  w.querySelector('button').onclick = () => { inp.value = ''; apply(); inp.focus(); };
-  new MutationObserver(apply).observe(box, { childList: true, subtree: true });
-  apply();
-}
 [['hFriends', '.hrow'], ['hGroup', '.hrow[data-gmem]'], ['toList', '.mrow'], ['pickList', '.mrow[data-pick]:not(.inv)'], ['pinList', '.mrow[data-id]']].forEach(([i, r]) => srchSetup(i, r));
 /* 18번: 친구 목록 첫 화면 (뒤로 가기 하면 여기로) */
-function goHome(initial){
-  if (!initial && room && !homeOn) setSeen(room);
-  unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
-  homeOn = true; document.body.classList.add('home'); document.body.classList.remove('selfroom');
-  if (typeof dictR !== 'undefined' && dictR) dictOff(); wakeOff();   // 97번: 대화방에서 나가면 마이크 끄고 화면 절전 원래대로
-  msgs = {}; fb = null;
-  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
-  if (call) endCall(true);
-  showPanel('videoPanel', false); showPanel('musicPanel', false); tgVideoOn = false;
-  if (vPlayer && vPlayer.stopVideo) { vApplying(); vPlayer.stopVideo(); } vSolo = false; V = null;
-  render(); syncLayer();
-}
 /* 48번: 편지 쓰기 메인 화면 그리기 (편지가 와 있으면 봉투를 크게) */
-function lhImg(el, file){ if (el._f === file) return; el._f = file; const i = new Image(); i.onload = () => el.style.backgroundImage = `url(${i.src})`; i.onerror = () => { el.style.backgroundImage = `url(${MEDIA_HOME + file})`; }; i.src = file; }
-function xmasLeft(){   // 55번: 크리스마스까지 남은 날 (11월·12월 1~25일만 · 지나면 -1)
-  const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
-  if (mo < 10 || (mo === 11 && n.getDate() > 25)) return -1;
-  return Math.round((new Date(y, 11, 25) - new Date(y, mo, n.getDate())) / 864e5);
-}
-function lhDraw(){
-  lhImg($('letterHome'), 'letter_bg.jpg');
-  { const d = xmasLeft(), x = $('lhXmas'); x.style.display = d < 0 ? 'none' : ''; x.innerHTML = d < 0 ? '' : `<i>${d ? 'D-' + d : '오늘'}</i>`; }
-  const un = unreadIn(), a = $('lhArrive'), env = $('lhEnv');
-  setHTML('lwBox', `<b>${LW_MAIL}${un.length ? `<i>${un.length}</i>` : ''}</b>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
-  a.classList.toggle('show', !!un.length);
-  homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
-  if (!un.length) { a._on = false; return; }
-  lhImg(env, 'letter_invite.jpg');   // 60번: 받는 사람도 빨간 리본 봉투
-  const m = un[0], key = un.map(x => x.id).join(',');
-  if (!a._on || a._k !== key) { a._on = true; a._k = key; letterArriveSnd(); }   // 51번: 봉투가 화면에 나올 때마다 (안 읽은 동안) "편지가 왔어요"
-  if (env._k === key) return; env._k = key;
-  const cd = m.letter && m.letter.card; env.classList.toggle('card', !!cd);   // 53번: 카드는 고른 봉투 그대로
-  if (cd) { env._f = ''; env.style.backgroundImage = svgURI(envSVG({ ...cd, to: cd.to || me.name, from: cd.from || m.letter.fromName, at: whenOf(m) })); }
-  env.style.animation = 'none'; void env.offsetWidth; env.style.animation = '';
-  env.querySelector('.f').innerHTML = `당신의 벗<br>${esc((m.letter && m.letter.fromName) || m.name || '')}`;   // 60번: "당신의 벗 → 소중한 친구"
-  env.querySelector('.t').innerHTML = `소중한 친구<br>${esc(me.name || (m.letter && m.letter.to) || '')}에게`;
-  $('lhHint').textContent = un.length > 1 ? `편지가 ${un.length}통 와 있어요 · 봉투를 누르면 골라 읽어요` : '봉투를 누르면 편지가 열려요';
-}
 let lasT = 0;
-function letterArriveSnd(){ if (Date.now() - lasT < 2500) return; lasT = Date.now(); dingdong(); setTimeout(() => { const a = loadMedia('sound/letter_arrived.mp3'); a.play().catch(() => {}); }, 1300); }   // 50번: 띵동 → "어머, 편지가 왔어요"
-function lhRip(el, m){
-  if (ripping || !m) return;
-  ripping = true; ripShow(m, () => { ripping = false; openLetter(m); });
-}
 /* 51번: 봉투가 천천히 찢어지고(1.5초) → 찢어진 봉투를 1.5초 보여 주고 → 편지가 나와서 펼쳐져요 · 누르면 바로 */
 const ripZig = (() => { const a = []; for (let x = 0, i = 0; x <= 100; x += 4, i++) a.push([x, i % 2 ? 17 : 21 + (i % 3)]); return a; })();
 let ripT = [];
-function ripShow(m, done){
-  const o = $('ripOv'), L = (m && m.letter) || {}, z = ripZig;
-  const bg = $('lhEnv').style.backgroundImage;
-  const fr = o.querySelector('.rpfront > div'), st = o.querySelector('.rpstrip');
-  [fr, st].forEach(e => e.style.backgroundImage = bg || '');
-  fr.style.clipPath = `polygon(${z.map(([x, y]) => x + '% ' + y + '%').join(',')},100% 100%,0 100%)`;
-  st.style.clipPath = `polygon(0 0,100% 0,${z.slice().reverse().map(([x, y]) => x + '% ' + y + '%').join(',')})`;
-  o.querySelector('.f').innerHTML = `당신의 벗<br>${esc(L.fromName || m.name || '')}`;
-  o.querySelector('.t').innerHTML = `소중한 친구<br>${esc(L.to || me.name || '')}에게`;
-  o.querySelector('.rpp1').textContent = 'To. ' + (L.to || '');
-  o.className = ''; void o.offsetWidth; o.classList.add('show');
-  let fin = false;
-  const end = () => { if (fin) return; fin = true; ripT.forEach(clearTimeout); ripT = []; o.className = ''; o.onclick = null; done(); };
-  o.onclick = end;
-  const at = (ms, f) => ripT.push(setTimeout(f, ms));
-  at(200, () => { o.classList.add('s1'); tear(); });          // 57번: 찢기 0.8초 (2배 빠르게)
-  at(1500, () => { o.classList.add('s2'); rustle(.5); });     // 찢어진 봉투 잠깐 보여 준 뒤 편지가 쏙
-  at(2100, () => o.classList.add('s3'));                       // 편지가 펼쳐져요
-  at(2750, () => o.classList.add('s4'));
-  at(3000, end);
-}
 const lhShown = () => homeOn && document.body.classList.contains('lview');
-function drawHome(){   // 32번: 맨 위 나와의 대화 고정 → 할 일(기본) / 친구 목록 → 홍보 글 → 친구 초대(아래 가운데)
-  if (hvAuto && homeView() !== 'letter' && homeBusy()) { hvAuto = false; LS.set('rp_homeview', 'letter'); setTimeout(syncLayer, 0); }   // 76번: 편지·말풍선이 오면 홈으로
-  const rooms = visibleRooms();
-  rooms.sort(roomOrder);
-  const view = homeView(); document.body.classList.toggle('lview', view === 'letter' && !grpSel); promoPlace();   // 79번: 홈 바탕 그림·말풍선이 다시 나오게 (78번에서 이 줄이 주석에 묻혀 까맣게 나왔어요)
-  if (view === 'letter' && !grpSel) { lhDraw(); } else $('lhArrive')._on = false;
-  const mN = rooms.reduce((a, x) => a + unreadN(x.id), 0);   // 49번: 새 편지·새 메시지 깜빡이 줄 없앰 (버튼 자리 고정)
-  { const lb = $('hListBtn'); lb.dataset.hv = view === 'friends' ? 'todo' : 'friends'; lb.innerHTML = view !== 'friends' ? `👥${mN ? `<i>${mN > 99 ? '99+' : mN}</i>` : ''}` : '✅'; lb.title = view !== 'friends' ? '친구 목록 보기' : '할 일 보기'; }   // 34번: 목록 바꾸기 버튼
-  { const hb = $('hHomeBtn'); hb.dataset.hv = view === 'letter' ? 'todo' : 'letter'; hb.textContent = view === 'letter' ? '✅' : '🏠'; hb.title = view === 'letter' ? '할 일 보기' : '홈으로'; }   // 90번: 위쪽 작은 버튼 하나로 할 일 ↔ 홈
-  { const fn = $('lhFrN'); if (fn) { fn.textContent = mN > 99 ? '99+' : mN; fn.style.display = mN ? '' : 'none'; } }   // 89번: 홈 친구 목록 버튼 새 글 숫자
-  grpDrawBar(); grpDrawPanel();
-  if (grpSel) return;
-  $('hTodo').style.display = view === 'todo' ? '' : 'none';
-  $('hFriends').style.display = view === 'friends' ? '' : 'none';
-  if (view === 'todo') { tdDraw(); return; }
-  const row = x => {
-    const name = roomName(x.id), n = unreadN(x.id), L = lastMsg[x.id];
-    const sub = L ? L.t : (FB && !othersIn(x.id).length ? '⏳ 친구가 아직 안 들어왔어요' : '대화를 시작해 보세요');
-    return `<div class="hrow" data-home="${x.id}"><div class="hav ${FB && !othersIn(x.id).length ? 'off' : 'in'}">${gav(x.id) || nm6(name)}${dupTag(x.id)}</div>
-      <div class="htx"><b>${esc(name)}</b><small>${esc(sub)}</small></div>${telBtn(phoneOf(x.id))}
-      <div class="hside">${L ? fmtShort(L.at) : ''}${n ? `<br><i>${n > 99 ? '99+' : n}</i>` : ''}${L && L.me && FB && !n && (othersIn(x.id).length ? othersIn(x.id).some(v => (v.seen || 0) < L.at) : true) ? '<b class="r1">1</b>' : ''}</div></div>`;   // 26번: 내가 보낸 글을 아직 안 읽었으면 1
-  };
-  setHTML('hFriends', `<div class="hsec">${rooms.length ? rooms.map(row).join('') : '<div class="tdempty">아직 친구가 없어요 · 아래 ＋ 친구 초대하기</div>'}</div>`);
-}
 const setHTML = (id, h) => { const b = $(id); if (b && b._h !== h) { b._h = h; b.innerHTML = h; } };
 const homeView = () => LS.get('rp_homeview', 'letter');   // 48번: 기본은 편지 쓰기 화면
 try { localStorage.setItem('rp_homeview', JSON.stringify('letter')); } catch (e) {}   // 49번: 앱을 켜면 무조건 편지 쓰기 화면
@@ -1372,14 +1125,6 @@ $('leaveBtn').onclick = () => {
   setTimeout(() => { removeFriend(id); goHome(); toast('🚪 단체방에서 나왔어요'); }, 900);
 };
 /* 101번: 서버 방 사람 목록에서 나를 빼고 방 열쇠도 버려요 → 그 방 알림이 다시 안 와요 (나가기 · 단체방 지우기) */
-function leaveSrv(id, mm){
-  const lf = LS.get('rp_left', {}); lf[id] = Date.now(); LS.set('rp_left', lf); leftToSW();
-  if (!FB) return Promise.resolve();
-  mm = mm || {};
-  return Promise.all(Object.keys(mm).filter(u => realMe.ids.includes(u) || (authUid && mm[u] && mm[u].au === authUid)).concat(realMe.uid)
-    .map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {})))
-    .then(() => { delete keyed[id]; if (authUid) return FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/keys/' + authUid)).catch(() => {}); });
-}
 /* 101번: 예전에 지운 단체방(나가기 안 하고 지운 방)도 서버에서 빠져요 → 폰 위쪽 알림이 그만 와요 (한 번만) */
 setTimeout(async () => {
   if (!FB || LS.get('rp_rmgrp101', 0)) return;
@@ -1395,31 +1140,8 @@ setTimeout(async () => {
   LS.set('rp_rmgrp101', 1);
 }, 6000);
 /* 100번: 나간 단체방 목록을 알림 도우미(서비스 워커)에게도 알려 줘요 → 그 방 알림은 안 띄워요 */
-function leftToSW(){
-  if (!('caches' in window)) return;
-  caches.open('rp-left').then(c => c.put('/rp-left', new Response(JSON.stringify(Object.keys(LS.get('rp_left', {}))), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {});
-}
 setTimeout(leftToSW, 3000);   // 100번: 예전에 나간 방도 알려 둬요
 /* 방에 들어감 표시 - 처음 들어올 때만 joined(들어온 시각)를 남겨요 → 방 만든 사람에게 딩동 */
-function joinRoom(id){
-  if (me !== realMe) return;   // 테스트 친구는 방 사람 목록에 안 남김
-  if (isSelf(id) && FB) {   // 86번: 나와의 대화창엔 나만 - 예전에 섞여 들어간 다른 사람(개발자 폰 등)은 빼요 → 글을 써도 남의 폰에 알림이 안 가요
-    FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members')).then(s => {
-      Object.entries(s.val() || {}).forEach(([u, v]) => { if (u !== me.uid && !(authUid && v && v.au === authUid)) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {}); });
-    }).catch(() => {});
-  }
-  const { D, db } = FB, r = D.ref(db, 'giftstory/rooms/' + id + '/members/' + me.uid), now = Date.now();
-  const lg = LS.get('rp_auth', null) ? 1 : 0;   // 42번: 간편 로그인 했는지
-  const ph = me.phone || null;   // 52번: 전화번호도 (없으면 지움)
-  const pic = me.pic || null;    // 60번: 프로필 사진도 (없으면 지움)
-  needKey(id).then(() => D.get(r)).then(async s => {
-    if (!s.exists() && !nameMulti(id)) {   // 83번: 1:1 방엔 두 사람만 - 이미 다른 두 사람이 있으면 안 들어가요
-      const mm = (await D.get(D.ref(db, 'giftstory/rooms/' + id + '/members'))).val() || {}, pp = new Set();
-      Object.entries(mm).forEach(([u, v]) => { if (!realMe.ids.includes(u) && v && !(authUid && v.au === authUid)) pp.add(v.au || v.name || u); });
-      if (pp.size >= 2) { toast('이 방은 1:1 방이라 들어갈 수 없어요'); return; }
-    }
-    return s; }).then(s => s && D.update(r, s.exists() ? { name: me.name, at: now, lg, ph, pic, au: authUid || null } : { name: me.name, at: now, joined: now, lg, ph, pic, au: authUid || null })).catch(() => {});
-}
 /* 25번: 이름을 바꾸면 내가 들어간 모든 방에 새 이름으로 (예전 이름 YM → 영민) */
 /* 115번: renameAll은 login.js로 옮겼어요 */
 /* 방 사람들 */
@@ -1436,128 +1158,23 @@ const othersIn = id => {   // 115번: 같은 계정(au)이 예전 닉네임으�
 };
 /* 내가 이 방을 어디까지 읽었는지 서버에 남겨요 → 친구 화면의 숫자 1이 사라짐 */
 let seenT = 0, seenLast = 0;
-function writeSeen(){
-  if (!FB || me !== realMe || document.hidden || !room) return;
-  clearTimeout(seenT);
-  const go = () => { seenLast = Date.now(); const top = Object.values(msgs).reduce((a, m) => Math.max(a, m.at || 0), 0); FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + room + '/members/' + me.uid), { seen: Math.max(Date.now(), top + 1) }).catch(() => {}); };   // 65번: 폰 시계가 달라도 읽음이 되게
-  if (Date.now() - seenLast > 3000) go(); else seenT = setTimeout(go, 3000);
-}
 document.addEventListener('visibilitychange', () => { livePing(); if (!document.hidden) { writeSeen(); readInbox(); checkRemoved(); queueRender(); } });
 /* 지금 앱을 보고 있는지 (1분마다 · 실버 모드에서 가족 버튼이 노랗게) */
-function livePing(){ if (FB) FB.D.set(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid), document.hidden ? 0 : Date.now()).catch(() => {}); }
-function memberIn(id, uid, v, t0){
-  if (!v) return;
-  (roomMembers[id] || (roomMembers[id] = {}))[uid] = v;
-  const mine = me.ids.includes(uid);   // 82번: 고유 번호로만
-  if (!mine && v.at && (t0 === Infinity || Date.now() - v.at < 30 * 60e3)) hereNote(id, uid);   // 76번
-  if (!mine && v.joined && v.joined > t0) {
-    showBanner(isGroup(id) ? `👥 ${v.name}님이 '${grpName(id)}' 공동체에 들어왔어요` : `🔔 ${v.name}님이 들어왔어요`); dingdong();
-    flashRoom(id);
-  }
-  if (me === realMe && !LS.get('rp_left', {})[id]) saveRoom(id, titleFor(id));   // 100번: 나간 방은 다시 안 넣어요
-  if (!mine && v.sv && (id === urlRoom || svData().elder)) {   // 25번: 가족이 실버 모드로 초대한 방 → 어르신 가족 버튼 자동 등록
-    const f = svFamOf(id);
-    if (!f || !f.phone || !f.rn || (!f.photo && v.sv.ph)) svApplyInvite({ ...v.sv, k: v.sv.k || v.name, room: id });
-  }
-  if (!mine && v.pic && svData().fam) { const d = svData(), f = d.fam.find(x => x.room === id); if (f && !f.photo) { f.photo = v.pic; svSave(d); } }   // 60번: 가족 버튼에 프로필 사진
-  queueRender();
-}
 /* 방 목록 (내 휴대폰에 저장) */
 const getRooms = () => LS.get('rp_rooms', []);
 /* 22번: 같은 친구(같은 사람들)와의 방이 여러 개면 가장 최근 방 하나만 보여요 (방 이름이 아니라 들어온 사람으로 구분) */
 const famKey = id => [...new Set(othersIn(id).map(v => v.name))].sort().join('|');
-function twinMap(){
-  const rooms = getRooms(), best = {}, map = {};
-  rooms.forEach(x => { const k = famKey(x.id); if (!k) return; const t = Math.max((lastMsg[x.id] || {}).at || 0, x.at || 0); if (!best[k] || t > best[k].t) best[k] = { id: x.id, t }; });
-  rooms.forEach(x => { const k = famKey(x.id); map[x.id] = k ? best[k].id : x.id; });
-  return map;
-}
 /* 91번: 초대하려고 만든 방은 친구가 들어오거나 대화가 생겨야 목록에 보여요 (카톡에서 친구를 안 고르고 돌아와도 빈 방이 안 생겨요) */
 const invPend = id => !!LS.get('rp_invpend', {})[id];
 const invEmpty = x => !lastMsg[x.id] && !othersIn(x.id).length && x.id !== room && (invPend(x.id) || /^초대 \d+$/.test(x.title || ''));
 const visibleRooms = () => { const m = twinMap(); return dedupRooms(getRooms().filter(x => m[x.id] === x.id && !invEmpty(x) && (x.id === room || x.title || lastMsg[x.id] || othersIn(x.id).length || aliasOf(x.id)))); };
 /* 73번: 같은 이름 친구가 여러 개면 대화 없는 빈 방은 하나만 (대화가 있는 방은 지우지 않아요) */
-function dedupRooms(list){
-  const g = {}; list.forEach(x => { const n = (roomName(x.id) || '').trim(); (g[n] = g[n] || []).push(x); });
-  return list.filter(x => {
-    if (x.id.startsWith('gp') && x.id !== room && (g[(roomName(x.id) || '').trim()] || []).some(y => !y.id.startsWith('gp'))) return false;   // 76번: 공동체에서 온 사람이 이미 친구면 친구 목록에 또 안 생겨요 (대화는 공동체 화면에서)
-    const n = (roomName(x.id) || '').trim(), a = g[n]; if (!n || a.length < 2 || x.id === room || lastMsg[x.id]) return true;
-    return !a.some(y => lastMsg[y.id] || y.id === room) && a[0] === x;
-  });
-}   // 31번: 저절로 생긴 빈 새방은 안 보여요
-function removeFriend(id){ const m = twinMap(), k = m[id] || id; getRooms().filter(x => (m[x.id] || x.id) === k).forEach(x => removeRoom(x.id)); }
-function saveRoom(id, title){
-  if (isSelf(id) || isGroup(id)) return;   // 37번: 공동체 전체방은 공동체 탭에서   // 32번: 나와의 대화방은 친구 목록에 안 넣어요
-  const rooms = getRooms(), r = rooms.find(x => x.id === id);
-  if (r) { if (title && r.title !== title) { r.title = title; LS.set('rp_rooms', rooms); pushRoomUp(r); } return; }
-  const n = { id, title: title || '', at: Date.now() };
-  rooms.unshift(n); LS.set('rp_rooms', rooms); pushRoomUp(n);
-}
-function removeRoom(id){
-  if (nameMulti(id)) leaveSrv(id, roomMembers[id]);   // 101번: 단체방은 지우면 나가기와 같이 (알림 끝)
-  LS.set('rp_rooms', getRooms().filter(x => x.id !== id));
-  const rmv = LS.get('rp_removed', {}); rmv[id] = Date.now(); LS.set('rp_removed', rmv);   // 27번: 지운 친구도 새 메시지가 오면 다시 보여요
-  if (FB) FB.D.get(FB.D.query(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/msgs'), FB.D.limitToLast(1))).then(sn => {   // 29번: 지울 때 마지막 메시지 번호 (폰 시계가 달라도 정확하게)
-    let k = ''; sn.forEach(c => { k = c.key; }); const rk = LS.get('rp_removed_k', {}); rk[id] = k; LS.set('rp_removed_k', rk);
-  }).catch(() => {});
-  stopWatch(id); delete unread[id];
-  const seen = LS.get('rp_seen', {}); delete seen[id]; LS.set('rp_seen', seen);
-  const au = LS.get('rp_auth', null);
-  if (FB && au) FB.D.remove(FB.D.ref(FB.db, 'giftstory/users/' + au.uid + '/rooms/' + id)).catch(() => {});
-  if (homeOn) { delete lastMsg[id]; render(); }
-  else if (id === room) goHome();
-  else render();
-}
 /* 28번: 지운 방 표시 풀기 · 알림으로 온 방(목록에 없던 방)을 목록에 넣기 */
-function unRemove(id){ const r = LS.get('rp_removed', {}); if (r[id]) { delete r[id]; LS.set('rp_removed', r); } }
-async function readInbox(){
-  if (!('caches' in window)) return;
-  try {
-    const c = await caches.open('rp-inbox'), res = await c.match('/rp-inbox');
-    if (!res) return;
-    const list = await res.json(); await c.delete('/rp-inbox');
-    const ids = getRooms().map(x => x.id); let ch = false;
-    const mineIn = {};   // 106번: 내가 그 방 사람일 때만 넣어요 (예전 계정·다른 계정 방 알림이 이 폰에 와도 말풍선 안 생기게)
-    for (const x of (Array.isArray(list) ? list : [])) {
-      if (!x || !x.room || ids.includes(x.room) || x.room in mineIn) continue;
-      let ok = false;
-      try { if (FB) { const mm = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + x.room + '/members'))).val() || {}; ok = realMe.ids.some(u => mm[u]) || !!(authUid && Object.values(mm).some(v => v && v.au === authUid)); } } catch (e) {}
-      mineIn[x.room] = ok;
-    }
-    (Array.isArray(list) ? list : []).forEach(x => {
-      if (!x || !x.room || ids.includes(x.room) || LS.get('rp_left', {})[x.room] || !mineIn[x.room]) return;
-      if ((x.at || 0) && x.at < LS.get('rp_since', 0)) return;   // 105번: 이 계정 시작 전에 온 알림 방은 안 넣어요   // 100번: 나간 단체방은 알림으로도 안 돌아와요
-      const rmv = LS.get('rp_removed', {});
-      if (rmv[x.room]) { checkRemoved(x.room); return; }   // 29번: 지운 방은 서버에서 새 메시지인지 확인
-      unRemove(x.room); saveRoom(x.room, x.name || ''); ids.push(x.room); ch = true;
-    });
-    if (ch) { syncWatchers(); queueRender(); }
-  } catch (e) {}
-}
 /* 방 이름: 들어온 친구가 적은 이름 → 미리 적어 둔 이름 → 대화한 사람 이름 */
 /* 86번: 방 사람 이름 목록 (나 빼고 · 같은 사람은 한 번) */
-function roomPpl(id){
-  const mem = Object.entries(roomMembers[id] || {}).filter(([u, v]) => !me.ids.includes(u) && v && v.name && !(v.left));
-  mem.sort((a, b) => (a[1].joined || a[1].at || 0) - (b[1].joined || b[1].at || 0));
-  const myn = LS.get('rp_mynames', []), m2 = mem.filter(([, v]) => !(v.au ? v.au === authUid : myn.includes(v.name)));
-  const per = {}; (m2.length ? m2 : mem).forEach(([u, v]) => { const k = v.au || u; if (!per[k] || (v.at || 0) >= per[k].at) per[k] = { n: v.name, at: v.at || 0, j: per[k] ? per[k].j : (v.joined || v.at || 0) }; });   // 115번: 같은 계정은 가장 최근 닉네임 하나만
-  return [...new Set(Object.values(per).sort((a, b) => a.j - b.j).map(x => x.n))];
-}
 /* 86번: 쉼표 이름은 단체방이에요 (사람이 둘 이상 들어온 방) - 84번에서 1:1 방으로 잘못 봐서 이름이 지워졌던 것 되돌림 */
 const nameMulti = id => { try { return !isSelf(id) && (isGroup(id) || !!(grpMeta[id] && grpMeta[id].notice) || roomPpl(id).length >= 2); } catch (e) { return false; } };
 /* 86번: 단체방 아이콘 - 사람 수만큼 나눠 이름 두 글자씩 (2명=2칸, 3명=3칸+'단체', 4명 이상=4칸) */
-function gav(id){
-  if (!nameMulti(id)) return '';
-  const ns = roomPpl(id).slice(0, 4).map(n => ({ t: [...String(n).replace(/\s+/g, '')].slice(0, 2).join('') }));
-  while (ns.length < 2 || ns.length === 3) ns.push({ t: '단체', f: 1 });   // 빈칸은 '단체'
-  return `<span class="gav g${ns.length}">${ns.map(x => `<em${x.f ? ' class="dt"' : ''}>${esc(x.t)}</em>`).join('')}</span>`;
-}   // 84번: 공지 듣기 때문에 1:1 방까지 단체방으로 보던 것 고침 (쉼표 이름·셋째 사람 들어오던 원인)   // 78번: 공동체·단체방만 여러 이름
-function titleFor(id){
-  const names = roomPpl(id);   // 84번: 이름 앞에 1, 2 안 붙여요 (같은 이름은 한 번만)
-  if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만
-  if (id === room) { const t = [...new Set(Object.values(msgs).filter(m => !isMine(m)).map(m => m.name))].join(', '); if (t) return t; }
-  return (getRooms().find(x => x.id === id) || {}).title || '';
-}
 
 /* ----- 다른 방 새 메시지: 안 읽은 개수 · 말풍선 순서 ----- */
 const unread = {};      // 방 → { keys: 안 읽은 메시지, first: 처음 온 시각 }
@@ -2920,13 +2537,6 @@ const CARD_TXT = {
   ny: '{이름}님,\n새해 복 많이 받으세요!\n\n지난 한 해 함께해 주셔서 고마웠어요.\n새해에도 건강하시고\n하시는 일마다 좋은 일만 가득하길 바랄게요.'
 };
 let cardKind = 'xmas';
-function openCards(kind){
-  cardKind = kind || cardKind; readW();
-  $('cardTtl').textContent = cardKind === 'ny' ? '🎆 연말연시 카드 고르기' : '🎄 크리스마스 카드 고르기';
-  document.querySelectorAll('[data-ck]').forEach(b => b.classList.toggle('sel', b.dataset.ck === cardKind));
-  $('cardGrid').innerHTML = CARDS.filter(c => c.kind === cardKind).map(c => `<button data-card="${c.id}" class="${W.paper === c.id ? 'sel' : ''}" style="background-image:${c.svg ? svgURI(c.svg) : `url(${c.photo})`}"><span>${c.name}</span></button>`).join('');
-  showOv('cardOv');
-}
 $('wCard').onclick = () => { click(); openCards(W.card || 'xmas'); };
 $('cardOv').addEventListener('click', e => {
   const k = e.target.closest('[data-ck]'); if (k) { click(); openCards(k.dataset.ck); return; }
@@ -2954,35 +2564,10 @@ const SEALS = [
   { id:'wax', n:'왁스', s: () => `<circle r="15" fill="#b3263a"/><circle r="10.5" fill="none" stroke="#7a1020" stroke-width="2"/><path d="M0 -6l2 4.2 4.6.6-3.3 3.1.8 4.6L0 4.3l-4.1 2.2.8-4.6-3.3-3.1 4.6-.6z" fill="#ffd54f"/>` }
 ];
 const RIBS = [{ id:'', n:'없음' }, { id:'#c62828', n:'빨강' }, { id:'#e8c35a', n:'금색' }, { id:'#e8eef5', n:'하양' }];
-function envSVG(o){
-  const E = ENVS.find(x => x.id === o.env) || ENVS[0], st = STAMPS.find(x => x.id === o.stamp), se = SEALS.find(x => x.id === o.seal) || SEALS[0];
-  const ink = E.id === 'cream' ? '#5a3a22' : '#fff8e7', d = new Date(o.at || Date.now());
-  const rib = o.rib ? `<rect x="0" y="176" width="400" height="16" fill="${o.rib}" opacity=".95"/><g transform="translate(330 184)" fill="${o.rib}"><path d="M0 0c-26-24-40-6-26 4zM0 0c26-24 40-6 26 4z"/><path d="M-4 2l-12 28 10-4 6 10zM4 2l12 28-10-4-6 10z"/><circle r="7"/></g>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><rect width="400" height="250" rx="10" fill="${E.b}"/>${rib}<path d="M0 0L200 128 400 0z" fill="${E.f}"/><path d="M0 250L150 120M400 250L250 120" stroke="${E.f}" stroke-width="2"/>`
-    + (st ? `<g transform="translate(348 46)">${st.s(E.g)}</g><g transform="translate(300 62) rotate(-14)" opacity=".85"><circle r="30" fill="none" stroke="${E.g}" stroke-width="2.5"/><text y="-3" text-anchor="middle" font-size="11" fill="${E.g}" font-family="sans-serif">${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</text><text y="12" text-anchor="middle" font-size="10" fill="${E.g}" font-family="sans-serif">빨간우체통</text></g>` : '')
-    + `<g transform="translate(200 128) scale(1.7)">${se.s(E.g)}</g>`
-    + `<text x="22" y="200" font-size="20" fill="${ink}" font-family="'Nanum Pen Script',cursive">From. ${esc(o.from || '')}</text><text x="378" y="236" text-anchor="end" font-size="30" fill="${ink}" font-family="'Nanum Pen Script',cursive">${esc(o.to || '')} 님께</text></svg>`;
-}
 const pad2 = n => String(n).padStart(2, '0');
 const toLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const cardWhen = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours()}시${d.getMinutes() ? ' ' + d.getMinutes() + '분' : ''}`; };
-function cardDay(kind){   // 크리스마스 = 12월 25일 0시 · 연말연시 = 1월 1일 0시 (지났으면 0 = 바로)
-  const now = new Date(), y = now.getFullYear();
-  const t = kind === 'ny' ? new Date(now.getMonth() === 0 && now.getDate() === 1 ? y : y + 1, 0, 1).getTime() : new Date(y, 11, 25).getTime();
-  return t > Date.now() ? t : 0;
-}
 let EO = null;
-function drawEnv(thump){
-  $('envPrev').innerHTML = envSVG({ ...EO, to: $('envTo').value.trim(), from: $('envFrom').value.trim(), at: EO.when || Date.now() });
-  if (thump) { $('envPrev').classList.remove('thump'); void $('envPrev').offsetWidth; $('envPrev').classList.add('thump'); }
-  const E = ENVS.find(x => x.id === EO.env);
-  const mini = inner => `<svg viewBox="-20 -20 40 40">${inner}</svg>`;
-  $('eoEnv').innerHTML = ENVS.map(x => `<button data-eo="env" data-v="${x.id}" class="${EO.env === x.id ? 'sel' : ''}"><svg viewBox="0 0 40 26"><rect width="40" height="26" rx="2" fill="${x.b}"/><path d="M0 0l20 13L40 0z" fill="${x.f}"/></svg>${x.n}</button>`).join('');
-  $('eoStamp').innerHTML = STAMPS.map(x => `<button data-eo="stamp" data-v="${x.id}" class="${EO.stamp === x.id ? 'sel' : ''}">${mini(x.s(E.g))}${x.n}</button>`).join('');
-  $('eoSeal').innerHTML = SEALS.map(x => `<button data-eo="seal" data-v="${x.id}" class="${EO.seal === x.id ? 'sel' : ''}">${mini(x.s(E.g))}${x.n}</button>`).join('');
-  $('eoRib').innerHTML = RIBS.map(x => `<button data-eo="rib" data-v="${x.id}" class="${EO.rib === x.id ? 'sel' : ''}">${x.id ? `<svg viewBox="0 0 40 26"><rect y="10" width="40" height="6" fill="${x.id}"/><path d="M20 13c-10-10-16-2-10 2zM20 13c10-10 16-2 10 2z" fill="${x.id}"/></svg>` : '<svg viewBox="0 0 40 26"></svg>'}${x.n}</button>`).join('');
-  $('envNow').classList.toggle('sel', !EO.when);
-}
 $('wEnv').onclick = () => {
   readW();
   if (!W.body.trim()) { toast('✏ 카드 내용을 다 써 주세요'); $('wBody').focus(); return; }
@@ -3014,9 +2599,6 @@ $('envSend').onclick = () => {
 };
 
 /* 52번-3: 전화번호 · 📞 버튼 · 이름 넣기 */
-function phoneClean(t){ const d = String(t || '').replace(/[^\d+]/g, ''); return d.length >= 8 ? d.slice(0, 16) : ''; }
-function phoneOf(id){ const v = othersIn(id).find(x => x.ph); return v ? v.ph : ''; }
-function telBtn(ph){ return ph ? `<button class="telb" data-tel="${esc(ph)}" title="전화 걸기">📞</button>` : ''; }
 document.addEventListener('click', e => {   // 📞 누르면 바로 전화 (대화방으로 안 가요)
   const b = e.target.closest('[data-tel]'); if (!b) return;
   e.preventDefault(); e.stopPropagation(); click();
@@ -3031,7 +2613,6 @@ $('myPhoneOk').onclick = () => {
   toast(ph ? '📞 전화번호를 저장했어요' : '전화번호를 지웠어요');
 };
 const NAME_TAG = '{이름}';
-function nameFill(t, n){ return String(t || '').split(NAME_TAG).join(n || ''); }
 $('nameInsBtn').onclick = () => {
   click(); const ta = $('wBody'), a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
   ta.value = ta.value.slice(0, a) + NAME_TAG + ta.value.slice(b);
@@ -3040,7 +2621,6 @@ $('nameInsBtn').onclick = () => {
 };
 /* 60번: 처음 화면 프로필 사진 (안 넣어도 돼요) - 작게 줄여서 저장 · 방 사람들에게도 */
 let mePicD = '';
-function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; const sv = $('mePicBtn').querySelector('svg'); $('mePicBtn').innerHTML = (mePicD ? '' : (sv ? sv.outerHTML : '')) + (mePicD ? '사진 바꾸기' : '사진 넣기<small>안 넣어도 돼요</small>'); }
 $('mePicBtn').onclick = () => { click(); $('mePicFile').click(); };
 $('mePicDel').onclick = () => { click(); mePicD = ''; mePicDraw(); };
 $('mePicFile').onchange = () => {
@@ -3055,113 +2635,23 @@ $('mePicFile').onchange = () => {
   img.onerror = () => toast('사진을 열 수 없어요');
   img.src = url;
 };
-function begin(){
-  const newRoom = urlRoom && !getRooms().some(x => x.id === urlRoom);   // 링크로 처음 들어온 방
-  if (!me.name && urlRoom) LS.set('rp_rooms', getRooms().filter(x => x.id === urlRoom));   // 처음 온 사람은 받은 방 하나만
-  const mustLogin = !LS.get('rp_auth', null) && !svInv && !LS.get('rp_silver_on', 0);   // 60번: 로그인 필수 (어르신 실버 모드는 빼고)
-  if (!me.name || (svInv && newRoom) || mustLogin) {   // 28번: 이름이 있으면 이름 화면 없이 바로 그 방으로
-    nameScreen();
-  } else start();
-}
 /* 처음 화면 (이름 · 로그인 · 실버 모드) - 실버 모드에서 '처음 화면으로'를 눌러도 여기로
    94번: ① 실버톡·카카오 인증·구글 인증 → 시작하기가 밝아짐 → 누르면 설치 · 종소리 · 알림 허용 ② 닉네임·전화번호·사진 → 다음 → 화면 고르기 */
 let nsSilver = false, nsT = 0;
 const nsAuthOk = () => nsSilver || !!LS.get('rp_auth', null) || (svInv && !started);
-function nsSync(){
-  $('nsGo').classList.toggle('off', !nsAuthOk());
-  $('nameSilver').classList.toggle('pick', nsSilver);
-  const au = !!LS.get('rp_auth', null), k = au && ((LS.get('rp_auth', null) || {}).k || '') === 'kakao';
-  $('nameKakao').classList.toggle('pick', au && k); $('nameLogin').classList.toggle('pick', au && !k && !nsSilver);
-}
-function nsPage(b){ $('nsA').style.display = b ? 'none' : ''; $('nsB').style.display = b ? '' : 'none'; }
 /* 95번: 설치가 끝나야 다음으로 (기다려도 저절로 안 넘어가요) · 크롬 설치 준비가 늦으면 '설치 준비 중' */
 const nsCanInst = () => !isIOS && ('BeforeInstallPromptEvent' in window) && !isStandalone() && !LS.get('rp_installed', 0);
 let nsWait0 = 0;
-function nsGoLabel(){ const b = $('nsGo'); if (!b) return; const w = nsCanInst() && !installEv; b.textContent = w && nsWait0 ? '설치 준비 중…' : '시작하기'; }
 addEventListener('beforeinstallprompt', () => setTimeout(nsGoLabel, 0));
-async function nsInstall(){   // true = 설치됐거나 설치가 필요 없음 → 다음으로
-  if (!nsCanInst()) return true;
-  if (!installEv) {
-    if (!nsWait0) nsWait0 = Date.now();
-    nsGoLabel();
-    if (Date.now() - nsWait0 < 20000) { toast('📲 설치 준비 중이에요 · 잠시 뒤 시작하기를 다시 눌러 주세요'); return false; }
-    toast('크롬 메뉴(⋮) → "앱 설치"를 눌러 설치해 주세요 · 설치하면 아이콘이 생겨요'); return true;   // 20초가 지나도 크롬이 준비를 안 하면 막혀 있지 않게
-  }
-  const ev = installEv; ev.prompt();
-  let ch = null; try { ch = await ev.userChoice; } catch (e) {}
-  installEv = null;
-  if (ch && ch.outcome === 'accepted') { LS.set('rp_installed', 1); return true; }
-  toast('📲 설치를 눌러야 시작할 수 있어요 · 시작하기를 다시 눌러 주세요'); nsWait0 = Date.now(); nsGoLabel(); return false;
-}
-async function nsSetup(){   // 94번: 시작하기 → 설치(안 돼 있으면) → 종소리 → 알림 허용 (다른 버튼 없이)
-  try { dingdong(); } catch (e) {}
-  try { if ('Notification' in window && Notification.permission === 'default') await setupPush(true); else if (sgDone2()) setupPush(false); } catch (e) {}
-  LS.set('rp_noti_asked', 1); LS.set('rp_inst_ask', 0);
-  if (sgDone2() && !sgInstNeed()) LS.set('rp_setup_done', 1);
-}
-function nameScreen(){
-    $('nameIn').value = me.name || ''; $('phoneIn').value = me.phone || ''; mePicD = me.pic || ''; mePicDraw();
-    if (svInv && !started) { $('nameIn').placeholder = '어르신 이름 (예: 순자)'; $('nameSilver').style.display = 'none'; }
-    else { $('nameIn').placeholder = '예: 영민'; $('nameSilver').style.display = ''; }
-    nsPage(false); nsSync(); showOv('nameOv');
-    clearInterval(nsT); nsT = setInterval(() => { if (!$('nameOv').classList.contains('show')) { clearInterval(nsT); return; } nsSync(); }, 700);   // 구글·카카오 로그인이 끝나면 시작하기가 밝아져요
-    let going = false, setting = false;
-    const go = async () => {
-      const silver = nsSilver;
-      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { nsPage(false); toast('🔐 먼저 카카오나 구글로 인증해 주세요'); return; }   // 60번: 로그인 필수
-      const n = $('nameIn').value.trim(); if (!n) { toast('닉네임을 적어 주세요'); $('nameIn').focus(); return; }
-      if (going) return; going = true;
-      $('nameIn').blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 키보드 내리기
-      me.name = n; me.phone = phoneClean($('phoneIn').value); me.pic = mePicD || ''; saveMe(); clearInterval(nsT); hideOv('nameOv');   // 60번: 프로필 사진(없어도 돼요)   // 52번: 전화번호는 안 써도 돼요   // 48번: 같은 이름이 있어도 돼요
-      if (silver || (svInv && !started)) LS.set('rp_silver_on', 1);
-      click();
-      if (!started) start(); else if (silver) svOpen();
-    };
-    $('nsGo').onclick = async () => {
-      if (!nsAuthOk()) { click(); toast('🔐 실버톡을 고르거나 카카오·구글로 인증해 주세요'); const nb = $('nameBtns'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'nswig .4s 2'; return; }
-      if (setting) return; setting = true; click();
-      let ok = false; try { ok = await nsInstall(); } catch (e) { ok = true; }
-      if (!ok) { setting = false; return; }   // 95번: 설치가 안 되면 이 화면에 그대로
-      await nsSetup(); setting = false;
-      nsPage(true); if (!$('nameIn').value.trim()) setTimeout(() => $('nameIn').focus(), 300);
-    };
-    $('nameOk').onclick = () => go();
-    $('nameSilver').onclick = () => { click(); nsSilver = !nsSilver; nsSync(); };
-    $('nameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('phoneIn').focus(); } };
-    /* 구글 간편 로그인: 구글 이름이 닉네임 칸에 들어가요 (고쳐 쓸 수 있음) */
-    $('nameLogin').onclick = () => {   // 29번: 기다리지 않고 바로 로그인 창
-      click(); nsSilver = false;
-      if (LS.get('rp_auth', null)) { nameFromLogin(); nsSync(); return; }
-      googleLogin();
-    };
-    $('nameIn').readOnly = false; $('nameIn').disabled = false;
-    loginPrep().then(() => { if (LS.get('rp_login_wait', 0)) loginReturn(); }).catch(() => {});   // 처음 화면이 뜨면 로그인 미리 준비
-}
 /* 24번: 시작을 누르면 홈 화면에 추가 권하기 (✕로 닫기) */
-function askInstall(){ setupAsk(); }   // 86번: 준비하기 창 하나로 (설치 → 알림 → 홈 화면)
 $('instGo').onclick = () => { LS.set('rp_inst_ask', 0); hideOv('instOv'); doInstall(); };
 $('instX').onclick = () => { LS.set('rp_inst_ask', 0); click(); hideOv('instOv'); };
 /* 91번: 처음 준비하기 - 알림 버튼 하나 (허용하면 끝) · 92번: 설치가 안 돼 있으면 먼저 📲 설치 → 그다음 🔔 알림 */
 const sgDone2 = () => !('Notification' in window) || Notification.permission === 'granted';
 const sgInstNeed = () => !isIOS && !!installEv && !isStandalone() && !LS.get('rp_installed', 0);
-function sgDraw(){
-  const ni = sgInstNeed();
-  $('sgInst').style.display = ni ? '' : 'none';
-  $('sgNoti').style.display = ni ? 'none' : '';
-  $('sgSub').textContent = ni ? '빨간 우체통을 설치하려면 눌러 주세요' : '알림을 받으려면 눌러 주세요';
-}
 $('sgInst').onclick = async () => { await doInstall(); sgDraw(); if (sgDone2()) { LS.set('rp_setup_done', 1); hideOv('setupOv'); } };
 addEventListener('beforeinstallprompt', () => setTimeout(() => { if ($('setupOv').classList.contains('show')) sgDraw(); }, 0));
 addEventListener('appinstalled', () => setTimeout(() => { if ($('setupOv').classList.contains('show')) sgDraw(); }, 0));
-function setupAsk(){
-  if (window.RP_NATIVE) return;   // 118번: 설치형은 준비하기 창 없이 휴대폰 창만
-  if (LS.get('rp_setup_done', 0) || S.on || LS.get('rp_silver_on', 0)) return;
-  if (sgDone2() && !sgInstNeed()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 다 돼 있으면 안 띄워요
-  if (Date.now() - LS.get('rp_setup_later', 0) < 864e5) return;   // '나중에' 누르면 하루 뒤에 다시
-  if ($('setupOv').classList.contains('show')) { sgDraw(); return; }
-  if (document.querySelector('.ov.show')) { setTimeout(setupAsk, 3000); return; }   // 화면 고르기 등 다른 창이 먼저
-  sgDraw(); showOv('setupOv');
-}
 $('sgNoti').onclick = async () => {
   click();
   if ('Notification' in window && Notification.permission === 'denied') { hideOv('setupOv'); showOv('notiHelpOv'); return; }
@@ -3171,13 +2661,6 @@ $('sgNoti').onclick = async () => {
   hideOv('setupOv');
 };
 $('sgLater').onclick = () => { click(); LS.set('rp_setup_later', Date.now()); hideOv('setupOv'); };
-function nameFromLogin(){
-  const au = LS.get('rp_auth', null);
-  if ($('nameOv').classList.contains('show')) { nsSilver = false; nsSync(); }   // 94번: 인증되면 시작하기가 밝아져요
-  if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작하기를 눌러 주세요`); return; }   // 31번
-  if (au && au.name && !$('nameIn').value.trim()) $('nameIn').value = au.name.slice(0, 12);
-  if ($('nameOv').classList.contains('show')) toast('✓ 인증됐어요 · 시작하기를 눌러 주세요');
-}
 /* ===== 34번 ===== */
 /* 로그인 안 한 사람: 할 일 · 일기장 · 게임은 간편 로그인부터 */
 function needLogin(){ if (LS.get('rp_auth', null)) return true; click(); showOv('easyOv'); return false; }
@@ -3452,7 +2935,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=130"></script>
+<script src="letter2.js?v=131"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

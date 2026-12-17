@@ -1,0 +1,136 @@
+/* 빨간 우체통 card.js - 131번: 크리스마스·연하장 카드·봉투 코드(함수만) · index보다 먼저 읽혀요 */
+
+function openCards(kind){
+  cardKind = kind || cardKind; readW();
+  $('cardTtl').textContent = cardKind === 'ny' ? '🎆 연말연시 카드 고르기' : '🎄 크리스마스 카드 고르기';
+  document.querySelectorAll('[data-ck]').forEach(b => b.classList.toggle('sel', b.dataset.ck === cardKind));
+  $('cardGrid').innerHTML = CARDS.filter(c => c.kind === cardKind).map(c => `<button data-card="${c.id}" class="${W.paper === c.id ? 'sel' : ''}" style="background-image:${c.svg ? svgURI(c.svg) : `url(${c.photo})`}"><span>${c.name}</span></button>`).join('');
+  showOv('cardOv');
+}
+function envSVG(o){
+  const E = ENVS.find(x => x.id === o.env) || ENVS[0], st = STAMPS.find(x => x.id === o.stamp), se = SEALS.find(x => x.id === o.seal) || SEALS[0];
+  const ink = E.id === 'cream' ? '#5a3a22' : '#fff8e7', d = new Date(o.at || Date.now());
+  const rib = o.rib ? `<rect x="0" y="176" width="400" height="16" fill="${o.rib}" opacity=".95"/><g transform="translate(330 184)" fill="${o.rib}"><path d="M0 0c-26-24-40-6-26 4zM0 0c26-24 40-6 26 4z"/><path d="M-4 2l-12 28 10-4 6 10zM4 2l12 28-10-4-6 10z"/><circle r="7"/></g>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><rect width="400" height="250" rx="10" fill="${E.b}"/>${rib}<path d="M0 0L200 128 400 0z" fill="${E.f}"/><path d="M0 250L150 120M400 250L250 120" stroke="${E.f}" stroke-width="2"/>`
+    + (st ? `<g transform="translate(348 46)">${st.s(E.g)}</g><g transform="translate(300 62) rotate(-14)" opacity=".85"><circle r="30" fill="none" stroke="${E.g}" stroke-width="2.5"/><text y="-3" text-anchor="middle" font-size="11" fill="${E.g}" font-family="sans-serif">${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</text><text y="12" text-anchor="middle" font-size="10" fill="${E.g}" font-family="sans-serif">빨간우체통</text></g>` : '')
+    + `<g transform="translate(200 128) scale(1.7)">${se.s(E.g)}</g>`
+    + `<text x="22" y="200" font-size="20" fill="${ink}" font-family="'Nanum Pen Script',cursive">From. ${esc(o.from || '')}</text><text x="378" y="236" text-anchor="end" font-size="30" fill="${ink}" font-family="'Nanum Pen Script',cursive">${esc(o.to || '')} 님께</text></svg>`;
+}
+function cardDay(kind){   // 크리스마스 = 12월 25일 0시 · 연말연시 = 1월 1일 0시 (지났으면 0 = 바로)
+  const now = new Date(), y = now.getFullYear();
+  const t = kind === 'ny' ? new Date(now.getMonth() === 0 && now.getDate() === 1 ? y : y + 1, 0, 1).getTime() : new Date(y, 11, 25).getTime();
+  return t > Date.now() ? t : 0;
+}
+function drawEnv(thump){
+  $('envPrev').innerHTML = envSVG({ ...EO, to: $('envTo').value.trim(), from: $('envFrom').value.trim(), at: EO.when || Date.now() });
+  if (thump) { $('envPrev').classList.remove('thump'); void $('envPrev').offsetWidth; $('envPrev').classList.add('thump'); }
+  const E = ENVS.find(x => x.id === EO.env);
+  const mini = inner => `<svg viewBox="-20 -20 40 40">${inner}</svg>`;
+  $('eoEnv').innerHTML = ENVS.map(x => `<button data-eo="env" data-v="${x.id}" class="${EO.env === x.id ? 'sel' : ''}"><svg viewBox="0 0 40 26"><rect width="40" height="26" rx="2" fill="${x.b}"/><path d="M0 0l20 13L40 0z" fill="${x.f}"/></svg>${x.n}</button>`).join('');
+  $('eoStamp').innerHTML = STAMPS.map(x => `<button data-eo="stamp" data-v="${x.id}" class="${EO.stamp === x.id ? 'sel' : ''}">${mini(x.s(E.g))}${x.n}</button>`).join('');
+  $('eoSeal').innerHTML = SEALS.map(x => `<button data-eo="seal" data-v="${x.id}" class="${EO.seal === x.id ? 'sel' : ''}">${mini(x.s(E.g))}${x.n}</button>`).join('');
+  $('eoRib').innerHTML = RIBS.map(x => `<button data-eo="rib" data-v="${x.id}" class="${EO.rib === x.id ? 'sel' : ''}">${x.id ? `<svg viewBox="0 0 40 26"><rect y="10" width="40" height="6" fill="${x.id}"/><path d="M20 13c-10-10-16-2-10 2zM20 13c10-10 16-2 10 2z" fill="${x.id}"/></svg>` : '<svg viewBox="0 0 40 26"></svg>'}${x.n}</button>`).join('');
+  $('envNow').classList.toggle('sel', !EO.when);
+}
+function phoneClean(t){ const d = String(t || '').replace(/[^\d+]/g, ''); return d.length >= 8 ? d.slice(0, 16) : ''; }
+function phoneOf(id){ const v = othersIn(id).find(x => x.ph); return v ? v.ph : ''; }
+function telBtn(ph){ return ph ? `<button class="telb" data-tel="${esc(ph)}" title="전화 걸기">📞</button>` : ''; }
+function nameFill(t, n){ return String(t || '').split(NAME_TAG).join(n || ''); }
+function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; const sv = $('mePicBtn').querySelector('svg'); $('mePicBtn').innerHTML = (mePicD ? '' : (sv ? sv.outerHTML : '')) + (mePicD ? '사진 바꾸기' : '사진 넣기<small>안 넣어도 돼요</small>'); }
+function begin(){
+  const newRoom = urlRoom && !getRooms().some(x => x.id === urlRoom);   // 링크로 처음 들어온 방
+  if (!me.name && urlRoom) LS.set('rp_rooms', getRooms().filter(x => x.id === urlRoom));   // 처음 온 사람은 받은 방 하나만
+  const mustLogin = !LS.get('rp_auth', null) && !svInv && !LS.get('rp_silver_on', 0);   // 60번: 로그인 필수 (어르신 실버 모드는 빼고)
+  if (!me.name || (svInv && newRoom) || mustLogin) {   // 28번: 이름이 있으면 이름 화면 없이 바로 그 방으로
+    nameScreen();
+  } else start();
+}
+function nsSync(){
+  $('nsGo').classList.toggle('off', !nsAuthOk());
+  $('nameSilver').classList.toggle('pick', nsSilver);
+  const au = !!LS.get('rp_auth', null), k = au && ((LS.get('rp_auth', null) || {}).k || '') === 'kakao';
+  $('nameKakao').classList.toggle('pick', au && k); $('nameLogin').classList.toggle('pick', au && !k && !nsSilver);
+}
+function nsPage(b){ $('nsA').style.display = b ? 'none' : ''; $('nsB').style.display = b ? '' : 'none'; }
+function nsGoLabel(){ const b = $('nsGo'); if (!b) return; const w = nsCanInst() && !installEv; b.textContent = w && nsWait0 ? '설치 준비 중…' : '시작하기'; }
+async function nsInstall(){   // true = 설치됐거나 설치가 필요 없음 → 다음으로
+  if (!nsCanInst()) return true;
+  if (!installEv) {
+    if (!nsWait0) nsWait0 = Date.now();
+    nsGoLabel();
+    if (Date.now() - nsWait0 < 20000) { toast('📲 설치 준비 중이에요 · 잠시 뒤 시작하기를 다시 눌러 주세요'); return false; }
+    toast('크롬 메뉴(⋮) → "앱 설치"를 눌러 설치해 주세요 · 설치하면 아이콘이 생겨요'); return true;   // 20초가 지나도 크롬이 준비를 안 하면 막혀 있지 않게
+  }
+  const ev = installEv; ev.prompt();
+  let ch = null; try { ch = await ev.userChoice; } catch (e) {}
+  installEv = null;
+  if (ch && ch.outcome === 'accepted') { LS.set('rp_installed', 1); return true; }
+  toast('📲 설치를 눌러야 시작할 수 있어요 · 시작하기를 다시 눌러 주세요'); nsWait0 = Date.now(); nsGoLabel(); return false;
+}
+async function nsSetup(){   // 94번: 시작하기 → 설치(안 돼 있으면) → 종소리 → 알림 허용 (다른 버튼 없이)
+  try { dingdong(); } catch (e) {}
+  try { if ('Notification' in window && Notification.permission === 'default') await setupPush(true); else if (sgDone2()) setupPush(false); } catch (e) {}
+  LS.set('rp_noti_asked', 1); LS.set('rp_inst_ask', 0);
+  if (sgDone2() && !sgInstNeed()) LS.set('rp_setup_done', 1);
+}
+function nameScreen(){
+    $('nameIn').value = me.name || ''; $('phoneIn').value = me.phone || ''; mePicD = me.pic || ''; mePicDraw();
+    if (svInv && !started) { $('nameIn').placeholder = '어르신 이름 (예: 순자)'; $('nameSilver').style.display = 'none'; }
+    else { $('nameIn').placeholder = '예: 영민'; $('nameSilver').style.display = ''; }
+    nsPage(false); nsSync(); showOv('nameOv');
+    clearInterval(nsT); nsT = setInterval(() => { if (!$('nameOv').classList.contains('show')) { clearInterval(nsT); return; } nsSync(); }, 700);   // 구글·카카오 로그인이 끝나면 시작하기가 밝아져요
+    let going = false, setting = false;
+    const go = async () => {
+      const silver = nsSilver;
+      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { nsPage(false); toast('🔐 먼저 카카오나 구글로 인증해 주세요'); return; }   // 60번: 로그인 필수
+      const n = $('nameIn').value.trim(); if (!n) { toast('닉네임을 적어 주세요'); $('nameIn').focus(); return; }
+      if (going) return; going = true;
+      $('nameIn').blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 키보드 내리기
+      me.name = n; me.phone = phoneClean($('phoneIn').value); me.pic = mePicD || ''; saveMe(); clearInterval(nsT); hideOv('nameOv');   // 60번: 프로필 사진(없어도 돼요)   // 52번: 전화번호는 안 써도 돼요   // 48번: 같은 이름이 있어도 돼요
+      if (silver || (svInv && !started)) LS.set('rp_silver_on', 1);
+      click();
+      if (!started) start(); else if (silver) svOpen();
+    };
+    $('nsGo').onclick = async () => {
+      if (!nsAuthOk()) { click(); toast('🔐 실버톡을 고르거나 카카오·구글로 인증해 주세요'); const nb = $('nameBtns'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'nswig .4s 2'; return; }
+      if (setting) return; setting = true; click();
+      let ok = false; try { ok = await nsInstall(); } catch (e) { ok = true; }
+      if (!ok) { setting = false; return; }   // 95번: 설치가 안 되면 이 화면에 그대로
+      await nsSetup(); setting = false;
+      nsPage(true); if (!$('nameIn').value.trim()) setTimeout(() => $('nameIn').focus(), 300);
+    };
+    $('nameOk').onclick = () => go();
+    $('nameSilver').onclick = () => { click(); nsSilver = !nsSilver; nsSync(); };
+    $('nameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('phoneIn').focus(); } };
+    /* 구글 간편 로그인: 구글 이름이 닉네임 칸에 들어가요 (고쳐 쓸 수 있음) */
+    $('nameLogin').onclick = () => {   // 29번: 기다리지 않고 바로 로그인 창
+      click(); nsSilver = false;
+      if (LS.get('rp_auth', null)) { nameFromLogin(); nsSync(); return; }
+      googleLogin();
+    };
+    $('nameIn').readOnly = false; $('nameIn').disabled = false;
+    loginPrep().then(() => { if (LS.get('rp_login_wait', 0)) loginReturn(); }).catch(() => {});   // 처음 화면이 뜨면 로그인 미리 준비
+}
+function askInstall(){ setupAsk(); }   // 86번: 준비하기 창 하나로 (설치 → 알림 → 홈 화면)
+function sgDraw(){
+  const ni = sgInstNeed();
+  $('sgInst').style.display = ni ? '' : 'none';
+  $('sgNoti').style.display = ni ? 'none' : '';
+  $('sgSub').textContent = ni ? '빨간 우체통을 설치하려면 눌러 주세요' : '알림을 받으려면 눌러 주세요';
+}
+function setupAsk(){
+  if (window.RP_NATIVE) return;   // 118번: 설치형은 준비하기 창 없이 휴대폰 창만
+  if (LS.get('rp_setup_done', 0) || S.on || LS.get('rp_silver_on', 0)) return;
+  if (sgDone2() && !sgInstNeed()) { LS.set('rp_setup_done', 1); LS.set('rp_inst_ask', 0); return; }   // 이미 다 돼 있으면 안 띄워요
+  if (Date.now() - LS.get('rp_setup_later', 0) < 864e5) return;   // '나중에' 누르면 하루 뒤에 다시
+  if ($('setupOv').classList.contains('show')) { sgDraw(); return; }
+  if (document.querySelector('.ov.show')) { setTimeout(setupAsk, 3000); return; }   // 화면 고르기 등 다른 창이 먼저
+  sgDraw(); showOv('setupOv');
+}
+function nameFromLogin(){
+  const au = LS.get('rp_auth', null);
+  if ($('nameOv').classList.contains('show')) { nsSilver = false; nsSync(); }   // 94번: 인증되면 시작하기가 밝아져요
+  if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작하기를 눌러 주세요`); return; }   // 31번
+  if (au && au.name && !$('nameIn').value.trim()) $('nameIn').value = au.name.slice(0, 12);
+  if ($('nameOv').classList.contains('show')) toast('✓ 인증됐어요 · 시작하기를 눌러 주세요');
+}

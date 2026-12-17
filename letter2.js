@@ -1,3 +1,4 @@
+/* 131번: 큰 글씨일 때 홈 화면(문구 잘림·편지 쓰기 내려감·＋ 잘림·입력칸 글씨) 바로잡음 · 하단 우체통 하얀 바탕 빼고 그림만 */
 /* 130번: 종류 아이콘 상자 없이 색만·같은 크기·10초마다 차례로 반짝(글 쓰면 멈춤) · 하단 맨 왼쪽 '이름' 버튼(홈 뺌, "이름"이라고 말해도 들어감) · 보내기 글씨 들어오면 색 차오름 · 여러 사람이면 예시 글 {이름} · 홈 하단 하얀 우체통 · 편지함 메뉴·더보기 아이콘만 · 큰 글씨·의견은 더보기 안으로 · 비밀 대화방 없앰 · 할 일·일기장 분리 */
 /* 129번: 편지 쓰기 편지지 끝까지(밑 까만 자리 없앰) · 종류 아이콘 크게 · 친구 부르기 창(하얀 우체통·글씨 없이·초대 칸·어르신 초대 뺌) · 홈 ＋ 밝고 크게 말풍선 바로 왼쪽 · 새 말풍선 밀려 나옴 */
 /* 128번: 편지 읽기 - 편지지 한 장 화면 가득 · 하단 한 줄(날짜·튤립·스피커·쓴 사람) · 읽는 장 따라 넘어가기 · 첫 편지 아이콘 위 · 글 밑 */
@@ -334,4 +335,21 @@ footer #fbEar,footer #tgBtn{display:none!important}
   window.openWriter = function(d){ ow2(d); goDraw(); setTimeout(kBlink, 800); };
   openWriter = window.openWriter;
   /* 여러 사람에게 보낼 땐 예시 글 이름 자리가 {이름} (받는 사람마다 바뀜) */
+
+  /* ---------- 131번: 큰 글씨일 때 홈 화면이 깨지지 않게 · 하단 우체통은 하얀 바탕 없이 그림만 ---------- */
+  const st6 = document.createElement('style');
+  st6.textContent = `
+#mailbox img.mbnew{background:none!important;box-shadow:none!important;border-radius:0!important;width:44px!important;height:44px!important;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#lhQuote q{display:inline-block;max-width:92%;white-space:normal;word-break:keep-all}
+body.bigz #lhQuote q{font-size:4.6vw!important;white-space:nowrap;max-width:none}
+#lhIcons{align-items:flex-end!important}
+#lhIcons > button{justify-content:flex-end}
+#lhIcons > button > b,#lhIcons > button > svg{height:38px;display:flex;align-items:center;justify-content:center}
+#lhIcons #lhBig b{font-size:30px!important}
+body.bigz #lhIcons{gap:26px!important}
+body.bigz #lhMain #lhBubs{max-width:calc(100% - 16px)!important}
+body.bigz #txt::placeholder{font-size:15px}
+`;
+  document.head.appendChild(st6);
+  $('mailbox').querySelector('img.mbnew').src = 'img/post_icon.png';
 })();
