@@ -281,6 +281,9 @@
   /* 133번: 옛날 폰(안드로이드 10 이하, 노트 8 등) = 키보드 마이크와 같은 '폰 음성 입력 창'(말씀하세요)을 띄워요
      · 말하고 창이 닫히면 글이 들어가고 저절로 보낸 뒤, 창을 다시 띄워요 (손으로 다시 안 눌러도 됨)
      · 창에서 취소(뒤로)하면 마이크를 꺼요 · rp_mic_popup: 1 = 늘 이 창, 0 = 안 씀 */
+  /* 134번: 노트 8처럼 '음성 입력 창'을 열어 줄 앱이 없는 폰은 창을 열면 앱이 꺼졌어요(ActivityNotFound)
+     → 창 열기 전에 표시해 두고, 앱이 꺼졌다 다시 켜지면 그 폰은 창을 안 쓰고 앱 마이크로 */
+  if (LS.get('rp_pop_try', 0) === 1) { LS.set('rp_pop_try', 0); LS.set('rp_mic_popup', 0); trace('음성 입력 창 없음 → 앱 마이크로'); }
   const popOn = () => { const v = LS.get('rp_mic_popup', -1); return v === 1 || (v !== 0 && av > 0 && av <= 10); };
   class PopupSR {
     constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; }
@@ -291,9 +294,12 @@
       if (!(await srPerm())) { if (this.onerror) try { this.onerror({ error: 'not-allowed' }); } catch (e) {} this._fin(); return; }
       if (!this._on) return;
       if (this.onstart) try { this.onstart(); } catch (e) {}
+      LS.set('rp_pop_try', 1);
       SR.start({ language: this.lang || 'ko-KR', maxResults: 1, partialResults: false, popup: true })
-        .then(r => { if (!this._on) return; const t = r && r.matches && r.matches[0]; if (t) { this._emit(t); this._fin(); } else this._cancel(); })
-        .catch(() => this._cancel());
+        .then(r => { LS.set('rp_pop_try', 0); if (!this._on) return; const t = r && r.matches && r.matches[0]; if (t) { this._emit(t); this._fin(); } else this._cancel(); })
+        .catch(e => { LS.set('rp_pop_try', 0); const m = String((e && (e.message || e.code)) || e);
+          if (/activity|intent|not.?found|not.?available|unavailable/i.test(m)) { LS.set('rp_mic_popup', 0); trace('음성 입력 창 없음 → 앱 마이크로'); tst('🎤 마이크를 한 번 더 눌러 주세요'); this._fin(); return; }
+          this._cancel(); });
     }
     _cancel(){ const on = this._on; this._fin(); if (on) setTimeout(() => { try { if (typeof dictOff === 'function') dictOff(); } catch (e) {} }, 0); }
     _fin(){ if (!this._on) return; this._on = false; if (srCur === this) srCur = null; if (this.onend) try { this.onend(); } catch (e) {} }
