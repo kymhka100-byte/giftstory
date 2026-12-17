@@ -81,7 +81,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=117">
 </head>
 <body>
@@ -190,7 +190,7 @@
       <button id="tmSilver">👵 실버 모드로 가기</button>
       <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
       <button id="tmMicW">🎤 자동 보내기 0.8초</button>
-      <button id="tmMicA">🎤 대화방 마이크 저절로 켜기: 켬</button>
+      <button id="tmMicA" style="display:none">🎤 대화방 마이크 저절로 켜기: 켬</button>
     </div>
     <div class="pmenu" id="gameMenu"><button data-tg="rps">✊ 가위바위보</button><button data-tg="lot">🎲 뽑기 게임</button><button data-tg="pk">⚽ 승부차기</button></div>
     <div class="pmenu" id="fileMenu"><button data-fk="audio">🎵 오디오</button><button data-fk="image">🖼 사진</button><button data-fk="doc">📄 일반 파일</button></div>
@@ -538,8 +538,8 @@
     <div class="nsBg" aria-hidden="true"><p class="nsT">말로 문자하고<br>말로 편지 쓰고</p><p class="nsT r">받은 메시지는<br>소리로 들어요</p></div>
     <div class="nsBot">
       <label class="nsF"><span>닉네임</span><input id="nameIn" maxlength="12" placeholder="예: 영민" enterkeyhint="next" autocomplete="off"></label>
-      <label class="nsF"><span>전화번호 (안 써도 돼요)</span><input id="phoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="010-1234-5678"></label>
-      <div class="nsF nsPic"><span id="mePic"></span><button id="mePicBtn" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15.5" cy="9" r="1.8"/><path d="M3.5 17l5-5 4 4 2.5-2.5 5 5"/></svg>사진 넣기<small>안 넣어도 돼요</small></button><button id="mePicDel" type="button">지우기</button></div><input type="file" id="mePicFile" accept="image/*" style="display:none">
+      <label class="nsF" style="display:none"><span>전화번호 (안 써도 돼요)</span><input id="phoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="010-1234-5678"></label>
+      <div class="nsF nsPic" style="display:none"><span id="mePic"></span><button id="mePicBtn" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15.5" cy="9" r="1.8"/><path d="M3.5 17l5-5 4 4 2.5-2.5 5 5"/></svg>사진 넣기<small>안 넣어도 돼요</small></button><button id="mePicDel" type="button">지우기</button></div><input type="file" id="mePicFile" accept="image/*" style="display:none">
       <button class="nsGo" id="nameOk" type="button">다음</button>
       <p class="nsCap">&nbsp;</p>
     </div>
@@ -880,7 +880,7 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="native.js?v=124"></script>
 <script src="secret.js?v=106"></script>
 <script src="mic.js?v=117"></script>
-<script src="login.js?v=116"></script>
+<script src="login.js?v=125"></script>
 <script>
 /* ===== 설정 ===== */
 const FIREBASE_CONFIG = {
@@ -900,7 +900,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '124';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '125';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1154,7 +1154,7 @@ function openRoom(id){
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
-  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
+  if (0) setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
@@ -3151,9 +3151,9 @@ async function sendPicked(slow, at){
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
   closeWriter(); dingdong(); bumpBox(); render.jump = true; queueRender(); updateFlag();
   const n = ids.length + (W.self ? 1 : 0);
-  toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 8시에 도착해요' : W.self && !ids.length ? '📝 나에게 편지를 보냈어요 · 우체통에 도착해요' : `📮 ${n}통 보냈어요`);
+  toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 6시에 도착해요' : W.self && !ids.length ? '📝 나에게 편지를 보냈어요 · 우체통에 도착해요' : `📮 ${n}통 보냈어요`);
 }
-function nextMorning(){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return d.getTime(); }
+function nextMorning(){ const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); return d.getTime(); }
 async function sendLetter(slow, at){
   if (!slow && W) W.tstGo = '';   // 71번: 바로 보내기는 일반 우표
   if (rec) await stopRec();
@@ -3174,7 +3174,7 @@ async function sendLetter(slow, at){
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
   saveSent(W.to, m.letter);   // 54-1번
   closeWriter();
-  flyToMailbox(m, () => { render.jump = true; addMsg(m); toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 8시에 도착해요' : '📮 편지를 우체통에 넣었어요'); });
+  flyToMailbox(m, () => { render.jump = true; addMsg(m); toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 6시에 도착해요' : '📮 편지를 우체통에 넣었어요'); });
 }
 function flyToMailbox(m, done){
   const fly = $('fly');
@@ -3303,7 +3303,7 @@ function showReader(){
     ${i === N - 1 && L.stickers && L.stickers.length ? `<div class="pstk">${L.stickers.join('')}</div>` : ''}
     ${i === N - 1 ? `<div class="pfrom">From. ${esc(L.fromName)}</div>` : ''}
     ${i === N - 1 ? `<div class="pdate">${dayKo(m.at || L.at)} 씀</div>` : ''}
-    ${i === N - 1 && m.welcome ? `<div class="wlinv"><div class="wlt">💌 친구 초대하기 <small>(친구가 가입하면 ⭐ 500)</small></div><div class="wlb"><button data-wlinv="kakao">${ICON_KAKAO}카카오톡</button><button data-wlinv="sms">${ICON_SMS}문자</button></div></div>` : ''}
+    ${i === N - 1 && m.welcome ? `<div class="wlinv wl2"><div class="wlt">누구에게 편지 쓸까요?</div><div class="wlb"><button data-wl2="rp" title="빨간 우체통 친구">${ICON_POST}</button><button data-wl2="kakao" title="카톡 친구">${ICON_KAKAO}</button><button data-wl2="sms" title="문자 친구">${ICON_SMS}</button></div></div>` : ''}
     ${N > 1 ? `<div class="pno">${i + 1} / ${N}장</div>` : ''}
     <button class="rpspk" data-rpg="${i}" title="${i === 0 ? '처음부터 끝까지 읽어 주기' : '이 장 읽어 주기'}">🔊</button>
   </div>`).join('');
@@ -4473,7 +4473,7 @@ $('goStamp').onclick = () => { click(); openShop(); toast('📮 우표 가게는
   m.querySelectorAll(':scope > button').forEach(b => { const t = b.textContent.trim(), k = t.indexOf(' '); if (k > 0) b.innerHTML = `<b>${esc(t.slice(0, k))}</b><small>${esc(t.slice(k + 1))}</small>`; });
 });
 /* ===== 102번: 편지 쓰기 새 모양 (편지지가 맨 위 · To. 옆 🔍🎤🔊📮 · 받는 사람 먼저 · 흐린 예시 편지) ===== */
-const W_EX = `늘 고마운 당신에게
+let W_EX = `늘 고마운 당신에게
 
 요즘 날씨가 부쩍 쌀쌀해졌어요.
 문득 당신 생각이 나서 이렇게 펜을 들었어요.
@@ -4519,12 +4519,13 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="together.js?v=100"></script>
 <script src="videocall.js?v=100"></script>
 <script src="silver.js?v=100"></script>
-<script src="todo.js?v=117"></script>
+<script src="todo.js?v=125"></script>
 <script src="storage.js?v=100"></script>
 <script src="diary.js?v=100"></script>
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
+<script src="letter2.js?v=125"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

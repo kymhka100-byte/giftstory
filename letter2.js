@@ -1,0 +1,185 @@
+/* ===== 125번: 출시용 편지 쓰기 · 읽기 (letter2.js) =====
+   - 편지 쓰기: 맨 위 종류 버튼(흐린 예시) · 하단 고정 마이크·스피커·보내기·홈 · 꾸미기 다 뺌 · 튤립 하나
+   - 보내기: 지금 보내기 / 내일 아침 6시에 보내기
+   - 카톡·문자: 받는 분 이름 먼저 → 다 쓰고 보내기 누르면 카톡·문자로
+   - 첫 편지: '누구에게 편지 쓸까요?' 밑 아이콘 3개 · 오른쪽 위 X = 홈
+   - 편지 읽기: 하단 답장·스피커 (스피커 = 보고 있는 장만, 첫 장이면 끝까지) */
+(() => {
+  FONTS.push({ id: 'gaegu', name: '예쁜 손글씨', css: "'Gaegu',cursive", size: 25 });
+
+  /* ---------- 종류별 예시 ---------- */
+  const KINDS = [
+    { k: 'friend', t: '친구에게', ex: n => `${n}에게
+
+잘 지내고 있지?
+요즘 문득 네 생각이 나서 이렇게 편지를 써.
+
+함께 웃고 떠들던 날들이
+아직도 어제 일처럼 생생해.
+
+바쁘다는 핑계로 연락이 뜸했지만
+마음은 늘 너를 응원하고 있어.
+
+조만간 얼굴 보면서 밥 한 끼 하자.
+늘 건강하고, 행복하길 바랄게.` },
+    { k: 'close', t: '지인께', ex: n => `${n}께
+
+그동안 잘 지내셨지요?
+날씨가 많이 쌀쌀해졌는데 건강은 어떠신지요.
+
+늘 따뜻하게 대해 주셔서
+마음속으로 많이 고마웠습니다.
+
+자주 연락드리지 못해 죄송한 마음에
+이렇게 짧은 편지로 안부를 전합니다.
+
+늘 건강하시고 좋은 일만 가득하시길 바랍니다.` },
+    { k: 'thanks', t: '감사의 편지', ex: n => `늘 고마운 ${n}께
+
+힘들 때마다 말없이 곁에 있어 준 것,
+따뜻한 말 한마디로 마음을 녹여 준 것,
+하나하나 다 기억하고 있어요.
+
+그동안 고맙다는 말을
+제대로 못 한 것 같아 이렇게 적어요.
+
+정말 고마워요. 진심으로요.
+늘 행복하세요.` },
+    { k: 'family', t: '가족에게', ex: n => `사랑하는 ${n}에게
+
+늘 곁에 있어서
+고마운 줄 모르고 지냈네요.
+
+말로는 쑥스러워 잘 못 했지만
+항상 사랑하고, 고마워요.
+
+밥 잘 챙겨 먹고, 아프지 말아요.
+우리 가족 모두 늘 건강하길 바라요.` }
+  ];
+  let kind = 'friend';
+  const nm = () => { const v = (($('wTo') && $('wTo').value) || (W && W.to) || '').trim(); return !v || /모든 친구|,/.test(v) || v === '모르는 분' ? '소중한 분' : v; };
+  const exNow = () => (KINDS.find(x => x.k === kind) || KINDS[0]).ex(nm());
+  function exSet(){ W_EX = exNow(); try { wExDraw(); } catch (e) {} kindDraw(); }
+
+  /* ---------- 편지 쓰기 화면 고치기 ---------- */
+  const st = document.createElement('style');
+  st.textContent = `
+#step2 .chips,#step2 .lab,#step2 .shopgo,#step2 #attList,#step2 .wico,#step2 .wtopchips,#writer #bar2{display:none!important}
+#wKinds{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
+#wKinds button{border:1px solid #555;background:#1c1c22;color:#eee;border-radius:16px;padding:5px 11px;font-size:14px}
+#wKinds button.sel{background:#e0322f;border-color:#e0322f;color:#fff}
+#wKhint{text-align:center;color:#cfcfd6;font-size:14px;margin:2px 0 6px;line-height:1.4}
+#wTo.l2name{background:rgba(255,230,80,.25);border-bottom:2px solid #e0322f;animation:l2blink 1s infinite}
+@keyframes l2blink{50%{background:rgba(255,230,80,.05)}}
+#wMbar{bottom:calc(14px + env(safe-area-inset-bottom))!important;gap:14px!important}
+#writer #step2{padding-bottom:110px}
+#wMbar .umic{background:#ff6b6b!important;border-color:#ff6b6b!important;color:#fff!important}
+#wMbar .uspk{background:#ffb938!important;border-color:#ffb938!important;color:#fff!important}
+#wMbar .ugo{background:#22c55e!important;border-color:#22c55e!important;color:#fff!important}
+#wMbar .uhome{background:#4a8cff!important;border-color:#4a8cff!important;color:#fff!important}
+#wMbar .umic.on,#wMbar .uspk.on{background:#e0322f!important;border-color:#ffb0ad!important}
+#wMbar button{border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important}
+#wMbar svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#wMbar .umic svg,#wMbar .uspk svg{fill:revert;stroke:revert}
+#wFrom,#readPaper .pfrom{font-family:'Nanum Pen Script',cursive!important;font-size:30px}
+#l2When .panel{max-width:340px;text-align:center}
+#l2When h2{font-size:19px;margin:4px 0 14px}
+#l2When .l2b{display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;font-size:17px;border:1px solid #444;background:#26262c;color:#fff}
+#l2When .l2b.p{background:#4a8cff;border-color:#4a8cff}
+#l2When .l2c{background:none;border:none;color:#aaa;font-size:15px;margin-top:6px}
+.wl2 .wlt{font-size:19px;text-align:center}
+.wl2 .wlb{display:flex;justify-content:center;gap:18px;margin-top:10px}
+.wl2 .wlb button{width:56px;height:56px;padding:0;border:none!important;background:none!important;box-shadow:none}
+.wl2 .wlb button svg{width:56px;height:56px;display:block}
+#rX{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:70;width:40px;height:40px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:40px;padding:0}
+#readOv:not(.show) #rX{display:none}
+#rMbar .ureply{background:#4a8cff!important;border-color:#4a8cff!important;color:#fff!important;font-size:15px;font-weight:700}
+footer #micBtn,footer #sendBtn,footer #camBtn{width:40px!important;height:40px!important;border-radius:50%!important}
+footer #sendBtn{border-radius:12px!important}
+footer #micBtn svg,footer #sendBtn svg,footer #camBtn svg{width:24px!important;height:24px!important}
+footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radius:50%}
+`;
+  document.head.appendChild(st);
+
+  const step2 = $('step2'), paper = $('wPaper');
+  const bar = document.createElement('div'); bar.id = 'wKinds';
+  bar.innerHTML = KINDS.map(x => `<button type="button" data-wk="${x.k}">${x.t}</button>`).join('');
+  const hint = document.createElement('div'); hint.id = 'wKhint';
+  hint.innerHTML = '아는 분, 소중한 분께 마음의 편지를 한번 써 보세요.<br>위 버튼을 누르면 맞는 예시가 나와요.';
+  step2.insertBefore(hint, paper); step2.insertBefore(bar, hint);
+  function kindDraw(){ bar.querySelectorAll('[data-wk]').forEach(b => b.classList.toggle('sel', b.dataset.wk === kind)); }
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; click(); kind = b.dataset.wk; exSet(); });
+  $('wTo').addEventListener('input', () => { if (W) W.to = $('wTo').value.trim(); exSet(); });
+  $('wExGo').onclick = e => { e.preventDefault(); click(); if (!wHasTo()) { wAskTo(); return; } const t = exNow(); $('wBody').value = t; W.body = t; wExDraw(); };
+
+  /* 하단 고정 버튼: 마이크 · 스피커 · 보내기 · 홈 */
+  const mb = $('wMbar');
+  mb.insertAdjacentHTML('beforeend', `<button type="button" class="ugo" id="wGo" title="보내기"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M2.5 11.2 21 3.2c.6-.3 1.2.3.9.9l-8 18.5c-.3.7-1.3.6-1.4-.1l-1.6-7.4-7.4-1.6c-.7-.1-.8-1.1-.1-1.4z"/></svg></button><button type="button" class="uhome" id="wHome" title="홈으로"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></button>`);
+
+  /* 보내기 시간 고르기 창 */
+  document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="l2When"><div class="panel"><h2>언제 보낼까요?</h2><button class="l2b p" id="l2Now">지금 보내기</button><button class="l2b" id="l2Am">내일 아침 6시에 보내기</button><button class="l2c" id="l2No">취소</button></div></div>`);
+  $('wGo').onclick = () => {
+    click(); readW();
+    if (W.card) { $('wEnv').click(); return; }
+    if (!W.body.trim()) { toast('✏ 편지 내용을 써 주세요'); return; }
+    if (!wHasTo()) { toast('받는 사람을 골라 주세요'); $('toBtn').onclick(); return; }
+    showOv('l2When');
+  };
+  $('l2Now').onclick = () => { click(); hideOv('l2When'); W.env = null; sendLetter(false); };
+  $('l2Am').onclick = () => { click(); hideOv('l2When'); W.env = null; W.tstGo = ''; sendLetter(true); };
+  $('l2No').onclick = () => { click(); hideOv('l2When'); };
+  $('wHome').onclick = () => {
+    click(); readW();
+    if (W.body.trim()) { const d = { ...W, draftId: W.draftId || rid(), savedAt: Date.now() }; setDrafts([d, ...getDrafts().filter(x => x.draftId !== d.draftId)]); try { updateFlag(); } catch (e) {} toast('📝 쓰던 편지에 넣어 두었어요'); }
+    closeWriter(); if (!homeOn) goHome(); try { syncLayer(); } catch (e) {}
+  };
+
+  /* 카톡·문자: 받는 분 이름을 먼저 (나중에 보내기 누르면 카톡·문자로) */
+  function nameMode(){
+    const t = $('wTo'); t.readOnly = false; t.placeholder = '받는 분 이름'; t.classList.add('l2name');
+    if (W && (W.to === '친구' || /모든 친구/.test(W.to || ''))) { W.to = ''; t.value = ''; }
+    setTimeout(() => { try { t.focus(); } catch (e) {} }, 250);
+    toast(`${W.via === 'kakao' ? '카톡' : '문자'}으로 보내요 · 받는 분 이름을 먼저 써 주세요`);
+    exSet();
+  }
+  function nameOff(){ const t = $('wTo'); t.readOnly = true; t.placeholder = '받는 사람'; t.classList.remove('l2name'); }
+  $('wTo').addEventListener('blur', () => $('wTo').classList.remove('l2name'));
+  document.addEventListener('click', e => { if (e.target && e.target.id === 'wTo' && W && W.via) e.stopPropagation(); }, true);   // 카톡·문자일 땐 이름 칸을 눌러도 고르기 창 대신 이름 쓰기
+  $('toOv').addEventListener('click', e => { const b = e.target.closest('[data-tvia]'); if (b && W && W.via && !(W.body || '').trim()) nameMode(); });
+
+  const ow = openWriter;
+  window.openWriter = function(d){
+    ow(d); nameOff(); kind = 'friend';
+    W.stickers = ['🌷']; try { applyW(); } catch (e) {}   // 꾸미기는 빼고 튤립 하나
+    exSet();
+    if (!d) setTimeout(() => { if ($('writer').classList.contains('show') && W && !wHasTo()) $('toBtn').onclick(); }, 350);   // 새 편지는 '누구에게 보낼까요?' 먼저
+  };
+  openWriter = window.openWriter;
+
+  /* ---------- 첫 편지: 아이콘 3개 · 편지 읽기 하단 답장·스피커 · 오른쪽 위 X ---------- */
+  $('readPaper').addEventListener('click', e => {
+    const b = e.target.closest('[data-wl2]'); if (!b) return;
+    e.stopPropagation(); click(); const k = b.dataset.wl2;
+    closeReader(); openWriter({ to: '', body: '', paper: 'tulip', font: 'pen', stickers: ['🌷'], voice: null, draftId: null, align: '' });
+    if (k === 'rp') { setTimeout(() => $('toBtn').onclick(), 300); return; }
+    W.via = k; W.toIds = null; W.self = false; nameMode();
+  }, true);
+  const rx = document.createElement('button'); rx.id = 'rX'; rx.type = 'button'; rx.textContent = '✕'; rx.title = '홈으로';
+  $('readOv').appendChild(rx);
+  rx.onclick = () => { click(); closeReader(); if (!homeOn) goHome(); try { syncLayer(); } catch (e) {} };
+
+  const rm = $('rMic'); rm.classList.remove('umic'); rm.classList.add('uspk', 'ureply'); rm.title = '답장 쓰기'; rm.textContent = '답장';
+  rm.onclick = () => { if (!curLetter || isMine(curLetter) || curLetter.sample || curLetter.welcome) { toast('이 편지에는 답장할 수 없어요'); return; } click(); $('rReply').onclick(); };   // 마이크는 자동으로 안 켜요
+  const sr = showReader;
+  window.showReader = function(){ sr(); const m = curLetter; rm.style.display = !m || isMine(m) || m.sample || m.welcome ? 'none' : ''; };
+  showReader = window.showReader;
+  $('rSpk').onclick = () => {   // 보고 있는 장만 읽어 주기 (첫 장이면 끝까지)
+    const ss = window.speechSynthesis;
+    if (ss && (ss.speaking || $('rSpk').classList.contains('on'))) { ss.cancel(); $('rSpk').classList.remove('on'); try { musicDuck(false); } catch (e) {} return; }
+    const pages = [...document.querySelectorAll('#readPaper .rpage')]; let best = null, bv = -1;
+    pages.forEach(p => { const r = p.getBoundingClientRect(), v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (v > bv) { bv = v; best = p; } });
+    const b = (best || document).querySelector('[data-rpg]');
+    if (b) b.click(); else $('rTTS').click();
+    $('rSpk').classList.add('on');
+  };
+})();
