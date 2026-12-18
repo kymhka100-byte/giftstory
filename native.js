@@ -410,14 +410,25 @@
     KB.addListener('keyboardDidShow', i => { kbSig = true; setTimeout(() => { if (!shrunk()) kbSet(i && i.keyboardHeight); }, 120); }).catch(() => {});
     KB.addListener('keyboardDidHide', () => kbSet(0)).catch(() => {});
   }
+  /* 135번: 마이크를 누르면 앱이 글 칸을 스스로 골라 두는데(키보드는 안 올라옴), 그것까지 키보드로 잘못 봐서
+     S26에서 입력줄이 화면 가운데 떠 있었어요 → 사람이 글 칸을 직접 눌렀을 때만 키보드로 봐요 */
+  let touchT = 0;
+  const guess = () => {
+    if (av < 15) return;
+    setTimeout(() => {   // 아무 신호도 없고 화면도 안 줄었으면 → 화면 높이의 40%를 키보드로 봐요
+      if (kbSig || kbH || shrunk() || !typingEl() || Date.now() - touchT > 1500) return;
+      kbSet((window.screen && screen.height ? Math.min(screen.height, innerHeight + 200) : innerHeight) * .4);
+    }, 600);
+  };
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest || !e.target.closest('input,textarea')) return;
+    touchT = Date.now();
+    if (e.target === document.activeElement && !kbH) guess();   // 이미 골라져 있던 글 칸을 눌러 키보드가 올라올 때
+  }, true);
   document.addEventListener('focusin', () => {
     if (!typingEl()) return;
     if (!kbH) kbBase = vh();
-    if (av < 15) return;
-    setTimeout(() => {   // 아무 신호도 없고 화면도 안 줄었으면 → 화면 높이의 40%를 키보드로 봐요
-      if (kbSig || kbH || shrunk() || !typingEl()) return;
-      kbSet((window.screen && screen.height ? Math.min(screen.height, innerHeight + 200) : innerHeight) * .4);
-    }, 600);
+    guess();
   });
   document.addEventListener('focusout', () => setTimeout(() => { if (!typingEl()) kbSet(0); }, 150));
   /* 133번: 폰 아래 '∨' 로 키보드만 내리면 앱이 알 수 없어서 화면이 줄어든 채로 남았어요(입력줄이 안 내려옴·홈이 위쪽에 눌림)
