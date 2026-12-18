@@ -62,8 +62,9 @@ function dictate(el, btn){
   const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!el || !btn) return;
   if (dictR) { const same = dictR._btn === btn; dictOff(); if (same) return; }
+  if (window.rpKbMic && rpKbMic()) { kbMicGuide(el); return; }   // 136번: 노트 8 = 키보드 마이크로
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  click();
+  // 136번: 마이크 켤 때 '띵동'(click 소리) 없앰 - 대화할 때 방해돼요
   const sid = ++dictSid, live = () => sid === dictSid;
   const chat = btn === $('micBtn'), wmic = btn === $('wMic'), tdq = btn.id === 'tdqMic', LIFE = chat || tdq ? 15000 : wmic ? 20000 : 60000;   // 117번: 할 일 창 15초   // 대화창 15초 · 편지 20초 · 나머지 60초 말이 없으면 꺼짐
   let until = Date.now() + LIFE, quick = 0, capFail = 0, oneShot = false, base = el.value;
@@ -149,4 +150,20 @@ function dictate(el, btn){
   if (!tdq) toast(chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "취소"라고 하면 지워요' : wmic ? '🎤 말씀하세요 · 3초 쉬면 다음 줄 · 다 쓰면 마이크를 다시 눌러 주세요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요');
   dictR = hold;
   setTimeout(go, Math.max(0, 600 - (Date.now() - dictEnd)));   // 방금 껐다 켜면 마이크가 풀릴 시간을 조금 줘요
+}
+
+/* 136번: 노트 8 - 앱 마이크를 누르면 키보드를 띄우고, 키보드의 🎤 마이크를 누르라고 크게 알려 줘요 (글을 쓰기 시작하면 사라져요) */
+function kbMicGuide(el){
+  try { el.focus(); } catch (e) {}
+  let g = document.getElementById('kbMicGuide');
+  if (!g) {
+    g = document.createElement('div'); g.id = 'kbMicGuide';
+    g.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:2147483000;pointer-events:none;background:#000;color:#fff;border:3px solid #ff5a4e;border-radius:18px;padding:12px 18px;font:700 22px/1.4 sans-serif;text-align:center;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.7)';
+    g.innerHTML = '키보드의 🎤 마이크를 눌러 말씀하세요<div style="font-size:34px;line-height:1;margin-top:6px;color:#ff5a4e">⬇</div>';
+    document.body.appendChild(g);
+  }
+  g.style.display = '';
+  const off = () => { g.style.display = 'none'; el.removeEventListener('input', off); clearTimeout(g._t); };
+  clearTimeout(g._t); g._t = setTimeout(off, 7000);
+  el.addEventListener('input', off);
 }

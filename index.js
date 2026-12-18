@@ -83,8 +83,8 @@ exports.redpostNotify = onValueCreated(
     let targets = Object.keys(members).filter(u => u !== m.from);
     if (L && L.toUid) targets = targets.filter(u => u === L.toUid);   // 편지는 받는 사람에게만
     if (!targets.length) return;
-    const body = L ? '💌 편지가 도착했어요' : m.type === 'voice' ? '🎤 목소리 메시지' : m.type === 'file' ? '📁 파일이 왔어요' : String(m.text || '새 메시지').slice(0, 100);
     const title = String(m.name || '빨간 우체통'), at = m.at || Date.now();
+    const body = L ? '💌 편지가 도착했어요' : m.type === 'voice' ? '🎤 목소리 메시지' : m.type === 'file' ? '📁 파일이 왔어요' : `${title}님한테 메시지가 왔어요`;   // 136번: 메시지 내용은 안 보이고 안 읽어요 - 보낸 사람만
     await sendTo(targets, { title, body, room, at: String(at), url: `${SITE}?room=${room}` }, '방 ' + room);   // 82번: 한 번만
     try {   // 82번: 30분 뒤 안 읽은 사람에게 한 번 더
       await getFunctions().taskQueue('locations/asia-southeast1/functions/redpostRemind').enqueue({ room, targets, title, body, at }, { scheduleDelaySeconds: 1800 });

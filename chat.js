@@ -373,8 +373,8 @@ function notifyNew(m){
   if (FB && LS.get('rp_push_ok', 0)) return;   // 75번: 서버 알림이 이미 울려요 (두 번 울리지 않게)
   let body;
   if (m.type === 'letter') { if (!forMe(m) || !arrived(m)) return; body = '💌 편지가 도착했어요'; }
-  else if (m.wt != null) { if (!forWsp(m)) return; body = '🤫 ' + m.wt; }   // 65번
-  else body = m.text;
+  else if (m.wt != null) { if (!forWsp(m)) return; body = (m.name || '친구') + '님한테 메시지가 왔어요'; }   // 65번
+  else body = (m.name || '친구') + '님한테 메시지가 왔어요';   // 136번: 내용은 안 보여요 - 보낸 사람만
   const opt = { body, tag: 'rp-' + room + '-' + (m.at || Date.now()), renotify: true, silent: false, data: { url: location.href } };
   try { swReg ? swReg.showNotification(m.name, opt) : new Notification(m.name, opt); } catch (e) {}
 }

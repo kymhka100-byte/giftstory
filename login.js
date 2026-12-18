@@ -11,8 +11,9 @@ function renameAll(){
     const uids = realMe.ids.filter(u => u === realMe.uid || (mem[u] && mem[u].name !== me.name));   // 다른 폰에서 쓰던 내 번호도
     uids.forEach(u => FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members/' + u), { name: me.name, at: Date.now() }).catch(() => {}));
     /* 115번: 이 계정이 예전에(다른 설치·예전 닉네임) 남긴 방 사람 자리는 지워요 → 상대 화면에 예전 닉네임·숫자 3·4·5가 안 남아요 */
+    const ol = LS.get('rp_olduids', []);   // 136번: 로그아웃 뒤 이 폰이 잠깐 쓰던 번호(예전 닉네임)도 같이 지워요 → 한 사람·새 닉네임 하나로
     if (authUid) FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members')).then(sn => {
-      Object.entries(sn.val() || {}).forEach(([u, v]) => { if (u !== realMe.uid && v && v.au === authUid) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members/' + u)).catch(() => {}); });
+      Object.entries(sn.val() || {}).forEach(([u, v]) => { if (u !== realMe.uid && v && (v.au === authUid || ol.includes(u))) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members/' + u)).catch(() => {}); });
     }).catch(() => {});
   });
   LS.set('rp_name_synced', me.name);
@@ -110,7 +111,10 @@ async function syncAccount(){
           if (ow && ow !== au.uid) { mu = rid(); await D.update(mr, { uid: mu }); toast('다른 계정과 섞인 번호를 새로 만들었어요'); }
           await D.set(D.ref(db, 'giftstory/owners/' + mu), au.uid);
         } catch (e) {}
-        if (mu !== realMe.uid) { realMe.uid = mu; realMe.ids = [mu]; }   // 84번: 사람 구분은 계정 대표 번호 하나로만
+        if (mu !== realMe.uid) {   // 84번: 사람 구분은 계정 대표 번호 하나로만
+          const ol = LS.get('rp_olduids', []); if (realMe.uid && !ol.includes(realMe.uid)) { ol.push(realMe.uid); LS.set('rp_olduids', ol.slice(-20)); }   // 136번: 로그아웃 뒤 잠깐 쓰던 번호 기억 → 방에서 지워요
+          realMe.uid = mu; realMe.ids = [mu];
+        }
         if (main.name) au.main = main.name;
         if (au.name && main.pn && main.pn !== au.name) {   // 83번: 카카오 닉네임을 바꿨으면 예전 이름 대신 새 이름
           au.main = au.name;
@@ -165,7 +169,7 @@ async function syncAccount(){
   } catch (e) {}
 }
 /* 76번: 이 폰에 남은 예전 계정 대화 정보를 지우고 새 번호로 (일기·할 일·편지지는 그대로) */
-const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grp_new', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked'];
+const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grp_new', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked', 'rp_olduids'];
 function accReset(){
   const tk = LS.get('rp_tk', '');   // 82번: 이 폰 알림 주소를 예전 계정 번호들에서 떼요 (예전 계정 알림이 이 폰으로 오지 않게)
   const jobs = FB && tk ? realMe.ids.map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk)).catch(() => {})) : [];

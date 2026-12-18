@@ -909,7 +909,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '135';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '136';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1567,7 +1567,7 @@ $('micBtn').onclick = () => {
   if (micLpDone) { micLpDone = false; return; }
   if (vm) { click(); vmStop(true); return; }
   if (dictR && dictR._btn === $('micBtn')) { dictate($('txt'), $('micBtn')); if (micFocus) $('txt').focus(); return; }   // 40번: 음성 문자 끄기 · 92번: 키보드는 열린 채로
-  const go = () => { $('txt').focus(); dictate($('txt'), $('micBtn')); };
+  const go = () => { if (!(window.rpNoMicKb && rpNoMicKb())) $('txt').focus(); dictate($('txt'), $('micBtn')); };   // 136번: S26은 마이크만 켜고 키보드는 안 올려요
   if (homeOn) pickFriend('📝 누구에게 말로 문자를 보낼까요?', id => { openRoom(id); setTimeout(go, 300); }); else go();
 };
 $('micMenu').addEventListener('click', e => {
@@ -1575,7 +1575,7 @@ $('micMenu').addEventListener('click', e => {
   click(); closeMenus();
   const k = b.dataset.mic;
   if (k === 'rec') { micRec(); return; }
-  if (k === 'stt') { const go = () => { $('txt').focus(); dictate($('txt'), $('micBtn')); }; if (homeOn) pickFriend('📝 누구에게 말로 문자를 보낼까요?', id => { openRoom(id); setTimeout(go, 300); }); else go(); return; }   // 40번: 말하면 글씨로 적혀요
+  if (k === 'stt') { const go = () => { if (!(window.rpNoMicKb && rpNoMicKb())) $('txt').focus(); dictate($('txt'), $('micBtn')); }; if (homeOn) pickFriend('📝 누구에게 말로 문자를 보낼까요?', id => { openRoom(id); setTimeout(go, 300); }); else go(); return; }   // 40번: 말하면 글씨로 적혀요
   if (homeOn) { pickFriend('📞 누구와 통화할까요?', id => { openRoom(id); startCall('audio', false); }); return; }
   startCall('audio', false);
 });

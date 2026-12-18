@@ -63,12 +63,12 @@ body.bigz #lhBubs > .hb.add{width:36px!important;height:36px!important}
     vT = setTimeout(() => kfShow('pick'), 5000);
   }, true);
 
-  /* ---------- 들어간 곳에 맞는 홍보 글 (1분 뒤 한 번) ----------
+  /* ---------- 들어간 곳에 맞는 홍보 글 (5초 뒤 한 번 · 136번) ----------
      PROMOS 번호: 0 말로 문자 · 1 일기장 · 2 할 일 · 3 같이 듣기 · 4 가위바위보 · 5 모르는 사람 편지 · 6 공동체 · 7 크리스마스 · 8 연말연시
                  9 보관함 사진 · 10 편지에 파일 · 11 편지에 목소리 · 12 문서 보관 */
   const CTX = { plus: [3, 4, 9, 12], mail: [5, 7, 8, 10, 11], me: [1, 2, 9, 12], grp: [6] };
   let pT = 0, pHide = 0;
-  function pAfter(ctx){ clearTimeout(pT); pT = setTimeout(() => pShow(ctx), 60000); }
+  function pAfter(ctx){ clearTimeout(pT); pT = setTimeout(() => pShow(ctx), 5000); }   // 136번: 1분 → 5초
   function pShow(ctx){
     if (document.hidden || typeof PROMOS === 'undefined') return;
     const today = new Date().toDateString(), d = LS.get('rp_pr_day', {});
