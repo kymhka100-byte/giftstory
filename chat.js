@@ -60,6 +60,7 @@ function watchRoom(id){
     if (m) noteLast(id, m);
     if (m && m.type === 'letter' && !isMine(m) && !homeOn && (m.at || 0) >= t0 - 3000 && !(m.letter && m.letter.deliverAt > Date.now())) letterArriveSnd();   // 51번: 편지가 올 때마다
     if (m && m.type === 'letter' && m.letter && forMe(m) && (!isMine(m) || toMeL(m))) homeL[snap.key] = { ...m, id: snap.key, _room: id };   // 49번: 어느 방 편지든 메인 화면으로
+    if (m && m.type === 'rinv' && typeof rinvGot === 'function') rinvGot(m, snap.key);   // 139번: 단체방 초대 → 저절로 들어가요
     if (homeOn) queueRender();
     if (!m || isMine(m) || (m.at || 0) <= (getSeen()[id] || 0)) return;
     if (m.type === 'letter' && m.letter && m.letter.deliverAt > Date.now()) return;   // 아직 도착 안 한 편지
@@ -272,9 +273,8 @@ function sharePost(b){
     return;
   }
   const here = room;   // 이 방에 부르기 → 친구 방으로 이 방 주소를 보내요
-  pickFriend('👥 이 방에 부를 친구', id => {
-    pushTo(id, { from: realMe.uid, name: me.name, type: 'text', text: inviteText() + '\n' + roomURL(here), at: Date.now() });
-    hideOv('inviteOv'); toast(`📮 ${roomName(id)}님에게 초대를 보냈어요`);
+  pickFriend('👥 이 방에 부를 친구', id => {   // 139번: 고른 친구가 이 방으로 저절로 들어와요 (3명부터 단체방)
+    hideOv('inviteOv'); grpInvite(here, [id]);
   }, { skip: here });
 }
 function loadScript(src){
@@ -493,9 +493,9 @@ function checkArrivals(){
   if (lhShown()) dingdong(); else { showBanner(lf.self ? '💌 나에게 쓴 편지가 도착했어요' : `💌 ${lf.name}님의 편지가 도착했어요`); ding(); }
   bumpBox(); waveFlag();
 }
-function showBanner(t){
+function showBanner(t, ms){
   const b = $('banner'); b.textContent = t; b.classList.add('show'); bannerAct = null;
-  clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 6000);
+  clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), ms || 6000);   // 139번: 초대·들어옴은 2초
 }
 function sendText(){
   const t = $('txt').value.trim(); if (!t) return;

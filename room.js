@@ -91,7 +91,7 @@ function openRoom(id){
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
-  if (0) setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
+  if (1) setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 139번: 대화방에 들어가면 마이크 저절로 켜짐   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
@@ -115,7 +115,8 @@ function openRoom(id){
         const nm = msgs[snap.key]; noteLast(room, nm); notifyNew(nm);
         if (nm.at >= t0 - 3000) { svIncoming(room, nm); if (!isMine(nm)) { hereNote(room, nm.from); if (nm.type === 'gm') gmAsk(nm, room, nm.id); } }   // 76번
         if (nm.at >= t0 - 3000) { if (!isMine(nm)) { const b = $('msgs'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 160) render.jump = true; else toast('💬 새 메시지가 왔어요 · 맨 아래에 있어요'); } }   // 새 메시지는 키보드 위로 보이게
-        if (nm.at >= t0 - 3000 && !isMine(nm) && nm.type === 'text' && !S.on && arOn(curNm(nm)) && !(nm.wt != null && !forWsp(nm))) sayTxt([`${nm.name || '친구'}님.`, String(nm.text || '')]);   // 78번: 친구 글 바로 읽어 주기
+        if (nm.at >= t0 - 3000 && !isMine(nm) && nm.type === 'text' && !S.on && arOn(curNm(nm)) && !(nm.wt != null && !forWsp(nm))) sayTxt([String(nm.text || '')]);   // 139번: 이름 빼고 내용만 · 78번: 친구 글 바로 읽어 주기
+        if (nm.type === 'rinv' && typeof rinvGot === 'function') rinvGot(nm, nm.id);   // 139번: 단체방 초대
         if (nm.type === 'file' && !isMine(nm)) fileFetch(room, nm).then(queueRender).catch(() => {});   // 사진·파일은 내 폰에 받아 두기
       }
       queueRender();
@@ -273,7 +274,7 @@ function joinRoom(id){
   const ph = me.phone || null;   // 52번: 전화번호도 (없으면 지움)
   const pic = me.pic || null;    // 60번: 프로필 사진도 (없으면 지움)
   needKey(id).then(() => D.get(r)).then(async s => {
-    if (!s.exists() && !nameMulti(id)) {   // 83번: 1:1 방엔 두 사람만 - 이미 다른 두 사람이 있으면 안 들어가요
+    if (!s.exists() && !nameMulti(id) && !(LS.get('rp_grpok', {})[id])) {   // 139번: 단체방 초대받은 방은 셋째 사람도 들어가요   // 83번: 1:1 방엔 두 사람만 - 이미 다른 두 사람이 있으면 안 들어가요
       const mm = (await D.get(D.ref(db, 'giftstory/rooms/' + id + '/members'))).val() || {}, pp = new Set();
       Object.entries(mm).forEach(([u, v]) => { if (!realMe.ids.includes(u) && v && !(authUid && v.au === authUid)) pp.add(v.au || v.name || u); });
       if (pp.size >= 2) { toast('이 방은 1:1 방이라 들어갈 수 없어요'); return; }
@@ -293,7 +294,7 @@ function memberIn(id, uid, v, t0){
   const mine = me.ids.includes(uid);   // 82번: 고유 번호로만
   if (!mine && v.at && (t0 === Infinity || Date.now() - v.at < 30 * 60e3)) hereNote(id, uid);   // 76번
   if (!mine && v.joined && v.joined > t0) {
-    showBanner(isGroup(id) ? `👥 ${v.name}님이 '${grpName(id)}' 공동체에 들어왔어요` : `🔔 ${v.name}님이 들어왔어요`); dingdong();
+    showBanner(isGroup(id) ? `👥 ${v.name}님이 '${grpName(id)}' 공동체에 들어왔어요` : `🔔 ${v.name}님이 들어왔어요`, 2000); dingdong();   // 139번: 2초만
     flashRoom(id);
   }
   if (me === realMe && !LS.get('rp_left', {})[id]) saveRoom(id, titleFor(id));   // 100번: 나간 방은 다시 안 넣어요
@@ -376,7 +377,7 @@ function roomPpl(id){
 function gav(id){
   if (!nameMulti(id)) return '';
   const ns = roomPpl(id).slice(0, 4).map(n => ({ t: [...String(n).replace(/\s+/g, '')].slice(0, 2).join('') }));
-  while (ns.length < 2 || ns.length === 3) ns.push({ t: '단체', f: 1 });   // 빈칸은 '단체'
+  while (ns.length < 4) ns.push({ t: '', f: 1 });   // 139번: 단체방은 늘 네 칸 바둑판
   return `<span class="gav g${ns.length}">${ns.map(x => `<em${x.f ? ' class="dt"' : ''}>${esc(x.t)}</em>`).join('')}</span>`;
 }   // 84번: 공지 듣기 때문에 1:1 방까지 단체방으로 보던 것 고침 (쉼표 이름·셋째 사람 들어오던 원인)   // 78번: 공동체·단체방만 여러 이름
 function titleFor(id){

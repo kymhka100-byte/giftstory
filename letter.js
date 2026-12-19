@@ -22,6 +22,7 @@ function openWriter(data){ lwFrom = false;   // 79번 · 26번: 상대를 안 �
   step(2);   // 34번: 바로 편지 쓰기 (편지지·글씨는 위 버튼으로)
   $('writer').classList.add('show'); syncLayer();
   if (typeof wNew === 'function') wNew();   // 102번
+  setTimeout(() => { try { if ($('writer').classList.contains('show') && !dictR && wHasTo()) dictate($('wBody'), $('wMic')); } catch (e) {} }, 1100);   // 139번: 받는 사람이 있으면 마이크 저절로 켜짐
 }
 function step(n){
   $('step1').style.display = n === 1 ? '' : 'none'; $('bar1').style.display = n === 1 ? '' : 'none';

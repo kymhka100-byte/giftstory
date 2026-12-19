@@ -1,4 +1,4 @@
-/* 빨간 우체통 mic.js - 117번: 할 일 창 마이크(3초 쉬면 넣기·15초) 추가 · 115번: 마이크(말로 쓰기)만 따로 뺀 파일
+/* 빨간 우체통 mic.js - 139번: 자동 보내기 1.2초(기본)·0.8초 · 편지·할 일 2초 쉬면 줄바꿈 · 처음 켤 때만 소리(설치형 21부터) · 117번: 할 일 창 마이크(3초 쉬면 넣기·15초) 추가 · 115번: 마이크(말로 쓰기)만 따로 뺀 파일
    · 대화창 🎤 · 편지 쓰기 🎤 · 할 일·일기장 🎤 가 모두 이 파일 하나로 움직여요
    · 113번의 '키보드 마이크로 자동 바꾸기'는 없앴어요 (편지 마이크가 키보드 안내만 띄우던 원인)
    · 고친 것
@@ -30,10 +30,10 @@ function micCut(t, oldK){
   while (i < t.length && n < oldK.length) { if (!/\s/.test(t[i])) n++; i++; }
   return t.slice(i).trim();
 }
-/* 대화창 마이크 자동 보내기 시간 (기본 1초 · 설정에서 0.5초) */
-function micWait(){ return +LS.get('rp_micwait', 1000) === 500 ? 500 : 1000; }
-function micWaitLbl(){ const t = '🎤 자동 보내기 ' + (micWait() === 1000 ? '1초' : '0.5초'); ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
-function micWaitToggle(){ LS.set('rp_micwait', micWait() === 1000 ? 500 : 1000); micWaitLbl(); toast('말을 멈추고 ' + (micWait() === 1000 ? '1초' : '0.5초') + ' 뒤에 저절로 보내요'); }
+/* 139번: 대화창 마이크 자동 보내기 시간 (기본 1.2초 · 설정에서 0.8초) */
+function micWait(){ return +LS.get('rp_micwait2', 1200) === 800 ? 800 : 1200; }
+function micWaitLbl(){ const t = '🎤 자동 보내기 ' + (micWait() === 1200 ? '1.2초' : '0.8초'); ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
+function micWaitToggle(){ LS.set('rp_micwait2', micWait() === 1200 ? 800 : 1200); micWaitLbl(); toast('말을 멈추고 ' + (micWait() === 1200 ? '1.2초' : '0.8초') + ' 뒤에 저절로 보내요'); }
 
 /* 앞의 음성 인식이 끝날 때까지 기다렸다가 (최대 2.5초) */
 function micWhenFree(fn){
@@ -65,7 +65,7 @@ function dictate(el, btn){
   if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   // 136번: 마이크 켤 때 '띵동'(click 소리) 없앰 - 대화할 때 방해돼요
   const sid = ++dictSid, live = () => sid === dictSid;
-  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), tdq = btn.id === 'tdqMic', LIFE = chat || tdq ? 15000 : wmic ? 20000 : 60000;   // 117번: 할 일 창 15초   // 대화창 15초 · 편지 20초 · 나머지 60초 말이 없으면 꺼짐
+  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), tdq = btn.id === 'tdqMic', LIFE = chat ? 15000 : 60000;   // 139번: 편지·할 일은 60초 동안 계속 들어요   // 117번: 할 일 창 15초   // 대화창 15초 · 편지 20초 · 나머지 60초 말이 없으면 꺼짐
   let until = Date.now() + LIFE, quick = 0, capFail = 0, oneShot = false, base = el.value;
   const end = msg => { if (!live()) return; dictOff(); if (msg) toast(msg); };
   const hold = { _btn: btn, stop(){}, abort(){} };   // 다음 듣기를 켜기 전 자리만
@@ -102,13 +102,13 @@ function dictate(el, btn){
             $('sendBtn').onclick();
           }, micWait());
         }
-        if (tdq) {   // 117번: 할 일 창 - 3초 조용하면 할 일 목록에 넣고 계속 들어요
+        if (tdq) {   // 139번: 할 일 창 - 2초 조용하면 할 일 목록에 넣고(엔터) 계속 들어요
           clearTimeout(dictNl);
-          dictNl = setTimeout(() => { if (!live() || !el.value.trim()) return; try { tdqCommit(); } catch (x) {} dictKick(); }, 3000);
+          dictNl = setTimeout(() => { if (!live() || !el.value.trim()) return; try { tdqCommit(); } catch (x) {} dictKick(); }, 2000);
         }
-        if (wmic) {   // 편지: 3초 조용하면 다음 줄
+        if (wmic) {   // 139번: 편지 - 2초 조용하면 다음 줄(엔터) · 마이크는 계속
           clearTimeout(dictNl);
-          dictNl = setTimeout(() => { if (!live() || !el.value || /\n$/.test(el.value)) return; el.value += '\n'; el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('input')); dictKick(); }, 3000);
+          dictNl = setTimeout(() => { if (!live() || !el.value || /\n$/.test(el.value)) return; el.value += '\n'; el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('input')); dictKick(); }, 2000);
         }
       };
       r.onerror = e => { const er = (e && e.error) || ''; if (/not-allowed|service-not-allowed/.test(er)) r._deny = true; else if (/audio-capture/.test(er)) r._cap = true; };
@@ -145,8 +145,9 @@ function dictate(el, btn){
 
   clearInterval(dictTick);
   dictTick = setInterval(() => { if (!live()) { clearInterval(dictTick); return; } if (Date.now() > until) end(); }, 1000);
+  window.rpMicFirst = true;   // 139번: 처음 켤 때만 '띵' 소리 (다시 켜질 때는 설치형이 소리를 꺼요)
   btn.classList.add('on'); try { musicDuck(true); } catch (e) {}
-  if (!tdq) toast(chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "취소"라고 하면 지워요' : wmic ? '🎤 말씀하세요 · 3초 쉬면 다음 줄 · 다 쓰면 마이크를 다시 눌러 주세요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요');
+  if (!tdq) toast(chat ? '🎤 말씀하세요 · 잠깐 쉬면 저절로 보내요 · "취소"라고 하면 지워요' : wmic ? '🎤 말씀하세요 · 2초 쉬면 다음 줄 · 다 쓰면 마이크를 다시 눌러 주세요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요');
   dictR = hold;
   setTimeout(go, Math.max(0, 600 - (Date.now() - dictEnd)));   // 방금 껐다 켜면 마이크가 풀릴 시간을 조금 줘요
 }

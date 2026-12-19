@@ -16,6 +16,7 @@ async function diaryOpen(){
   click();
   if (!(await lockCheck())) return;
   dyShowDay(dKey(new Date())); $('diary').classList.add('show'); syncLayer();
+  setTimeout(() => { if ($('diary').classList.contains('show') && !dyRec && $('dyWrite').style.display !== 'none') { window.rpMicFirst = true; $('dyMic').onclick(); } }, 900);   // 139번: 일기장 열면 마이크 저절로 켜짐
 }
 function dyShowDay(k){
   dyKey = k; const e = dyAll()[k] || {}, ok = !e.del;

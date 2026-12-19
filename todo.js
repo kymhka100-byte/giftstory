@@ -154,7 +154,7 @@ $('sbDiary').onclick = () => { if (needLogin()) diaryOpen(); };
     $('tdqIn').value = ''; N(); showOv('tdqOv');
     clearTimeout(tdqT);
     /* 안내 말이 끝난 뒤 마이크 (말이 안 나오는 폰은 1초 뒤) */
-    let done = false; const go = () => { if (done) return; done = true; clearTimeout(tdqT); /* 125번: 마이크는 눌러야 켜져요 */ };
+    let done = false; const go = () => { if (done) return; done = true; clearTimeout(tdqT); if ($('tdqOv').classList.contains('show') && !dictR) dictate($('tdqIn'), $('tdqMic')); /* 139번: 안내 말 뒤 마이크 저절로 켜짐 */ };
     tdqT = setTimeout(go, 1000);
     try {
       if ('speechSynthesis' in window) {
