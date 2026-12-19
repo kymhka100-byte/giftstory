@@ -97,7 +97,11 @@ function nameScreen(){
       let ok = false; try { ok = await nsInstall(); } catch (e) { ok = true; }
       if (!ok) { setting = false; return; }   // 95번: 설치가 안 되면 이 화면에 그대로
       await nsSetup(); setting = false;
-      nsPage(true); if (!$('nameIn').value.trim()) setTimeout(() => $('nameIn').focus(), 300);
+      // 138번: 닉네임 쓰는 페이지 없앰 → 카카오·구글 이름 그대로 바로 시작 (이름을 못 받았을 때만 닉네임 칸)
+      if (!$('nameIn').value.trim()) { const au = LS.get('rp_auth', null), an = au && (au.main || au.name); if (an) $('nameIn').value = String(an).slice(0, 12); }
+      if (!$('nameIn').value.trim() && me.name) $('nameIn').value = me.name.slice(0, 12);
+      if ($('nameIn').value.trim()) { go(); return; }
+      nsPage(true); setTimeout(() => $('nameIn').focus(), 300);
     };
     $('nameOk').onclick = () => go();
     $('nameSilver').onclick = () => { click(); nsSilver = !nsSilver; nsSync(); };
