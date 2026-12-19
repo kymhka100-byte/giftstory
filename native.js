@@ -261,7 +261,7 @@
       Mic.start({ language: this.lang || 'ko-KR', engine: engNow() }).catch(e => {
         trace('마이크 시작 오류 ' + ((e && (e.code || e.message)) || e));
         if (e && e.code === 'FAIL') engBad();
-        tst('🎤 이 폰은 음성 인식을 못 켜요 - 키보드 🎤를 써 주세요');
+        tst('🎤 마이크를 다시 눌러 주세요');
         this._err('audio-capture');
       });
     }
@@ -284,7 +284,9 @@
   /* 134번: 노트 8처럼 '음성 입력 창'을 열어 줄 앱이 없는 폰은 창을 열면 앱이 꺼졌어요(ActivityNotFound)
      → 창 열기 전에 표시해 두고, 앱이 꺼졌다 다시 켜지면 그 폰은 창을 안 쓰고 앱 마이크로 */
   if (LS.get('rp_pop_try', 0) === 1) { LS.set('rp_pop_try', 0); LS.set('rp_mic_popup', 0); trace('음성 입력 창 없음 → 앱 마이크로'); }
-  const popOn = () => { const v = LS.get('rp_mic_popup', -1); return v === 1 || (v !== 0 && av > 0 && av <= 10); };
+  /* 138번: 음성 입력 창(133)·키보드 마이크 안내(136)는 안 써요 → 옛날 폰(노트 8 등)도 115번 방식(NativeSR) */
+  const popOn = () => false;
+  const oldPhone = () => av > 0 && av <= 10;
   class PopupSR {
     constructor(){ this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._on = false; }
     _emit(t){ if (!this.onresult) return; const r = { 0: { transcript: t, confidence: 1 }, length: 1, isFinal: true, item(i){ return this[i]; } }; const rs = { 0: r, length: 1, item(i){ return this[i]; } }; try { this.onresult({ resultIndex: 0, results: rs }); } catch (e) {} }
@@ -309,7 +311,7 @@
   /* 설치형 14면 MicSR, 아니면 예전 방식 */
   class AutoSR {
     constructor(){ this._r = null; this.lang = 'ko-KR'; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; }
-    _make(){ const R = popOn() ? new PopupSR() : m14 ? new MicSR() : new NativeSR(); ['lang', 'continuous', 'interimResults', 'maxAlternatives'].forEach(k => R[k] = this[k]); ['onresult', 'onerror', 'onend', 'onstart'].forEach(k => R[k] = (...a) => this[k] && this[k](...a)); return R; }
+    _make(){ const R = popOn() ? new PopupSR() : (m14 && !oldPhone()) ? new MicSR() : new NativeSR(); ['lang', 'continuous', 'interimResults', 'maxAlternatives'].forEach(k => R[k] = this[k]); ['onresult', 'onerror', 'onend', 'onstart'].forEach(k => R[k] = (...a) => this[k] && this[k](...a)); return R; }
     async start(){ await m14Ready; this._r = this._make(); return this._r.start(); }
     stop(){ if (this._r) this._r.stop(); }
     abort(){ if (this._r) this._r.abort(); }
@@ -381,7 +383,10 @@
     return false;
   }
   if (shareOk) try { Object.defineProperty(navigator, 'share', { value: nShare, configurable: true, writable: true }); } catch (e) {}
+  /* 138번(설치형 20부터): 카톡 버튼 = 카카오톡 '친구 고르기' 화면을 바로 (RpShare) */
+  const kOk = !!(C.isPluginAvailable && C.isPluginAvailable('RpShare')), KS = kOk ? P('RpShare') : null;
   window.rpNativeKakao = async function(text, url){
+    if (kOk) { try { await KS.kakao({ text: [text, url].filter(Boolean).join('\n') }); return true; } catch (e) {} }
     if (shareOk && await nShare({ text, url })) return true;
     const body = [text, url].filter(Boolean).join('\n');
     try { await navigator.clipboard.writeText(body); } catch (e) { const a = document.createElement('textarea'); a.value = body; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); }
@@ -404,7 +409,7 @@
   /* 136번: 키보드 높이를 모르는 폰(S26 + 설치형 16)은 마이크를 눌러도 키보드를 안 올려요 (입력줄이 키보드에 가려지던 것) */
   window.rpNoMicKb = () => av >= 15 && !imeNative;
   /* 136번: 노트 8처럼 앱 마이크·음성 입력 창이 다 안 되는 옛날 폰 → 앱 마이크를 누르면 키보드를 띄우고 키보드 마이크 안내 */
-  window.rpKbMic = () => av > 0 && av <= 10 && LS.get('rp_mic_popup', -1) === 0;
+  window.rpKbMic = () => false;   // 138번: 키보드 마이크 안내 없앰
   if (av >= 15 && navigator.virtualKeyboard) {
     try {
       navigator.virtualKeyboard.overlaysContent = true;

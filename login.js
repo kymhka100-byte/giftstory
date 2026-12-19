@@ -42,7 +42,7 @@ const WELCOME_BODY = '빨간 우체통에 오신 걸 환영합니다.\n누구나
 function welcomeLetter(){
   const to = me.name || '친구';
   const m = { id: 'welcome_' + rid(), self: true, welcome: true, from: 'redpost', name: '빨간 우체통', type: 'letter', at: Date.now(), read: false,
-    letter: { to, toUid: null, fromName: '빨간 우체통', body: WELCOME_BODY, paper: 'plain', font: 'gaegu_w', stickers: ['🌷'], align: '' } };
+    letter: { to, toUid: null, fromName: '빨간 우체통', body: WELCOME_BODY, paper: 'tulip', font: 'gaegu_w', stickers: ['🌷'], align: '' } };
   LS.set('rp_selfletters', [...selfL().filter(x => !x.welcome), m].slice(-60));   // 지난 환영 편지는 빼고 새로 한 통
   try { updateFlag(); if (homeOn) drawHome(); } catch (e) {}
 }

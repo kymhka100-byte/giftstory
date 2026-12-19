@@ -353,3 +353,44 @@ body.bigz #txt::placeholder{font-size:15px}
   document.head.appendChild(st6);
   $('mailbox').querySelector('img.mbnew').src = 'img/post_icon.png';
 })();
+
+/* 138번: 첫 편지 예쁜 편지지(튤립) · 첫 편지 ✕ 누르면 '친구에게 편지를 쓸까요?' 창 (편지 쓰기 / 그냥 채팅하기, 위아래) */
+(() => {
+  const srW = showReader;   // 예전에 받은 첫 편지(일반 편지지)도 튤립 편지지로 보여요
+  window.showReader = function(){ const m = curLetter; if (m && m.welcome && m.letter && m.letter.paper === 'plain') m.letter.paper = 'tulip'; srW(); };
+  showReader = window.showReader;
+
+  const st = document.createElement('style');
+  st.textContent = `
+#wlAsk .panel{background:#111114;border:1px solid #3a3a40;max-width:340px;text-align:center;position:relative}
+#wlAsk h2{font-size:19px;margin:6px 0 16px}
+#wlAsk .wla{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 14px;border-radius:12px;background:#3a2f5e;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:16px;font-weight:600;box-shadow:none;white-space:nowrap}
+#wlAsk .wla svg{width:22px;height:22px;flex:none}
+#wlAskX{position:absolute;top:6px;right:8px;width:32px;height:32px;min-height:0;padding:0;border:none;background:none;color:#aaa;font-size:18px;box-shadow:none}
+`;
+  document.head.appendChild(st);
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'wlAsk';
+  ov.innerHTML = `<div class="panel"><button id="wlAskX" type="button" title="닫기">✕</button><h2>친구에게 편지를 쓸까요?</h2>
+<button type="button" class="wla" id="wlAskW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>편지 쓰기</button>
+<button type="button" class="wla" id="wlAskC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>그냥 채팅하기</button></div>`;
+  document.body.appendChild(ov);
+  const goHomeNow = () => { try { if (!homeOn) goHome(); syncLayer(); } catch (e) {} };
+  $('wlAskX').onclick = () => { click(); hideOv('wlAsk'); goHomeNow(); };
+  ov.addEventListener('click', e => { if (e.target === ov) { hideOv('wlAsk'); goHomeNow(); } });
+  $('wlAskW').onclick = () => {   // 편지 쓰기 → 받는 사람 → 보낼 때 카톡·문자·빨간 우체통 고르기
+    click(); hideOv('wlAsk');
+    openWriter({ to: '', body: '', paper: 'tulip', font: 'pen', stickers: ['🌷'], voice: null, draftId: null, align: '' });
+  };
+  $('wlAskC').onclick = () => {   // 그냥 채팅하기 → 바로 카톡 친구 고르기 (방은 친구가 들어올 때까지 숨김)
+    click(); hideOv('wlAsk'); goHomeNow();
+    setTimeout(() => { $('addRoom').click(); setTimeout(() => { const b = document.querySelector('#newOv [data-share="kakao"]'); if (b) b.click(); }, 250); }, 200);
+  };
+  const rx = $('rX');
+  if (rx) {
+    const old = rx.onclick;
+    rx.onclick = () => {
+      if (curLetter && curLetter.welcome) { click(); closeReader(); showOv('wlAsk'); return; }
+      old();
+    };
+  }
+})();

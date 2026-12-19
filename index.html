@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 138번: 첫 편지 튤립 편지지 · 첫 편지 ✕ → '친구에게 편지를 쓸까요?'(편지 쓰기/그냥 채팅하기) · 옛날 폰도 115번 마이크(키보드 마이크 안내 없앰) · 설치형 20: 카톡 친구 고르기 바로·마이크 띵동 끄기 -->
 <!-- 133번: 키보드 내린 뒤 입력줄·홈 화면 원래대로(입력칸 밖 누르기·뒤로 가기·다른 앱 다녀오기) · 뒤로 가기 한 번에 홈 · 카톡 초대 방은 열지 않고 숨김(친구 들어오면 보임, 아무도 안 오면 다음 날 지움) · 옛날 폰 마이크 = 폰 음성 입력 창(보낸 뒤 다시 뜸) · 같이 듣기/보기 알림용 보낸 사람 번호 -->
 <!-- 132번: 설치형 앱 카톡 버튼(폰 공유 창 또는 복사+카카오톡 열기) · 카톡 친구 불러볼까요? 창(처음+5일마다·음성 문자 친구 0~3명) · 홍보 글은 들어간 곳에 맞게 1분 뒤 한 번(하루 2개) · 안드로이드 15+ 키보드에 입력줄 가려짐 · 큰 글씨 홈 말풍선 맞춤 · 대화방 YMwav 숨김 · 서버에서 지운 예전 방 목록에서 빼기 -->
 <!-- 127번: 카톡 편지 링크 → 안드로이드는 웹 대신 앱으로 (앱 없으면 플레이스토어 → 설치 뒤 그 편지 먼저, 설치형 16) · 편지 쓰기 위 종류 버튼·안내 글 없애고 To. 줄 오른쪽 색 아이콘 4개 · 마이크·스피커 켜지면 모두 같은 빨강 · 받는 사람 창 우체통 아이콘 하얀 바탕 그림 -->
@@ -881,9 +882,9 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=128"></script>
-<script src="native.js?v=134"></script>
-<script src="mic.js?v=117"></script>
-<script src="login.js?v=132"></script>
+<script src="native.js?v=138"></script>
+<script src="mic.js?v=138"></script>
+<script src="login.js?v=138"></script>
 <script src="chat.js?v=133"></script>
 <script src="letter.js?v=132"></script>
 <script src="todo2.js?v=130"></script>
@@ -909,7 +910,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '137';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '138';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2938,7 +2939,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=131"></script>
+<script src="letter2.js?v=138"></script>
 <script src="nudge.js?v=133"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
