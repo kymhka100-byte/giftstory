@@ -30,10 +30,10 @@ function micCut(t, oldK){
   while (i < t.length && n < oldK.length) { if (!/\s/.test(t[i])) n++; i++; }
   return t.slice(i).trim();
 }
-/* 대화창 마이크 자동 보내기 시간 (기본 0.8초 · 설정에서 0.5초) */
-function micWait(){ return +LS.get('rp_micwait', 800) === 500 ? 500 : 800; }
-function micWaitLbl(){ const t = '🎤 자동 보내기 ' + (micWait() === 800 ? '0.8초' : '0.5초'); ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
-function micWaitToggle(){ LS.set('rp_micwait', micWait() === 800 ? 500 : 800); micWaitLbl(); toast('말을 멈추고 ' + (micWait() === 800 ? '0.8초' : '0.5초') + ' 뒤에 저절로 보내요'); }
+/* 대화창 마이크 자동 보내기 시간 (기본 1초 · 설정에서 0.5초) */
+function micWait(){ return +LS.get('rp_micwait', 1000) === 500 ? 500 : 1000; }
+function micWaitLbl(){ const t = '🎤 자동 보내기 ' + (micWait() === 1000 ? '1초' : '0.5초'); ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
+function micWaitToggle(){ LS.set('rp_micwait', micWait() === 1000 ? 500 : 1000); micWaitLbl(); toast('말을 멈추고 ' + (micWait() === 1000 ? '1초' : '0.5초') + ' 뒤에 저절로 보내요'); }
 
 /* 앞의 음성 인식이 끝날 때까지 기다렸다가 (최대 2.5초) */
 function micWhenFree(fn){
