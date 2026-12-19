@@ -3,7 +3,7 @@
    · 다시 열려면 아래 WEB_BLOCK 을 false 로 바꾸면 돼요
    · 관리자 확인용: 주소 뒤에 ?rpdev=1 을 붙이면 이 폰에서는 안내 없이 열려요 (?rpdev=0 이면 다시 막힘) */
 (() => {
-  const WEB_BLOCK = true;
+  const WEB_BLOCK = false;   // 138번: 웹 막기 풀었어요 (테스터·아이폰도 웹으로 쓸 수 있게)
   if (!WEB_BLOCK) return;
   const C = window.Capacitor;
   if (C && C.isNativePlatform && C.isNativePlatform()) return;   // 설치형 앱은 그대로
