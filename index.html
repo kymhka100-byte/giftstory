@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 143번: 말하는 중에 온 친구 글은 내 글이 보내진 다음에 읽기 · 2초 자동 보내기 · mic.js 늘 최신 -->
 <!-- 142번: 옛날 폰(안드로이드 10 이하)에서 앱 마이크로 글씨가 안 들어오면 '키보드의 마이크를 켜 주세요' 안내 -->
 <!-- 141번: 모든 마이크 하나로 · 게임 나가기/뒤로 가기 = 게임 목록 · 가위바위보 3패 탈락 · 승부차기 시작 고침 · 친구가 앱에 들어오면 알림 -->
 <!-- 140번: 대화창 마이크 새로 만듦 (mic.js·native.js) -->
@@ -888,7 +889,8 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=138"></script>
 <script src="native.js?v=142"></script>
-<script src="mic.js?v=142"></script>
+<script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
+<script>if (!window.dictate) document.write('<script src="mic.js"><\/script>')</script>
 <script src="login.js?v=138"></script>
 <script src="chat.js?v=141"></script>
 <script src="letter.js?v=139"></script>
@@ -915,7 +917,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '142';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '143';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
