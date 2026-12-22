@@ -348,6 +348,21 @@
     return false;
   }
   if (shareOk) try { Object.defineProperty(navigator, 'share', { value: nShare, configurable: true, writable: true }); } catch (e) {}
+  /* 146번(설치형 23부터): 폰에 있는 노래 목록 · 재생 · 지우기 · 설치형 버전 (RpSongs) */
+  if (C.isPluginAvailable && C.isPluginAvailable('RpSongs')) {
+    const Sg = P('RpSongs');
+    window.RP_SONGS = {
+      list: async () => (await Sg.list()).songs || [],
+      blob: async id => {
+        const N = 524288, parts = []; let off = 0;
+        for (;;) { const r = await Sg.chunk({ id: String(id), off: String(off), len: N }); if (r.n) parts.push(Uint8Array.from(atob(r.data), c => c.charCodeAt(0))); off += r.n; if (r.n < N) break; }
+        return off ? new Blob(parts, { type: 'audio/mpeg' }) : null;
+      },
+      remove: async ids => (await Sg.remove({ ids: ids.map(String) })).ids || [],
+      store: () => Sg.store()
+    };
+    Sg.info().then(r => { window.RP_VER = r.name || ''; }).catch(() => {});
+  }
   /* 138번(설치형 20부터): 카톡 버튼 = 카카오톡 '친구 고르기' 화면을 바로 (RpShare) */
   const kOk = !!(C.isPluginAvailable && C.isPluginAvailable('RpShare')), KS = kOk ? P('RpShare') : null;
   window.rpNativeKakao = async function(text, url){

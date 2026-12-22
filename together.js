@@ -81,11 +81,34 @@ async function ghLoad(){
   if (Date.now() - ghAt < 5 * 60000) return; ghAt = Date.now();
   const ok = f => /\.(mp3|m4a|ogg|wav|aac)$/i.test(f), by = (a, b) => a.localeCompare(b, 'ko', { numeric: true });
   let n = null;
-  try { const r = await fetch(GH_API); if (r.ok) n = (await r.json()).filter(x => x.type === 'file').map(x => x.name); else if (r.status === 404) n = []; } catch (e) {}
+  try { const r = await fetch(GH_API); if (r.ok) { const j = (await r.json()).filter(x => x.type === 'file'), o = LS.get('rp_ghsha', {}), w = {}; n = j.map(x => x.name);
+    j.forEach(x => { const k = ghSong(x.name).src; w[k] = x.sha; if (o[k] && o[k] !== x.sha) ghDrop(k); }); Object.keys(o).forEach(k => { if (!w[k]) ghDrop(k); }); LS.set('rp_ghsha', w); }   // 바뀌거나 없어진 노래는 폰에 저장한 것도 지워요
+   else if (r.status === 404) n = []; } catch (e) {}
   if (!n) try { const r = await fetch(GH_CDN); if (r.ok) n = (await r.json()).files.map(x => x.name).filter(x => /^\/mp3\/[^/]+$/.test(x)).map(x => x.slice(5)); } catch (e) {}
   if (!n) { ghAt = 0; return; }
   ghNames = n.filter(ok).sort(by); LS.set('rp_ghsongs', ghNames);
   { const now = new Set(ghNames.map(f => ghSong(f).src)); LS.set('rp_mhide', [...mHide()].filter(x => !x.startsWith('mp3/') || now.has(x))); }   // 폴더에서 뺐다가 다시 넣으면 다시 보여요 drawMusic();
+}
+/* 146번: GitHub 노래는 처음 한 번만 받아서 폰에 저장 → 다음부터는 폰에 있는 걸로 (키 = gh_주소) */
+const mUrlOf = src => new URL(src, src.startsWith('mp3/') && !/(^|\.)giftwav\.com$|github\.io$|^localhost:/.test(location.host) ? MEDIA_HOME : location.href).href;
+const ghWait = {};
+function ghSave(src){
+  if (localFiles['gh_' + src]) return Promise.resolve(localFiles['gh_' + src]);
+  return ghWait[src] || (ghWait[src] = (async () => {
+    let b = await idbGet('gh_' + src).catch(() => null);
+    if (!b || !b.size) {
+      const r = await fetch(mUrlOf(src)); if (!r.ok) throw 0; b = await r.blob(); if (!b.size || /text\/html/.test(b.type)) throw 0;
+      await idbPut('gh_' + src, b).catch(() => {});
+    }
+    return localFiles['gh_' + src] = URL.createObjectURL(b);
+  })().finally(() => { delete ghWait[src]; }));
+}
+const ghDrop = src => { delete localFiles['gh_' + src]; idbDel('gh_' + src).catch(() => {}); };
+/* 146번: 폰에 원래 있던 노래(설치형 23부터)는 따로 복사하지 않고 그 파일을 바로 읽어요 */
+let phLast = '';
+async function songBlob(it){
+  const b = await idbGet(it.src).catch(() => null); if (b) return b;
+  return it.ph && window.RP_SONGS ? RP_SONGS.blob(it.ph) : null;
 }
 /* 145번: 목록에서 지운 노래 (GitHub 폴더 노래·테마곡은 숨김) */
 const mHide = () => new Set(LS.get('rp_mhide', []));
@@ -106,7 +129,7 @@ const musMark = (rm, src, v) => { const i = ((M && M.list) || []).findIndex(x =>
 async function frSend(it){   // 내 노래를 친구가 받을 수 있게 올려 둬요
   const rm = room, k = rm + ':' + it.src; if (!FB || it.up || frBusy[k] || (LS.get('rp_musgot', {})[k])) return; frBusy[k] = 1;
   try {
-    const b = await idbGet(it.src); if (!b || b.size > MUS_MAX || (!isDev && fqUsed() + b.size > FQ_BASE * 1048576)) return;   // 너무 크면 예전처럼 흘려보내기만
+    const b = await songBlob(it); if (!b || b.size > MUS_MAX || (!isDev && fqUsed() + b.size > FQ_BASE * 1048576)) return;   // 너무 크면 예전처럼 흘려보내기만
     const sp = stgPath(rm, 'mus_' + it.src), { SM, st } = await stg();
     await SM.uploadBytes(SM.ref(st, sp), b, { contentType: b.type || 'audio/mpeg' }); fqAdd(b.size);
     LS.set('rp_musup', [...LS.get('rp_musup', []), { sp, at: Date.now() }].slice(-60));
@@ -135,17 +158,19 @@ const curItem = () => M && mList()[M.idx];
 const mOn = () => !!(M && M.playing);
 let mbShown = '';
 /* 145번: 꾹 누르면 여러 곡 고르기 (목록에 넣기 · 삭제) */
-let mSel = null;
-const mView = () => mFrView ? frSongs() : mList();
+let mSel = null, phView = false, phList = [];
+const mView = () => phView ? phList : mFrView ? frSongs() : mList();
 function drawMusic(){
   const it = curItem(), b0 = mBase()[0], title = it ? (it.title || '유튜브 노래') : b0 ? b0.title : '노래를 넣어 주세요', pl = mOn() && !mBlocked;
   if ($('musicPanel').classList.contains('show')) {
     const i = M ? M.idx : -1, q = $('mFind').value.trim().toLowerCase(), list = mView();
-    $('mHead').textContent = mSel ? `${mSel.size}곡 고름` : mFrView ? '친구 노래' : '노래 목록'; $('mFriend').classList.toggle('on', mFrView);
+    $('mHead').textContent = mSel ? `${mSel.size}곡 고름` : mFrView ? '친구 노래' : '노래 목록';
+    if (phView) $('mHead').textContent = `내 폰 노래 ${phList.length}곡` + (mSel && mSel.size ? ` · ${mSel.size}곡 고름` : ''); const inL = phView ? new Set(mList().map(x => x.src)) : null;
+    $('mFriend').classList.toggle('on', mFrView);
     $('mList').innerHTML = list.map((x, k) => ({ x, k })).filter(({ x }) => !q || (x.title || '').toLowerCase().includes(q))
-      .map(({ x, k }) => `<div class="${(mFrView ? it && it.src === x.src : k === i) ? 'on' : ''}" data-k="${k}">${mSel ? (mSel.has(x.src) ? '☑' : '☐') : k + 1 + '.'} ${esc(x.title || '유튜브 노래')}${mFrView ? ` <small>(${esc(x.from)})</small>` : x.type === 'local' && x.hostName && x.host !== realMe.uid ? ` <small>(${esc(x.hostName)})</small>` : ''}</div>`).join('')
-      || `<p>${q ? '찾는 노래가 없어요' : mFrView ? '같이 듣기로 친구가 보내 준 노래가 여기 모여요' : '노래가 없어요'}</p>`;
-    $('musicPanel').classList.toggle('pick', !!mSel); $('mPickAdd').style.display = mFrView ? '' : 'none';
+      .map(({ x, k }) => `<div class="${(phView ? mSel && mSel.has(x.src) : mFrView ? it && it.src === x.src : k === i) ? 'on' : ''}" data-k="${k}">${mSel ? (mSel.has(x.src) ? '☑' : '☐') : k + 1 + '.'} ${esc(x.title || '유튜브 노래')}${phView ? (inL.has(x.src) ? ' <small>(목록에 있음)</small>' : '') : mFrView ? ` <small>(${esc(x.from)})</small>` : x.type === 'local' && x.hostName && x.host !== realMe.uid ? ` <small>(${esc(x.hostName)})</small>` : ''}</div>`).join('')
+      || `<p>${q ? '찾는 노래가 없어요' : phView ? '폰에 노래가 없어요' : mFrView ? '같이 듣기로 친구가 보내 준 노래가 여기 모여요' : '노래가 없어요'}</p>`;
+    $('musicPanel').classList.toggle('pick', !!mSel); $('mPickAdd').style.display = mFrView || phView ? '' : 'none';
     $('mBy').textContent = mShared() && M && M.by ? `${M.by}님이 ${M.playing ? '틀었어요' : '멈췄어요'}` : '';
   }
   const t = $('mbTitle'), key = title + '|' + pl;
@@ -162,7 +187,7 @@ function mPlace(){   // 플레이어 바로 밑, 오른쪽 반
   const p = $('musicPanel'), b = $('mbar'), f = document.querySelector('footer');
   p.style.top = b.offsetTop + b.offsetHeight + 4 + 'px'; p.style.bottom = (p.parentNode.id === 'silver' ? 10 : f.getBoundingClientRect().height / zNow() + 6) + 'px';
 }
-function openMusicPanel(){ mFrView = false; mSel = null; showPanel('musicPanel', true); mPlace(); drawMusic(); ghLoad(); const on = $('mList').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+function openMusicPanel(){ mFrView = phView = false; mSel = null; showPanel('musicPanel', true); mPlace(); drawMusic(); ghLoad(); const on = $('mList').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 addEventListener('resize', () => { if ($('musicPanel').classList.contains('show')) mPlace(); });
 document.addEventListener('click', e => { if ($('musicPanel').classList.contains('show') && e.target.isConnected && !e.target.closest('#musicPanel,#mbar,#mFiles')) showPanel('musicPanel', false); });   // 바깥을 누르면 닫혀요
 /* 실버 모드에서도 같은 플레이어 (윗줄과 큰 버튼 사이) */
@@ -214,6 +239,7 @@ function applyMusic(st){
   drawMusic(); frKeep(); syncMusic();
 }
 function stopAllMusic(){ tAudio.pause(); rAudio.pause(); try { if (mPlayer && mPlayer.pauseVideo) mPlayer.pauseVideo(); } catch (e) {} }
+let ghBad = '';
 function syncMusic(){
   const it = curItem();
   $('mYTbox').classList.toggle('show', !!(it && it.type === 'yt'));
@@ -229,11 +255,23 @@ function syncMusic(){
       src = localFiles[it.src];
       if (!src) {   // 휴대폰 안 보관함에서 다시 꺼내기
         const want = it.src;
-        idbGet(want).then(b => { if (b) { localFiles[want] = URL.createObjectURL(b); const c = curItem(); if (c && c.src === want) syncMusic(); } else toast('📱 이 노래는 다시 골라 주세요'); }).catch(() => toast('📱 이 노래는 다시 골라 주세요'));
+        songBlob(it).then(b => { const c = curItem(); if (!b) { toast('📱 이 노래를 찾을 수 없어요 · 다시 골라 주세요'); return; }
+          if (it.ph) { if (phLast && phLast !== want && localFiles[phLast]) { URL.revokeObjectURL(localFiles[phLast]); delete localFiles[phLast]; } phLast = want; }
+          localFiles[want] = URL.createObjectURL(b); if (c && c.src === want) syncMusic(); }).catch(() => toast('📱 이 노래는 다시 골라 주세요'));
         return;
       }
     }
-    else src = new URL(it.src, it.src.startsWith('mp3/') && !/(^|\.)giftwav\.com$|github\.io$|^localhost:/.test(location.host) ? MEDIA_HOME : location.href).href;
+    else {
+      src = localFiles['gh_' + it.src];
+      if (!src && ghBad !== it.src) {   // 폰에 없으면 받아서 저장한 다음 틀어요 (못 받으면 예전처럼 바로 틀기)
+        const want = it.src, t = setTimeout(() => toast('⏳ 노래를 받는 중이에요 (처음 한 번만)'), 1200);
+        if (!tAudio.paused) tAudio.pause();
+        ghSave(want).catch(() => { ghBad = want; }).then(() => { clearTimeout(t); const c = curItem(); if (c && c.src === want) syncMusic(); });
+        drawMusic(); return;
+      }
+      if (!src) src = mUrlOf(it.src);
+      const nx = mList()[M.idx + 1]; if (nx && nx.type === 'mp3') setTimeout(() => { if (mOn()) ghSave(nx.src).catch(() => {}); }, 4000);   // 다음 곡도 미리 저장
+    }
     const go = () => { if (Math.abs(tAudio.currentTime - at) > 2) { try { tAudio.currentTime = at; } catch (e) {} } mTry(tAudio.play()); };
     if (tAudio.src !== src && !(tAudio.src.startsWith(MEDIA_HOME) && src.endsWith(it.src))) { tAudio.src = src; tAudio.addEventListener('loadedmetadata', go, { once: true }); tAudio.load(); } else go();
   } else if (it.type === 'local') {   // 친구 폰 노래 → 흘려받기
@@ -291,7 +329,7 @@ $('mbNext').onclick = () => mStep(1); $('mbPrev').onclick = () => mStep(-1);
 $('mbNext').innerHTML = NEXT_SVG; $('mbPrev').innerHTML = PREV_SVG; $('mbList').innerHTML = LIST_SVG;
 $('mbList').onclick = $('mbTitle').onclick = () => { click(); if ($('musicPanel').classList.contains('show')) showPanel('musicPanel', false); else openMusicPanel(); };
 $('mbar').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; b.classList.remove('rip'); void b.offsetWidth; b.classList.add('rip'); setTimeout(() => b.classList.remove('rip'), 600); });   // 누르면 퍼지듯
-$('mFriend').onclick = () => { click(); mFrView = !mFrView; mSel = null; $('mFind').value = ''; drawMusic(); };
+$('mFriend').onclick = () => { click(); mFrView = !mFrView; phView = false; mSel = null; $('mFind').value = ''; drawMusic(); };
 $('mFind').oninput = drawMusic;
 let mLp = 0, mLpHit = false, mLpY = 0;
 const mLpEnd = () => clearTimeout(mLp);
@@ -305,20 +343,27 @@ $('mList').addEventListener('click', e => { e.stopPropagation(); if (mLpHit) { m
   if (mSel) { mSel.has(x.src) ? mSel.delete(x.src) : mSel.add(x.src); drawMusic(); return; }
   if (mFrView) { const k = mList().findIndex(y => y.src === x.src); if (k < 0) addSongs([frItem(x)]); else mSet({ idx: k, pos: 0, playing: true }); return; }
   mSet({ idx: +d.dataset.k, pos: 0, playing: true }); });
-const frItem = x => x.type === 'local' ? { type: 'local', src: x.src, title: x.title, host: realMe.uid, hostName: realMe.name } : { type: x.type, src: x.src, title: x.title };
-$('mPickNo').onclick = e => { e.stopPropagation(); click(); mSel = null; drawMusic(); };
+const frItem = x => x.type === 'local' ? { type: 'local', src: x.src, title: x.title, host: realMe.uid, hostName: realMe.name, ...(x.ph ? { ph: x.ph } : {}) } : { type: x.type, src: x.src, title: x.title };
+$('mPickNo').onclick = e => { e.stopPropagation(); click(); mSel = null; phView = false; $('mFind').value = ''; drawMusic(); };
 $('mPickAdd').onclick = e => { e.stopPropagation();   // 친구 노래 → 내 노래 목록에
   if (!mSel || !mSel.size) { toast('노래를 골라 주세요'); return; } click();
-  const has = new Set(mList().map(x => x.src)), add = frSongs().filter(x => mSel.has(x.src) && !has.has(x.src)).map(frItem);
+  const has = new Set(mList().map(x => x.src)), add = mView().filter(x => mSel.has(x.src) && !has.has(x.src)).map(frItem);
   mySongsAdd(add); if (M && add.length) { const l = [...mList(), ...add]; if (mShared()) mSet({ list: l, pos: mCurPos(), playing: M.playing }); else M = { ...M, list: l }; }
-  mSel = null; mFrView = false; drawMusic(); toast(`🎵 목록에 ${add.length}곡 넣었어요`);
+  mSel = null; mFrView = phView = false; $('mFind').value = ''; drawMusic(); toast(`🎵 목록에 ${add.length}곡 넣었어요`);
 };
 const mDrop = src => { if (!frSongs().concat(mySongs()).some(x => x.src === src)) { delete localFiles[src]; idbDel(src).catch(() => {}); } };   // 아무 목록에도 없으면 폰에서 지워요
-$('mPickDel').onclick = e => { e.stopPropagation();
+$('mPickDel').onclick = async e => { e.stopPropagation();
   if (!mSel || !mSel.size) { toast('노래를 골라 주세요'); return; }
-  const del = mSel, L = mView().filter(x => del.has(x.src)), loc = L.some(x => x.type === 'local');
-  if (!confirm(`${L.length}곡을 지울까요?\n` + (loc ? '폰에서 지워집니다.\n(앱에 넣어 둔 노래만 · 음악 폴더의 원래 파일은 남아요)' : '목록에서 지워집니다.'))) return;
+  const del = new Set(mSel); let L = mView().filter(x => del.has(x.src)); const loc = L.some(x => x.type === 'local' && !x.ph), ph = L.filter(x => x.ph);
+  if (!confirm(`${L.length}곡을 지울까요?\n폰에서 지워집니다.` + (loc ? '\n(파일로 골라 넣은 노래는 음악 폴더의 원래 파일은 남아요)' : ''))) return;
   click();
+  if (ph.length) {   // 폰의 원래 파일까지 (안드로이드 10부터는 폰이 한 번 더 물어봐요)
+    if (!window.RP_SONGS) { toast('이 노래는 설치형 앱에서 지울 수 있어요'); return; }
+    let ok = []; try { ok = await RP_SONGS.remove(ph.map(x => x.ph)); } catch (er) {}
+    const no = ph.filter(x => !ok.includes(String(x.ph))); no.forEach(x => del.delete(x.src)); L = L.filter(x => del.has(x.src));
+    phList = phList.filter(x => !del.has(x.src));
+    if (!L.length) { toast('지우지 않았어요'); return; }
+  }
   if (mFrView) LS.set('rp_frsongs', frSongs().filter(x => !del.has(x.src)));
   else {
     const old = mList(), cur = curItem(), l = old.filter(x => !del.has(x.src));
@@ -329,12 +374,12 @@ $('mPickDel').onclick = e => { e.stopPropagation();
       if (!l.length) { M = null; stopAllMusic(); if (mShared()) FB && FB.D.set(tgRef('music'), null).catch(() => {}); } else mSet(n);
     }
   }
-  L.filter(x => x.type === 'local').forEach(x => mDrop(x.src));
-  mSel = null; drawMusic(); toast(`🗑 ${L.length}곡을 지웠어요`);
+  L.forEach(x => { if (x.type === 'local') mDrop(x.src); else if (x.type === 'mp3') ghDrop(x.src); });
+  mSel = phView ? new Set() : null; drawMusic(); toast(`🗑 ${L.length}곡을 지웠어요`);
 };
 function mySongsAdd(items){
-  const keep = [...mySongs(), ...items]; LS.set('rp_mysongs', keep.slice(-MY_SONGS_MAX));
-  keep.slice(0, Math.max(0, keep.length - MY_SONGS_MAX)).forEach(x => { if (x.type === 'local') mDrop(x.src); });
+  let keep = [...mySongs(), ...items]; const st = keep.filter(x => !x.ph), out = new Set(st.slice(0, Math.max(0, st.length - MY_SONGS_MAX)).map(x => x.src));   // 폰 노래는 복사하지 않으니 한도 없음
+  LS.set('rp_mysongs', keep.filter(x => !out.has(x.src))); out.forEach(k => mDrop(k));
 }
 function addSongs(items){
   if (!items.length) return;
@@ -346,7 +391,14 @@ $('mAdd').onclick = () => {
   $('mUrl').value = ''; click(); addSongs([{ type: 'yt', src: id, title: '' }]);
 };
 $('mYTfind').onclick = () => { click(); window.open('https://m.youtube.com/', '_blank'); toast('노래에서 공유 → 빨간 우체통을 누르거나, 링크 복사 후 여기 붙여 넣으세요'); };
-$('mPhone').onclick = () => { click(); $('mFiles').click(); };
+$('mPhone').onclick = async () => { click();
+  if (!window.RP_SONGS) { $('mFiles').click(); return; }   // 웹·설치형 22까지는 휴대폰 파일 고르기 창
+  try {   // 설치형 23부터: 폰에 있는 노래를 전부 보여 주고 골라 담기
+    const L = await RP_SONGS.list();
+    phList = L.map(x => { const t = (x.title || x.name || '').replace(/\.[^.]+$/, ''), a = /unknown/i.test(x.artist || '') ? '' : (x.artist || ''); return { type: 'local', src: 'ph_' + x.id, ph: x.id, title: a && !t.includes(a) ? a + ' - ' + t : t, host: realMe.uid, hostName: realMe.name }; });
+    phView = true; mFrView = false; mSel = new Set(); $('mFind').value = ''; drawMusic(); $('mList').scrollTop = 0;
+  } catch (e) { toast(e && e.code === 'DENIED' ? '폰 설정에서 음악 허용을 켜면 노래가 다 보여요' : '노래를 못 불러와서 파일 고르기로 열어요'); $('mFiles').click(); }
+};
 $('mFiles').onchange = () => {
   const fs = [...$('mFiles').files]; $('mFiles').value = ''; if (!fs.length) return;
   const items = fs.map(f => { const id = rid(); localFiles[id] = URL.createObjectURL(f); idbPut(id, f).catch(() => {}); return { type: 'local', src: id, title: f.name.replace(/\.[^.]+$/, ''), host: realMe.uid, hostName: realMe.name }; });

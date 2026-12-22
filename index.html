@@ -2,6 +2,7 @@
 <!-- 143번: 말하는 중에 온 친구 글은 내 글이 보내진 다음에 읽기 · 2초 자동 보내기 · mic.js 늘 최신 -->
 <!-- 142번: 옛날 폰(안드로이드 10 이하)에서 앱 마이크로 글씨가 안 들어오면 '키보드의 마이크를 켜 주세요' 안내 -->
 <!-- 141번: 모든 마이크 하나로 · 게임 나가기/뒤로 가기 = 게임 목록 · 가위바위보 3패 탈락 · 승부차기 시작 고침 · 친구가 앱에 들어오면 알림 -->
+<!-- 146번: GitHub 노래는 처음 한 번만 받아 폰에 저장 · 설치형 23: 내 폰 노래 전부 보기·골라 담기·폰에서 지우기 · 설정에 버전 + 업데이트 -->
 <!-- 145번: MP3 플레이어를 말풍선 밑으로·새 배치·오른쪽 반 목록·여러 곡 고르기·친구 노래 내려받기·실버 모드에도 · 말풍선 녹색(새 글은 밝게)·새 말풍선 맨 오른쪽·단체방 "○○ 외 N명" · 큰 버튼 우체통 오른쪽 · 아이콘 이름·널찍한 배치 · 받은 편지는 읽기만 -->
 <!-- 140번: 대화창 마이크 새로 만듦 (mic.js·native.js) -->
 <!-- 139번: 친구 추가 창에 빨간 우체통 친구 체크 목록 · 대화 중 친구 추가 = 그 방으로 (3명부터 단체방, 네 칸 바둑판 아이콘) · 초대했어요/들어왔어요 2초 · 마이크 자동 보내기 1.2초(0.8초 선택) · 처음 켤 때만 소리 · 편지·할 일 2초 쉬면 엔터 · 대화·편지·할 일·일기 마이크 저절로 켜짐 · 읽어 주기 이름 빼고 내용만 · 첫 편지 그냥 채팅하기 → 바로 카톡 · 친구가 들어온 방만 보임 -->
@@ -92,7 +93,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=145">
+<link rel="stylesheet" href="style.css?v=146">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -417,6 +418,7 @@
     <button class="big" id="notiBtn" style="margin-top:0">🔔 알림</button>
     <button class="big" id="spkClosed" style="display:none">🔊 앱이 닫혀 있을 때 문자 읽어 주기: 켜짐</button><button class="big" id="notiTest" style="display:none">📳 시험 알림 보내 보기</button><button class="big" id="pingTest">🕑 화면 끄고 시험 (2분 30초 뒤 서버 알림)</button>
     <div class="lab">앱</div>
+    <div id="verRow"><span id="verTx"></span><button id="verGo">업데이트</button></div>
     <button class="big" id="installBtn2" style="margin-top:0">📲 홈 화면에 추가</button>
     <button class="big" id="loginBtn">G 구글로 로그인 (다른 기기에서도 방 목록 보기)</button><button class="big" id="kakaoBtn" style="background:#fee500;color:#191600;border-color:#fee500">💬 카카오로 로그인</button>
     <button class="big" id="logoutBtn" style="display:none">로그아웃</button>
@@ -886,17 +888,17 @@ body.lview #hListBtn{display:none!important}
 .big{background:#30303a;border:1.5px solid #8a8a96}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
-<script src="capacitor.js?v=107"></script>
-<script src="notice.js?v=138"></script>
-<script src="native.js?v=142"></script>
+<script src="capacitor.js"></script>
+<script src="notice.js?v=146"></script>
+<script src="native.js?v=146"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js"><\/script>')</script>
-<script src="login.js?v=138"></script>
-<script src="chat.js?v=141"></script>
-<script src="letter.js?v=139"></script>
-<script src="todo2.js?v=130"></script>
-<script src="room.js?v=145"></script>
-<script src="card.js?v=138"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=146"><\/script>')</script>
+<script src="login.js?v=146"></script>
+<script src="chat.js?v=146"></script>
+<script src="letter.js?v=146"></script>
+<script src="todo2.js?v=146"></script>
+<script src="room.js?v=146"></script>
+<script src="card.js?v=146"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -917,7 +919,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '145';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '146';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1336,7 +1338,10 @@ $('newName').addEventListener('input', () => {
   const t = $('newName').value.trim(), rooms = getRooms(), r = rooms.find(x => x.id === room);
   if (r) { r.title = t; LS.set('rp_rooms', rooms); pushRoomUp(r); render(); }
 });
-$('roomBtn').onclick = () => { rmSel.clear(); $('roomList').style.display = 'none'; drawRooms(); showOv('roomOv'); };
+/* 146번: 설정에 버전 표시 + 바로 업데이트 */
+$('verGo').onclick = () => { click(); LS.set('rp_upd_try', ''); $('roomOv').classList.remove('show'); syncLayer(); checkUpdate();
+  if (window.RP_SONGS) RP_SONGS.store().catch(() => {}); else if (window.RP_NATIVE) window.open('https://play.google.com/store/apps/details?id=com.giftwav.twa', '_blank'); else toast('새 화면이 있으면 바로 바뀌어요'); };
+$('roomBtn').onclick = () => { $('verTx').textContent = (window.RP_NATIVE ? `설치형 ${(window.RP_VER || '22 이하').replace(/\.0\.0$/, '')} · ` : '') + `화면 ${APP_VER}번`; rmSel.clear(); $('roomList').style.display = 'none'; drawRooms(); showOv('roomOv'); };
 $('rmOpen').onclick = () => { click(); const l = $('roomList'); l.style.display = l.style.display === 'none' ? '' : 'none'; };
 $('rmSelBtn').onclick = () => {
   if (!rmSel.size || !confirm(`고른 방 ${rmSel.size}개를 지울까요? (내 목록에서만 지워져요)`)) return;
@@ -2974,19 +2979,19 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=100"></script>
-<script src="together.js?v=145"></script>
-<script src="videocall.js?v=141"></script>
-<script src="silver.js?v=142"></script>
-<script src="todo.js?v=139"></script>
-<script src="storage.js?v=100"></script>
-<script src="diary.js?v=141"></script>
-<script src="community.js?v=100"></script>
-<script src="lock.js?v=100"></script>
-<script src="nick.js?v=100"></script>
-<script src="letter2.js?v=145"></script>
-<script src="nudge.js?v=133"></script>
-<script src="group.js?v=139"></script>
+<script src="shop.js?v=146"></script>
+<script src="together.js?v=146"></script>
+<script src="videocall.js?v=146"></script>
+<script src="silver.js?v=146"></script>
+<script src="todo.js?v=146"></script>
+<script src="storage.js?v=146"></script>
+<script src="diary.js?v=146"></script>
+<script src="community.js?v=146"></script>
+<script src="lock.js?v=146"></script>
+<script src="nick.js?v=146"></script>
+<script src="letter2.js?v=146"></script>
+<script src="nudge.js?v=146"></script>
+<script src="group.js?v=146"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
