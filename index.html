@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 140번: 대화창 마이크 새로 만듦 (mic.js·native.js) -->
 <!-- 139번: 친구 추가 창에 빨간 우체통 친구 체크 목록 · 대화 중 친구 추가 = 그 방으로 (3명부터 단체방, 네 칸 바둑판 아이콘) · 초대했어요/들어왔어요 2초 · 마이크 자동 보내기 1.2초(0.8초 선택) · 처음 켤 때만 소리 · 편지·할 일 2초 쉬면 엔터 · 대화·편지·할 일·일기 마이크 저절로 켜짐 · 읽어 주기 이름 빼고 내용만 · 첫 편지 그냥 채팅하기 → 바로 카톡 · 친구가 들어온 방만 보임 -->
 <!-- 138번: 웹 사용자 막기(심사 중 안내) 풀기 · 가입 때 닉네임 페이지 없앰(카카오·구글 이름 그대로) · 첫 편지 튤립 편지지 · 첫 편지 ✕ → '친구에게 편지를 쓸까요?'(편지 쓰기/그냥 채팅하기) · 옛날 폰도 115번 마이크(키보드 마이크 안내 없앰) · 설치형 20: 카톡 친구 고르기 바로·마이크 띵동 끄기 -->
 <!-- 133번: 키보드 내린 뒤 입력줄·홈 화면 원래대로(입력칸 밖 누르기·뒤로 가기·다른 앱 다녀오기) · 뒤로 가기 한 번에 홈 · 카톡 초대 방은 열지 않고 숨김(친구 들어오면 보임, 아무도 안 오면 다음 날 지움) · 옛날 폰 마이크 = 폰 음성 입력 창(보낸 뒤 다시 뜸) · 같이 듣기/보기 알림용 보낸 사람 번호 -->
@@ -883,8 +884,8 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=138"></script>
-<script src="native.js?v=139"></script>
-<script src="mic.js?v=139"></script>
+<script src="native.js?v=140"></script>
+<script src="mic.js?v=140"></script>
 <script src="login.js?v=138"></script>
 <script src="chat.js?v=139"></script>
 <script src="letter.js?v=139"></script>
@@ -911,7 +912,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '139';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '140';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);

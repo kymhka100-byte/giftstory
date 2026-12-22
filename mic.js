@@ -1,374 +1,153 @@
-let dictR = null, dictKick = () => {}, dictTick = 0, dictAuto = 0, dictNl = 0, dictRetry = 0, dictEnd = 0, dictSid = 0;
-let micLive = null;   // 지금 실제로 켜져 있는 음성 인식 (이게 끝나야 다음 것을 켜요)
-try { localStorage.removeItem('rp_kbmic'); localStorage.removeItem('rp_micfail'); } catch (e) {}   // 113번 키보드 마이크 설정 지우기
+/* 빨간 우체통 mic.js - 140번: 말로 쓰기 (새로 만듦)
+   · 말하면 글이 써져요 · "전송" 보내기 · "취소" 지우기 · "종료" 마이크 끄기
+   · 글씨가 다 써진 뒤 3초 동안 말이 없으면 저절로 보내요 (대화창)
+   · 스피커가 읽어 주는 동안은 안 들어요 · 화면을 한 번 누르면 읽기를 멈춰요
+   · 폰 음성 인식은 말 한 번마다 스스로 꺼져요 → 완전히 꺼진 걸 확인하고 다시 켜요 (한 번에 하나만) */
+const MIC_SEND = 3000;   // 대화창: 글씨가 끝나고 이만큼 조용하면 보내기
+const MIC_LINE = 2000;   // 편지 줄 바꿈 · 할 일 넣기
+const MIC_CMD = 700;     // "취소"인지 "취소했어"인지 잠깐 기다려 보기
+const MIC_LIFE = 60000;  // 편지·할 일: 말이 없으면 끄기 (대화창은 계속 기다려요)
 
-const MIC_AUTO_SEND_MS = 3000;   // 글 입력 후 3초 동안 말이 없으면 자동 전송
-const isLegacyAndroid = /Android\s*(7|8|9)\b|SM-N950|Note\s*8/i.test(navigator.userAgent || '');
+let dictR = null;                     // 지금 켜져 있는 마이크 (버튼 _btn)
+let micCur = null, micEndAt = 0;     // 지금 듣고 있는 음성 인식 하나
 
-/* 93번: 옛날 폰(노트 8 등)은 앞에서 한 말까지 겹쳐서 다시 보내요 → 겹친 부분은 한 번만 */
-const micK = x => String(x || '').replace(/\s+/g, '');
-function dictJoin(rs){
-  let acc = '';
-  for (const x of rs) {
-    const t = (x && x[0] && x[0].transcript) || '';
-    const kt = micK(t);
-    if (!kt) continue;
-    const ka = micK(acc);
-    if (!ka) { acc = t; continue; }
-    if (kt.startsWith(ka)) { acc = t; continue; }
-    if (ka.endsWith(kt)) continue;
+const micSpeaking = () => !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
+const micOpen = id => { const e = $(id); return !!e && e.classList.contains('show'); };
 
-    // 중간 겹침(예: "오늘 날씨" + "날씨 좋네") 보정
-    let overlap = 0;
-    const maxCheck = Math.min(ka.length, kt.length, 12);
-    for (let len = maxCheck; len >= 2; len--) {
-      if (ka.slice(-len) === kt.slice(0, len)) { overlap = len; break; }
-    }
-    if (overlap > 0) {
-      let cut = 0, n = 0;
-      while (cut < t.length && n < overlap) { if (!/\s/.test(t[cut])) n++; cut++; }
-      acc += t.slice(cut);
-    } else {
-      acc += (/\s$/.test(acc) ? '' : ' ') + t.trim();
-    }
-  }
-  return acc.trim();
+function micWaitLbl(){ ['tmMicW', 'svmMic'].forEach(i => { const b = $(i); if (b) b.textContent = '🎤 자동 보내기 3초'; }); }
+function micWaitToggle(){ toast('말을 멈추고 3초 뒤에 저절로 보내요'); }
+
+/* 듣던 것 버리기 (늦게 오는 글도 안 받아요) */
+function micDrop(){
+  const r = micCur; if (!r || r._dead) return;
+  r._dead = Date.now();
+  try { r.abort(); } catch (e) {}
 }
 
-/* 보낸 말이 다시 따라 들어오면 그 앞부분은 잘라요 (옛날 폰) */
-function micCut(t, oldK){
-  if (!oldK || oldK.length < 4 || !micK(t).startsWith(oldK)) return t;   // 짧은 말(네·응)은 안 잘라요
-  let n = 0, i = 0;
-  while (i < t.length && n < oldK.length) { if (!/\s/.test(t[i])) n++; i++; }
-  return t.slice(i).trim();
-}
-
-/* 139번: 설정 UI 호환용 (자동 보내기는 기본 3초로 통일) */
-function micWait(){ return MIC_AUTO_SEND_MS; }
-function micWaitLbl(){ const t = '🎤 자동 보내기 3초'; ['tmMicW', 'svmMic'].forEach(i => { const b = document.getElementById(i); if (b) b.textContent = t; }); }
-function micWaitToggle(){ LS.set('rp_micwait2', MIC_AUTO_SEND_MS); micWaitLbl(); toast('말을 멈추고 3초 뒤에 저절로 보내요'); }
-
-function releaseMic(target){
-  if (!target || micLive === target) micLive = null;
-}
-
-function clearDictTimers(){
-  clearInterval(dictTick); dictTick = 0;
-  clearTimeout(dictAuto); dictAuto = 0;
-  clearTimeout(dictNl); dictNl = 0;
-  clearTimeout(dictRetry); dictRetry = 0;
-}
-
-/* 앞의 음성 인식이 끝날 때까지 기다렸다가 (최대 2.5초) */
-function micWhenFree(fn, isLive){
-  const t0 = Date.now();
-  (function w(){
-    if (typeof isLive === 'function' && !isLive()) return;
-    if (!micLive) { fn(); return; }
-    if (Date.now() - t0 > 2500) {
-      const stale = micLive;
-      micLive = null;
-      if (stale) {
-        try {
-          stale.onresult = null; stale.onend = null; stale.onerror = null;
-          if (typeof stale.stop === 'function') stale.stop();
-          else if (typeof stale.abort === 'function') stale.abort();
-        } catch (e) {}
-      }
-      fn();
-      return;
-    }
-    dictRetry = setTimeout(w, 120);
-  })();
-}
-
-/* 마이크 끄기 (종료 시 비프음 없이 조용히 꺼요) */
 function dictOff(){
-  dictSid++;
-  const r = dictR;
-  const liveMic = micLive;
-  dictR = null;
-  dictKick = () => {};
-  clearDictTimers();
-  dictEnd = Date.now();
-
-  window.rpMicFirst = false;
-  window.rpMicSilent = true;
-
-  const btn = (r && r._btn) || (liveMic && liveMic._btn);
-  if (btn && btn.classList) btn.classList.remove('on');
-
-  const detachAndStop = rec => {
-    if (!rec) return;
-    rec.onresult = null;
-    rec.onerror = null;
-    rec.onend = null;
-    try {
-      if (typeof rec.stop === 'function') rec.stop();
-      else if (typeof rec.abort === 'function') rec.abort();
-    } catch (e) {
-      try { if (typeof rec.abort === 'function') rec.abort(); } catch (_) {}
-    }
-  };
-
-  if (r && r !== liveMic) detachAndStop(r);
-  if (liveMic) detachAndStop(liveMic);
-  releaseMic(liveMic || r);
+  const s = dictR; if (!s) return;
+  dictR = null; clearInterval(s.tick);
+  s._btn.classList.remove('on');
+  micDrop();
   try { musicDuck(false); } catch (e) {}
 }
 
-/* 말로 쓰기 - 같은 버튼을 다시 누르면 꺼져요 */
+/* 보낸 뒤: 들은 말은 버리고 새로 듣기 */
+function dictKick(){
+  const s = dictR; if (!s) return;
+  s.base = s.shown = s.el.value; s.at = 0; s.cmd = ''; s.talk = false; s.life = Date.now();
+  if (micCur && micCur._txt) micDrop();
+}
+
+/* 말로 쓰기 켜기 - 같은 버튼을 다시 누르면 꺼져요 */
 function dictate(el, btn){
-  const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!el || !btn) return;
   if (dictR) { const same = dictR._btn === btn; dictOff(); if (same) return; }
-  if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-
-  const sid = ++dictSid;
-  const live = () => sid === dictSid;
-  const chat = btn === $('micBtn'), wmic = btn === $('wMic'), tdq = btn.id === 'tdqMic';
-  const LIFE = chat ? 25000 : 60000;
-
-  let until = Date.now() + LIFE;
-  let quick = 0, capFail = 0, netFail = 0;
-  let oneShot = isLegacyAndroid ? true : false;   // 노트8 등 구형 안드로이드는 one-shot 재시작이 안정적
-  let base = el.value;
-  let activeRec = null;
-
-  const end = msg => {
-    if (!live()) return;
-    dictOff();
-    if (msg) toast(msg);
+  if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
+  const chat = btn === $('micBtn'), letter = btn === $('wMic'), todo = btn.id === 'tdqMic';
+  const now = Date.now();
+  const s = dictR = {
+    _btn: btn, el, chat, letter, todo, stop: dictOff, abort: dictOff,
+    base: el.value, shown: el.value,   // 말하기 전 글 · 마이크가 마지막으로 써 놓은 글
+    at: 0,                             // 글씨가 마지막으로 바뀐 때
+    cmd: '', cmdAt: 0, talk: false, life: now, next: now + 100, fail: 0, paused: false, hid: 0
   };
-
-  const setInputVal = val => {
-    el.value = val;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-
-  const triggerSend = () => {
-    if (!live() || !el.value.trim()) return;
-    clearTimeout(dictAuto);
-    const sendBtn = $('sendBtn');
-    if (sendBtn) sendBtn.click();
-    dictKick();
-  };
-
-  const armAutoSend = () => {
-    if (!chat) return;
-    clearTimeout(dictAuto);
-    if (!el.value.trim()) return;
-    dictAuto = setTimeout(() => {
-      if (!live() || !el.value.trim()) return;
-      triggerSend();
-    }, MIC_AUTO_SEND_MS);
-  };
-
-  const hold = { _btn: btn, _sid: sid, stop(){}, abort(){} };
-
-  const scheduleRetry = (delayMs, fn) => {
-    if (!live()) return;
-    clearTimeout(dictRetry);
-    dictRetry = setTimeout(() => {
-      if (!live()) return;
-      fn();
-    }, Math.max(0, delayMs));
-  };
-
-  const go = () => {
-    if (!live()) return;
-    if (Date.now() >= until) { end(); return; }
-
-    dictR = hold;
-    micWhenFree(() => {
-      if (!live()) return;
-      if (Date.now() >= until) { end(); return; }
-
-      let r;
-      try { r = new R0(); } catch (e) { end('이 폰에서는 말로 쓰기가 안 돼요'); return; }
-
-      activeRec = r;
-      dictR = r;
-      r._btn = btn;
-      r._sid = sid;
-      r._t0 = Date.now();
-      r._got = false;
-      r._cut = 0;
-      r._n = 0;
-      r._old = '';
-      r._lastRes = [];
-      r._deny = false;
-      r._cap = false;
-      r._net = false;
-      r._aborted = false;
-      r._done = false;
-
-      r.lang = 'ko-KR';
-      r.continuous = !oneShot;
-      r.interimResults = true;
-      r.maxAlternatives = 1;
-      base = el.value;
-
-      r.onresult = e => {
-        if (!live() || dictR !== r || activeRec !== r) return;
-        try { wakePoke(); } catch (x) {}
-        r._got = true;
-        quick = 0; capFail = 0; netFail = 0;
-        until = Date.now() + LIFE;
-
-        const all = e && e.results ? Array.from(e.results) : [];
-        r._n = all.length;
-        if (all.length) r._lastRes = all;
-
-        const startIdx = Math.min(r._cut, all.length);
-        const rs = all.slice(startIdx);
-        const rawText = micCut(dictJoin(rs.length ? rs : r._lastRes), r._old);
-        const cleanCmd = micK(rawText).replace(/[.,!?~]/g, '');
-
-        // 1) "종료" → 마이크 끄기 (비프음 없이)
-        if (/^(종료|마이크종료|그만|꺼줘)$/.test(cleanCmd)) {
-          end();
-          return;
-        }
-
-        // 2) "취소" → 쓰던 글 지우기
-        if (/^(취소|취소취소|지워줘|지워줘요)$/.test(cleanCmd)) {
-          clearTimeout(dictAuto);
-          base = '';
-          setInputVal('');
-          toast('🧹 취소했어요');
-          dictKick();
-          return;
-        }
-
-        // 3) 글이 입력된 상태에서 "전송" → 바로 전송
-        if (chat && el.value.trim() && /^(전송|보내줘|보내기)$/.test(cleanCmd)) {
-          triggerSend();
-          return;
-        }
-
-        if (!rawText) return;
-
-        // 문장 끝에 명령어가 붙어 들어온 경우도 처리
-        if (chat && el.value.trim() && /(?:^|\s)전송[.!?~]*$/.test(rawText)) {
-          const body = rawText.replace(/(?:^|\s)전송[.!?~]*$/, '').trim();
-          const sep = base && !/\s$/.test(base) ? ' ' : '';
-          setInputVal((base + sep + body).trim());
-          triggerSend();
-          return;
-        }
-
-        const sep = base && !/\s$/.test(base) ? ' ' : '';
-        setInputVal(base + sep + rawText);
-
-        // 4) 글이 입력된 상태에서 3초 동안 말이 없으면 자동 전송
-        if (chat && el.value.trim()) {
-          armAutoSend();
-        }
-
-        if (tdq) {
-          clearTimeout(dictNl);
-          dictNl = setTimeout(() => {
-            if (!live() || dictR !== r || !el.value.trim()) return;
-            try { tdqCommit(); } catch (x) {}
-            dictKick();
-          }, 2000);
-        }
-
-        if (wmic) {
-          clearTimeout(dictNl);
-          dictNl = setTimeout(() => {
-            if (!live() || dictR !== r || !el.value || /\n$/.test(el.value)) return;
-            setInputVal(el.value + '\n');
-            el.scrollTop = el.scrollHeight;
-            dictKick();
-          }, 2000);
-        }
-      };
-
-      r.onerror = e => {
-        if (!live() || activeRec !== r) return;
-        const er = (e && e.error) || '';
-        if (/not-allowed|service-not-allowed/.test(er)) r._deny = true;
-        else if (/audio-capture/.test(er)) r._cap = true;
-        else if (er === 'network') r._net = true;
-        else if (er === 'aborted') r._aborted = true;
-      };
-
-      r.onend = () => {
-        releaseMic(r);
-        if (r._done) return;
-        r._done = true;
-
-        if (!live() || activeRec !== r) return;
-        activeRec = null;
-        if (dictR === r) dictR = hold;
-
-        if (r._deny) { end('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); return; }
-        if (r._aborted) return;
-        if (Date.now() >= until) { end(); return; }
-
-        if (r._cap) {
-          oneShot = true;
-          if (++capFail >= 5) { end('마이크를 쓸 수 없어요 · 잠시 뒤 다시 눌러 주세요'); return; }
-          scheduleRetry(1500 + capFail * 500, go);
-          return;
-        }
-
-        if (r._net) {
-          if (++netFail >= 4) { end('네트워크 연결이 불안정해 말로 쓰기를 멈췄어요'); return; }
-          scheduleRetry(800 * netFail, go);
-          return;
-        }
-
-        if (!r._got && Date.now() - r._t0 < 1500) {
-          quick++;
-          oneShot = true;
-          if (quick >= 6) { end('🎤 마이크가 말을 못 받고 있어요 · 잠시 뒤 다시 눌러 주세요'); return; }
-          scheduleRetry(450 * quick, go);
-          return;
-        }
-
-        // 노트8 등 구형 기기에서 onend 후 입력 누락 방지를 위해 base 갱신
-        base = el.value;
-        scheduleRetry(isLegacyAndroid ? 350 : 200, go);
-      };
-
-      micLive = r;
-      try {
-        r.start();
-      } catch (e) {
-        r._cap = true;
-        r.onend();
-      }
-    }, live);
-  };
-
-  /* 보낸 뒤 · 다음 줄 뒤: 마이크는 끄지 않고, 이미 받은 말만 버려요 */
-  dictKick = () => {
-    if (!live()) return;
-    clearTimeout(dictAuto); clearTimeout(dictNl);
-    until = Date.now() + LIFE;
-    const r = activeRec || dictR;
-    if (r && r.start) {
-      r._old = micK(dictJoin(r._lastRes || []));
-      r._cut = r._n || 0;
-    }
-    base = el.value;
-  };
-
-  clearDictTimers();
-  dictTick = setInterval(() => {
-    if (!live()) { clearInterval(dictTick); return; }
-    if (Date.now() > until) end();
-  }, 1000);
-
-  window.rpMicSilent = false;
-  window.rpMicFirst = true;
   btn.classList.add('on');
-  try { musicDuck(true); } catch (e) {}
-  if (!tdq) toast(chat ? '🎤 말씀하세요 · 3초 쉬면 자동 전송 · "전송/취소/종료" 가능' : wmic ? '🎤 말씀하세요 · 2초 쉬면 다음 줄 · "종료"로 꺼요' : '🎤 말씀하세요 · "종료"를 말하거나 다시 눌러 꺼 주세요');
-
-  dictR = hold;
-  scheduleRetry(Math.max(0, 600 - (Date.now() - dictEnd)), go);
+  try { musicDuck(true); wakePoke(); } catch (e) {}
+  if (chat) toast('🎤 말씀하세요 · "전송" 보내기 · "취소" 지우기 · "종료" 끄기');
+  else if (!todo) toast(letter ? '🎤 말씀하세요 · 2초 쉬면 다음 줄 · 다 쓰면 마이크를 다시 눌러 주세요' : '🎤 말씀하세요 · 다 쓰면 마이크를 다시 눌러 꺼 주세요');
+  s.tick = setInterval(() => micTick(s), 100);
 }
+
+function micPut(s, v){ s.el.value = v; s.el.dispatchEvent(new Event('input')); s.shown = s.el.value; }
+
+function micTick(s){
+  if (dictR !== s) return;
+  const now = Date.now(), el = s.el;
+  if (document.hidden) { s.hid = s.hid || now; if (now - s.hid > 1500) dictOff(); return; }   // 앱 밖으로 나가면 끄기
+  s.hid = 0;
+  if (s.chat && (homeOn || call || vm || micOpen('writer') || micOpen('diary'))) { dictOff(); return; }   // 다른 화면에서 한 말이 친구에게 안 가게
+
+  /* 스피커가 읽는 중(또는 대화창 위에 창이 떠 있음) → 쉬었다가, 끝나면 다시 듣기 */
+  if (micSpeaking() || (s.chat && document.querySelector('.ov.show'))) {
+    if (!s.paused) { s.paused = true; s.base = s.shown = el.value; s.cmd = ''; s.talk = false; micDrop(); }
+    s.next = now + 400; s.life = now; if (s.at) s.at = now;
+    return;
+  }
+  if (s.paused) { s.paused = false; try { musicDuck(true); } catch (e) {} }
+
+  /* 손으로 고친 글은 그대로 두고, 저절로 보내지도 않아요 */
+  if (el.value !== s.shown) dictKick();
+
+  if (s.cmd && now - s.cmdAt >= MIC_CMD) { micCmd(s); return; }
+  if (s.at && !s.cmd && !s.talk && now - s.at >= (s.chat ? MIC_SEND : MIC_LINE)) {
+    s.at = 0;
+    if (s.chat) { if (el.value.trim()) $('sendBtn').onclick(); }
+    else if (s.todo) { if (el.value.trim()) { tdqCommit(); dictKick(); } }
+    else if (s.letter && el.value && !/\n$/.test(el.value)) { micPut(s, el.value + '\n'); el.scrollTop = el.scrollHeight; dictKick(); }
+    return;
+  }
+  if (!s.chat && now - s.life > MIC_LIFE) { dictOff(); return; }
+
+  if (micCur && micCur._dead && now - micCur._dead > 2500) micCur = null;   // 꺼졌다는 소식이 안 오면
+  if (!micCur && now >= s.next && now - micEndAt >= 250) micListen(s);
+}
+
+/* "전송" · "취소" · "종료" */
+function micCmd(s){
+  const c = s.cmd, body = s.cmdBody; s.cmd = '';
+  micPut(s, c === '취소' ? '' : body);
+  if (c === '종료') { dictOff(); return; }
+  if (c === '취소') toast('🧹 지웠어요');
+  else if (body.trim()) $('sendBtn').onclick();
+  if (dictR === s) dictKick();
+}
+
+function micListen(s){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const r = new R(), t0 = Date.now(), mine = () => dictR === s && micCur === r && !r._dead;
+  let err = '';
+  micCur = r; r._txt = '';
+  s.base = s.shown = s.el.value; s.talk = false;
+  r.lang = 'ko-KR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+
+  r.onspeechstart = () => { if (mine() && !r._txt) s.talk = true; };   // 말을 시작했으면 글씨가 나올 때까지 안 보내요
+
+  r.onresult = e => {
+    if (!mine() || micSpeaking() || s.el.value !== s.shown) return;
+    const t = Array.from(e.results).map(x => ((x[0] && x[0].transcript) || '').trim()).filter(Boolean).join(' ');
+    if (!t || t === r._txt) return;
+    r._txt = t; s.talk = false; s.fail = 0; s.at = s.life = Date.now();
+    try { wakePoke(); } catch (x) {}
+    const join = w => s.base + (w && s.base && !/\s$/.test(s.base) ? ' ' : '') + w;
+    const m = t.match(/^(?:(.*)\s)?(전송|취소|종료)[\s.,!?~]*$/s);
+    s.cmd = m && (s.chat || m[2] === '종료') ? m[2] : '';
+    if (s.cmd) { s.cmdAt = Date.now(); s.cmdBody = join((m[1] || '').trim()); }
+    micPut(s, join(t));
+    if (s.letter) s.el.scrollTop = s.el.scrollHeight;
+  };
+
+  r.onerror = e => { err = (e && e.error) || 'error'; };
+
+  r.onend = () => {
+    if (micCur !== r) return;
+    micCur = null; micEndAt = Date.now();
+    if (dictR !== s) return;
+    s.talk = false;
+    if (r._dead) return;
+    if (/not-allowed/.test(err)) { dictOff(); toast('마이크를 허용해 주세요 (설정 → 앱 → 권한)'); return; }
+    if (!r._txt && ((err && err !== 'no-speech') || Date.now() - t0 < 1000)) {   // 못 켜짐 → 조금씩 더 기다렸다가 5번까지
+      if (++s.fail >= 5) { dictOff(); toast('🎤 마이크를 쓸 수 없어요 · 잠시 뒤 다시 눌러 주세요'); return; }
+      s.next = Date.now() + 500 * s.fail;
+    } else s.fail = 0;
+  };
+
+  try { r.start(); } catch (e) { err = 'start'; r.onend(); }
+}
+
+/* 읽어 주는 중에 화면을 한 번 누르면 읽기를 멈추고 바로 말할 수 있어요 */
+document.addEventListener('click', e => {
+  if (!dictR || !dictR.chat || !micSpeaking()) return;
+  if (e.target.closest('button,a,input,textarea,[data-spk],[data-who],[data-tks],[data-rpg]')) return;
+  speechSynthesis.cancel();
+}, true);
