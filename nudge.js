@@ -11,9 +11,6 @@
   const st = document.createElement('style');
   st.textContent = `
 body:not(.home) footer .sign{display:none!important}
-body.bigz #lhMain #lhBubs{width:calc(100% - 16px)!important}
-body.bigz #lhBubs .hb:not(.add){width:calc((100% - 82px) / 3)!important;min-width:0!important;flex:none!important;overflow:hidden!important;text-overflow:ellipsis;padding:3px 4px!important}
-body.bigz #lhBubs > .hb.add{width:36px!important;height:36px!important}
 #kfOv .panel{position:relative;max-width:320px;width:86%;text-align:center;border-radius:22px;padding:30px 18px 20px}
 #kfOv h2{font-size:22px;margin:4px 0 18px;line-height:1.4}
 #kfX{position:absolute;top:8px;right:10px;width:30px;height:30px;border:none;background:none;color:#aaa;font-size:22px;line-height:30px;padding:0}
@@ -29,8 +26,9 @@ body.bigz #lhBubs > .hb.add{width:36px!important;height:36px!important}
   let kfMode = 'kakao';
   const busy = () => typeof anyOv === 'function' && anyOv() || $('nameOv') && $('nameOv').classList.contains('show') || document.hidden;
   const atHome = () => typeof homeOn !== 'undefined' && homeOn && !(typeof S !== 'undefined' && S.on);
+  const isNew = () => Date.now() - LS.get('rp_since', 0) < 3600e3;   // 145번: 처음 가입한 사람은 1시간 뒤부터
   function kfShow(mode){
-    if (busy() || !atHome()) return false;
+    if (busy() || !atHome() || isNew()) return false;
     kfMode = mode; LS.set('rp_kf_at', Date.now());
     showOv('kfOv'); return true;
   }

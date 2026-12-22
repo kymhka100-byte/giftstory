@@ -2,6 +2,7 @@
 <!-- 143번: 말하는 중에 온 친구 글은 내 글이 보내진 다음에 읽기 · 2초 자동 보내기 · mic.js 늘 최신 -->
 <!-- 142번: 옛날 폰(안드로이드 10 이하)에서 앱 마이크로 글씨가 안 들어오면 '키보드의 마이크를 켜 주세요' 안내 -->
 <!-- 141번: 모든 마이크 하나로 · 게임 나가기/뒤로 가기 = 게임 목록 · 가위바위보 3패 탈락 · 승부차기 시작 고침 · 친구가 앱에 들어오면 알림 -->
+<!-- 145번: MP3 플레이어를 말풍선 밑으로·새 배치·오른쪽 반 목록·여러 곡 고르기·친구 노래 내려받기·실버 모드에도 · 말풍선 녹색(새 글은 밝게)·새 말풍선 맨 오른쪽·단체방 "○○ 외 N명" · 큰 버튼 우체통 오른쪽 · 아이콘 이름·널찍한 배치 · 받은 편지는 읽기만 -->
 <!-- 140번: 대화창 마이크 새로 만듦 (mic.js·native.js) -->
 <!-- 139번: 친구 추가 창에 빨간 우체통 친구 체크 목록 · 대화 중 친구 추가 = 그 방으로 (3명부터 단체방, 네 칸 바둑판 아이콘) · 초대했어요/들어왔어요 2초 · 마이크 자동 보내기 1.2초(0.8초 선택) · 처음 켤 때만 소리 · 편지·할 일 2초 쉬면 엔터 · 대화·편지·할 일·일기 마이크 저절로 켜짐 · 읽어 주기 이름 빼고 내용만 · 첫 편지 그냥 채팅하기 → 바로 카톡 · 친구가 들어온 방만 보임 -->
 <!-- 138번: 웹 사용자 막기(심사 중 안내) 풀기 · 가입 때 닉네임 페이지 없앰(카카오·구글 이름 그대로) · 첫 편지 튤립 편지지 · 첫 편지 ✕ → '친구에게 편지를 쓸까요?'(편지 쓰기/그냥 채팅하기) · 옛날 폰도 115번 마이크(키보드 마이크 안내 없앰) · 설치형 20: 카톡 친구 고르기 바로·마이크 띵동 끄기 -->
@@ -91,21 +92,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=144">
+<link rel="stylesheet" href="style.css?v=145">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
 <div id="app">
   <span id="subTitle" hidden></span>
-  <!-- 144번: 맨 위 얇은 MP3 플레이어 (S 혼자 · T 같이 듣기 / 이전 · 재생 · 다음 / 노래 제목 불빛 창 / 목록) -->
-  <div id="mbar"><button id="mbST" title="S 혼자 듣기 · T 같이 듣기">S</button><button id="mbPrev" title="이전 곡"></button><button id="mbPlay" title="재생"></button><button id="mbNext" title="다음 곡"></button><div id="mYTbox"><div id="mYT"></div></div><div id="mbTitle"><span></span></div><button id="mbList" title="노래 목록"></button></div>
   <!-- 26번: 맨 위 한 줄 (작은 우체통 · 웹캠 · 고정 말풍선 3 · 임시 1 · 더보기) -->
   <div class="rooms">
     <button class="rb mebtn" id="meBtn" title="나와의 창 (할 일 · 일기장) · 길게 누르면 실버 모드">나</button>
     <button class="rb gbtn" id="grpBtn" title="공동체">＋공동체</button>
     <div class="pmenu" id="grpMenu"></div>
-    <div class="rscroll" id="roomBar"></div><button class="rb more" id="moreBtn">더보기</button><button id="addRoom" hidden></button><div id="morePanel"></div>
+    <div class="rscroll" id="roomBar"></div><div id="hotBar"></div><button class="rb more" id="moreBtn">더보기</button><button id="addRoom" hidden></button><div id="morePanel"></div>
   </div>
+  <!-- 145번: MP3 플레이어 (말풍선 바로 밑 · S/T · 가수·제목 창 · 이전 · 재생 · 다음 · 목록) -->
+  <div id="mbar"><button id="mbST" title="S 혼자 듣기 · T 같이 듣기">S</button><div id="mYTbox"><div id="mYT"></div></div><div id="mbTitle"><span></span></div><button id="mbPrev" title="이전 곡"></button><button id="mbPlay" title="재생"></button><button id="mbNext" title="다음 곡"></button><button id="mbList" title="노래 목록"></button></div>
   <div id="gTopic"></div>
   <div id="gNote"></div>
   <div id="leaveBar"><span id="leaveNm"></span><button id="leaveBtn" title="단체방에서 나가기">🚪 나가기</button></div>
@@ -113,14 +114,15 @@
   <div id="menuDim"></div>
   <div id="homeLogo"><img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:20px"><br>빨간 우체통<br><small>(못다한 그 말)</small></div>
   <div id="banner"></div>
-  <!-- 144번: 노래 목록 (화면 반만) -->
+  <!-- 145번: 노래 목록 (오른쪽 반) -->
   <div class="tpanel" id="musicPanel">
     <button class="tx" data-tclose="musicPanel">✕</button>
     <div class="phead" id="mHead">노래 목록</div>
     <div class="tby" id="mBy"></div>
-    <input class="tsearch" id="mFind" placeholder="🔍 목록에서 찾기 (제목)">
     <div class="tlist" id="mList"></div>
-    <div class="tadd"><input id="mUrl" placeholder="유튜브 노래 주소"><button id="mAdd">넣기</button><button id="mYTfind">유튜브</button></div>
+    <div id="mPick"><button id="mPickAdd">목록에 넣기</button><button id="mPickDel">삭제</button><button id="mPickNo">취소</button></div>
+    <input class="tsearch" id="mFind" placeholder="🔍 제목 찾기">
+    <div class="tadd"><input id="mUrl" placeholder="유튜브 주소"><button id="mAdd">넣기</button><button id="mYTfind">유튜브</button></div>
     <div class="tfind"><button id="mPhone">내 폰에서 찾기</button><button id="mFriend">친구 노래</button></div>
     <input type="file" id="mFiles" accept="audio/*" multiple style="display:none">
   </div>
@@ -158,7 +160,6 @@
     <button id="allBtn" type="button">☐ 모든 친구에게</button>
     <button id="fbEar" title="불편한 점 · 에러 알려 주기"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M15 6C9 7 7 13 8 17c1 3 3 4 3 6 1 3 4 4 5 2 1-1 1-3 2-4 3-3 3-9 1-12-1-2-3-3-4-3z" fill="#F2C29B" stroke="#C98A5E" stroke-width="1.2"/><path d="M15 9c-3 1-3 4-2 6 1 1 2 2 2 4" fill="none" stroke="#C98A5E" stroke-width="1.6" stroke-linecap="round"/><path d="M21 6c3-1 5 0 5 2l-1 3c1 1 1 2 0 4 1 1 1 2 0 3 1 1 0 3-2 3-1 2-3 4-5 3l2-3c2-1 2-4 2-6 1-3 1-6-1-9z" fill="#E8B48C" stroke="#B87A50" stroke-width="1.2"/><path d="M5 12q-2 3 0 6M2 10q-2 5 0 10" fill="none" stroke="#FFD34D" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <div class="pmenu" id="tgMenu"><button data-tg="music">🎵 노래 같이 듣기</button><button data-tg="video">🎬 영화 같이 보기</button></div>
-    <button id="tgBtn" title="큰 글씨 켜기 · 끄기">큰</button>
     <button id="mailbox" title="빨간 우체통"><img class="mbnew" src="icon-192.png" alt="빨간 우체통">
       <svg viewBox="0 0 76 66" width="54" height="47">
         <defs>
@@ -181,6 +182,7 @@
         </g>
       </svg>
     </button>
+    <button id="tgBtn" title="큰 글씨 켜기 · 끄기">큰</button>
     <button id="plusBtn" title="파일 · 게임 · 버그 신고">＋</button>
     <div class="pmenu" id="micMenu"><button data-mic="call">📞 음성 통화</button><button data-mic="stt">📝 음성 문자</button><button data-mic="rec">🎤 목소리 녹음 보내기</button></div>
     <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button id="tmFind">🔍 친구 찾기</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🕹️ 게임</button><button data-tg="file">📁 파일</button><button data-tg="set">⚙ 설정</button><button data-tg="note">📢 공지</button><button data-tg="ear" title="불편한 점 알려 주기">👂 의견</button></div>
@@ -635,7 +637,7 @@
 <!-- 실버 모드 (어르신용 · 맨 위 작은 우체통을 길게 누르면 열려요) -->
 <div id="silver">
   <!-- 48번: 윗줄은 작게 · 오른쪽에 편지함 · 편지 쓰기 / 일반 화면은 왼쪽 아래 -->
-  <div class="sv-top"><button id="svBack" style="display:none">◀ 처음</button><div class="sv-ttl"><h2 id="svTitle">실버톡</h2><small id="svWho"></small></div><button id="svMusic">🎵 ▶</button><button class="sv-ic" id="svMail"><svg viewBox="0 0 44 40" width="38" height="34"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>편지함</button><button class="sv-ic" id="svWrite"><svg viewBox="0 0 40 40" width="34" height="34"><path d="M8 32l2-8L27 7l6 6-17 17z" fill="#ffd76a" stroke="#5a3a00" stroke-width="2" stroke-linejoin="round"/><path d="M27 7l6 6 2-2a2 2 0 000-3l-3-3a2 2 0 00-3 0z" fill="#ff7a9a" stroke="#5a3a00" stroke-width="2"/><path d="M8 32l2-8 6 6z" fill="#333"/></svg>편지 쓰기</button></div>
+  <div class="sv-top"><button id="svBack" style="display:none">◀ 처음</button><div class="sv-ttl"><h2 id="svTitle">실버톡</h2><small id="svWho"></small></div><button class="sv-ic" id="svMail"><svg viewBox="0 0 44 40" width="38" height="34"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>편지함</button><button class="sv-ic" id="svWrite"><svg viewBox="0 0 40 40" width="34" height="34"><path d="M8 32l2-8L27 7l6 6-17 17z" fill="#ffd76a" stroke="#5a3a00" stroke-width="2" stroke-linejoin="round"/><path d="M27 7l6 6 2-2a2 2 0 000-3l-3-3a2 2 0 00-3 0z" fill="#ff7a9a" stroke="#5a3a00" stroke-width="2"/><path d="M8 32l2-8 6 6z" fill="#333"/></svg>편지 쓰기</button></div>
   <button id="svOutTop">⚙ 설정</button>
   <div class="sv-body" id="svHome"></div>
   <div class="sv-body sv-chat" id="svChat" style="display:none"></div>
@@ -849,7 +851,7 @@
 <button class="big r" id="scPlain">📮 그냥 보내기</button><button class="big y" id="scDeco" style="margin-top:10px">🎀 예쁘게 꾸며서 보내기<br><small style="font-weight:600">봉투 · 우표 · 리본 · 스티커</small></button>
 <button class="big" data-close style="margin-top:10px">닫기</button></div></div>
 <div class="ov" id="lwOv"><div class="panel" style="max-width:360px;text-align:center">
-<div id="lwGrid"><button data-lw="pen" title="손글씨 편지"><b>✍️</b></button><button data-lw="plain" title="일반 편지"><b>✉️</b></button><button data-lw="ny" title="연하장"><b id="lwNY">🎍</b></button><button data-lw="xmas" title="크리스마스 카드"><b>🎄</b></button><button data-lw="box" id="lwBox" title="편지함"><b><svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg></b></button></div>
+<div id="lwGrid"><button data-lw="pen" title="손글씨 편지"><b>✍️</b><small>손글씨 편지</small></button><button data-lw="plain" title="일반 편지"><b>✉️</b><small>일반 편지</small></button><button data-lw="ny" title="연하장"><b id="lwNY">🎍</b><small>연하장</small></button><button data-lw="xmas" title="크리스마스 카드"><b>🎄</b><small>크리스마스</small></button><button data-lw="box" id="lwBox" title="편지함"><b><svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg></b><small>편지함</small></button></div>
 <button class="big" data-close style="margin-top:8px">닫기</button></div></div>
 <div class="ov" id="gmOv"><div class="panel" style="max-width:340px;text-align:center"><div style="font-size:58px;line-height:1.1">🎮</div><h2 style="margin:6px 0">친구가 게임을 요청했어요</h2><div id="gmWho" style="font-size:18px;font-weight:700;color:#ffe14d;margin-bottom:14px"></div><button class="big" id="gmGo" style="background:#e0322f;color:#fff;border-color:#e0322f">👉 들어가기</button><button class="big" id="gmNo">나중에</button></div></div>
 <div class="ov" id="tsOv"><div class="panel" style="max-width:380px;text-align:center"><h2>🌙 다음 날 도착</h2><div style="color:#ccc;font-size:15px">정성 들인 톱니 우표를 골라 붙이면<br>내일 아침 8시에 도착해요</div><div id="tsList" class="tslist"></div><button class="big" data-close>취소</button></div></div>
@@ -893,7 +895,7 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="chat.js?v=141"></script>
 <script src="letter.js?v=139"></script>
 <script src="todo2.js?v=130"></script>
-<script src="room.js?v=144"></script>
+<script src="room.js?v=145"></script>
 <script src="card.js?v=138"></script>
 <script>
 /* ===== 설정 ===== */
@@ -915,7 +917,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '144';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '145';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1282,6 +1284,7 @@ $('roomBar').addEventListener('click', e => {
   click();
   if (homeOn || b.dataset.go !== room) openRoom(b.dataset.go);
 });
+$('hotBar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; click(); openRoom(b.dataset.go); });   // 145번: 더보기 옆 새 글 말풍선
 $('delYes').onclick = () => { hideOv('delOv'); if (delId) { removeFriend(delId); barHTML = ''; toast('방을 지웠어요'); } delId = null; };
 /* 71번: 목록을 꾹 누르면 → 여러 개 골라 한꺼번에 지우기 (친구 목록 · 더보기 · 공동체 사람) */
 let MS = null;
@@ -1991,20 +1994,37 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rpg]'); if (!b || !curLetter) return;
   click(); if (!('speechSynthesis' in window)) { toast('이 화면에서는 읽어 주기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); musicDuck(false); document.querySelectorAll("#readPaper .rpspk2").forEach(x => x.classList.remove("on")); return; }
+  /* 145번: 스피커를 눌러도 안 나오던 것 - 마이크·예전 읽기를 먼저 끄고, 짧게 나눠 읽고, 소리가 안 나오면 한 번 더 */
+  if (rdSay) { rdStop(); return; }
   const i = +b.dataset.rpg, pg = showReader.pages || [curLetter.letter.body || ''];
-  const list = (i === 0 ? pg.map((t, k) => [k, t]) : [[i, pg[i] || '']]).filter(x => String(x[1]).trim()); if (!list.length) return;
+  const list = []; (i === 0 ? pg.map((t, k) => [k, t]) : [[i, pg[i] || '']]).forEach(([k, t]) => rdCut(t).forEach(x => list.push([k, x])));
+  if (!list.length) return;
+  if (i === 0 && curLetter.letter.fromName) list.push([pg.length - 1, curLetter.letter.fromName + ' 씀.']);
   if (voiceAudio) voiceAudio.pause();
-  /* 128번: 장마다 따로 읽고, 다음 장을 읽기 시작하면 그 장이 화면에 올라와요 */
-  const v = koVoice(), on = k => { document.querySelectorAll('#readPaper .rpspk2').forEach(x => x.classList.toggle('on', k != null)); };
-  const goPg = k => { const el = document.querySelector(`#readPaper .rpage[data-pg="${k}"]`); if (el && k > 0) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { el.scrollIntoView(); } };
-  musicDuck(true); on(1);
-  list.forEach(([k, t], n) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v;
-    u.onstart = () => goPg(k);
-    if (n === list.length - 1) u.onend = () => { musicDuck(false); on(null); };
-    u.onerror = () => { musicDuck(false); on(null); };
-    ss.speak(u); });
+  if (typeof dictR !== 'undefined' && dictR) dictOff();
+  rdGo(list, 0);
 });
+let rdSay = 0;
+const rdMark = on => document.querySelectorAll('#readPaper .rpspk2').forEach(x => x.classList.toggle('on', on));
+function rdCut(t){ const o = []; String(t || '').replace(/([.!?…])\s+/g, '$1\n').split(/\n+/).forEach(x => { x = x.trim(); while (x.length > 120) { let c = x.lastIndexOf(' ', 120); if (c < 40) c = 120; o.push(x.slice(0, c)); x = x.slice(c).trim(); } if (/[\p{L}\p{N}]/u.test(x)) o.push(x); }); return o; }
+function rdStop(){ const was = rdSay; rdSay = 0; if (was) { try { speechSynthesis.cancel(); } catch (e) {} musicDuck(false); } rdMark(false); }
+function rdGo(list, again){
+  const ss = speechSynthesis, my = rdSay = Date.now() + Math.random(), v = koVoice(); let began = false, shown = 0;
+  try { ss.cancel(); if (ss.resume) ss.resume(); } catch (e) {}
+  musicDuck(true); rdMark(true);
+  const fail = () => { if (rdSay !== my) return; if (!again) { rdGo(list, 1); return; } rdStop(); toast('읽기가 안 돼요 (휴대폰 설정 → 텍스트 음성 변환에서 한국어 확인)'); };
+  const page = k => { if (k === shown) return; shown = k; const el = document.querySelector(`#readPaper .rpage[data-pg="${k}"]`); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { el.scrollIntoView(); } };
+  const say = n => {   // 한 문장이 끝나면 다음 문장
+    if (rdSay !== my) return;
+    if (n >= list.length) { rdSay = 0; musicDuck(false); rdMark(false); return; }
+    const u = new SpeechSynthesisUtterance(list[n][1]); rdGo.u = u; u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v;
+    u.onstart = () => { if (rdSay === my) { began = true; page(list[n][0]); } };
+    u.onend = () => { began = true; say(n + 1); };
+    u.onerror = () => { if (began) say(n + 1); else fail(); };
+    ss.speak(u);
+  };
+  setTimeout(() => { say(0); setTimeout(() => { if (rdSay === my && !began) fail(); }, 4000); }, 250);
+}
 /* 78번: 글 여러 줄을 차례로 읽어 주기 (읽는 중에 다시 누르면 멈춤) */
 /* 81번: 읽어 주기 온/오프 - 이름을 눌러 사람마다 켜고 끄기 (＋메뉴는 모든 사람) */
 const arWho = () => LS.get('rp_arWho', []);
@@ -2723,6 +2743,7 @@ function zoomApply(){
   a.style.width = z === 1 ? '' : Math.floor(Math.min(innerWidth, 640 * z) / z) + 'px';
   a.style.height = Math.round(h / z) + 'px';
   const ft = a.querySelector('footer'); if (ft) ft.style.zoom = z === 1 ? '' : String(1 / z);   // 45번: 큰 글씨여도 아래 입력 줄은 폰에 꼭 맞게
+  if (document.body.classList.contains('bigz') !== (z !== 1)) setTimeout(() => hbEnd(), 60);
   document.body.classList.toggle('bigz', z !== 1); $('tgBtn').classList.toggle('on', z !== 1);
   if ($('morePanel').classList.contains('show')) placeMore();
 }
@@ -2789,6 +2810,8 @@ function bubRooms(){
 /* 86번: 홈 가운데 말풍선 줄 - 위 말풍선과 같은 모양 · 3개씩 보이고 좌우로 밀어서 넘겨요
    오래된 → 새것 순서(새로 온 건 맨 오른쪽, 안 읽은 건 그보다 더 오른쪽) · 맨 왼쪽 ＋ = 친구 불러오기 · 새로 오면 오른쪽 끝으로 당겨요 */
 let hbSig = '', hbTouch = 0;
+/* 145번: 새로 온 말풍선(대화·게임 초대·신청)이 화면 밖에 숨지 않게 맨 오른쪽 끝까지 바로 당겨요 */
+function hbEnd(){ const x = $('lhBubs'), go = () => { try { x.scrollTo({ left: x.scrollWidth, behavior: 'instant' }); } catch (e) { x.scrollLeft = x.scrollWidth; } }; go(); requestAnimationFrame(go); setTimeout(go, 600); }
 function homeBubDraw(letters){
   const box = $('lhBubs'); if (!box) return;
   box.style.display = letters ? 'none' : '';   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
@@ -2799,19 +2822,19 @@ function homeBubDraw(letters){
   const sh = n => nm6(n);
   setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
-    return `<button class="hb ${n || g ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gav(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+    return `<button class="hb ${gtag(id) ? 'gr' : ''} ${n || g || rq[id] ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gtag(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join(''));   // 117번: ＋는 맨 왼쪽 하나만 (흐리게) · 말풍선은 오른쪽부터, 맨 오른쪽이 가장 최근
   hbAuto(ids.some(id => hot(id)));   // 100번: 안 읽은 게 있으면 말풍선이 내려와 있고, 다 읽으면 15초 뒤 올라가요
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
-  if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; }); }
-  else hbSig = sig;
+  if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; hbEnd(); }
+  else { hbSig = sig; if (hot(last) && Date.now() - hbTouch > 3000) hbEnd(); }
 }
 /* 100번: 홈 말풍선 열고 닫기
    · 안 읽은 메시지·대화 신청이 있으면 늘 내려와 있어요 (눌러도 안 닫혀요)
    · 다 읽으면 15초 뒤 음성 문자 버튼 속으로 쏙 들어가요 · 버튼이 반짝여서 거기를 누르면 된다는 걸 알려 줘요
    · 앱을 켜면 대화가 없어도 3초 보여 줬다가 들어가요 */
 var hbHot = false, hbIntro = false;
-function hbSet(o){ document.body.classList.toggle('hbOpen', o); $('lhVoice').classList.toggle('on', o); if (o) { document.body.classList.remove('hbClosing'); requestAnimationFrame(() => { const x = $('lhBubs'); x.scrollLeft = x.scrollWidth; }); } }
+function hbSet(o){ document.body.classList.toggle('hbOpen', o); $('lhVoice').classList.toggle('on', o); if (o) { document.body.classList.remove('hbClosing'); hbEnd(); } }
 function hbClose(){
   clearTimeout(window._hbT); window._hbT = 0;
   if (hbHot || !document.body.classList.contains('hbOpen')) return;
@@ -2833,7 +2856,7 @@ function hbTap(){
   if (document.body.classList.contains('hbOpen')) hbClose(); else { hbSet(true); hbLater(15000); }
 }
 $('lhBubs').addEventListener('pointerdown', () => { hbTouch = Date.now(); });
-$('lhBubs').addEventListener('scroll', () => { hbTouch = Date.now(); }, { passive: true });
+$('lhBubs').addEventListener('touchmove', () => { hbTouch = Date.now(); }, { passive: true });
 /* 78번: 홍보 글은 홈에선 말풍선 바로 밑, 다른 화면에선 원래 자리 */
 function promoPlace(){
   const b = $('promoBar'), slot = $('lhPromo'); if (!b || !slot) return;
@@ -2952,7 +2975,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
 <script src="shop.js?v=100"></script>
-<script src="together.js?v=144"></script>
+<script src="together.js?v=145"></script>
 <script src="videocall.js?v=141"></script>
 <script src="silver.js?v=142"></script>
 <script src="todo.js?v=139"></script>
@@ -2961,7 +2984,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=144"></script>
+<script src="letter2.js?v=145"></script>
 <script src="nudge.js?v=133"></script>
 <script src="group.js?v=139"></script>
 <script>

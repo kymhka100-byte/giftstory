@@ -166,26 +166,32 @@ function drawBar(){
     lb.classList.toggle('show', !!lv); if (lv) { const t = '👥 ' + roomPpl(room).join(', '); if ($('leaveNm').textContent !== t) $('leaveNm').textContent = t; } }
   const p = getPins();
   const fill = p.filter(Boolean).length, shown = Math.max(3, fill + 1);   // 61번
+  const isHot = id => (homeOn || id !== room) && !isSelf(id) && (unreadN(id) || gmPend[id] || reqHas(id));
+  const hotN = visibleRooms().map(x => x.id).filter(id => !p.includes(id) && isHot(id)).sort((a, b) => bubAt(a) - bubAt(b)).slice(-1);
   const html = p.slice(0, shown).map((id, i) => {
     if (!id) return `<button class="rb empty" data-pin="${i}">＋친구</button>`;   // 31번: 빈칸은 모두 ＋친구
     const name = roomName(id), cur = !homeOn && id === room, n = unreadN(id);
-    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gav(id) || nm6(name)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''} ${gmPend[id] && !cur ? 'unread' : ''} ${gtag(id) ? 'gr' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gtag(id) || nm6(name)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('') + (() => {   // 24번: 고정 안 된 방에 들어가 있으면 더보기 바로 옆에 잠깐 보여요
     const tw = twinMap(), cr = tw[room] || room;
     if (!homeOn && room && !p.includes(cr) && getRooms().some(x => x.id === room)) {
       const name = roomName(room);
-      return `<button class="rb cur tmp" data-go="${room}" title="${esc(name)}">${gav(room) || nm6(name)}</button>`;
+      return `<button class="rb cur tmp ${gtag(room) ? 'gr' : ''}" data-go="${room}" title="${esc(name)}">${gtag(room) || nm6(name)}</button>`;
     }
-    return '';   // 76번: 더보기 옆 분홍 새 메시지 말풍선은 없앰 (새 메시지는 메인 화면 정가운데 말풍선으로)
+    return '';
   })();
-  barSet = new Set(p.slice(0, shown).filter(Boolean));   // 78번: 위 말풍선에 실제로 보이는 친구만 빼고 나머지는 전부 더보기에
+  const hot = hotN.map(id => { const name = roomName(id), n = unreadN(id);   // 145번: 고정 안 된 방에 새 글·게임 초대가 오면 더보기 바로 옆 (가장 새것이 맨 오른쪽)
+    return `<button class="rb hot unread ${gtag(id) ? 'gr' : ''} ${flashing[id] ? 'flash' : ''}" data-go="${id}" title="${esc(name)}">${gtag(id) || nm6(name)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`; }).join('');
+  barSet = new Set(p.slice(0, shown).filter(Boolean).concat(hotN));   // 78번: 위 말풍선에 실제로 보이는 친구만 빼고 나머지는 전부 더보기에
   const mn = moreRooms().reduce((t, x) => t + (x.id === room && !homeOn ? 0 : unreadN(x.id)), 0);
   const mb = $('moreBtn'); mb.classList.toggle('has', !!mn);
   mb.innerHTML = '더보기' + (mn ? `<i class="cnt">${mn > 99 ? '99+' : mn}</i>` : '');
   if ($('morePanel').classList.contains('show')) drawMore();
   { const mb = $('meBtn'), nm = nm6(me.name || '나'); if (mb._n !== nm) { mb._n = nm; mb.innerHTML = nm; } mb.classList.toggle('cur', !homeOn && room === selfId()); }   // 40번: 맨 위 내 이름
+  if ($('hotBar')._h !== hot) { $('hotBar')._h = hot; $('hotBar').innerHTML = hot; }
   if (html === barHTML) return;
   barHTML = html; $('roomBar').innerHTML = html;
+  { const u = [...$('roomBar').querySelectorAll('.pin.unread')].pop(); if (u) { const r = $('roomBar'); r.scrollLeft = Math.max(0, u.offsetLeft - r.offsetLeft + u.offsetWidth - r.clientWidth + 6); } }   // 145번: 고정 말풍선에 새 글이 오면 보이게
 }
 function blocked(){ if (!blkSet) blkSet = new Set(LS.get('rp_block', [])); return blkSet; }
 function isBlocked(uid){ return !!uid && blocked().has(uid); }

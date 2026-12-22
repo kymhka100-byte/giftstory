@@ -186,7 +186,7 @@ function lhDraw(){
   lhImg($('letterHome'), 'letter_bg.jpg');
   { const d = xmasLeft(), x = $('lhXmas'); x.style.display = d < 0 ? 'none' : ''; x.innerHTML = d < 0 ? '' : `<i>${d ? 'D-' + d : '오늘'}</i>`; }
   const un = unreadIn(), a = $('lhArrive'), env = $('lhEnv');
-  setHTML('lwBox', `<b>${LW_MAIL}${un.length ? `<i>${un.length}</i>` : ''}</b>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
+  setHTML('lwBox', `<b>${LW_MAIL}${un.length ? `<i>${un.length}</i>` : ''}</b><small>편지함</small>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
   a.classList.toggle('show', !!un.length);
   homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
   if (!un.length) { a._on = false; return; }
@@ -391,6 +391,14 @@ function gav(id){
   while (ns.length < 4) ns.push({ t: '', f: 1 });   // 139번: 단체방은 늘 네 칸 바둑판
   return `<span class="gav g${ns.length}">${ns.map(x => `<em${x.f ? ' class="dt"' : ''}>${esc(x.t)}</em>`).join('')}</span>`;
 }   // 84번: 공지 듣기 때문에 1:1 방까지 단체방으로 보던 것 고침 (쉼표 이름·셋째 사람 들어오던 원인)   // 78번: 공동체·단체방만 여러 이름
+/* 145번: 말풍선에 쓰는 단체방 이름 = 네 칸 바둑판 + "첫 사람 외 N명" (방 이름을 정했으면 그 이름) */
+const G4_SVG = '<svg class="g4i" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>';
+function gtag(id){
+  if (!nameMulti(id)) return '';
+  const set = isGroup(id) ? grpName(id) : aliasOf(id), p = roomPpl(id), cut = (t, n) => [...String(t)].slice(0, n).join('');
+  const t = set ? cut(set, 6) : p.length > 1 ? `${cut(p[0], 4)} 외 ${p.length - 1}명` : cut(p[0] || roomName(id), 6);
+  return `<span class="gtag">${G4_SVG}${esc(t)}</span>`;
+}
 function titleFor(id){
   const names = roomPpl(id);   // 84번: 이름 앞에 1, 2 안 붙여요 (같은 이름은 한 번만)
   if (names.length) return nameMulti(id) ? names.join(', ') : names[0];   // 78번: 1:1 방은 한 사람 이름만

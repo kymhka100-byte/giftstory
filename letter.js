@@ -243,7 +243,7 @@ function playVoice(){
   voiceAudio.onended = () => musicDuck(false);
   voiceAudio.play().catch(() => musicDuck(false));
 }
-function closeReader(){ lrHide(); letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); peekAfter(); }
+function closeReader(){ rdStop(); lrHide(); letterBgmOff(); if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); musicDuck(false); hideOv('readOv'); peekAfter(); }
 function sayTxt(parts, stopIfBusy){
   if (!('speechSynthesis' in window)) { toast('이 화면에서는 읽어 주기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   const ss = speechSynthesis; if (stopIfBusy && ss.speaking) { ss.cancel(); musicDuck(false); return; }

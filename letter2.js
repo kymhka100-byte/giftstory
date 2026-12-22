@@ -183,18 +183,9 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   rm.onclick = () => { if (!curLetter || isMine(curLetter) || curLetter.sample || curLetter.welcome) { toast('이 편지에는 답장할 수 없어요'); return; } click(); $('rReply').onclick(); };   // 마이크는 자동으로 안 켜요
   const sr = showReader;
   window.showReader = function(){ sr(); const m = curLetter; rm.style.display = !m || isMine(m) || m.sample || m.welcome ? 'none' : '';
-    const wl = !!(m && m.welcome); $('rTTS').parentNode.style.display = wl ? 'none' : ''; $('rClose').parentNode.style.display = wl ? 'none' : ''; };   // 126번: 첫 편지 밑 예전 '편지 읽기'·'닫기' 버튼 빼기
+    if (typeof dictR !== 'undefined' && dictR) dictOff();
+    $('rTTS').style.display = $('rReply').style.display = $('rClose').style.display = 'none'; };   // 145번: 받은 편지는 읽기만 (스피커 · 작은 답장 · 오른쪽 위 ✕)
   showReader = window.showReader;
-  $('rSpk').onclick = () => {   // 보고 있는 장만 읽어 주기 (첫 장이면 끝까지)
-    const ss = window.speechSynthesis;
-    if (ss && (ss.speaking || $('rSpk').classList.contains('on'))) { ss.cancel(); $('rSpk').classList.remove('on'); try { musicDuck(false); } catch (e) {} return; }
-    const pages = [...document.querySelectorAll('#readPaper .rpage')]; let best = null, bv = -1;
-    pages.forEach(p => { const r = p.getBoundingClientRect(), v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (v > bv) { bv = v; best = p; } });
-    const b = (best || document).querySelector('[data-rpg]');
-    if (b) b.click(); else $('rTTS').click();
-    $('rSpk').classList.add('on');
-  };
-
   /* ---------- 126번: '누구에게 보낼까요?' 창 - 예전처럼 친구 목록 + 그림 아이콘 3개 (글자 없이) ---------- */
   const st2 = document.createElement('style');
   st2.textContent = `
@@ -300,9 +291,6 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 #mailbox img.mbnew{width:44px;height:44px;border-radius:12px;background:#fff;display:block;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #mailbox{position:relative}
 #mailbox.has::after{content:'';position:absolute;top:-2px;right:0;width:12px;height:12px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
-#lwGrid small{display:none!important}
-#lwGrid b{height:64px!important;font-size:50px!important}
-#lwGrid b svg{width:58px!important;height:54px!important}
 #plusMenu.icm button b{font-size:30px!important}
 #plusMenu.icm button small{font-size:12.5px;opacity:1}
 #plusMenu.icm.show{row-gap:16px;padding:12px 6px}

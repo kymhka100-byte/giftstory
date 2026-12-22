@@ -1418,37 +1418,99 @@ body.hbOpen #lhMain #lhBubs .hb:not(.add):nth-last-child(3){animation-delay:.1s}
 @keyframes hbslide{from{transform:translateX(70px);opacity:0}to{transform:none;opacity:1}}
 body.bigz #lhBubs .hb{height:auto;min-height:44px}
 
-/* ===== 144번: 맨 위 얇은 MP3 플레이어 · 노래 목록(반 화면) · '큰' 버튼(우체통 왼쪽) ===== */
-#app>#mbar,body:not(.dark) #app>#mbar{position:relative;top:auto;right:auto;left:auto;display:none;flex:none;width:100%;box-sizing:border-box;height:36px;margin:0;padding:0 8px;gap:2px;align-items:center;border:none!important;border-bottom:1px solid #2a2a31!important;border-radius:0;background:#0f0f13!important;box-shadow:none;color:#e8e8ee;z-index:7;touch-action:manipulation}
-body.home #app>#mbar,#app>#mbar.show{display:flex}
-body.watch #app>#mbar{display:none!important}
-#app>#mbar button,#app>#mbar #mbPlay,#app>#mbar #mbPlay.on,#app>#mbar #mbNext,#app>#mbar #mbPrev,#app>#mbar #mbList{display:flex!important;align-items:center;justify-content:center;flex:none;width:32px;height:34px;padding:0;margin:0;border:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#d6d6de;filter:none}
-#app>#mbar button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#app>#mbar #mbPlay svg{width:22px;height:22px}
-#app>#mbar #mbPlay.on{color:#a5f0ff}
-#app>#mbar #mbST{width:24px;height:24px;margin-right:4px;border:1.6px solid #d6d6de!important;border-radius:50%!important;font-size:13px;font-weight:800;line-height:1}
-#app>#mbar #mbST.t{border-color:#ffd84a!important;color:#ffd84a}
-#app>#mbar #mbTitle{display:block;flex:1;min-width:0;height:24px;line-height:24px;margin:0 4px;padding:0 8px;border-radius:5px;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:700;background:#15171a;color:#4a4f57;box-shadow:inset 0 1px 3px rgba(0,0,0,.7);transition:background .5s,color .5s,box-shadow .5s;cursor:pointer}
-#app>#mbar #mbTitle.lit{background:linear-gradient(#e6fbff,#b4ecf8);color:#0c3a47;box-shadow:0 0 10px rgba(150,235,255,.55),inset 0 0 8px rgba(255,255,255,.8)}
+/* ===== 145번: MP3 플레이어 (말풍선 밑) · 노래 목록(오른쪽 반) · '큰' 버튼(우체통 오른쪽) ===== */
+#mbar#mbar,body:not(.dark) #mbar#mbar{position:relative;top:auto;right:auto;left:auto;display:none;flex:none;width:100%;box-sizing:border-box;height:40px;margin:0;padding:0 6px 0 8px;gap:2px;align-items:center;border:none!important;border-bottom:1px solid #2a2a31!important;border-radius:0;background:#1a1e27!important;box-shadow:none;color:#fff;z-index:5;touch-action:manipulation}
+body.home #mbar#mbar,#mbar#mbar.show,#silver #mbar#mbar{display:flex}
+body.watch #mbar#mbar{display:none!important}
+#mbar#mbar button,#mbar#mbar #mbPlay,#mbar#mbar #mbPlay.on,#mbar#mbar #mbNext,#mbar#mbar #mbPrev,#mbar#mbar #mbList{position:relative;display:flex!important;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;margin:0;border:none!important;border-radius:8px!important;background:none!important;box-shadow:none!important;color:#fff;filter:none}
+#mbar#mbar button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#mbar#mbar #mbPlay svg{width:21px;height:21px}
+#mbar#mbar #mbPlay.on{background:#a9defc!important;color:#0a1f4d}
+#mbar#mbar #mbST{width:22px;height:22px;margin:0 8px 0 4px;border:1.5px solid #fff!important;border-radius:50%!important;font-size:11px;font-weight:800;line-height:1}
+#mbar#mbar #mbST.t{border-color:#ffd84a!important;color:#ffd84a}
+#mbar#mbar #mbST.lit{background:#e53935!important;border-color:#e53935!important;color:#fff}
+#mbar#mbar #mbST.lit::before,#mbar#mbar #mbST.lit::after{content:'';position:absolute;inset:-1px;border-radius:50%;background:#e53935;z-index:-1;animation:mbring 1.8s ease-out infinite}
+#mbar#mbar #mbST.lit::after{animation-delay:.9s}
+#mbar#mbar #mbST.lit{isolation:isolate}
+@keyframes mbring{from{transform:scale(1);opacity:.55}to{transform:scale(1.75);opacity:0}}
+#mbar#mbar button.rip:not(#mbST)::after{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#8fd3ff;pointer-events:none;animation:mbring .55s ease-out both}
+#mbar#mbar #mbTitle{display:block;flex:1;min-width:0;height:26px;line-height:26px;margin:0 4px 0 0;padding:0 8px;border-radius:6px;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:700;background:#5f80a8;color:#0a1f4d;transition:background .4s,color .4s;cursor:pointer}
+#mbar#mbar #mbTitle.lit{background:#2f93e6;color:#f7fbff}
 #mbTitle span{display:inline-block;white-space:pre}
 #mbTitle.lit span{animation:mbrun var(--mbt,12s) linear infinite}
 @keyframes mbrun{to{transform:translateX(-50%)}}
 #mYTbox{width:44px;height:26px}
-#app>#musicPanel{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-width:none;height:50%;box-sizing:border-box;border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:26}
-#app>#musicPanel.show{display:flex;flex-direction:column}
+/* 실버 모드: 크게 */
+#silver #mbar#mbar{height:66px;padding:0 6px;gap:0;background:#141833!important;border-bottom:2px solid #2b3160!important}
+#silver #mbar#mbar button,#silver #mbar#mbar #mbPlay,#silver #mbar#mbar #mbPlay.on,#silver #mbar#mbar #mbNext,#silver #mbar#mbar #mbPrev,#silver #mbar#mbar #mbList{width:40px;height:48px}
+#silver #mbar#mbar button svg,#silver #mbar#mbar #mbPlay svg{width:30px;height:30px}
+#silver #mbar#mbar #mbST{width:32px;height:32px;font-size:17px;margin:0 8px 0 4px}
+#silver #mbar#mbar #mbTitle{height:42px;line-height:42px;font-size:19px}
+/* 노래 목록: 플레이어 밑 오른쪽 반 */
+#musicPanel#musicPanel{position:absolute;left:auto;right:0;transform:none;width:54%;min-width:196px;max-width:340px;height:auto;box-sizing:border-box;border:1px solid #6fb9ea;border-right:none;border-radius:12px 0 0 12px;padding:10px 8px;background:#1a1e27;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6);z-index:26;display:none;flex-direction:column}
+#musicPanel#musicPanel.show{display:flex}
+#musicPanel .phead{color:#8fdcff;text-align:left;font-size:15px;font-weight:700;margin:0 34px 4px 6px}
+#musicPanel .tby{margin:0 6px;font-size:12px}
 #musicPanel .tby:empty{display:none}
-#musicPanel .tsearch{margin-top:8px;box-sizing:border-box;flex:none}
-#musicPanel .tlist{flex:1;min-height:0;max-height:none;font-size:15px}
-#musicPanel .tlist div{padding:9px 8px}
-#musicPanel .tlist div.on{background:#c9f3fc!important;color:#0c3a47!important}
-#musicPanel .tlist p{color:#999;text-align:center;margin:18px 0}
-#musicPanel .tadd{margin-top:6px;flex:none}
-#musicPanel .tadd button{background:#2b2b33;color:#fff;border:1px solid #555}
-#musicPanel .tfind{flex:none}
-#musicPanel .tfind button{padding:12px 4px;font-size:15px;font-weight:700}
+#musicPanel .tlist{flex:1;min-height:0;max-height:none;margin-top:2px;font-size:15px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#musicPanel .tlist div{padding:10px 6px}
+#musicPanel .tlist div.on{background:#8fdcff!important;color:#000!important}
+#musicPanel .tlist p{color:#aab3c5;text-align:center;margin:18px 0;font-size:13px}
+#musicPanel .tsearch{box-sizing:border-box;width:100%;margin:6px 0 0;flex:none;padding:6px 8px;font-size:13px}
+#musicPanel .tadd{margin-top:6px;flex:none;gap:4px}
+#musicPanel .tadd input{min-width:0;flex:1;padding:6px;font-size:12px}
+#musicPanel .tadd button{flex:none;background:#2b2b33;color:#fff;border:1px solid #555;padding:6px;font-size:12px}
+#musicPanel .tfind{flex:none;gap:4px;margin-top:6px}
+#musicPanel .tfind button{padding:9px 2px;font-size:12.5px;font-weight:700;white-space:nowrap}
 #musicPanel .tfind button.on{border-color:#ffd84a;color:#ffd84a}
+#mPick{display:none;gap:4px;flex:none;margin-top:6px}
+#mPick button{flex:1;padding:10px 2px;border-radius:10px;border:1px solid #555;background:#2b2b33;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+#mPick #mPickAdd{background:#2f7fc8;border-color:#2f7fc8}
+#mPick #mPickDel{background:#c62f2b;border-color:#c62f2b}
+#musicPanel.pick #mPick{display:flex}
+#musicPanel.pick .tadd,#musicPanel.pick .tfind{display:none}
+#silver #musicPanel .tlist{font-size:20px}
+#silver #musicPanel .tadd,#silver #musicPanel .tsearch{display:none}
+#silver #musicPanel .tfind,#silver #musicPanel #mPick{flex-direction:column}
+#silver #musicPanel .tfind button,#silver #musicPanel #mPick button{font-size:17px;padding:12px 2px}
 footer #tgBtn,body:not(.dark) footer #tgBtn{position:static;width:22px;height:42px;padding:0;margin:0 -2px 0 0;font-size:17px;font-weight:900;color:#fff;line-height:1}
 body:not(.dark) footer #tgBtn{color:var(--t-btnink)}
 footer #tgBtn.on,body:not(.dark) footer #tgBtn.on{color:#ffd84a}
 footer.typing #tgBtn{display:none}
 footer #txt::placeholder{white-space:nowrap;font-size:14px}
+/* 145번: 말풍선 색 (평소 = 녹색 바탕에 흐린 글씨 · 새 글 = 조금 밝은 녹색에 하얀 글씨) · 크기는 그대로 · 모서리만 살짝 둥글게 */
+#app .rooms .rb.mebtn,#app .rooms .rb.gbtn.has,#app .rooms .rb.gbtn.live,#app .rooms #roomBar .rb.pin:not(.wait),#app .rooms #roomBar .rb.tmp{background:#1f6b45!important;border-color:#1f6b45!important;color:#b9cfc2!important;font-weight:700!important;box-shadow:none!important}
+#app .rooms #hotBar .rb,#app .rooms #roomBar .rb.unread,#app .rooms #roomBar .rb.pin.unread:not(.wait),#app .rooms #roomBar .rb.pin.wait.unread{background:#2a8a5a!important;border-color:#2a8a5a!important;color:#fff!important;font-weight:800!important}
+#app .rooms .rb.cur:not(.mebtn),#app .rooms #roomBar .rb.cur{box-shadow:0 0 0 2px var(--pink)!important}
+#app .rooms .rb.mebtn.cur{color:#fff!important}
+body:not(.dark) #app .rooms .rb.mebtn,body:not(.dark) #app .rooms .rb.gbtn.has,body:not(.dark) #app .rooms .rb.gbtn.live,body:not(.dark) #app .rooms #roomBar .rb.pin:not(.wait),body:not(.dark) #app .rooms #roomBar .rb.tmp{background:#cfe6d9!important;border-color:#a9cdb9!important;color:#4b6b5a!important}
+body:not(.dark) #app .rooms #hotBar .rb,#app .rooms #roomBar .rb.unread,body:not(.dark) #app .rooms #roomBar .rb.pin.unread:not(.wait),body:not(.dark) #app .rooms #roomBar .rb.pin.wait.unread{background:#2a8a5a!important;border-color:#2a8a5a!important;color:#fff!important}
+#hotBar{flex:none;display:flex;padding:0 4px}
+#hotBar:empty{display:none}
+#hotBar .rb{position:relative}
+#hotBar .rb.gr.gr.gr,#roomBar .rb.gr.gr.gr{width:auto!important;min-width:54px!important;max-width:104px!important}
+.gtag{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.g4i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2}
+#lhMain #lhBubs .hb:not(.add){background:#1f6b45;border-color:#1f6b45;color:#b9cfc2;border-radius:10px}
+#lhMain #lhBubs .hb.new:not(.add){background:#2a8a5a;border-color:#2a8a5a;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+#lhMain #lhBubs .hb.gr{width:auto;min-width:80px;padding:0 10px}
+/* 친구가 지금 들어와 있으면 왼쪽 위 작은 노란 점 */
+#roomBar .rb.here::before,#lhBubs .hb.here::before{content:'';position:absolute;left:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#ffe14d}
+#roomBar .rb{position:relative}
+/* 큰 글씨: 가운데 말풍선도 같이 크게 · 위아래 안 잘리게 */
+body.bigz #lhMain #lhBubs{flex:none;width:100%!important;max-width:100%!important;padding:14px 6px 8px;gap:8px}
+body.bigz #lhMain #lhBubs .hb:not(.add){height:46px;min-height:46px;width:82px;font-size:18px;line-height:1.2;padding:0 6px}
+body.bigz #lhMain #lhBubs .hb.gr:not(.add){width:auto}
+#lhMain #lhBubs{flex:none}
+body.bigz #lhMain{padding-bottom:84px}
+/* 아이콘 창은 모두 ＋ 메뉴처럼 널찍하게 · 밑에 이름 */
+.pmenu.icm.show{row-gap:16px;padding:12px 6px}
+.pmenu.icm.icm button small{font-size:12.5px;opacity:1}
+#lwOv #lwGrid{grid-template-columns:repeat(3,1fr)!important;gap:20px 6px;margin:12px 0 8px}
+#lwOv #lwGrid button{gap:6px;padding:4px 2px}
+#lwOv #lwGrid b{height:44px;font-size:36px}
+#lwOv #lwGrid b svg{width:42px;height:40px}
+#lwOv #lwGrid small{font-size:12.5px!important;font-weight:500;white-space:nowrap}
+#selfBar#selfBar{padding:12px 6px}
+#selfBar#selfBar button{gap:4px;font-size:12.5px;font-weight:500}
+#selfBar#selfBar button i{font-size:30px;line-height:1}

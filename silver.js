@@ -65,7 +65,7 @@ function svPutInvite(id, inv){
 /* 열기 · 닫기 */
 function svOpen(){
   S.on = true; S.view = 'home'; LS.set('rp_silver_on', 1);
-  $('silver').classList.add('show');
+  $('silver').classList.add('show'); if (typeof mbHome === 'function') mbHome(true);   // 145번: MP3 플레이어도 실버 화면으로
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   grpList().forEach(g => grpSilver(g.id));
   svHome(true); requestAnimationFrame(svFit);
@@ -75,7 +75,7 @@ function svExit(){
   svStopListen(); svHush();
   ['svSheet', 'svVoice', 'svEdit', 'svSetup', 'svLp', 'svMenu'].forEach(o => $(o).classList.remove('show'));
   S.on = false; S.view = 'home'; LS.set('rp_silver_on', 0);
-  $('silver').classList.remove('show'); syncLayer(); render();
+  $('silver').classList.remove('show'); mbHome(false); syncLayer(); render();
   toast('일반 화면으로 돌아왔어요');
 }
 /* 뒤로 가기 버튼 */
@@ -242,7 +242,7 @@ function svWatchLive(){
     if (!svLiveUn[u]) svLiveUn[u] = FB.D.onValue(FB.D.ref(FB.db, 'giftstory/live/' + u), s => { svLive[u] = s.val() || 0; if (S.on && S.view === 'home') svHome(); });
   }); });
 }
-function svRefresh(){ svWatchLive(); svMusicDraw(); $('svMail').classList.toggle('has', unreadIn().length > 0); svLetter(); if (S.view === 'home') svHome(); else svChat(); }
+function svRefresh(){ svWatchLive(); $('svMail').classList.toggle('has', unreadIn().length > 0); svLetter(); if (S.view === 'home') svHome(); else svChat(); }
 
 /* 대화방: 들어가면 "아들, 엄마 들어왔다. 지금 뭐하니?" 저절로 보내요 (5분 안에 다시 들어가면 안 보냄) */
 function svEnter(f, quiet){
@@ -256,12 +256,12 @@ function svEnter(f, quiet){
     hello[f.room] = Date.now(); LS.set('rp_sv_hello', hello);
     svSend(`${svVoc(f.name)}, ${svCall(f.g)} 들어왔다. 지금 뭐하니?`);
   }
-  svChat(); svMusicDraw(); syncLayer();
+  svChat(); syncLayer();
 }
 function svGoHome(){
   S.view = 'home'; S.fam = null;
   $('svHome').style.display = ''; $('svChat').style.display = 'none'; $('svBar').style.display = 'none'; $('svBack').style.display = 'none';
-  svHeadHome(); $('svPhone').classList.remove('show'); svHome(true); svMusicDraw(); syncLayer();
+  svHeadHome(); $('svPhone').classList.remove('show'); svHome(true); syncLayer();
 }
 $('svBack').onclick = () => { click(); svHush(); svGoHome(); };
 $('svOutTop').onclick = () => { click(); micWaitLbl(); svOv('svMenu', true); };   // 99번: ⚙ 설정 → 일반 설정 메뉴 (어르신 정보는 안에)
@@ -294,13 +294,6 @@ $('svArrLater').onclick = () => { click(); svOv('svArrive', false); };
 $('svMail').onclick = () => { svHush(); const un = unreadIn(); if (un.length) { click(); openBox(un); } else $('pileBtn').click(); };   // 새 편지가 있으면 우체통, 없으면 편지함
 $('tmSilver').onclick = () => { click(); closeMenus(); svOpen(); };
 $('svChat').addEventListener('click', e => { const f = e.target.closest('[data-svfile]'); if (f) { const m = msgs[f.dataset.svfile]; if (m) { click(); fileOpenAny(room, m, f.querySelector('img')); } return; } const b = e.target.closest('[data-vid]'); if (b) { click(); Promise.resolve(playVoiceMsg(msgs[b.dataset.vid])).catch(() => toast('재생이 안 돼요')); } });
-/* 같이 듣는 노래: 위쪽 큰 ▶/⏸ 버튼 */
-function svMusicDraw(){
-  const b = $('svMusic'), on = S.on && S.view === 'chat' && !!M;
-  b.classList.toggle('show', on);
-  if (on) b.textContent = mOn() && !mBlocked ? '🎵 ⏸' : '🎵 ▶';
-}
-$('svMusic').onclick = () => mPlayToggle();
 /* 📞 전화: 등록한 번호로 전화 걸기 (웹에서는 전화 화면에 번호가 적힌 채로 열려요 → 초록 통화 버튼 한 번) */
 $('svPhone').onclick = () => { if (!S.fam || !S.fam.phone) return; click(); svHush(); location.href = 'tel:' + S.fam.phone.replace(/[^\d+]/g, ''); };
 let svChatHTML = '';
