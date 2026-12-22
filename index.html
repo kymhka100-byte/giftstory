@@ -91,12 +91,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=117">
+<link rel="stylesheet" href="style.css?v=144">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
 <div id="app">
   <span id="subTitle" hidden></span>
+  <!-- 144번: 맨 위 얇은 MP3 플레이어 (S 혼자 · T 같이 듣기 / 이전 · 재생 · 다음 / 노래 제목 불빛 창 / 목록) -->
+  <div id="mbar"><button id="mbST" title="S 혼자 듣기 · T 같이 듣기">S</button><button id="mbPrev" title="이전 곡"></button><button id="mbPlay" title="재생"></button><button id="mbNext" title="다음 곡"></button><div id="mYTbox"><div id="mYT"></div></div><div id="mbTitle"><span></span></div><button id="mbList" title="노래 목록"></button></div>
   <!-- 26번: 맨 위 한 줄 (작은 우체통 · 웹캠 · 고정 말풍선 3 · 임시 1 · 더보기) -->
   <div class="rooms">
     <button class="rb mebtn" id="meBtn" title="나와의 창 (할 일 · 일기장) · 길게 누르면 실버 모드">나</button>
@@ -110,21 +112,17 @@
   <div id="selfBar"><button id="sbTodo"><i>✅</i>할 일</button><button id="sbDiary"><i>📒</i>일기장</button><button id="sbBox"><i>🖼</i>사진</button><button id="sbDoc"><i>📄</i>문서</button></div>
   <div id="menuDim"></div>
   <div id="homeLogo"><img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:20px"><br>빨간 우체통<br><small>(못다한 그 말)</small></div>
-  <!-- 노래 막대 (같이 듣는 중) -->
-  <div id="mbar"><div id="mYTbox"><div id="mYT"></div></div><span id="mbTitle">♪</span><button id="mbPrev" title="이전 곡">⏮</button><button id="mbPlay" title="재생"></button><button id="mbNext" title="다음 곡"></button><button id="mbList" title="목록">☰</button><button id="mbClose" title="끄기">✕</button></div>
   <div id="banner"></div>
-  <!-- 노래 같이 듣기 (펼친 목록) -->
+  <!-- 144번: 노래 목록 (화면 반만) -->
   <div class="tpanel" id="musicPanel">
     <button class="tx" data-tclose="musicPanel">✕</button>
-    <div class="phead">🎵 노래 같이 듣기</div>
-    <div class="tctl"><button id="mPrev" title="이전 곡">⏮</button><button id="mPlay" title="재생"></button><button id="mNext" title="다음 곡"></button><button id="mStop" title="정지">⏹</button></div>
-    <div class="ttitle" id="mTitle">노래를 골라 주세요</div>
+    <div class="phead" id="mHead">노래 목록</div>
     <div class="tby" id="mBy"></div>
     <input class="tsearch" id="mFind" placeholder="🔍 목록에서 찾기 (제목)">
     <div class="tlist" id="mList"></div>
-    <div class="tfind"><button id="mPhone">📱 내 폰에서 찾기</button><button id="mYTfind">▶ 유튜브에서 찾기</button></div>
+    <div class="tadd"><input id="mUrl" placeholder="유튜브 노래 주소"><button id="mAdd">넣기</button><button id="mYTfind">유튜브</button></div>
+    <div class="tfind"><button id="mPhone">내 폰에서 찾기</button><button id="mFriend">친구 노래</button></div>
     <input type="file" id="mFiles" accept="audio/*" multiple style="display:none">
-    <div class="tadd"><input id="mUrl" placeholder="유튜브 노래 주소 붙여 넣기"><button id="mAdd">넣기</button></div>
   </div>
   <!-- 영화 같이 보기 -->
   <div class="tpanel wide" id="videoPanel">
@@ -159,8 +157,8 @@
     <span class="sign">YMwav</span>
     <button id="allBtn" type="button">☐ 모든 친구에게</button>
     <button id="fbEar" title="불편한 점 · 에러 알려 주기"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M15 6C9 7 7 13 8 17c1 3 3 4 3 6 1 3 4 4 5 2 1-1 1-3 2-4 3-3 3-9 1-12-1-2-3-3-4-3z" fill="#F2C29B" stroke="#C98A5E" stroke-width="1.2"/><path d="M15 9c-3 1-3 4-2 6 1 1 2 2 2 4" fill="none" stroke="#C98A5E" stroke-width="1.6" stroke-linecap="round"/><path d="M21 6c3-1 5 0 5 2l-1 3c1 1 1 2 0 4 1 1 1 2 0 3 1 1 0 3-2 3-1 2-3 4-5 3l2-3c2-1 2-4 2-6 1-3 1-6-1-9z" fill="#E8B48C" stroke="#B87A50" stroke-width="1.2"/><path d="M5 12q-2 3 0 6M2 10q-2 5 0 10" fill="none" stroke="#FFD34D" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <button id="tgBtn" title="글씨 크기"><b style="font-size:22px;font-weight:900;margin:0">큰</b></button>
     <div class="pmenu" id="tgMenu"><button data-tg="music">🎵 노래 같이 듣기</button><button data-tg="video">🎬 영화 같이 보기</button></div>
+    <button id="tgBtn" title="큰 글씨 켜기 · 끄기">큰</button>
     <button id="mailbox" title="빨간 우체통"><img class="mbnew" src="icon-192.png" alt="빨간 우체통">
       <svg viewBox="0 0 76 66" width="54" height="47">
         <defs>
@@ -185,7 +183,7 @@
     </button>
     <button id="plusBtn" title="파일 · 게임 · 버그 신고">＋</button>
     <div class="pmenu" id="micMenu"><button data-mic="call">📞 음성 통화</button><button data-mic="stt">📝 음성 문자</button><button data-mic="rec">🎤 목소리 녹음 보내기</button></div>
-    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button id="tmFind">🔍 친구 찾기</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🎲 게임</button><button data-tg="file">📁 파일 보내기</button><button data-tg="set">⚙ 설정</button><button data-tg="note">📢 공지</button><button data-tg="bigtxt" title="큰 글씨">큰 큰 글씨</button><button data-tg="ear" title="불편한 점 알려 주기">👂 의견</button></div>
+    <div class="pmenu" id="plusMenu"><button data-tg="invite">👥 친구 초대</button><button id="tmFind">🔍 친구 찾기</button><button data-tg="watch">🎬 같이 보기</button><button data-tg="game">🕹️ 게임</button><button data-tg="file">📁 파일</button><button data-tg="set">⚙ 설정</button><button data-tg="note">📢 공지</button><button data-tg="ear" title="불편한 점 알려 주기">👂 의견</button></div>
     <div class="pmenu" id="topMenu">
       <button id="tmHome">🏠 메인 화면으로</button>
       <button id="tmWrite">✏ 편지 쓰기</button>
@@ -895,7 +893,7 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 <script src="chat.js?v=141"></script>
 <script src="letter.js?v=139"></script>
 <script src="todo2.js?v=130"></script>
-<script src="room.js?v=141"></script>
+<script src="room.js?v=144"></script>
 <script src="card.js?v=138"></script>
 <script>
 /* ===== 설정 ===== */
@@ -917,7 +915,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '143';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '144';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2086,14 +2084,13 @@ document.addEventListener('click', e => { if (!e.target.closest('.pmenu,#plusBtn
   if (b.dataset.tg === 'aread') { closeMenus(); const on = !LS.get('rp_autoread', 1); LS.set('rp_autoread', on ? 1 : 0); arMark(); toast(on ? '🔊 이제 친구가 보낸 글을 바로 읽어 줘요' : '🔇 바로 읽기를 껐어요'); return; }   // 78번
   if (b.dataset.tg === 'note') { closeMenus(); if (!homeOn && room) gnOpen(room); return; }   // 76번: 단체방 공지 (누구나)
   click(); closeMenus();
-  if (b.dataset.tg === 'bigtxt') { closeMenus(); $('tgBtn').click(); return; }   // 130번: 큰 글씨는 더보기 안으로
   if (b.dataset.tg === 'ear') { closeMenus(); $('fbEar').click(); return; }   // 130번: 의견(귀)도 더보기 안으로
   if (b.dataset.tg === 'invite') { openInvite(); return; }
   if (b.dataset.tg === 'bug') { fbOpen(true); return; }   // 70번: 🐞 버그 신고
   if (b.dataset.tg === 'pk') { if (!needLogin()) return; leaving = true; closeMenus(); if (!homeOn && room) gmGone(room); location.href = 'penalty.html' + (!homeOn && room ? '?g=' + encodeURIComponent(room) : ''); return; }   // 63번: 승부차기는 따로 (penalty.html)
   if (b.dataset.tg === 'lot') { if (!needLogin()) return; leaving = true; closeMenus(); if (!homeOn && room) gmGone(room); location.href = 'ppopgi.html' + (!homeOn && room ? '?g=' + encodeURIComponent(room) : ''); return; }   // 33번: 뽑기 게임은 따로 (ppopgi.html)
   if (b.dataset.tg === 'rps') { if (!needLogin()) return; leaving = true; closeMenus(); if (!homeOn && room) gmGone(room); location.href = 'gawibawibo.html' + (!homeOn && room ? '?g=' + encodeURIComponent(room) : ''); return; }   // 36번: 가위바위보는 따로 (gawibawibo.html)
-  if (b.dataset.tg === 'music') { showPanel('videoPanel', false); openMusicPanel(); }
+  if (b.dataset.tg === 'music') { showPanel('videoPanel', false); if (!homeOn && mSolo) mModeSet(false); openMusicPanel(); }   // 144번: 대화방에서 '노래 같이 듣기'를 고르면 T(같이)로
   else if (homeOn) soloVideo();   // 메인 화면에서는 혼자 보기
   else { showPanel('musicPanel', false); showPanel('videoPanel', true); syncVideo(); }
 }));
@@ -2726,7 +2723,7 @@ function zoomApply(){
   a.style.width = z === 1 ? '' : Math.floor(Math.min(innerWidth, 640 * z) / z) + 'px';
   a.style.height = Math.round(h / z) + 'px';
   const ft = a.querySelector('footer'); if (ft) ft.style.zoom = z === 1 ? '' : String(1 / z);   // 45번: 큰 글씨여도 아래 입력 줄은 폰에 꼭 맞게
-  document.body.classList.toggle('bigz', z !== 1);
+  document.body.classList.toggle('bigz', z !== 1); $('tgBtn').classList.toggle('on', z !== 1);
   if ($('morePanel').classList.contains('show')) placeMore();
 }
 zoomApply();
@@ -2955,7 +2952,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
 <script src="shop.js?v=100"></script>
-<script src="together.js?v=133"></script>
+<script src="together.js?v=144"></script>
 <script src="videocall.js?v=141"></script>
 <script src="silver.js?v=142"></script>
 <script src="todo.js?v=139"></script>
@@ -2964,7 +2961,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
-<script src="letter2.js?v=139"></script>
+<script src="letter2.js?v=144"></script>
 <script src="nudge.js?v=133"></script>
 <script src="group.js?v=139"></script>
 <script>

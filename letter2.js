@@ -303,10 +303,10 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 #lwGrid small{display:none!important}
 #lwGrid b{height:64px!important;font-size:50px!important}
 #lwGrid b svg{width:58px!important;height:54px!important}
-#plusMenu.icm button small{display:none!important}
-#plusMenu.icm button b{font-size:32px!important}
-#plusMenu [data-tg="bigtxt"] b{font-size:26px!important;font-weight:900!important}
-footer #fbEar,footer #tgBtn{display:none!important}
+#plusMenu.icm button b{font-size:30px!important}
+#plusMenu.icm button small{font-size:12.5px;opacity:1}
+#plusMenu.icm.show{row-gap:16px;padding:12px 6px}
+footer #fbEar{display:none!important}
 `;
   document.head.appendChild(st5);
 

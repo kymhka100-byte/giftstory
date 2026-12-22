@@ -350,7 +350,7 @@ const RID=new URLSearchParams(location.search).get('g');
 if(RID&&!RID.startsWith('pk_'))GC.room=RID;
 GC.stop=stopAll;GC.leave=()=>fLeave();
 GC.step=()=>{if($('fr').style.display==='flex'){frClose();return true}return false};
-GC.playing=()=>!!(mode==='friend'&&R&&(R.status==='play'||R.status==='tie')&&oid);
+GC.playing=()=>!!(mode==='friend'&&R&&((R.status==='play'&&(begun(R)||R.pot>BET*2))||R.status==='tie')&&oid);
 const CFG={apiKey:"AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4",authDomain:"giftwav-9ab6b.firebaseapp.com",databaseURL:"https://giftwav-9ab6b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"giftwav-9ab6b",storageBucket:"giftwav-9ab6b.firebasestorage.app",messagingSenderId:"790729206880",appId:"1:790729206880:web:173a3a34e29e49a0b0a705"};
 const ME=(()=>{try{return JSON.parse(localStorage.getItem('rp_me'))||{}}catch(e){return{}}})();
 const myName=ME.name||'나';
@@ -365,7 +365,17 @@ function ptGift(){if(!db||!FU||FU.isAnonymous||ptGift.d)return;ptGift.d=1;db.ref
 function ptAdd(n){if(!db||!FU)return Promise.resolve(false);return db.ref('giftstory/points/'+FU.uid+'/p').transaction(v=>{v=+(v||0);if(v+n<0)return;return v+n}).then(r=>r.committed).catch(()=>false)}
 function rankWatch(){if(!db)return;db.ref('giftstory/points').orderByChild('p').limitToLast(3).on('value',s=>{const a=[];s.forEach(c=>{const x=c.val()||{};if(x.p>0)a.push(x)});rkShow(a.reverse())},()=>{})}
 function rkShow(a){/* 88번: 랭킹 1·2·3위가 한 줄로 흘러가요 */const t=a.length?a.map((x,i)=>['🥇','🥈','🥉'][i]+' '+(i+1)+'등 '+(x.name||'?')+' ⭐ '+(+x.p).toLocaleString()).join('　　'):'👑 랭킹 · 아직 없어요';const e=$('rk1');e.textContent='';e.style.overflow='hidden';e.style.whiteSpace='nowrap';const sp=document.createElement('span');sp.textContent=t;sp.style.cssText='display:inline-block;padding-left:100%;animation:rkRun 16s linear infinite';e.appendChild(sp)}
-function ptMine(){if(ptLoaded&&ref&&R&&FU&&R.players&&R.players[FU.uid]&&R.players[FU.uid].pts!==pt)ref.child('players/'+FU.uid+'/pts').set(pt).catch(()=>{})}
+/* 144번: 시작이 안 되고 ⭐만 빠지던 까닭 - 서버가 받아 주기도 전에 내 폰에서 먼저 ⭐을 빼고, 줄어든 ⭐을 방에 적는 바람에 '시작'이 취소됐어요 (누를 때마다 50씩)
+   → 방 내용은 서버가 받아 준 다음에만 화면에 반영 · ⭐은 첫 공을 찼을 때 한 게임에 한 번만 */
+let starting=false;
+const pkTx=f=>ref.transaction(f,undefined,false);
+const begun=v=>!!(v&&(v.n>0||v.kick||v.res));
+function payOnce(v){
+  if(paidKey===v.start)return;paidKey=v.start;const k=gid+'_'+v.start;
+  try{if(localStorage.getItem('pk_paid')===k)return;localStorage.setItem('pk_paid',k)}catch(e){}
+  ptAdd(-BET);
+}
+function ptMine(){if(ptLoaded&&ref&&R&&FU&&!starting&&R.status!=='play'&&R.players&&R.players[FU.uid]&&R.players[FU.uid].pts!==pt)ref.child('players/'+FU.uid+'/pts').set(pt).catch(()=>{})}
 rankWatch();
 const over5=(n,g)=>{const c=n+1,k0=Math.ceil(c/2),k1=Math.floor(c/2);return c>=10||g[0]>g[1]+(5-k1)||g[1]>g[0]+(5-k0)};   // 66번: 친구랑은 5번씩만 (같으면 비김)
 function info(t,c){S=null;sub='';setMsg(t,c||'#fff')}
@@ -377,7 +387,7 @@ async function friendGo(){
   if(!RID)try{history.replaceState(null,'',location.pathname+'?g='+gid)}catch(e){}
   await db.ref('giftstory/rooms/'+gid+'/keys/'+FU.uid).set(true).catch(()=>{});
   ref=db.ref('giftstory/rooms/'+gid+'/pk');let made=false;
-  const r=await ref.transaction(v=>{
+  const r=await pkTx(v=>{
     const now=Date.now(),p={name:myName};if(ptLoaded)p.pts=pt;   // 141번: ⭐을 아직 못 읽었으면 0으로 적지 않아요
     if(!v||gcDead(v)||now-(v.at||0)>15*60e3){made=true;return{host:FU.uid,status:'wait',players:{[FU.uid]:p},at:now}}
     made=false;v.players=v.players||{};if(v.players[FU.uid]){if(!v.players[v.host])v.host=FU.uid;if(v.status==='wait'&&Object.keys(v.players).length>1){v.status='ready';v.at=now}return v}if(!v.players[v.host])v.host=FU.uid;   // 75번
@@ -407,7 +417,7 @@ function onPk(v){
   names=['나',oid?v.players[oid].name:'친구'];
   const g=v.goals||{};goals=[g[FU.uid]||0,(oid&&g[oid])||0];board();
   $('share').style.display=v.status==='wait'&&!(RID&&!RID.startsWith('pk_'))?'block':'none';
-  if(v.status==='wait'){on=false;info('친구 기다리는 중…');$('go').textContent='시작';$('go').disabled=true;return}
+  if(v.status==='wait'){if(on){bgmStop();for(const k of['start','ready'])try{SND[k].pause()}catch(e){}}on=false;info('친구 기다리는 중…');$('go').textContent='시작';$('go').disabled=true;return}
   if(v.status==='ready'){on=false;const why=noStart(v),jk=(v.at||0)+'_'+oid;   // 141번: 왜 못 하는지 보여 주고, 되면 바로 시작
     $('go').textContent='시작';$('go').disabled=!oid||!host;
     if(want&&host&&!why){want=false;joinPopOff();fStart();return}
@@ -415,7 +425,7 @@ function onPk(v){
     info(!oid?'친구 기다리는 중…':why&&!(why.wait&&!want)?why.t:host?names[1]+'님과 해요! 시작을 눌러요':'준비 완료! 친구가 확인을 누르면 시작해요',why&&!why.wait?'#ff6b6b':'');return}   // 68번: 시작은 부른 사람만
   if(v.status==='play'){
     const key=v.start+'_'+v.n;
-    if(paidKey!==v.start){paidKey=v.start;ptAdd(-BET)}   // 66번: 시작할 때 내 점수에서 50점
+    if(begun(v))payOnce(v);   // 144번: 첫 공을 찼을 때 50점 (그 전에 나가면 안 빠져요)
     if(curKey!==key){curKey=key;on=true;$('go').disabled=true;if(v.n===0&&!bgmOn)bgmPlay();newShot(v.n,v.order[v.n%2]===FU.uid?'kick':'keep',v.pot||BET*2,v.n===0)}
     if(S&&v.kick&&v.kick.n===S.n&&S.role==='keep')recvKick(v.kick);
     if(S&&v.res&&v.res.n===S.n&&S.role==='kick')showRes(v.res);
@@ -435,7 +445,7 @@ function onPk(v){
       if(v.quit&&v.quit!==FU.uid)setMsg('친구가 나갔어요 · 내 승리','#ffd84a');
       else setMsg(me?'🏆 '+myName+' 승리! 축하해요':names[1]+' 승리!',me?'#ffd84a':'#ff6b6b');
       if(me)snd('win');$('go').textContent='다시 하기';$('go').disabled=!host||!(R&&oid)},v.quit?0:2300);
-    {const st=v.start;setTimeout(()=>ref&&ref.transaction(x=>{if(!x||x.status!=='end'||x.start!==st||Object.keys(x.players||{}).length!==1)return;x.status='wait';x.host=Object.keys(x.players)[0];x.at=Date.now();delete x.winner;delete x.quit;return x}).catch(()=>{}),6000)}   // 141번: 혼자 남으면 다시 친구 기다리기
+    {const st=v.start;setTimeout(()=>ref&&pkTx(x=>{if(!x||x.status!=='end'||x.start!==st||Object.keys(x.players||{}).length!==1)return;x.status='wait';x.host=Object.keys(x.players)[0];x.at=Date.now();delete x.winner;delete x.quit;return x}).catch(()=>{}),6000)}   // 141번: 혼자 남으면 다시 친구 기다리기
   }else if(v.status==='end'){$('go').textContent='다시 하기';$('go').disabled=!oid||!host}
 }
 /* 141번: 지금 시작할 수 없는 까닭 (없으면 null) · wait = 잠깐 기다리면 돼요 */
@@ -450,18 +460,18 @@ function noStart(v){
 function fStart(){
   joinPopOff();if(!R&&gid){$('go').disabled=true;friendGo();return}   // 다시 들어가기
   if(!R||!oid||(R.host!==FU.uid&&(R.players||{})[R.host]&&!(R.status==='ready'&&Date.now()-(R.at||0)>15e3)))return;
-  if(R.status==='end'){ref.transaction(v=>{if(!v||v.status!=='end')return;v.status=Object.keys(v.players||{}).length>1?'ready':'wait';v.at=Date.now();return v});return}
+  if(R.status==='end'){pkTx(v=>{if(!v||v.status!=='end')return;v.status=Object.keys(v.players||{}).length>1?'ready':'wait';v.at=Date.now();return v});return}
   const why=noStart(R);
   if(why){want=!!why.wait;info(why.t,why.wait?'#ffd84a':'#ff6b6b');return}   // ⭐을 읽는 대로 저절로 시작해요
-  want=false;$('go').disabled=true;
-  ref.transaction(v=>{if(!v||(v.status!=='ready'&&v.status!=='tie'))return;const ids=Object.keys(v.players||{});if(ids.length<2)return;
+  if(starting)return;want=false;$('go').disabled=true;starting=true;const t0=Date.now();
+  pkTx(v=>{if(!v||(v.status!=='ready'&&v.status!=='tie'))return;const ids=Object.keys(v.players||{});if(ids.length<2)return;
     if(Math.random()<.5)ids.reverse();
     const carry=v.status==='tie'?(v.carry||0):0;
-    Object.assign(v,{host:FU.uid,status:'play',order:ids,n:0,goals:{},bet:BET,pot:carry+BET*ids.length,carry:0,start:Date.now(),at:Date.now()});delete v.kick;delete v.res;delete v.winner;delete v.quit;delete v.streak;return v})
-    .then(r=>{if(!r.committed)throw 0}).catch(()=>{if(R&&R.status==='ready'){$('go').disabled=false;info('시작하지 못했어요 · 시작을 다시 눌러 주세요','#ff6b6b')}});
+    Object.assign(v,{host:FU.uid,status:'play',order:ids,n:0,goals:{},bet:BET,pot:carry+BET*ids.length,carry:0,start:t0,at:t0});delete v.kick;delete v.res;delete v.winner;delete v.quit;delete v.streak;return v})
+    .then(r=>{starting=false;if(!r.committed)throw 0}).catch(()=>{starting=false;if(R&&(R.status==='ready'||R.status==='tie')){$('go').disabled=false;info('시작하지 못했어요 · 시작을 다시 눌러 주세요','#ff6b6b')}});
 }
 function hostNext(n){   // 방장 폰이 다음 차례로 넘겨요
-  ref.transaction(v=>{
+  pkTx(v=>{
     if(!v||v.status!=='play'||v.n!==n||!v.res||v.res.n!==n)return;
     const o=v.order,k=o[n%2];v.goals=v.goals||{};
     if(v.res.goal)v.goals[k]=(v.goals[k]||0)+1;
@@ -475,18 +485,20 @@ function dropU(v,u){
   if(!v||!v.players||!v.players[u])return v;
   delete v.players[u];if(v.gone)delete v.gone[u];
   const o=Object.keys(v.players)[0];if(!o)return null;
-  if(v.status==='play'||v.status==='tie'){if(v.status==='tie'){v.pot=v.carry||0;v.start=Date.now()}v.status='end';v.winner=o;v.quit=u}
+  if(v.status==='play'&&!begun(v)){   // 144번: 첫 공을 차기 전에 나가면 없던 게임 (쌓인 판돈이 있으면 남은 사람이 그것만)
+    const c=(v.pot||0)-BET*2;if(c>0){v.pot=c;v.start=Date.now();v.status='end';v.winner=o;v.quit=u}else{v.status='wait';delete v.pot;delete v.order;delete v.start}
+  }else if(v.status==='play'||v.status==='tie'){if(v.status==='tie'){v.pot=v.carry||0;v.start=Date.now()}v.status='end';v.winner=o;v.quit=u}
   else if(v.status!=='end')v.status='wait';
   v.host=o;v.at=Date.now();return v;
 }
 function fLeave(){
   if(!ref||!FU||!R)return;try{ref.off()}catch(e){}
-  return ref.transaction(v=>{if(!v||!v.players||!v.players[FU.uid])return;return dropU(v,FU.uid)}).catch(()=>{});
+  return pkTx(v=>{if(!v)return v;if(!v.players||!v.players[FU.uid])return;return dropU(v,FU.uid)}).catch(()=>{});
 }
 setInterval(()=>{   // 게임 중에 15초 넘게 자리를 비운 친구 → 내가 이겨요
   if(!R||!ref||!oid||R.status!=='play'||document.hidden)return;
   if(!gcLate(R.gone,[oid],15e3).length)return;
-  const u=oid,st=R.start;ref.transaction(v=>{if(!v||v.status!=='play'||v.start!==st||!(v.gone||{})[u])return;return dropU(v,u)}).catch(()=>{});
+  const u=oid,st=R.start;pkTx(v=>{if(!v||v.status!=='play'||v.start!==st||!(v.gone||{})[u])return;return dropU(v,u)}).catch(()=>{});
 },2000);
 save();board();
 if(RID&&(RID.startsWith('pk_')||new URLSearchParams(location.search).get('j')))enter('friend');

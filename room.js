@@ -168,6 +168,7 @@ function goHome(initial){
   unsub.forEach(f => { try { f(); } catch (e) {} }); unsub = [];
   homeOn = true; document.body.classList.add('home'); document.body.classList.remove('selfroom');
   if (typeof dictR !== 'undefined' && dictR) dictOff(); wakeOff();   // 97번: 대화방에서 나가면 마이크 끄고 화면 절전 원래대로
+  try { mSolo = true; drawMusic(); } catch (e) {}   // 144번: 홈에서는 혼자 듣기(S)
   msgs = {}; fb = null;
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
   if (call) endCall(true);
