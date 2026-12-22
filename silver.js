@@ -336,9 +336,13 @@ function svIncoming(id, m){
     return;
   }
   if (!S.on || !m || m.type !== 'text' || isMine(m) || svDone.has(m.id)) return;
+  const f = svFamOf(id); if (!f) { svDone.add(m.id); return; }
+  if (svShown('svVoice')) {   // 141번: 말하는 중이면 보낸 다음에 · 듣기만 하는 중이면 잠깐 멈추고 읽어 줘요
+    if (svEl.value.trim()) { setTimeout(() => svIncoming(id, m), 1000); return; }
+    svStopListen(); svOv('svVoice', false); svCont = true;
+  }
   svDone.add(m.id);
-  const f = svFamOf(id); if (!f) return;
-  if (svShown('svVoice') || svShown('svEdit') || svShown('svSetup')) return;   // 말하는 중·고치는 중엔 방해 안 함
+  if (svShown('svEdit') || svShown('svSetup')) return;   // 말하는 중·고치는 중엔 방해 안 함
   if (S.view !== 'chat' || S.room !== id) svEnter(f, true);
   svShowMsg(m, f);
 }
@@ -366,7 +370,7 @@ function svShowMsg(m, f){
   svRepF = f; svREdit = false; svRepDraw();
   $('svList').classList.add('wait');
   svOv('svSheet', true);
-  svSpeak(`${f.name}, ${m.text}`, () => $('svList').classList.remove('wait'));
+  svSpeak(`${f.name}, ${m.text}`, () => { $('svList').classList.remove('wait'); if (svCont && svShown('svSheet')) svListen(); });
 }
 $('svList').addEventListener('click', e => {
   if (e.target.closest('[data-redit]')) { click(); svREdit = true; svRepDraw(); return; }
@@ -422,86 +426,26 @@ function svSpeak(t, done){
   setTimeout(end, Math.min(15000, 2500 + t.length * 260));   // 읽기가 멈춰도 목록은 나오게
 }
 
-/* 🎤 음성 대화 (26번)
-   · 한 번 말하기 방식(continuous 끔) → 마이크를 오래 붙잡지 않아요
-   · 말이 멈추고 3.5초 동안 조용해야 보내요. 휴대폰이 중간에 먼저 끊으면 마이크를 다시 켜서 이어 들어요
-   · 읽어 주기(목소리)가 완전히 끝난 뒤에 마이크를 켜요 */
-const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const SV_QUIET = 3500, SV_MAX = 40000;
-let svRec = null, svHeardT = 0, svMaxT = 0, svMicNow = null, svLastEnd = Promise.resolve(), svSes = null;
-function svStopListen(){
-  clearTimeout(svHeardT); clearTimeout(svMaxT);
-  const r = svRec; svRec = null; svSes = null;
-  if (r && r.stop) { r._stop = true; try { r.abort(); } catch (e) {} }
-  musicDuck(false);
-}
-const svClose = (msg, hint, wait) => { $('svHeard').textContent = msg; $('svMicHint').textContent = hint || ''; setTimeout(() => { if (!svRec) svOv('svVoice', false); }, wait); };
-const svSesText = s => (s.acc + ' ' + (s.part || '')).replace(/\s+/g, ' ').trim();
-function svSesSend(){   // 3.5초 조용하면 (또는 너무 길면) 보내기
-  const s = svSes; if (!s) return;
-  const t = svSesText(s);
-  clearTimeout(svHeardT); clearTimeout(svMaxT);
-  const r = svRec; svRec = null; svSes = null;
-  if (r) { r._stop = true; try { r.abort(); } catch (e) {} }
-  musicDuck(false);
-  if (!t) { svClose('잘 못 들었어요', '🎤 음성 대화를 다시 눌러 주세요', 2500); return; }
-  svSend(t); S.test = false; svClose('✓ 보냈어요', '', 900);
-}
-function svQuietTimer(){ clearTimeout(svHeardT); if (svSes && svSesText(svSes)) svHeardT = setTimeout(svSesSend, SV_QUIET); }
+/* 🎤 음성 대화 (141번: 대화창과 같은 mic.js 마이크)
+   · 켜 두면 계속 들어요 · 3초 조용하거나 "전송"이라고 하면 보내고 이어서 또 들어요 · [그만]이나 "종료"로 꺼요
+   · 가족 글이 오면 잠깐 멈추고 읽어 준 다음 다시 들어요 */
+const svEl = {   // 글 칸 대신 큰 글씨 화면에 써요
+  value: '', closest: () => $('svVoice'),
+  dispatchEvent(){ $('svHeard').textContent = this.value || '말씀하세요…'; if (this.value) $('svMicHint').textContent = ''; }
+};
+let svCont = false;   // 글을 읽어 준 뒤 다시 마이크를 켤지
+const svMicEl = () => document.querySelector('#svVoice .sv-mic');
+function svStopListen(){ svCont = false; if (dictR && dictR._btn === svMicEl()) dictOff(); }
 function svListen(){
-  if (!SRec) { toast('이 휴대폰에서는 말로 하기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   svHush(); svStopListen(); svOv('svSheet', false);
-  if (svMicNow) { try { svMicNow.abort(); } catch (e) {} }   // 앞의 마이크 완전히 끄기
-  $('svHeard').textContent = '말씀하세요…';
+  svEl.value = ''; svEl.dispatchEvent();
   $('svMicHint').style.whiteSpace = 'pre-line';
-  $('svMicHint').textContent = LS.get('rp_mic_ok', 0) ? '마이크 켜는 중…' : '휴대폰이 마이크를 물어보면\n[허용]을 눌러 주세요';
+  $('svMicHint').textContent = '천천히 말씀하세요\n다 말하고 잠깐 기다리면 저절로 보내져요';
   svOv('svVoice', true);
-  const ses = svSes = { acc: '', part: '', t0: Date.now() };
-  const ttsIdle = new Promise(ok => { const t0 = Date.now(); (function w(){ if (!('speechSynthesis' in window) || (!speechSynthesis.speaking && !speechSynthesis.pending) || Date.now() - t0 > 2500) ok(); else setTimeout(w, 120); })(); });
-  Promise.all([Promise.race([svLastEnd, new Promise(ok => setTimeout(ok, 2000))]), ttsIdle])   // 앞의 마이크 · 읽기가 끝날 때까지
-    .then(() => setTimeout(() => { if (svSes === ses) { svMaxT = setTimeout(svSesSend, SV_MAX); svGo(0); } }, 350));
-}
-function svGo(n){
-  const ses = svSes; if (!ses) return;
-  const r = svRec = svMicNow = new SRec();
-  let errCode = '', started = false, endOk;
-  svLastEnd = new Promise(ok => { endOk = ok; });
-  const t0 = Date.now();
-  r.lang = 'ko-KR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
-  r.onstart = () => { started = true; LS.set('rp_mic_ok', 1); $('svMicHint').textContent = '천천히 말씀하세요\n다 말하고 잠깐 기다리면 저절로 보내져요'; };
-  r.onresult = e => {
-    if (svSes !== ses) return;
-    ses.part = [...e.results].map(x => (x[0].transcript || '').trim()).filter(Boolean).join(' ');
-    $('svHeard').textContent = svSesText(ses) || '말씀하세요…';
-    svQuietTimer();   // 말할 때마다 3.5초 다시 세기
-  };
-  r.onerror = e => {
-    errCode = e.error || '';
-    if (errCode === 'not-allowed' || errCode === 'service-not-allowed') LS.set('rp_mic_ok', 0);
-  };
-  r.onend = () => {
-    endOk();
-    if (svMicNow === r) svMicNow = null;
-    if (r._stop || svRec !== r || svSes !== ses) return;   // '그만'으로 끈 건 보내지 않음
-    ses.acc = svSesText(ses); ses.part = '';
-    if (/not-allowed/.test(errCode)) { svStopListen(); svClose('마이크가 막혀 있어요', '휴대폰 설정 → 앱 → 크롬 → 권한에서\n마이크를 허용해 주세요', 4000); return; }
-    if (ses.acc) {   // 휴대폰이 먼저 끊었어도 3.5초가 안 지났으면 계속 들어요
-      setTimeout(() => { if (svSes === ses && svRec === r) svGo(0); }, 200);
-      return;
-    }
-    const quick = !started || Date.now() - t0 < 1500 || /aborted|audio-capture|network|busy/.test(errCode);
-    if (quick && n < 2) { $('svHeard').textContent = '마이크 켜는 중…'; setTimeout(() => { if (svRec === r && svSes === ses) svGo(n + 1); }, 1200); return; }
-    if (errCode === 'no-speech' && Date.now() - ses.t0 < 12000) { setTimeout(() => { if (svRec === r && svSes === ses) svGo(n); }, 200); return; }   // 아직 말을 안 하셨으면 조금 더 기다려요
-    clearTimeout(svMaxT); svRec = null; svSes = null; musicDuck(false);
-    svClose('잘 못 들었어요', '🎤 음성 대화를 다시 눌러 주세요' + (errCode && errCode !== 'no-speech' ? `\n(${errCode})` : ''), 2500);
-  };
-  musicDuck(true);
-  try { r.start(); } catch (e) {
-    endOk();
-    if (n < 2) { setTimeout(() => { if (svRec === r && svSes === ses) svGo(n + 1); }, 1200); return; }
-    if (ses.acc) { svSesSend(); return; }
-    svStopListen(); toast('마이크를 켤 수 없어요 · 잠시 뒤 다시 눌러 주세요'); svOv('svVoice', false);
-  }
+  dictate(svEl, svMicEl(), { host: $('svVoice'), hint: '', send: () => {
+    svSend(svEl.value.trim()); S.test = false; svEl.value = ''; svEl.dispatchEvent(); $('svMicHint').textContent = '✓ 보냈어요 · 또 말씀하셔도 돼요';
+  } });
+  const w = setInterval(() => { if (dictR && dictR._btn === svMicEl()) return; clearInterval(w); if (svShown('svVoice')) svOv('svVoice', false); }, 500);   // 마이크가 꺼지면 창도 닫아요
 }
 $('svVoiceBtn').onclick = () => { click(); S.test = false; svListen(); };
 $('svSheetVoice').onclick = () => { click(); svListen(); };

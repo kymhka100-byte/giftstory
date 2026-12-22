@@ -67,7 +67,7 @@ function watchRoom(id){
     const u = unread[id] || (unread[id] = { keys: new Set(), first: m.at || Date.now() });
     u.keys.add(snap.key); u.first = Math.min(u.first, m.at || Date.now());
     if ((m.at || 0) >= t0 - 3000) { flashRoom(id); msgNotify(); svIncoming(id, { ...m, id: snap.key }); hereNote(id, m.from); if (m.type === 'gm') gmAsk(m, id, snap.key); }   // 76번: 밝아지기 · 게임 초대 창
-    if (m.type === 'gm' && /^(gawibawibo|ppopgi|penalty)\.html$/.test(m.game || '') && Date.now() - (m.at || 0) < 864e5 && (m.at || 0) > gmSeenAt(id)) gmPend[id] = { game: m.game, key: snap.key, at: m.at || Date.now() };   // 78번
+    if (m.type === 'gm' && /^(gawibawibo|ppopgi|penalty)\.html$/.test(m.game || '') && Date.now() - (m.at || 0) < 864e5 && (m.at || 0) > gmSeenAt(id)) gmPend[id] = { game: m.game, key: snap.key, at: m.at || Date.now() }, setTimeout(() => gmCheck(id), 3000);   // 78번 · 141번: 닫힌 게임이면 치워요
     if (m.type === 'ginv') ginvAsk(m, snap.key);   // 70번: 빨간 우체통 공동체 초대장 → '들어갈까요?'
     queueRender();
   }));
@@ -129,10 +129,32 @@ function moreRooms(all){
   const p = barSet || new Set(getPins());   // 78번: 더보기 = 친구 목록에서 위 말풍선에 안 보이는 친구 전부 (서로 맞게)
   return visibleRooms().filter(x => !p.has(x.id)).sort(roomOrder);
 }
+/* 141번: 대화 목록의 친구가 앱에 들어오면 위쪽에 "○○님이 들어왔어요" 2초 + 딩동 (잠깐 나갔다 온 건 안 알려요) */
+const liveOff = {}, liveSaid = {};   // 자리 비운 때 · 마지막으로 알린 때
+function liveWatch(id, uid){
+  if (!FB || !uid || liveUn[uid] || me.ids.includes(uid)) return;
+  let first = true;
+  liveUn[uid] = FB.D.onValue(FB.D.ref(FB.db, 'giftstory/live/' + uid), s => {
+    const v = +(s.val() || 0), now = Date.now(), old = liveAt[uid] || 0;
+    liveAt[uid] = v;
+    if (!v) { if (!liveOff[uid]) liveOff[uid] = first ? 1 : now; }
+    else {
+      const away = liveOff[uid] || (old && now - old > 150e3 ? old : 0); liveOff[uid] = 0;
+      if (!first && now - v < 90e3 && away && now - away > 60e3 && now - (liveSaid[uid] || 0) > 10 * 60e3) { liveSaid[uid] = now; liveSay(id, uid); }
+    }
+    first = false;
+    if (Object.values(hereU).includes(uid)) { barHTML = ''; queueRender(); }
+  }, () => {});
+}
+function liveSay(id, uid){
+  if (document.hidden || call || S.on || isBlocked(uid) || !getRooms().some(x => x.id === id)) return;
+  const n = nameMulti(id) ? ((roomMembers[id] || {})[uid] || {}).name : roomName(id); if (!n) return;
+  showBanner(`🔔 ${n}님이 들어왔어요`, 2000); dingdong();
+}
 function hereNote(id, uid){
   if (!id || !uid || me.ids.includes(uid)) return;
   hereAt[id] = Date.now(); hereU[id] = uid;
-  if (FB && !liveUn[uid]) liveUn[uid] = FB.D.onValue(FB.D.ref(FB.db, 'giftstory/live/' + uid), s => { liveAt[uid] = +(s.val() || 0); barHTML = ''; queueRender(); }, () => {});
+  liveWatch(id, uid);
   barHTML = ''; queueRender();
 }
 function isHere(id){

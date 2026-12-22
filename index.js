@@ -1,8 +1,7 @@
-// 빨간 우체통 알림 서버 (133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
+// 빨간 우체통 알림 서버 (141번: 친구가 앱에 들어오면 이름 알림 · 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
 //  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
-//  - 82번: 안 읽으면 30분 뒤 한 번 더 (처음 + 30분, 모두 2번)
 //  - 새 대화나 편지가 오면 앱이 닫혀 있어도 휴대폰에 알림을 보내요
 //  - 34번: 보낼 때마다 기록(로그)을 남겨서 어디서 막히는지 볼 수 있어요
 //  - 34번: '화면 끄고 시험' (2분 30초 뒤 알림)
@@ -13,7 +12,6 @@ const { initializeApp } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getMessaging } = require('firebase-admin/messaging');
 const { getAuth } = require('firebase-admin/auth');
-const { getFunctions } = require('firebase-admin/functions');
 const { onTaskDispatched } = require('firebase-functions/v2/tasks');
 initializeApp();
 
@@ -86,9 +84,6 @@ exports.redpostNotify = onValueCreated(
     const title = String(m.name || '빨간 우체통'), at = m.at || Date.now();
     const body = L ? '💌 편지가 도착했어요' : m.type === 'voice' ? '🎤 목소리 메시지' : m.type === 'file' ? '📁 파일이 왔어요' : `${title}님한테 메시지가 왔어요`;   // 136번: 메시지 내용은 안 보이고 안 읽어요 - 보낸 사람만
     await sendTo(targets, { title, body, room, at: String(at), url: `${SITE}?room=${room}` }, '방 ' + room);   // 82번: 한 번만
-    try {   // 82번: 30분 뒤 안 읽은 사람에게 한 번 더
-      await getFunctions().taskQueue('locations/asia-southeast1/functions/redpostRemind').enqueue({ room, targets, title, body, at }, { scheduleDelaySeconds: 1800 });
-    } catch (e) { console.log('[다시 알림] 예약 실패', String((e && e.message) || e).slice(0, 120)); }
   }
 );
 
@@ -125,16 +120,27 @@ exports.redpostTogether = onValueCreated(
   }
 );
 
-/* 82번: 30분 뒤 다시 알림 - 그동안 방을 안 읽은 사람에게만 한 번 */
-exports.redpostRemind = onTaskDispatched(
-  { region: 'asia-southeast1', retryConfig: { maxAttempts: 1 } },
-  async (req) => {
-    const { room, targets, title, body, at } = req.data || {};
-    if (!room || !Array.isArray(targets) || !targets.length) return;
-    const members = (await getDatabase().ref(`giftstory/rooms/${room}/members`).get()).val() || {};
-    const left = targets.filter(u => members[u] && !((members[u].seen || 0) >= at));   // 읽었으면(seen) 안 보내요
-    if (!left.length) return;
-    await sendTo(left, { title, body: '(다시 알림) ' + body, room, at: String(at) + 'r', url: `${SITE}?room=${room}` }, '다시 알림 ' + room);
+/* 141번: 30분 뒤 다시 알림은 없앴어요 (전에 예약된 것이 와도 아무것도 안 보내요) */
+exports.redpostRemind = onTaskDispatched({ region: 'asia-southeast1', retryConfig: { maxAttempts: 1 } }, async () => {});
+
+/* 141번: 친구가 (30분 넘게 안 쓰다가) 앱에 들어오면 → 앱 밖에 있는 친구에게 이름만 알림 */
+exports.redpostCame = onValueWritten(
+  { ref: '/giftstory/users/{uid}/my/came', ...DB },
+  async (event) => {
+    const v = event.data.after.val(), b = event.data.before.val(), uid = event.params.uid;
+    if (!v || !v.u || !v.rooms || (b && (v.at || 0) - (b.at || 0) < 10 * 60000)) return;
+    const db = getDatabase(), to = {};   // 받을 사람 → 방
+    await Promise.all(Object.keys(v.rooms).slice(0, 50).map(async room => {
+      const ms = (await db.ref(`giftstory/rooms/${room}/members`).get()).val() || {}, mine = ms[v.u];
+      if (!mine || mine.au !== uid) return;   // 정말 그 방 사람일 때만
+      Object.keys(ms).forEach(u => { if (u !== v.u && ms[u] && ms[u].au !== uid && ms[u].lg !== undefined && !to[u]) to[u] = room; });
+    }));
+    const name = String(v.n || '친구').slice(0, 20);
+    await Promise.all(Object.entries(to).map(async ([u, room]) => {
+      const live = +((await db.ref(`giftstory/live/${u}`).get()).val() || 0);
+      if (Date.now() - live < 150000) return;   // 앱을 보고 있으면 화면에서 알려 줘요
+      await sendTo([u], { title: name, body: '들어왔어요', room, at: String(v.at || Date.now()), url: `${SITE}?room=${room}` }, '친구 들어옴');
+    }));
   }
 );
 

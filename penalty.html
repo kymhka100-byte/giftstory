@@ -7,6 +7,7 @@ if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.h
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>승부차기 게임</title>
+<!-- 141번: 확인·시작 눌러도 안 되던 것 고침(친구 ⭐을 늦게 읽던 것) · 뒤로 가기·나가기 = 게임 목록으로 · 나간 사람은 ⭐ 잃음 · 화면 안 꺼짐 -->
 <!-- 5번(69번): 친구랑 하기 들어가면 맨 위 "승부" 점수가 바로 보여요 · 점수가 0이면 내 점수 칸에 이유(로그인 필요·서버 막힘)를 보여 줘요 -->
 <!-- 75번: 같이 하기 멈춤 고침 - 친구가 들어오면 부른 사람에게 '들어왔어요' 확인 창 → 확인 누르면 바로 시작 · 부른 사람이 없거나 15초 넘게 안 누르면 누구나 시작 -->
 <!-- 4번(68번): 친구랑 하기 - 빨간 우체통 친구 목록(검색)이 먼저, 없으면 카톡·메신저 · 시작은 부른 사람(방장)만 · 맨 위 "승부" 네모에 걸린 점수(비기면 계속 쌓여요) · 가입 500점이 안 들어와 있으면 여기서도 넣어요 · 카톡 갔다 와도 방이 안 없어져요(기다리는 중 멈춤 고침) -->
@@ -18,7 +19,7 @@ if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.h
 html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
 .w{height:100vh;height:100dvh;height:var(--vh,100dvh);max-width:520px;margin:0 auto;padding:1vh 2vw calc(1vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:1vh}
 h1{text-align:center;font-size:min(3.6vh,28px);font-weight:900;position:relative}
-.back{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:min(2.6vh,18px);color:#ccc;text-decoration:none;font-weight:700}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:min(2.4vh,17px);color:#fff;font-weight:800;background:none;border:0;padding:6px 4px}
 #cv{flex:1;min-height:0;width:100%;border-radius:18px;background:#111;display:block}
 .btns{display:flex;gap:2vw;flex:none;height:min(12vh,100px);margin-bottom:12px}
 .me{flex:0 0 28%;border-radius:16px;background:linear-gradient(#ff3b3b,#a01818);display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:900}
@@ -50,7 +51,7 @@ body{padding-top:18px;box-sizing:border-box}
 </style></head><body>
 <div class="rk1" id="rk1"></div>
 <div class="w">
- <h1><a class="back" id="back" href="index.html">‹ 돌아가기</a>⚽ 승부차기</h1>
+ <h1><button class="back" id="back" onclick="gcTry(gcExit)">✕ 나가기</button>⚽ 승부차기</h1>
  <div class="pot2" id="pot2"><span>승부</span><b id="potN">0</b></div>
  <canvas id="cv"></canvas>
  <div class="btns">
@@ -71,11 +72,13 @@ body{padding-top:18px;box-sizing:border-box}
  <h2>누구랑 할까요?</h2>
  <button onclick="enter('friend')">친구랑 하기</button>
  <button onclick="enter('solo')">혼자 하기 (연습)</button>
+ <button onclick="gcExit()">✕ 나가기</button>
 </div>
 <div class="mk">69KYM</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="game_common.js?v=141"></script>
 <script>
 function fitH(){const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--vh',h+'px');setTimeout(sizeCv,50)}
 addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
@@ -94,7 +97,7 @@ function bgmPlay(){bgmOn=true;SND.bgm.volume=.3;snd('bgm')}
 function bgmStop(){bgmOn=false;try{SND.bgm.pause();SND.bgm.currentTime=0}catch(e){}}
 function bgmVol(v){try{SND.bgm.volume=v}catch(e){}}
 function stopAll(){for(const k in SND){try{SND[k].pause();SND[k].currentTime=0}catch(e){}}}
-addEventListener('pagehide',stopAll);$('back').addEventListener('click',stopAll);
+addEventListener('pagehide',stopAll);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll();else if(bgmOn){try{SND.bgm.play().catch(()=>{})}catch(e){}}});
 
 /* ===== 점수 (가위바위보·뽑기와 같은 점수) ===== */
@@ -317,7 +320,7 @@ function enter(md){
 const ROOMS=(()=>{try{return(JSON.parse(localStorage.getItem('rp_rooms'))||[]).filter(x=>x&&x.id&&x.title)}catch(e){return[]}})();
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function frOpen(){$('fr').style.display='flex';$('frq').value='';frDraw();setMsg('부를 친구를 골라요')}
-function frClose(){$('fr').style.display='none';if(!gid)setMsg('친구랑 하려면 다시 들어와 주세요')}
+function frClose(){$('fr').style.display='none';if(!gid){bgmStop();setMsg('');mode=null;$('ov').style.display='flex'}}   // 141번: 누구랑 할까요로
 function frDraw(){const q=$('frq').value.trim(),l=ROOMS.filter(x=>!q||x.title.includes(q));
   $('frl').innerHTML=l.length?l.map(x=>'<button data-id="'+escH(x.id)+'">💌 '+escH(x.title)+'</button>').join(''):'<p>'+(q?'찾는 친구가 없어요':'빨간 우체통 친구가 없어요')+'<br>아래 카톡·메신저로 불러요</p>';
   $('frl').querySelectorAll('button').forEach(b=>b.onclick=()=>{bgmStop();location.href=location.pathname+'?g='+encodeURIComponent(b.dataset.id)+'&j=1'})}
@@ -344,22 +347,25 @@ function soloNext(goal){
 
 /* ===== 친구랑 하기 (각자 휴대폰 · 대화방 초대) ===== */
 const RID=new URLSearchParams(location.search).get('g');
-if(RID&&!RID.startsWith('pk_'))$('back').href='index.html?room='+encodeURIComponent(RID);
+if(RID&&!RID.startsWith('pk_'))GC.room=RID;
+GC.stop=stopAll;GC.leave=()=>fLeave();
+GC.step=()=>{if($('fr').style.display==='flex'){frClose();return true}return false};
+GC.playing=()=>!!(mode==='friend'&&R&&(R.status==='play'||R.status==='tie')&&oid);
 const CFG={apiKey:"AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4",authDomain:"giftwav-9ab6b.firebaseapp.com",databaseURL:"https://giftwav-9ab6b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"giftwav-9ab6b",storageBucket:"giftwav-9ab6b.firebasestorage.app",messagingSenderId:"790729206880",appId:"1:790729206880:web:173a3a34e29e49a0b0a705"};
 const ME=(()=>{try{return JSON.parse(localStorage.getItem('rp_me'))||{}}catch(e){return{}}})();
 const myName=ME.name||'나';
-let db=null,FU=null,authDone=false,waitAuth=false,gid=null,ref=null,R=null,oid=null,curKey=null,doneKey=null,paidKey=null;
+let db=null,FU=null,authDone=false,waitAuth=false,gid=null,ref=null,R=null,oid=null,curKey=null,doneKey=null,paidKey=null,ptLoaded=false,want=false,jpDone='';
 try{firebase.initializeApp(CFG);db=firebase.database();firebase.auth().onAuthStateChanged(u=>{FU=u;authDone=true;ptWatch();if(waitAuth){waitAuth=false;friendGo()}})}catch(e){}
 /* ===== 66번: 게임 점수 (빨간 우체통과 같은 점수 · 서버 giftstory/points) ===== */
 let ptRef=null;
 function ptWhy(t){const e=document.querySelector('.me span');if(e)e.textContent=t||'내 ⭐'}
-function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 연결 안 됨');if(!FU)return ptWhy('로그인 필요');if(FU.isAnonymous)ptWhy('구글·카톡 로그인 필요');else ptWhy('');ptRef=db.ref('giftstory/points/'+FU.uid+'/p');ptRef.on('value',s=>{if(s.val()==null)ptGift();pt=+(s.val()||0);save();ptMine()},()=>{ptWhy('⭐ 서버 막힘');info('⭐을 못 불러왔어요 (서버 규칙 확인)','#ff6b6b')})}
+function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 연결 안 됨');if(!FU)return ptWhy('로그인 필요');if(FU.isAnonymous)ptWhy('구글·카톡 로그인 필요');else ptWhy('');ptRef=db.ref('giftstory/points/'+FU.uid+'/p');ptRef.on('value',s=>{if(s.val()==null)ptGift();pt=+(s.val()||0);ptLoaded=true;save();ptMine();if(R)onPk(R)},()=>{ptWhy('⭐ 서버 막힘');info('⭐을 못 불러왔어요 (서버 규칙 확인)','#ff6b6b')})}
 /* 68번: 구글·카카오로 로그인했는데 가입 500점이 없으면 여기서 넣어요 (한 번만) */
 function ptGift(){if(!db||!FU||FU.isAnonymous||ptGift.d)return;ptGift.d=1;db.ref('giftstory/points/'+FU.uid).transaction(v=>{if(v&&v.p!=null)return;return Object.assign(v||{},{p:500,name:myName,at:Date.now()})}).catch(()=>{})}
 function ptAdd(n){if(!db||!FU)return Promise.resolve(false);return db.ref('giftstory/points/'+FU.uid+'/p').transaction(v=>{v=+(v||0);if(v+n<0)return;return v+n}).then(r=>r.committed).catch(()=>false)}
 function rankWatch(){if(!db)return;db.ref('giftstory/points').orderByChild('p').limitToLast(3).on('value',s=>{const a=[];s.forEach(c=>{const x=c.val()||{};if(x.p>0)a.push(x)});rkShow(a.reverse())},()=>{})}
 function rkShow(a){/* 88번: 랭킹 1·2·3위가 한 줄로 흘러가요 */const t=a.length?a.map((x,i)=>['🥇','🥈','🥉'][i]+' '+(i+1)+'등 '+(x.name||'?')+' ⭐ '+(+x.p).toLocaleString()).join('　　'):'👑 랭킹 · 아직 없어요';const e=$('rk1');e.textContent='';e.style.overflow='hidden';e.style.whiteSpace='nowrap';const sp=document.createElement('span');sp.textContent=t;sp.style.cssText='display:inline-block;padding-left:100%;animation:rkRun 16s linear infinite';e.appendChild(sp)}
-function ptMine(){if(ref&&R&&FU&&R.players&&R.players[FU.uid]&&R.players[FU.uid].pts!==pt)ref.child('players/'+FU.uid+'/pts').set(pt).catch(()=>{})}
+function ptMine(){if(ptLoaded&&ref&&R&&FU&&R.players&&R.players[FU.uid]&&R.players[FU.uid].pts!==pt)ref.child('players/'+FU.uid+'/pts').set(pt).catch(()=>{})}
 rankWatch();
 const over5=(n,g)=>{const c=n+1,k0=Math.ceil(c/2),k1=Math.floor(c/2);return c>=10||g[0]>g[1]+(5-k1)||g[1]>g[0]+(5-k0)};   // 66번: 친구랑은 5번씩만 (같으면 비김)
 function info(t,c){S=null;sub='';setMsg(t,c||'#fff')}
@@ -372,17 +378,17 @@ async function friendGo(){
   await db.ref('giftstory/rooms/'+gid+'/keys/'+FU.uid).set(true).catch(()=>{});
   ref=db.ref('giftstory/rooms/'+gid+'/pk');let made=false;
   const r=await ref.transaction(v=>{
-    const now=Date.now(),p={name:myName,pts:pt};
-    if(!v||v.status==='end'&&!(v.players||{})[FU.uid]||now-(v.at||0)>15*60e3){made=true;return{host:FU.uid,status:'wait',players:{[FU.uid]:p},at:now}}
+    const now=Date.now(),p={name:myName};if(ptLoaded)p.pts=pt;   // 141번: ⭐을 아직 못 읽었으면 0으로 적지 않아요
+    if(!v||gcDead(v)||now-(v.at||0)>15*60e3){made=true;return{host:FU.uid,status:'wait',players:{[FU.uid]:p},at:now}}
     made=false;v.players=v.players||{};if(v.players[FU.uid]){if(!v.players[v.host])v.host=FU.uid;if(v.status==='wait'&&Object.keys(v.players).length>1){v.status='ready';v.at=now}return v}if(!v.players[v.host])v.host=FU.uid;   // 75번
     if(Object.keys(v.players).length>=2)return;
     v.players[FU.uid]=p;v.status='ready';v.at=now;return v;
   }).catch(()=>null);
   if(!r)return info('서버에서 막혔어요','#ff6b6b');
-  if(!r.committed)return info('이미 두 사람이 해요','#ff6b6b');
+  if(!r.committed){ref=null;return info('이미 두 사람이 해요','#ff6b6b')}
   if(made&&RID&&!RID.startsWith('pk_'))
     db.ref('giftstory/rooms/'+RID+'/msgs').push({from:ME.uid||FU.uid,name:myName,type:'gm',game:'penalty.html',text:'⚽ 승부차기 같이 해요!',at:Date.now()}).catch(()=>{});
-  ref.on('value',s=>onPk(s.val()));
+  gcArm(db,'giftstory/rooms/'+gid+'/pk/gone/'+FU.uid);inRoom=false;ref.on('value',s=>onPk(s.val()));
 }
 function shareLink(){
   const url=location.origin+location.pathname+'?g='+gid+'&n='+encodeURIComponent(myName),t='⚽ 승부차기 같이 해요! 눌러서 들어오세요';
@@ -390,15 +396,23 @@ function shareLink(){
   else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+url).then(()=>setMsg('링크 복사됨'));
 }
 function potShow(n){const b=$('pot2'),d=n?'flex':'none';if(n)$('potN').textContent='⭐ '+n;if(b.style.display!==d){b.style.display=d;setTimeout(sizeCv,30)}}
+let inRoom=false;
 function onPk(v){
-  R=v;if(!v||!FU)return;const host=v.host===FU.uid||!(v.players||{})[v.host]||(v.status==='ready'&&Date.now()-(v.at||0)>15e3);   // 75번
+  if(inRoom&&(!v||!(v.players||{})[FU.uid])){   // 141번: 자리를 비워서 빠졌을 때
+    try{ref.off()}catch(e){}gcArm(null);R=null;oid=null;on=false;want=false;joinPopOff();bgmStop();info('자리를 비워서 빠졌어요','#ff6b6b');$('go').textContent='다시 들어가기';$('go').disabled=false;return}
+  if(v&&(v.players||{})[FU.uid])inRoom=true;
+  R=v;if(!v||!FU)return;ptMine();const host=v.host===FU.uid||!(v.players||{})[v.host]||(v.status==='ready'&&Date.now()-(v.at||0)>15e3);   // 75번
   potShow(v.status==='play'||v.status==='end'?(v.pot||BET*2):v.status==='tie'?(v.carry||0)+BET*2:BET*2);   // 68번: 맨 위 "승부" 네모 (비기면 쌓인 점수)
   oid=Object.keys(v.players||{}).find(u=>u!==FU.uid)||null;joinChk(Object.keys(v.players||{}).length);
   names=['나',oid?v.players[oid].name:'친구'];
   const g=v.goals||{};goals=[g[FU.uid]||0,(oid&&g[oid])||0];board();
   $('share').style.display=v.status==='wait'&&!(RID&&!RID.startsWith('pk_'))?'block':'none';
   if(v.status==='wait'){on=false;info('친구 기다리는 중…');$('go').textContent='시작';$('go').disabled=true;return}
-  if(v.status==='ready'){on=false;if(host&&oid&&v.host===FU.uid)joinPop(names[1]);else joinPopOff();info(!oid?'친구 기다리는 중…':host?names[1]+'님과 해요! 시작을 눌러요':'준비 완료! 친구가 확인을 누르면 시작해요');$('go').textContent='시작';$('go').disabled=!oid||!host;return}   // 68번: 시작은 부른 사람만
+  if(v.status==='ready'){on=false;const why=noStart(v),jk=(v.at||0)+'_'+oid;   // 141번: 왜 못 하는지 보여 주고, 되면 바로 시작
+    $('go').textContent='시작';$('go').disabled=!oid||!host;
+    if(want&&host&&!why){want=false;joinPopOff();fStart();return}
+    if(host&&oid&&v.host===FU.uid&&!want&&jpDone!==jk&&!(why&&!why.wait))joinPop(names[1],jk);else joinPopOff();
+    info(!oid?'친구 기다리는 중…':why&&!(why.wait&&!want)?why.t:host?names[1]+'님과 해요! 시작을 눌러요':'준비 완료! 친구가 확인을 누르면 시작해요',why&&!why.wait?'#ff6b6b':'');return}   // 68번: 시작은 부른 사람만
   if(v.status==='play'){
     const key=v.start+'_'+v.n;
     if(paidKey!==v.start){paidKey=v.start;ptAdd(-BET)}   // 66번: 시작할 때 내 점수에서 50점
@@ -420,20 +434,31 @@ function onPk(v){
     setTimeout(()=>{S=null;sub='';
       if(v.quit&&v.quit!==FU.uid)setMsg('친구가 나갔어요 · 내 승리','#ffd84a');
       else setMsg(me?'🏆 '+myName+' 승리! 축하해요':names[1]+' 승리!',me?'#ffd84a':'#ff6b6b');
-      if(me)snd('win');$('go').textContent='다시 하기';$('go').disabled=!host},v.quit?0:2300);
+      if(me)snd('win');$('go').textContent='다시 하기';$('go').disabled=!host||!(R&&oid)},v.quit?0:2300);
+    {const st=v.start;setTimeout(()=>ref&&ref.transaction(x=>{if(!x||x.status!=='end'||x.start!==st||Object.keys(x.players||{}).length!==1)return;x.status='wait';x.host=Object.keys(x.players)[0];x.at=Date.now();delete x.winner;delete x.quit;return x}).catch(()=>{}),6000)}   // 141번: 혼자 남으면 다시 친구 기다리기
   }else if(v.status==='end'){$('go').textContent='다시 하기';$('go').disabled=!oid||!host}
 }
+/* 141번: 지금 시작할 수 없는 까닭 (없으면 null) · wait = 잠깐 기다리면 돼요 */
+function noStart(v){
+  const o=(v.players||{})[oid];if(!o)return{t:'친구 기다리는 중…',wait:1};
+  if(!ptLoaded)return{t:'내 ⭐ 확인하는 중…',wait:1};
+  if(pt<BET)return{t:'⭐이 부족해요 (⭐ 50 필요)'};
+  if(o.pts==null)return{t:o.name+'님 ⭐ 확인하는 중…',wait:1};
+  if(+o.pts<BET)return{t:o.name+'님 ⭐이 부족해요'};
+  return null;
+}
 function fStart(){
-  joinPopOff();
+  joinPopOff();if(!R&&gid){$('go').disabled=true;friendGo();return}   // 다시 들어가기
   if(!R||!oid||(R.host!==FU.uid&&(R.players||{})[R.host]&&!(R.status==='ready'&&Date.now()-(R.at||0)>15e3)))return;
-  if(R.status==='end'){ref.transaction(v=>{if(!v||v.status!=='end')return;v.status='ready';v.at=Date.now();return v});return}
-  if(pt<BET)return info('⭐이 부족해요 (⭐ 50 필요)','#ff6b6b');   // 66번
-  const ps=R.players||{};if(oid&&ps[oid]&&(+ps[oid].pts||0)<BET)return info(ps[oid].name+'님 ⭐이 부족해요','#ff6b6b');
-  $('go').disabled=true;
+  if(R.status==='end'){ref.transaction(v=>{if(!v||v.status!=='end')return;v.status=Object.keys(v.players||{}).length>1?'ready':'wait';v.at=Date.now();return v});return}
+  const why=noStart(R);
+  if(why){want=!!why.wait;info(why.t,why.wait?'#ffd84a':'#ff6b6b');return}   // ⭐을 읽는 대로 저절로 시작해요
+  want=false;$('go').disabled=true;
   ref.transaction(v=>{if(!v||(v.status!=='ready'&&v.status!=='tie'))return;const ids=Object.keys(v.players||{});if(ids.length<2)return;
     if(Math.random()<.5)ids.reverse();
     const carry=v.status==='tie'?(v.carry||0):0;
-    Object.assign(v,{host:FU.uid,status:'play',order:ids,n:0,goals:{},bet:BET,pot:carry+BET*ids.length,carry:0,start:Date.now(),at:Date.now()});delete v.kick;delete v.res;delete v.winner;delete v.quit;delete v.streak;return v});
+    Object.assign(v,{host:FU.uid,status:'play',order:ids,n:0,goals:{},bet:BET,pot:carry+BET*ids.length,carry:0,start:Date.now(),at:Date.now()});delete v.kick;delete v.res;delete v.winner;delete v.quit;delete v.streak;return v})
+    .then(r=>{if(!r.committed)throw 0}).catch(()=>{if(R&&R.status==='ready'){$('go').disabled=false;info('시작하지 못했어요 · 시작을 다시 눌러 주세요','#ff6b6b')}});
 }
 function hostNext(n){   // 방장 폰이 다음 차례로 넘겨요
   ref.transaction(v=>{
@@ -445,19 +470,30 @@ function hostNext(n){   // 방장 폰이 다음 차례로 넘겨요
     v.n=n+1;delete v.kick;delete v.res;return v;
   });
 }
+/* 141번: 나간 사람 빼기 - 게임 중이면 남은 사람이 이겨요 · 아무도 없으면 방을 지워요 */
+function dropU(v,u){
+  if(!v||!v.players||!v.players[u])return v;
+  delete v.players[u];if(v.gone)delete v.gone[u];
+  const o=Object.keys(v.players)[0];if(!o)return null;
+  if(v.status==='play'||v.status==='tie'){if(v.status==='tie'){v.pot=v.carry||0;v.start=Date.now()}v.status='end';v.winner=o;v.quit=u}
+  else if(v.status!=='end')v.status='wait';
+  v.host=o;v.at=Date.now();return v;
+}
 function fLeave(){
   if(!ref||!FU||!R)return;try{ref.off()}catch(e){}
-  if((R.status==='play'||R.status==='tie')&&oid)ref.transaction(v=>{if(!v||(v.status!=='play'&&v.status!=='tie'))return;if(v.status==='tie'){v.pot=v.carry||0;v.start=Date.now()}v.status='end';v.winner=oid;v.quit=FU.uid;return v});
-  else if(R.status==='wait')ref.remove().catch(()=>{});
-  else ref.child('players/'+FU.uid).remove().then(()=>ref.child('status').set('wait')).catch(()=>{});
+  return ref.transaction(v=>{if(!v||!v.players||!v.players[FU.uid])return;return dropU(v,FU.uid)}).catch(()=>{});
 }
-$('back').addEventListener('click',fLeave);   // 68번: 카톡으로 친구 부르러 갔다 오면 방이 지워지던 것 고침 (돌아가기를 눌러야만 나가요)
+setInterval(()=>{   // 게임 중에 15초 넘게 자리를 비운 친구 → 내가 이겨요
+  if(!R||!ref||!oid||R.status!=='play'||document.hidden)return;
+  if(!gcLate(R.gone,[oid],15e3).length)return;
+  const u=oid,st=R.start;ref.transaction(v=>{if(!v||v.status!=='play'||v.start!==st||!(v.gone||{})[u])return;return dropU(v,u)}).catch(()=>{});
+},2000);
 save();board();
 if(RID&&(RID.startsWith('pk_')||new URLSearchParams(location.search).get('j')))enter('friend');
 /* 71번: 같이 하기 - 친구가 들어오면 '딩동' 소리 + 진동 */
 let jN=0;function joinChk(n){if(jN&&n>jN){try{const A=new(window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[[784,0],[622,.35]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.7);o.connect(g);g.connect(A.destination);o.start(t+d);o.stop(t+d+.75)});setTimeout(()=>A.close(),1600)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}jN=n}
 /* 75번: 친구가 들어오면 부른 사람에게 '들어왔어요' 확인 창 → 확인 누르면 바로 시작 · 친구는 준비 중으로 기다려요 */
-let jpOn='';function joinPop(n){if(jpOn===n)return;jpOn=n;let d=document.getElementById('jpop');if(!d){d=document.createElement('div');d.id='jpop';d.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:#1b1b22;border:2px solid #ffd84a;border-radius:20px;padding:26px 22px;text-align:center;color:#fff;max-width:320px;width:86%"><div style="font-size:46px">🙋</div><div id="jpN" style="font-size:22px;font-weight:900;margin:10px 0 18px"></div><button id="jpOk" style="width:100%;padding:16px;font-size:22px;font-weight:900;border:0;border-radius:14px;background:#ff3b3b;color:#fff">확인 · 시작!</button></div>';document.body.appendChild(d);d.querySelector('#jpOk').onclick=()=>{joinPopOff();fStart()}}d.querySelector('#jpN').textContent=n+'님이 들어왔어요!';d.style.display='flex'}
+let jpOn='';function joinPop(n,jk){if(jpOn===jk)return;jpOn=jk;let d=document.getElementById('jpop');if(!d){d=document.createElement('div');d.id='jpop';d.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:#1b1b22;border:2px solid #ffd84a;border-radius:20px;padding:26px 22px;text-align:center;color:#fff;max-width:320px;width:86%"><div style="font-size:46px">🙋</div><div id="jpN" style="font-size:22px;font-weight:900;margin:10px 0 18px"></div><button id="jpOk" style="width:100%;padding:16px;font-size:22px;font-weight:900;border:0;border-radius:14px;background:#ff3b3b;color:#fff">확인 · 시작!</button></div>';document.body.appendChild(d);d.querySelector('#jpOk').onclick=()=>{jpDone=jpOn;joinPopOff();fStart()}}d.querySelector('#jpN').textContent=n+'님이 들어왔어요!';d.style.display='flex'}
 function joinPopOff(){jpOn='';const d=document.getElementById('jpop');if(d)d.style.display='none'}
 setInterval(()=>{if(R&&R.status==='ready'&&Date.now()-(R.at||0)>15e3&&$('go').disabled)onPk(R)},3000);
 </script>

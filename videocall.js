@@ -127,35 +127,17 @@ $('cFlip').onclick = async () => {
 };
 
 /* 31번: 통화 자막 - 말이 끝나면 저절로 대화방에 글씨로 남아요 (폰마다 안 될 수 있어요) */
-let capRec = null, capOn = false, capFail = 0;
+const capEl = { value: '', closest: () => null, dispatchEvent(){} }, capBtn = document.createElement('i');   // 141번: mic.js 하나로
+let capOn = false;
 function capStart(){
-  const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R0) { toast('이 폰에서는 자막이 안 돼요 (통화는 그대로 돼요)'); return; }
-  capOn = true; capFail = 0; capGo();
+  capOn = true; capEl.value = '';
+  dictate(capEl, capBtn, { ms: 1000, plain: true, hint: '', send: () => {
+    const t = capEl.value.trim(); capEl.value = ''; if (!t || !call) return;
+    const m = { from: realMe.uid, name: me.name, type: 'text', text: t, cap: 1, at: Date.now() };
+    if (call.room === room && !homeOn) addMsg(m); else pushTo(call.room, m);
+  } });
 }
-function capGo(){
-  if (!capOn || !call) return;
-  const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const r = capRec = new R0();
-  r.lang = 'ko-KR'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 1;
-  r.onresult = e => {
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (!e.results[i].isFinal || !call) continue;
-      const t = (e.results[i][0].transcript || '').trim(); if (!t) continue;
-      capFail = 0;
-      const m = { from: realMe.uid, name: me.name, type: 'text', text: t, cap: 1, at: Date.now() };
-      if (call.room === room && !homeOn) addMsg(m); else pushTo(call.room, m);
-    }
-  };
-  r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') capFail++; };
-  r.onend = () => {
-    if (capRec !== r || !capOn || !call) return;
-    if (capFail >= 4) { capOn = false; toast('이 폰에서는 통화 중 자막이 잘 안 돼요 (통화는 그대로 돼요)'); return; }
-    setTimeout(capGo, 300);
-  };
-  try { r.start(); } catch (e) { capFail++; setTimeout(capGo, 800); }
-}
-function capStop(){ capOn = false; const r = capRec; capRec = null; if (r) { try { r.abort(); } catch (e) {} } }
+function capStop(){ capOn = false; if (dictR && dictR._btn === capBtn) dictOff(); }
 function drawCallCap(){
   const box = $('callCap'), on = !!(call && call.cap);
   box.classList.toggle('show', on); if (!on) return;

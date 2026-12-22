@@ -75,7 +75,7 @@ async function initStore(){
       const r = d.room; if (r && (homeOn || r !== room)) { unRemove(r); saveRoom(r, d.name || null); openRoom(r); }
     });
   if (FB) { loginPrep().catch(() => {}); loginReturn(); }   // 로그인 미리 준비
-  if (FB) { try { FB.D.onDisconnect(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid)).set(0); } catch (e) {} livePing(); setInterval(livePing, 60000); }
+  if (FB) { try { FB.D.onDisconnect(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid)).set(0); } catch (e) {} livePing(); setInterval(livePing, 60000); setTimeout(cameIn, 9000); }
   if (LS.get('rp_auth', null)) syncAccount();
   if (LS.get('rp_silver_on', 0) && (LS.get('rp_sv_fixed', 0) || !LS.get('rp_auth', null)) && !S.on) svOpen();   // 100번: 어르신 폰만 실버로 · 나머지는 기본 화면으로 시작
 }
@@ -287,11 +287,21 @@ function writeSeen(){
   const go = () => { seenLast = Date.now(); const top = Object.values(msgs).reduce((a, m) => Math.max(a, m.at || 0), 0); FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + room + '/members/' + me.uid), { seen: Math.max(Date.now(), top + 1) }).catch(() => {}); };   // 65번: 폰 시계가 달라도 읽음이 되게
   if (Date.now() - seenLast > 3000) go(); else seenT = setTimeout(go, 3000);
 }
-function livePing(){ if (FB) FB.D.set(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid), document.hidden ? 0 : Date.now()).catch(() => {}); }
+/* 141번: 30분 넘게 안 쓰다가 앱에 들어오면 서버에 알려요 → 앱 밖에 있는 친구에게 이름 알림 (서버 index.js) */
+function cameIn(){
+  if (!FB || !authUid || document.hidden || me !== realMe || performance.now() < 8000) return;   // 방 목록을 다 읽은 다음에
+  const now = Date.now(), last = LS.get('rp_came', 0);
+  if (now - last < 30 * 60e3) { LS.set('rp_came', now); return; }
+  const rooms = {}; visibleRooms().filter(x => !isGroup(x.id) && !isSelf(x.id)).slice(0, 50).forEach(x => { rooms[x.id] = 1; });
+  if (!Object.keys(rooms).length) return;
+  LS.set('rp_came', now); myPut('came', { at: now, u: realMe.uid, n: me.name, rooms });
+}
+function livePing(){ cameIn(); if (FB) FB.D.set(FB.D.ref(FB.db, 'giftstory/live/' + realMe.uid), document.hidden ? 0 : Date.now()).catch(() => {}); }
 function memberIn(id, uid, v, t0){
   if (!v) return;
   (roomMembers[id] || (roomMembers[id] = {}))[uid] = v;
   const mine = me.ids.includes(uid);   // 82번: 고유 번호로만
+  if (!mine && !isGroup(id) && !isSelf(id)) liveWatch(id, uid);   // 141번
   if (!mine && v.at && (t0 === Infinity || Date.now() - v.at < 30 * 60e3)) hereNote(id, uid);   // 76번
   if (!mine && v.joined && v.joined > t0) {
     showBanner(isGroup(id) ? `👥 ${v.name}님이 '${grpName(id)}' 공동체에 들어왔어요` : `🔔 ${v.name}님이 들어왔어요`, 2000); dingdong();   // 139번: 2초만

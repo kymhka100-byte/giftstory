@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 141번: 모든 마이크 하나로 · 게임 나가기/뒤로 가기 = 게임 목록 · 가위바위보 3패 탈락 · 승부차기 시작 고침 · 친구가 앱에 들어오면 알림 -->
 <!-- 140번: 대화창 마이크 새로 만듦 (mic.js·native.js) -->
 <!-- 139번: 친구 추가 창에 빨간 우체통 친구 체크 목록 · 대화 중 친구 추가 = 그 방으로 (3명부터 단체방, 네 칸 바둑판 아이콘) · 초대했어요/들어왔어요 2초 · 마이크 자동 보내기 1.2초(0.8초 선택) · 처음 켤 때만 소리 · 편지·할 일 2초 쉬면 엔터 · 대화·편지·할 일·일기 마이크 저절로 켜짐 · 읽어 주기 이름 빼고 내용만 · 첫 편지 그냥 채팅하기 → 바로 카톡 · 친구가 들어온 방만 보임 -->
 <!-- 138번: 웹 사용자 막기(심사 중 안내) 풀기 · 가입 때 닉네임 페이지 없앰(카카오·구글 이름 그대로) · 첫 편지 튤립 편지지 · 첫 편지 ✕ → '친구에게 편지를 쓸까요?'(편지 쓰기/그냥 채팅하기) · 옛날 폰도 115번 마이크(키보드 마이크 안내 없앰) · 설치형 20: 카톡 친구 고르기 바로·마이크 띵동 끄기 -->
@@ -884,13 +885,13 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=138"></script>
-<script src="native.js?v=140"></script>
-<script src="mic.js?v=140"></script>
+<script src="native.js?v=141"></script>
+<script src="mic.js?v=141"></script>
 <script src="login.js?v=138"></script>
-<script src="chat.js?v=139"></script>
+<script src="chat.js?v=141"></script>
 <script src="letter.js?v=139"></script>
 <script src="todo2.js?v=130"></script>
-<script src="room.js?v=139"></script>
+<script src="room.js?v=141"></script>
 <script src="card.js?v=138"></script>
 <script>
 /* ===== 설정 ===== */
@@ -912,7 +913,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '140';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '141';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2449,6 +2450,7 @@ function start(){
   setTimeout(battAsk, 6000);   // 52번: 배터리 제한 없음 안내 (처음 1번 · 업데이트한 사람도)
   setTimeout(reqShowNext, 2500);   // 52번: 앱을 닫아 둔 사이에 온 대화 신청
   initStore();
+  if (urlQ.get('gl')) setTimeout(() => { if (S.on) return; $('gameMenu').classList.add('show'); $('plusBtn').classList.add('on'); menuDim(); syncLayer(); }, 900);   // 141번: 게임에서 나오면 게임 목록으로 (뒤로 가기 → 그 전 화면)
   setInterval(tdRemind, 15000); setTimeout(tdRemind, 3000);   // 32번: 할 일 알림 시간
   if (LS.get('rp_sv_pend', null)) svApplyInvite();
   if (svInv) [4000, 12000].forEach(t => setTimeout(() => svFetchInvite(urlRoom), t));
@@ -2865,6 +2867,22 @@ setInterval(() => {   // 10분에 한 번쯤, 가만히 홈을 보고 있을 때
   homePeek(); syncLayer();
 }, 30000);
 /* 76번: 친구가 게임을 부르면 어느 화면에서든 가운데 창 + 소리 → 들어가기 누르면 그 게임방으로 */
+/* 141번: 모두 나가서 닫힌 게임의 초대 말풍선·초대 창은 치워요 */
+async function gmCheck(id){
+  const g = gmPend[id]; if (!g || g.link || !FB) return;
+  const path = { 'gawibawibo.html': 'rps', 'penalty.html': 'pk', 'ppopgi.html': 'game' }[g.game]; if (!path) return;
+  const get = r => FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + r + '/' + path)).then(s => s.val());
+  try {
+    let v = await get(id); if (v && v.redir) { await needKey(v.redir); v = await get(v.redir); }
+    const p = Object.keys((v && v.players) || {});
+    if (p.length && !p.every(u => v.gone && v.gone[u] && Date.now() - v.gone[u] > 180e3)) return;
+  } catch (e) { return; }
+  if (gmPend[id] !== g) return;
+  delete gmPend[id]; gmGone(id); invBubDel(id);
+  if (gmCur && gmCur.room === id) { gmCur = null; clearTimeout(gmT); if ($('gmOv').classList.contains('show')) hideOv('gmOv'); }
+  queueRender();
+}
+setInterval(() => { if (!document.hidden) Object.keys(gmPend).forEach(gmCheck); }, 15000);
 var GM_OK = /^(gawibawibo|ppopgi|penalty)\.html$/, gmDone = new Set(), gmCur = null, gmT = 0;
 function gmAsk(m, rid0, key){
   if (!m || !GM_OK.test(m.game || '') || isMine(m) || isBlocked(m.from) || gmDone.has(key) || (m.at || 0) <= gmSeenAt(rid0)) return;   // 81번
@@ -2933,11 +2951,11 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
 <script src="shop.js?v=100"></script>
 <script src="together.js?v=133"></script>
-<script src="videocall.js?v=100"></script>
-<script src="silver.js?v=100"></script>
+<script src="videocall.js?v=141"></script>
+<script src="silver.js?v=141"></script>
 <script src="todo.js?v=139"></script>
 <script src="storage.js?v=100"></script>
-<script src="diary.js?v=139"></script>
+<script src="diary.js?v=141"></script>
 <script src="community.js?v=100"></script>
 <script src="lock.js?v=100"></script>
 <script src="nick.js?v=100"></script>
@@ -3015,32 +3033,13 @@ $('repSend').onclick = async () => {
     hideOv('repOv'); toast('🚨 신고했어요 · 확인해 볼게요');
   } catch (e) { toast('신고를 못 보냈어요 (서버 규칙 확인)'); }
 };
-/* 73번: 🎤 말로 쓰기 (103번: 3초 조용하면 줄 바꿈 · 20초 조용하면 꺼짐) · 🔊 쓴 글 읽어 주기 */
-let tkR = null, tkQ = 0, tkN = 0;
-function tkOff(){ const r = tkR; tkR = null; clearTimeout(tkQ); clearTimeout(tkN); if (r) { try { r.abort(); } catch (e) {} musicDuck(false); } document.querySelectorAll('.tkmic.on').forEach(b => b.classList.remove('on')); }
+/* 73번: 🎤 말로 쓰기 (141번: mic.js 하나로) · 🔊 쓴 글 읽어 주기 */
+function tkOff(){ if (dictR && dictR._btn.dataset.tk) dictOff(); }
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-tks]');
   if (sp) { click(); const t = $(sp.dataset.tks).value.trim(); if (!('speechSynthesis' in window) || !t) return; const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v; ss.speak(u); return; }
   const b = e.target.closest('[data-tk]'); if (!b) return;
-  const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (tkR) { click(); tkOff(); return; }
-  if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  click(); if (typeof dictR !== 'undefined' && dictR) dictOff();
-  const el = $(b.dataset.tk), r = tkR = new R0(); r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
-  let base = el.value, pend = false;
-  const hush = () => {
-    clearTimeout(tkQ); tkQ = setTimeout(() => { if (tkR === r) tkOff(); }, 20000);
-    clearTimeout(tkN); tkN = setTimeout(() => { if (tkR !== r || pend || !base || base.endsWith('\n')) return; base = el.value = base + '\n'; el.scrollTop = el.scrollHeight; }, 3000);
-  };
-  r.onresult = ev => {
-    let tmp = '';
-    for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript.trim(); if (!t) continue; if (ev.results[i].isFinal) { const sep = base && !/\s$/.test(base) ? ' ' : ''; base = el.value = base + sep + t; } else tmp += t; }
-    pend = !!tmp; if (tmp) el.value = base + (base && !/\s$/.test(base) ? ' ' : '') + tmp;
-    el.scrollTop = el.scrollHeight; hush();
-  };
-  r.onerror = ev => { if (/not-allowed/.test(ev.error || '')) toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); };
-  r.onend = () => { if (tkR === r) tkOff(); };
-  try { r.start(); b.classList.add('on'); musicDuck(true); hush(); toast('🎤 말씀하세요 · 3초 쉬면 줄 바꿈 · 20초 조용하면 꺼져요'); } catch (er) { tkOff(); }
+  dictate($(b.dataset.tk), b);
 });
 /* 💡 건의하기 */
 let fbBug = false;

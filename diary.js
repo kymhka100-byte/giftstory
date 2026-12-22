@@ -16,7 +16,7 @@ async function diaryOpen(){
   click();
   if (!(await lockCheck())) return;
   dyShowDay(dKey(new Date())); $('diary').classList.add('show'); syncLayer();
-  setTimeout(() => { if ($('diary').classList.contains('show') && !dyRec && $('dyWrite').style.display !== 'none') { window.rpMicFirst = true; $('dyMic').onclick(); } }, 900);   // 139번: 일기장 열면 마이크 저절로 켜짐
+  setTimeout(() => { if ($('diary').classList.contains('show') && !dyMicOn() && $('dyWrite').style.display !== 'none') $('dyMic').onclick(); }, 900);   // 139번: 일기장 열면 마이크 저절로 켜짐
 }
 function dyShowDay(k){
   dyKey = k; const e = dyAll()[k] || {}, ok = !e.del;
@@ -71,11 +71,12 @@ $('dyRead').onclick = () => {
   $('dyRead').classList.add('on');
   speakAll(t, .9, () => $('dyRead').classList.remove('on'));   // 65번: 긴 일기도 끝까지 (조각조각 이어서)
 };
-/* 🎤 일기 마이크 하나: 누른 칸에 써져요 · 제목 말하면 본문으로 · 103번: 3초 조용하면 다음 줄 · 20초 조용하면 꺼짐 */
-let dyTgt = 'dyTitle', dyRec = null, dyQuiet = 0, dyNl = 0;
+/* 🎤 일기 마이크: 누른 칸에 써져요 · 제목을 말하고 3초 쉬면 본문으로 (141번: mic.js 하나로) */
+let dyTgt = 'dyTitle';
+const dyMicOn = () => !!dictR && dictR._btn === $('dyMic');
 $('dyTitle').addEventListener('focus', () => { dyTgt = 'dyTitle'; });
 $('dyText').addEventListener('focus', () => { dyTgt = 'dyText'; });
-function dyMicOff(){ const r = dyRec; dyRec = null; clearTimeout(dyQuiet); clearTimeout(dyNl); if (r) { try { r.abort(); } catch (e) {} musicDuck(false); } $('dyMic').classList.remove('on'); }
+function dyMicOff(){ if (dyMicOn()) dictOff(); }
 function dyToBody(){ dyTgt = 'dyText'; const t = $('dyText'); t.placeholder = '🎤 이제 오늘 있었던 일을 말해 보세요'; }
 function dyNewLine(){
   const t = $('dyText'); dyToBody();
@@ -84,33 +85,11 @@ function dyNewLine(){
 }
 $('dyEnt').onclick = () => { click(); dyNewLine(); };
 $('dyMic').onclick = () => {
-  const R0 = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (dyRec) { click(); dyMicOff(); return; }
-  if (!R0) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  click(); dySpeakOff(); if (dictR) dictOff();
-  const r = dyRec = new R0(); r.lang = 'ko-KR'; r.continuous = true; r.interimResults = true;
-  let el = $(dyTgt), base = el.value, pend = false;
-  const hush = () => {
-    clearTimeout(dyQuiet); dyQuiet = setTimeout(() => { if (dyRec === r) dyMicOff(); }, 20000);   // 103번: 20초 조용하면 꺼짐
-    clearTimeout(dyNl); dyNl = setTimeout(() => { if (dyRec !== r || pend || el.id !== 'dyText' || !base || base.endsWith('\n')) return; base = el.value = base + '\n'; el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('input')); }, 3000);   // 103번: 3초 조용하면 줄 바꿈
-  };
-  const put = (t, fin) => {
-    const sep = base && !/\s$/.test(base) ? ' ' : '';
-    pend = !fin;
-    if (!fin) { el.value = base + sep + t; return; }
-    if (el.id === 'dyTitle') { el.value = (base + sep + t).slice(0, 30); dyToBody(); el = $('dyText'); base = el.value; if (base && !base.endsWith('\n')) base += '\n'; el.value = base; }
-    else { base = el.value = base + sep + t; el.scrollTop = el.scrollHeight; }
-    el.dispatchEvent(new Event('input'));
-  };
-  r.onresult = e => {
-    let tmp = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript.trim(); if (!t) continue; if (e.results[i].isFinal) put(t, true); else tmp += t; }
-    if (tmp) put(tmp, false);
-    hush();
-  };
-  r.onerror = e => { if (/not-allowed/.test(e.error || '')) toast('마이크를 허용해 주세요 (주소창 왼쪽 → 권한)'); };
-  r.onend = () => { if (dyRec === r) dyMicOff(); };
-  try { r.start(); $('dyMic').classList.add('on'); musicDuck(true); hush(); toast('🎤 말씀하세요 · 3초 쉬면 다음 줄 · 20초 조용하면 꺼져요'); } catch (e) { dyMicOff(); }
+  if (!dyMicOn()) dySpeakOff();
+  dictate($(dyTgt), $('dyMic'), {
+    line: true, host: $('diary'), pick: () => $(dyTgt), send: () => $('dySave').click(),
+    idle: s => { if (dyTgt === 'dyTitle') { dyToBody(); const t = $('dyText'); if (t.value && !t.value.endsWith('\n')) t.value += '\n'; } else micLine(s); }
+  });
 };
 function dyPickDraw(){
   $('dyPick').innerHTML = '<i>날씨</i>' + DY_WEATHER.map(x => `<button data-dw="${x}" class="${dyW === x ? 'on' : ''}">${x}</button>`).join('')
@@ -152,7 +131,6 @@ $('dySave').onclick = () => {
   dySel = dyKey; const [y, m] = dyKey.split('-').map(Number); dyMon = new Date(y, m - 1, 1); dyView('cal');
 };
 function diaryClose(){
-  if (dictR) { try { dictR.stop(); } catch (e) {} }
   dyMicOff(); dySpeakOff();
   if (dyDirty()) dySaveNow();   // 고친 게 있으면 저절로 저장
   $('diary').classList.remove('show'); syncLayer();

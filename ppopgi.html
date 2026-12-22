@@ -124,7 +124,9 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 <div id="rk1" style="position:fixed;top:0;left:0;right:0;z-index:40;text-align:center;font-size:12px;font-weight:800;color:#ffd84a;background:rgba(0,0,0,.55);padding:2px 6px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
 
 <!-- 메뉴 -->
+<!-- 141번: 뒤로 가기·나가기 = 바로 전 단계 (카드판 → 방식 고르기 → 뽑기 고르기 → 게임 목록) · 나간 사람 카드는 저절로 골라서 안 멈춤 · 모두 나가면 방 닫힘 · 화면 안 꺼짐 -->
 <div class="scr on" id="sMenu">
+  <div class="top"><button class="x" onclick="gcExit()">✕ 나가기</button><span></span></div>
   <h1>🎲 뽑기</h1>
   <div class="pts">내 ⭐ <b id="myPts">-</b></div>
   <div class="row3">
@@ -141,7 +143,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 
 <!-- 방식 고르기 -->
 <div class="scr" id="sMode">
-  <div class="top"><button class="x" onclick="goMenu()">← 나가기</button><span></span></div>
+  <div class="top"><button class="x" onclick="goMenu()">✕ 나가기</button><span></span></div>
   <h1 id="modeTitle"></h1>
   <div class="sub" id="modeSub"></div>
   <button class="btn green" id="mTogether" style="width:90%;max-width:400px" onclick="makeGame()">👥 같이 하기 (각자 휴대폰)</button>
@@ -154,7 +156,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 
 <!-- 대기실 -->
 <div class="scr" id="sWait">
-  <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span id="wCode" style="color:#888"></span></div>
+  <div class="top"><button class="x" onclick="gcTry(leaveGame)">✕ 나가기</button><span id="wCode" style="color:#888"></span></div>
   <h1 id="wTitle"></h1>
   <div class="sub" id="wSub"></div>
   <button class="btn blue" onclick="openInv()">📨 친구 부르기</button>
@@ -166,7 +168,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 <!-- 88번: 다 신청하면 5초 없이 바로 카드 · 당첨된 사람만 축하 음악 · 결과에 ✔확인·👀보기(누가 돼지·기부천사·몇 등·낙첨) · 꽝 적립 확인 · 아래 버튼이 안 잘리게 · 판돈 합계 크게 · 맨 위 랭킹 1·2·3위 흘러가요 · 안 고르면 30초에 저절로 · 점수 부족하면 신청 못 해요 -->
 <!-- 87번: 돼지뽑기 입장 대기실 -->
 <div class="scr" id="sLobby">
-  <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span></span></div>
+  <div class="top"><button class="x" onclick="gcTry(leaveGame)">✕ 나가기</button><span></span></div>
   <h1>🐗 돼지뽑기</h1>
   <div class="bigpot" id="lPot"></div>
   <div class="sub">신청하면 ⭐ 20을 걸어요 · 돼지 뽑은 사람이 다 가져가요<br>😇 기부천사를 뽑으면 ⭐ 20 더 기부!</div>
@@ -188,7 +190,7 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 
 <!-- 카드판 -->
 <div class="scr" id="sPlay">
-  <div class="top"><button class="x" onclick="leaveGame()">← 나가기</button><span id="pPot" style="color:#ffd54a;font-size:18px"></span></div>
+  <div class="top"><button class="x" onclick="gcTry(leaveGame)">✕ 나가기</button><span id="pPot" style="color:#ffd54a;font-size:18px"></span></div>
   <h1 id="pTitle" style="font-size:24px"></h1>
   <div class="msg" id="pMsg"></div>
   <div class="grid" id="grid"></div>
@@ -213,6 +215,8 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>window.GC_OWN_HISTORY = true;</script>
+<script src="game_common.js?v=141"></script>
 <script>
 // ===== 설정 =====
 const MEDIA = 'sound/';   // 소리 파일은 sound 폴더
@@ -257,6 +261,7 @@ const FIREBASE_CONFIG = {
   appId: "1:790729206880:web:173a3a34e29e49a0b0a705"
 };
 let auth=null, DB=null, me=null, myPts=null, roomParam=null;
+{ const g=new URLSearchParams(location.search).get('g'); if(g&&!/^(pg_|pig_open)/.test(g)) GC.room=g; }   // 141번: 돌아갈 대화방
 const ROOM = id=>'giftstory/rooms/'+id+'/game';           // 뽑기 판은 대화방 아래에 저장
 const PTS  = ()=>'giftstory/points/'+me.uid+'/p';  // 66번: 모든 게임이 같이 쓰는 점수 (빨간 우체통 가입 500점)
 function myNick(u){ try{ const m=JSON.parse(localStorage.getItem('rp_me')); if(m&&m.name) return m.name; }catch(e){} return u.displayName||'나'; }
@@ -291,10 +296,22 @@ function rkShow(a){   // 88번: 랭킹 1·2·3위가 한 줄로 흘러가요
 
 // ===== 메뉴 =====
 let gType='jebi';
-document.querySelectorAll('.cute').forEach(b=>b.onclick=()=>{ ssuk(); gType=b.dataset.g; $('modeTitle').textContent=NAMES[gType]; $('modeSub').textContent=SUBS[gType]; $('mTogether').textContent=gType==='pig'?'🚪 입장 (같이 하기)':'👥 같이 하기 (각자 휴대폰)'; show('sMode'); H.push(); });
+document.querySelectorAll('.cute').forEach(b=>b.onclick=()=>{ ssuk(); gType=b.dataset.g; showMode(); H.push(); });
+function showMode(){ $('modeTitle').textContent=NAMES[gType]; $('modeSub').textContent=SUBS[gType]; $('mTogether').textContent=gType==='pig'?'🚪 입장 (같이 하기)':'👥 같이 하기 (각자 휴대폰)'; show('sMode'); }
 for(let i=2;i<=20;i++) $('botN').innerHTML+=`<option ${i==5?'selected':''}>${i}</option>`;
 function goMenu(){ stopAll(); show('sMenu'); }
-window.onpopstate=()=>{ if($('inv').style.display==='flex') invClose(); else if($('res').style.display==='flex'&&$('rOk').style.display==='none') closeRes(); else leaveGame(); };
+window.onpopstate=()=>gcBack();
+/* 141번: 뒤로 가기 = 바로 전 단계 */
+const scrOn=id=>$(id).classList.contains('on');
+GC.stop=()=>{ stopAll(); };
+GC.playing=()=>!!(G&&!local&&(G.status==='pick'||G.status==='count')&&(G.type!=='pig'||(G.apps&&G.apps[myId])));
+GC.step=()=>{
+  if($('inv').style.display==='flex'){ invClose(); return true; }
+  if($('res').style.display==='flex'&&$('rOk').style.display==='none'){ closeRes(); return true; }
+  if(scrOn('sPlay')||scrOn('sWait')||scrOn('sLobby')){ gcTry(leaveGame); return true; }
+  if(scrOn('sMode')){ goMenu(); return true; }
+  return false;
+};
 
 // ===== 카드 만들기 =====
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -314,7 +331,23 @@ function makeCards(type,n){
 let G=null, gameId=null, unwatch=null, local=false, myId=null, page=0, hurryT=[], revealed=false;
 
 function stopAll(){ lastStatus=null; stopBgm(); hurryT.forEach(clearTimeout); hurryT=[]; if(unwatch){unwatch();unwatch=null;} botT.forEach(clearTimeout); botT=[]; $('count').style.display='none'; $('res').style.display='none'; invClose(); clearInterval(cdIv); clearTimeout(voteT); clearInterval(tieIv); cdAt=null; frozen=false; pigResOn=false; LIVE=null; $('pDoneWrap').style.display='none'; G=null; gameId=null; revealed=false; }
-function leaveGame(){ pigLeave(); goMenu(); H.url(''); }
+function leaveGame(){
+  pigLeave(); gameLeave(); const t=gType; gcArm(null); stopAll(); gType=t; showMode();
+  if(roomParam&&roomParam.startsWith('pg_')) roomParam=null; H.url('');
+}
+/* 141번: 제비·파트너 - 나간 사람 빼기 (시작 전: 명단에서 빼고 방장 넘기기 · 고르는 중: 카드 저절로 · 아무도 없으면 방 지우기) */
+function gameLeave(){
+  if(local||!gameId||!G||G.type==='pig'||!me) return;
+  const u=myId; if(!(G.players&&G.players[u])) return;
+  DB.tx(ROOM(gameId),v=>{ if(!v||!v.players||!v.players[u]) return;
+    if(v.status==='pick'){ v.left=v.left||{}; v.left[u]=true; autoFor(v,u); if(Object.keys(v.players).every(x=>v.left[x])) return null; return v; }
+    delete v.players[u]; const rest=Object.keys(v.players).filter(x=>!(v.left&&v.left[x])); if(!rest.length) return null; if(v.host===u) v.host=rest[0]; return v; }).catch(()=>{});
+}
+function autoFor(v,u){   // 안 고른 사람 카드 저절로 고르기 → 다 골랐으면 공개
+  v.picks=v.picks||{}; if(!v.cards) return;
+  if(!Object.values(v.picks).includes(u)){ const free=v.cards.map((_,i)=>i).filter(i=>v.picks[pk(i)]==null), f=v.type==='pig'?free.filter(i=>!v.cards[i].win):free, l=f.length?f:free; if(l.length) v.picks[pk(l[Math.random()*l.length|0])]=u; }   // 나간 사람은 돼지를 못 가져가요
+  if(Object.keys(v.picks).length>=needN(v)){ v.status='reveal'; v.revAt=Date.now(); }
+}
 
 // --- 같이 하기 ---
 async function makeGame(){
@@ -333,13 +366,14 @@ async function joinGame(id,dep=0){
   await key(id).catch(()=>{}); const g=await DB.get(ROOM(id)).catch(()=>null);
   if(g && g.redir && g.redir!==id && dep<2 && Date.now()-(g.created||0)<864e5) return joinGame(g.redir,dep+1);   // 87번: 빨간 우체통으로 부른 친구 → 부른 사람의 방으로
   if(g && g.type==='pig') return pigJoin(id,g);
-  const old = g && Date.now()-(g.created||0) > 30*60e3 && !(g.players&&g.players[me.uid]);   // 46번: 30분 넘게 멈춘 판은 새로
+  const old = g && (gcDead(g) || Date.now()-(g.created||0) > 30*60e3 && !(g.players&&g.players[me.uid]));   // 46번: 30분 넘게 멈춘 판은 새로
   if(!g || g.status==='reveal' || old){ roomParam=id; toast('이 대화방에서 새 뽑기를 시작해 보세요'); return; }   // 대화방에서 열었을 때
   if(g.status!=='wait' && !(g.players&&g.players[me.uid])){ say('이미 시작한 뽑기예요'); return; }
   if(g.type==='pig' && myPts<BET){ say('⭐이 모자라서 돼지뽑기에 못 들어가요 (⭐ 20 필요)'); return; }
   local=false; gameId=id; myId=me.uid; gType=g.type;
   if(!(g.players&&g.players[me.uid])) await DB.set(ROOM(id)+'/players/'+me.uid,{name:me.name}).catch(()=>say('서버에서 막혔어요'));
-  unwatch=DB.watch(ROOM(id),v=>{ if(v){ G=v; G.picks=G.picks||{}; onState(); } });
+  gcArm(firebase.database(),ROOM(id)+'/gone/'+me.uid);
+  unwatch=DB.watch(ROOM(id),v=>{ if(v&&v.players){ G=v; G.picks=G.picks||{}; onState(); } });
 }
 $('wStart').onclick=async()=>{
   const n=Object.keys(G.players).length; if(n<2){ say('2명 이상 들어와야 해요'); return; }
@@ -409,7 +443,7 @@ async function pigJoin(id,g){
 function pigLeave(){
   if(local||!gameId||!G||G.type!=='pig'||!me) return;
   const id=gameId,u=myId,applied=G.status==='wait'&&G.apps&&G.apps[u];
-  firebase.database().ref(ROOM(id)+'/players/'+u).remove().catch(()=>{});
+  DB.tx(ROOM(id),v=>{ if(!v||!v.players||!v.players[u]) return; delete v.players[u]; if(v.status==='pick'&&v.apps&&v.apps[u]) autoFor(v,u); if(!Object.keys(v.players).length&&!v.carry&&v.status==='wait'&&!Object.keys(v.apps||{}).filter(x=>x!==u).length) return applied?v:null; return v; }).catch(()=>{});   // 141번: 모두 나가면 방 닫기
   if(applied) DB.tx(ROOM(id),v=>{ if(!v||v.status!=='wait'||!v.apps||!v.apps[u]) return; delete v.apps[u]; return v; }).then(ok=>{ if(ok) addPts(BET); }).catch(()=>{});   // 시작 전에 나가면 ⭐ 돌려받아요
 }
 function scatter(){
@@ -455,7 +489,7 @@ function runClose(){   // 신청 마감 5초 전입니다 5·4·3·2·1
 function forceFinish(){   // 나간 사람이 있어도 멈추지 않게 - 안 고른 사람은 저절로
   if(local||!gameId) return;
   DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='pick'||!v.cards) return; v.picks=v.picks||{}; const taken=Object.values(v.picks);
-    Object.keys(v.apps||{}).filter(u=>!taken.includes(u)).forEach(u=>{ const free=v.cards.map((_,i)=>i).filter(i=>v.picks[pk(i)]==null); if(free.length) v.picks[pk(free[Math.random()*free.length|0])]=u; });
+    Object.keys((v.type==='pig'?v.apps:v.players)||{}).filter(u=>!taken.includes(u)).forEach(u=>{ const free=v.cards.map((_,i)=>i).filter(i=>v.picks[pk(i)]==null); if(free.length) v.picks[pk(free[Math.random()*free.length|0])]=u; });
     v.status='reveal'; v.revAt=Date.now(); v.upd=Date.now(); return v; }).catch(()=>{});
 }
 function pigState(){
@@ -545,7 +579,7 @@ function startPractice(){
 async function pick(i,uid=myId){
   if(!G||G.status!=='pick'||G.picks[pk(i)]!=null||Object.values(G.picks).includes(uid)) return;
   if(G.type==='pig'&&!local&&!G.apps[uid]) return;
-  if(uid===myId){ ssuk(); hurryT.forEach(clearTimeout); hurryT=[]; $('pMsg').textContent='다른 사람을 기다리는 중…'; }
+  if(uid===myId){ ssuk(); hurryT.forEach(clearTimeout); hurryT=local?[]:[setTimeout(forceFinish,40000)]; $('pMsg').textContent='다른 사람을 기다리는 중…'; }
   if(local){ G.picks[pk(i)]=uid; onState(); return; }
   await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='pick') return; v.picks=v.picks||{}; if(v.picks[pk(i)]!=null||Object.values(v.picks).includes(uid)) return; v.picks[pk(i)]=uid; if(Object.keys(v.picks).length>=needN(v)){ v.status='reveal'; v.revAt=Date.now(); } v.upd=Date.now(); return v; });
 }
@@ -555,7 +589,7 @@ function startHurry(){
   const t=(txt,ms,fn)=>hurryT.push(setTimeout(()=>{ if(iPicked()) return; $('pMsg').textContent=txt; if(fn) fn(); },ms));
   t('빨리 뽑아요! 시간이 없어요!',12000,()=>playV('hurry'));
   t('지금 선택 안 하면 당신이 당첨입니다! 하나, 둘, 셋…',25000,()=>playV('last',()=>{ if(!iPicked()) autoPick(); }));
-  if(G.type==='pig'&&!local) hurryT.push(setTimeout(forceFinish,30000));   // 87번
+  if(!local) hurryT.push(setTimeout(forceFinish,40000));   // 87번 · 141번: 제비·파트너도 (멘트가 끝나고도 안 고른 사람)
 }
 const iPicked=()=>!G||Object.values(G.picks).includes(myId);
 
@@ -568,7 +602,7 @@ function onState(){
   if(G.status==='wait'){
     show('sWait'); $('wTitle').textContent=NAMES[G.type]; $('wSub').textContent=SUBS[G.type]; $('wCode').textContent='방 '+gameId;
     $('wCnt').textContent=n; $('wList').innerHTML=Object.values(G.players).map(p=>`<div>${esc(p.name)}</div>`).join('');
-    const host=G.host===myId; $('wStart').style.display=host?'block':'none';
+    const gone=G.gone||{}, host=G.host===myId||((!G.players[G.host]||gone[G.host])&&Object.keys(G.players).find(u=>!gone[u])===myId); $('wStart').style.display=host?'block':'none';
     $('wInfo').textContent=host?'다 모이면 시작을 눌러 주세요':'방장이 시작하길 기다리는 중…';
   }
   if(G.status==='pick'||G.status==='reveal') playView();
