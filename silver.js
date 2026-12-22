@@ -437,12 +437,13 @@ let svCont = false;   // 글을 읽어 준 뒤 다시 마이크를 켤지
 const svMicEl = () => document.querySelector('#svVoice .sv-mic');
 function svStopListen(){ svCont = false; if (dictR && dictR._btn === svMicEl()) dictOff(); }
 function svListen(){
+  if (micSys()) { svOv('svSheet', false); toast(MIC_OLD_MSG); return; }   // 142번: 옛날 폰
   svHush(); svStopListen(); svOv('svSheet', false);
   svEl.value = ''; svEl.dispatchEvent();
   $('svMicHint').style.whiteSpace = 'pre-line';
   $('svMicHint').textContent = '천천히 말씀하세요\n다 말하고 잠깐 기다리면 저절로 보내져요';
   svOv('svVoice', true);
-  dictate(svEl, svMicEl(), { host: $('svVoice'), hint: '', send: () => {
+  dictate(svEl, svMicEl(), { host: $('svVoice'), tap: true, hint: '', send: () => {
     svSend(svEl.value.trim()); S.test = false; svEl.value = ''; svEl.dispatchEvent(); $('svMicHint').textContent = '✓ 보냈어요 · 또 말씀하셔도 돼요';
   } });
   const w = setInterval(() => { if (dictR && dictR._btn === svMicEl()) return; clearInterval(w); if (svShown('svVoice')) svOv('svVoice', false); }, 500);   // 마이크가 꺼지면 창도 닫아요

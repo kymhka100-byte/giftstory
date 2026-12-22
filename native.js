@@ -372,6 +372,7 @@
   /* 136번: 설치형 17부터 폰이 키보드 높이를 직접 알려 줘요 (올라옴·내려감 모두) → 짐작 대신 이 값으로 입력줄을 맞춰요 */
   window.rpIme = h => { imeNative = true; kbSig = true; if (!kbH) kbBase = vh(); kbSet(h); };
   /* 136번: 키보드 높이를 모르는 폰(S26 + 설치형 16)은 마이크를 눌러도 키보드를 안 올려요 (입력줄이 키보드에 가려지던 것) */
+  window.rpOldPhone = () => av > 0 && av <= 10 && !/Android 10; K\)/.test(navigator.userAgent);   // 142번: 안드로이드 10 이하 (mic.js가 키보드 마이크 안내에 써요 · 'K'는 버전을 숨긴 폰이라 빼요)
   window.rpNoMicKb = () => av >= 15 && !imeNative;
   /* 136번: 노트 8처럼 앱 마이크·음성 입력 창이 다 안 되는 옛날 폰 → 앱 마이크를 누르면 키보드를 띄우고 키보드 마이크 안내 */
   window.rpKbMic = () => false;   // 138번: 키보드 마이크 안내 없앰

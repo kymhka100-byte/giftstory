@@ -1,4 +1,4 @@
-/* 빨간 우체통 mic.js - 141번: 말로 쓰기 - 앱 안의 모든 마이크가 이 파일 하나로 움직여요
+/* 빨간 우체통 mic.js - 142번: 말로 쓰기 - 앱 안의 모든 마이크가 이 파일 하나로 움직여요
    (대화창 · 할 일 · 편지 · 일기장 · 공지/신고/건의 · 실버 음성 대화 · 통화 자막)
    · 말하면 글이 써져요 · "전송" 보내기(저장) · "취소" 지우기 · "종료" 마이크 끄기
    · 글씨가 다 써진 뒤 3초 조용하면: 대화·실버는 보내기 · 할 일은 넣기 · 편지·일기는 다음 줄
@@ -38,6 +38,33 @@ function dictKick(){
   if (micCur && micCur._txt) micDrop();
 }
 
+/* ===== 142번: 옛날 폰(안드로이드 10 이하 · 설치형)만 - 새 폰은 여기를 안 거쳐요 =====
+   앱 마이크를 먼저 켜 보고, 말해도 글씨가 안 들어오면 "키보드의 마이크를 켜 주세요" 안내 → 그 폰을 기억해서 다음부터 바로 안내
+   (설정의 '앱 마이크 다시 써 보기'를 누르면 기억을 지워요) */
+const MIC_OLD_MSG = '키보드의 마이크를 켜 주세요';
+const micOld = () => !!(window.rpOldPhone && rpOldPhone());
+const micSys = () => micOld() && !!LS.get('rp_mic_sys', 0);   // 키보드 마이크를 쓰는 폰
+let micTap = null, micTapAt = 0;   // 사람이 직접 누른 것인지 (저절로 켜질 땐 안내를 안 띄워요)
+document.addEventListener('click', e => { micTap = e.target; micTapAt = Date.now(); }, true);
+const micTapped = (btn, opt) => !!(opt && opt.tap) || (Date.now() - micTapAt < 700 && btn.contains && btn.contains(micTap));
+function micSysLbl(){ const b = $('tmMicSys'); if (b) b.style.display = micSys() ? '' : 'none'; }
+function micSysReset(){ LS.set('rp_mic_sys', 0); LS.set('rp_mic_bad', 0); LS.set('rp_mic_good', 0); micSysLbl(); toast('앱 마이크를 다시 써 봐요 · 마이크를 누르고 말씀해 주세요'); }
+/* 글씨가 안 들어옴 → 끄고 안내 · 한 번이라도 잘 됐던 폰은 세 번 거듭 안 돼야 기억해요 */
+function micGiveUp(s, sure){
+  dictOff();
+  if (sure) {
+    const n = LS.get('rp_mic_bad', 0) + 1; LS.set('rp_mic_bad', n);
+    if (n >= (LS.get('rp_mic_good', 0) ? 3 : 1)) { LS.set('rp_mic_sys', 1); micSysLbl(); }
+  }
+  if (!s.plain) toast(MIC_OLD_MSG);
+}
+/* 듣기 시작한 뒤 글씨가 하나도 없을 때: 눌러서 켰으면 10초 뒤 안내하고 기억 · 저절로 켜졌으면 20초 뒤 끄기만 (말을 안 한 것일 수 있어요) */
+function micOldTick(s, now){
+  if (!s.old || s.got || !s.oldAt) return false;
+  if (now - s.oldAt < (s.tap ? 10000 : 20000)) return false;
+  micGiveUp(s, s.tap); return true;
+}
+
 /* 말로 쓰기 켜기 - 같은 버튼을 다시 누르면 꺼져요
    opt: send(보내기·저장) · idle(3초 조용할 때, 없으면 send) · line(글을 줄로 이어 쓰는 곳: "취소"는 마지막 한 줄만)
         pick(지금 쓰는 칸) · host(창) · ms(조용한 시간) · plain(말 명령 안 씀) · hint(안내 글) */
@@ -45,14 +72,16 @@ function dictate(el, btn, opt){
   if (!el || !btn) return;
   if (dictR) { const same = dictR._btn === btn; dictOff(); if (same) return; }
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
-  const chat = btn === $('micBtn'), now = Date.now();
+  const chat = btn === $('micBtn'), now = Date.now(), tap = micTapped(btn, opt);
+  if (micSys()) { if (tap) toast(MIC_OLD_MSG); return; }   // 142번: 옛날 폰 - 앱 마이크를 안 켜고 안내만
   opt = opt || micOpt(el, btn, chat);
   const s = dictR = {
     ...opt, _btn: btn, el, chat, stop: dictOff, abort: dictOff,
     host: opt.host || el.closest('.ov,#writer,#diary'),
     base: el.value, shown: el.value,   // 말하기 전 글 · 마이크가 마지막으로 써 놓은 글
     at: 0,                             // 글씨가 마지막으로 바뀐 때
-    cmd: '', cmdAt: 0, talk: false, next: now + 100, fail: 0, paused: false, hid: 0
+    cmd: '', cmdAt: 0, talk: false, next: now + 100, fail: 0, paused: false, hid: 0,
+    old: micOld(), tap, got: false, oldAt: 0, miss: 0   // 옛날 폰만 씀
   };
   btn.classList.add('on');
   try { musicDuck(true); wakePoke(); } catch (e) {}
@@ -104,7 +133,7 @@ function micTick(s){
   /* 스피커가 읽는 중(또는 다른 창이 위에 떠 있음) → 쉬었다가, 끝나면 다시 듣기 */
   if (micSpeaking() || micCovered(s)) {
     if (!s.paused) { s.paused = true; s.base = s.shown = el.value; s.cmd = ''; s.talk = false; micDrop(); }
-    s.next = now + 400; if (s.at) s.at = now;
+    s.next = now + 400; s.oldAt = 0; if (s.at) s.at = now;
     return;
   }
   if (s.paused) { s.paused = false; try { musicDuck(true); } catch (e) {} }
@@ -112,6 +141,7 @@ function micTick(s){
   /* 손으로 고친 글은 그대로 두고, 저절로 보내지도 않아요 */
   if (el.value !== s.shown) dictKick();
 
+  if (micOldTick(s, now)) return;
   if (s.cmd && now - s.cmdAt >= MIC_CMD) { micCmd(s); return; }
   if (s.at && !s.cmd && !s.talk && now - s.at >= (s.ms || MIC_QUIET)) {
     s.at = 0;
@@ -149,12 +179,14 @@ function micListen(s){
   s.base = s.shown = s.el.value; s.talk = false;
   r.lang = 'ko-KR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
 
-  r.onspeechstart = () => { if (mine() && !r._txt) s.talk = true; };   // 말을 시작했으면 글씨가 나올 때까지 안 보내요
+  if (s.old) r.onstart = () => { if (mine() && !s.oldAt) s.oldAt = Date.now(); };
+  r.onspeechstart = () => { if (mine() && !r._txt) { s.talk = true; r._spoke = true; } };   // 말을 시작했으면 글씨가 나올 때까지 안 보내요
 
   r.onresult = e => {
     if (!mine() || micSpeaking() || s.el.value !== s.shown) return;
     const t = Array.from(e.results).map(x => ((x[0] && x[0].transcript) || '').trim()).filter(Boolean).join(' ');
     if (!t || t === r._txt) return;
+    if (s.old && !s.got) { s.got = true; s.miss = 0; LS.set('rp_mic_good', 1); LS.set('rp_mic_bad', 0); }
     r._txt = t; s.talk = false; s.fail = 0; s.at = Date.now();
     try { wakePoke(); } catch (x) {}
     const join = w => s.base + (w && s.base && !/\s$/.test(s.base) ? ' ' : '') + w;
@@ -174,6 +206,10 @@ function micListen(s){
     s.talk = false;
     if (r._dead) return;
     if (/not-allowed/.test(err)) { dictOff(); toast('마이크를 허용해 주세요 (설정 → 앱 → 권한)'); return; }
+    if (s.old) {   // 말소리는 들었는데 글씨가 없음 · 마이크를 못 켬
+      if (r._txt) s.miss = 0; else if (r._spoke || (err && err !== 'no-speech')) s.miss++;
+      if (s.miss >= 3) { micGiveUp(s, true); return; }
+    }
     if (!r._txt && ((err && err !== 'no-speech') || Date.now() - t0 < 1000)) {   // 못 켜짐 → 조금씩 더 기다렸다가 5번까지
       if (++s.fail >= 5) { dictOff(); toast('🎤 마이크를 쓸 수 없어요 · 잠시 뒤 다시 눌러 주세요'); return; }
       s.next = Date.now() + 500 * s.fail;

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 142번: 옛날 폰(안드로이드 10 이하)에서 앱 마이크로 글씨가 안 들어오면 '키보드의 마이크를 켜 주세요' 안내 -->
 <!-- 141번: 모든 마이크 하나로 · 게임 나가기/뒤로 가기 = 게임 목록 · 가위바위보 3패 탈락 · 승부차기 시작 고침 · 친구가 앱에 들어오면 알림 -->
 <!-- 140번: 대화창 마이크 새로 만듦 (mic.js·native.js) -->
 <!-- 139번: 친구 추가 창에 빨간 우체통 친구 체크 목록 · 대화 중 친구 추가 = 그 방으로 (3명부터 단체방, 네 칸 바둑판 아이콘) · 초대했어요/들어왔어요 2초 · 마이크 자동 보내기 1.2초(0.8초 선택) · 처음 켤 때만 소리 · 편지·할 일 2초 쉬면 엔터 · 대화·편지·할 일·일기 마이크 저절로 켜짐 · 읽어 주기 이름 빼고 내용만 · 첫 편지 그냥 채팅하기 → 바로 카톡 · 친구가 들어온 방만 보임 -->
@@ -197,6 +198,7 @@
       <button id="tmSilver">👵 실버 모드로 가기</button>
       <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
       <button id="tmMicW">🎤 자동 보내기 1초</button>
+      <button id="tmMicSys" style="display:none">🎤 앱 마이크 다시 써 보기</button>
       <button id="tmMicA" style="display:none">🎤 대화방 마이크 저절로 켜기: 켬</button>
     </div>
     <div class="pmenu" id="gameMenu"><button data-tg="rps">✊ 가위바위보</button><button data-tg="lot">🎲 뽑기 게임</button><button data-tg="pk">⚽ 승부차기</button></div>
@@ -885,8 +887,8 @@ body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js?v=107"></script>
 <script src="notice.js?v=138"></script>
-<script src="native.js?v=141"></script>
-<script src="mic.js?v=141"></script>
+<script src="native.js?v=142"></script>
+<script src="mic.js?v=142"></script>
 <script src="login.js?v=138"></script>
 <script src="chat.js?v=141"></script>
 <script src="letter.js?v=139"></script>
@@ -913,7 +915,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '141';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '142';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2412,6 +2414,7 @@ $('grpMenu').addEventListener('click', e => {
 $('tmWrite').onclick = () => { click(); openWriter(); };
 $('tmHome').onclick = () => { click(); closeAll(); if (!homeOn) goHome(); syncLayer(); };
 $('tmMicW').onclick = () => { click(); micWaitToggle(); }; micWaitLbl();
+$('tmMicSys').onclick = () => { click(); micSysReset(); }; micSysLbl();   // 142번: 옛날 폰만 보여요
 /* 103번: 대화방에 들어가면 마이크가 저절로 켜지는 것 끄고 켜기 (노트 8 시험용) */
 function micAutoLbl(){ const b = document.getElementById('tmMicA'); if (b) b.textContent = '🎤 대화방 마이크 저절로 켜기: ' + (LS.get('rp_automic', 1) ? '켬' : '끔'); }
 $('tmMicA').onclick = () => { click(); const on = !LS.get('rp_automic', 1); LS.set('rp_automic', on ? 1 : 0); micAutoLbl(); toast(on ? '🎤 대화방에 들어가면 마이크가 저절로 켜져요' : '🎤 대화방 마이크는 눌러야 켜져요'); }; micAutoLbl();
@@ -2952,7 +2955,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 <script src="shop.js?v=100"></script>
 <script src="together.js?v=133"></script>
 <script src="videocall.js?v=141"></script>
-<script src="silver.js?v=141"></script>
+<script src="silver.js?v=142"></script>
 <script src="todo.js?v=139"></script>
 <script src="storage.js?v=100"></script>
 <script src="diary.js?v=141"></script>
