@@ -24,7 +24,7 @@ function wakeOn(){ if (!('wakeLock' in navigator) || wakeL || document.hidden) r
 function wakeOff(){ clearTimeout(wakeIdle); const w = wakeL; wakeL = null; if (w) try { w.release(); } catch (e) {} }
 function wakePoke(){ if (!room || homeOn || document.hidden) return; wakeOn(); clearTimeout(wakeIdle); wakeIdle = setTimeout(() => { if (window.speechSynthesis && speechSynthesis.speaking) { wakePoke(); return; } const w = wakeL; wakeL = null; if (w) try { w.release(); } catch (e) {} }, 60000); }
 function checkUpdate(){
-  if (call || $('writer').classList.contains('show') || vm) return;
+  if (call || (window.RPSPK && RPSPK.hold) || $('writer').classList.contains('show') || vm) return;
   if (document.querySelector('.ov.show')) { setTimeout(checkUpdate, 8000); return; }   // 85번: 안내 창이 떠 있으면 확인 누를 때까지 새로 고치지 않아요
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const m = String(t).match(/const APP_VER = '(\d+)'/);

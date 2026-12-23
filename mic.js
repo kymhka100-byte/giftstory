@@ -69,7 +69,9 @@ function micHold(u){ micHeld.push({ u, w: micWhere() }); if (!micHeldT) micHeldT
 if (window.speechSynthesis) try {
   const ss = speechSynthesis;
   micSpeakRaw = ss.speak.bind(ss); micCancelRaw = ss.cancel.bind(ss);
-  ss.speak = u => { if (dictR && !micJustTap() && (micHeld.length || micBusy() || (micNative && dictR.turn && !micSpeaking()))) micHold(u); else micSayNow(u); };   // 직접 누른 읽기는 바로
+  ss.speak = u => {
+    if (window.RPSPK && RPSPK.hold && !micJustTap()) { setTimeout(() => { if (u.onend) u.onend({}); }, 0); return; }   // 152번: 스피커폰 대화 중에는 자동으로 안 읽어요 (읽는 소리가 친구들에게 울려서)
+    if (dictR && !micJustTap() && (micHeld.length || micBusy() || (micNative && dictR.turn && !micSpeaking()))) micHold(u); else micSayNow(u); };   // 직접 누른 읽기는 바로
   ss.cancel = () => { if (micJustTap() || !micBusy()) micHeld = []; micCancelRaw(); };
 } catch (e) {}
 
@@ -122,6 +124,7 @@ function dictate(el, btn, opt){
   if (dictR) { const same = dictR._btn === btn; dictOff(); if (same) return; }
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   const chat = btn === $('micBtn'), now = Date.now(), tap = micTapped(btn, opt);
+  if (window.RPSPK && RPSPK.hold) { if (tap) toast('스피커폰 대화 중에는 말로 쓰기가 쉬어요'); return; }   // 152번
   if (micSys()) { if (tap) toast(MIC_OLD_MSG); return; }   // 142번: 옛날 폰 - 앱 마이크를 안 켜고 안내만
   opt = opt || micOpt(el, btn, chat);
   const s = dictR = {
