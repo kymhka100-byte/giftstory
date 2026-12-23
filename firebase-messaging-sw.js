@@ -98,6 +98,6 @@ self.addEventListener('notificationclick', e => {
     const w = wins.find(x => x.url.startsWith(self.registration.scope));
     if (w) { await w.focus(); if (room) w.postMessage({ room, name }); return; }
     const base = url || self.registration.scope;
-    await self.clients.openWindow(room ? base + '?room=' + encodeURIComponent(room) : base);
+    await self.clients.openWindow(room ? base + '?nt=1&room=' + encodeURIComponent(room) : base);
   })());
 });

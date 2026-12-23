@@ -1,4 +1,5 @@
 /* 빨간 우체통 group.js - 139번: 친구 추가 창 친구 체크 목록 · 단체 대화방
+   · 153번: 친구 찾기·초대·추가 창을 하나로 (친구 목록 → 닉네임 찾기 → 카톡·문자) · 어디서 눌러도 이 창
    · 친구 추가 창 맨 위에 빨간 우체통 친구 목록 (작은 체크 박스로 여러 명 고르기)
    · 대화 중에 고르면 → 그 친구들이 지금 대화방으로 저절로 들어와요 (3명부터 단체방, 이름·네 칸 아이콘)
    · 홈에서 여러 명 고르면 → 새 단체 대화방 · 한 명이면 그 친구 방으로
@@ -6,7 +7,11 @@
 
 (function(){
   const css = document.createElement('style');
-  css.textContent = `#newOv h2{display:none}
+  css.textContent = `#newOv .nkBar{display:flex;gap:8px;align-items:stretch;margin:10px 0 0}
+#newOv .nkBar .in{flex:1;min-width:0;margin:0}
+#newOv .nkBar .big{flex:none;width:auto;margin:0;padding:0 18px;white-space:nowrap}
+#nickRes{max-height:30vh;overflow-y:auto}
+#newOv .sharerow{margin-top:16px}
 #newPick{max-height:38vh;overflow-y:auto;margin:0 0 10px;border:1px solid #3a3a44;border-radius:14px}
 #newPick:empty{display:none}
 #newPick .gpr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #2c2c33;color:#fff;font-size:18px;cursor:pointer}
@@ -20,14 +25,11 @@ body:not(.dark) #newPick{border-color:#ddd}
 body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   document.head.appendChild(css);
 
-  const panel = document.querySelector('#newOv .panel');
-  const box = document.createElement('div'); box.id = 'newPick';
-  const go = document.createElement('button'); go.className = 'big'; go.id = 'newPickGo';
-  panel.insertBefore(go, panel.firstChild); panel.insertBefore(box, go);
+  const box = $('newPick'), go = $('newPickGo');
   const sel = new Set();
 
-  /* 지금 대화 중인 방 (나와의 대화·공동체 빼고) */
-  const hereRoom = () => (!homeOn && room && !isSelf(room) && !isGroup(room)) ? room : null;
+  /* 지금 대화 중인 방 (나와의 대화 빼고) */
+  const hereRoom = () => (!homeOn && room && !isSelf(room)) ? room : null;
 
   function draw(){
     const here = hereRoom(), inHere = new Set(here ? roomPpl(here) : []);
@@ -35,21 +37,20 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
       .sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0));
     [...sel].forEach(id => { if (!list.some(x => x.id === id)) sel.delete(id); });
     box.innerHTML = list.map(x => `<div class="gpr${sel.has(x.id) ? ' on' : ''}" data-gp="${x.id}"><i>${sel.has(x.id) ? '✓' : ''}</i><b>${esc(roomName(x.id))}</b></div>`).join('');
-    go.textContent = `👥 고른 친구 ${sel.size}명 ${here ? '이 방에 초대하기' : (sel.size > 1 ? '단체방 만들기' : '대화하기')}`;
+    go.textContent = `👥 고른 친구 ${sel.size}명 ${here ? (isGroup(here) ? '공동체에 초대하기' : '이 방에 초대하기') : (sel.size > 1 ? '단체방 만들기' : '대화하기')}`;
     go.classList.toggle('show', sel.size > 0);
   }
   box.addEventListener('click', e => {
     const r = e.target.closest('[data-gp]'); if (!r) return;
     click(); const id = r.dataset.gp; sel.has(id) ? sel.delete(id) : sel.add(id); draw();
   });
-  const old = $('addRoom').onclick;
-  $('addRoom').onclick = () => { sel.clear(); old(); draw(); };
+  $('addRoom').onclick = () => { click(); closeMenus(); sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = ''; draw(); showOv('newOv'); };
   go.onclick = () => {
     if (!sel.size) return;
     click(); const ids = [...sel]; sel.clear();
-    newRoomId = null; pinWant = null; hideOv('newOv');
+    pinWant = null; hideOv('newOv');
     const here = hereRoom();
-    if (here) { grpInvite(here, ids); return; }
+    if (here) { if (isGroup(here)) grpInvSend(here, ids); else grpInvite(here, ids); return; }
     if (ids.length === 1) { openRoom(ids[0]); return; }
     const id = rid(), ok = LS.get('rp_grpok', {}); ok[id] = Date.now(); LS.set('rp_grpok', ok);   // 홈에서 여러 명 → 새 단체방
     saveRoom(id, ids.map(roomName).join(', '));

@@ -97,7 +97,6 @@ body:not(.dark) #plusBtn{background:var(--t-btn);color:var(--t-btnink);border-co
 #mbTitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:700;padding-left:4px}
 #mbar button{flex:none;width:36px;height:32px;border-radius:9px;border:1px solid #444;background:#2b2b33;color:#fff;font-size:15px;padding:0}
 #mbPlay{background:var(--red)!important;border-color:var(--red)!important}
-#mbar #mbClose{width:28px;background:none;border:none;color:#bbb}
 #mYTbox{flex:none;width:56px;height:32px;border-radius:6px;overflow:hidden;display:none}
 #mYTbox.show{display:block}
 #mYTbox iframe{width:100%;height:100%}
@@ -118,9 +117,7 @@ body.watch #vChat{display:block;flex:1;overflow-y:auto;margin-top:6px;font-size:
 .tctl{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .tctl button{width:50px;height:42px;border-radius:12px;border:1px solid #555;background:#2b2b33;color:#fff;font-size:18px}
 .tctl button:active{background:#1d4a63}
-#mPlay{background:var(--red);border-color:var(--red)}
 .tctl.small button{width:auto;padding:0 12px;font-size:13px;height:36px}
-.ttitle{text-align:center;margin-top:8px;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tby{text-align:center;font-size:12px;color:#ffd76a;min-height:16px;margin-top:3px}
 .tadd{display:flex;gap:6px;margin-top:10px}
 .tadd input{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;font-size:14px}
@@ -241,7 +238,6 @@ input.in{width:100%;padding:12px;border-radius:12px;border:1px solid #444;backgr
 .pthumb span{position:absolute;left:0;right:0;bottom:6px;font-size:13px;color:var(--ink);font-weight:700;z-index:1}
 .pthumb.pic{background:var(--pimg) center/cover}
 .pthumb.pic:before,.pthumb.pic:after,.pthumb.wimun:before,.pthumb.wimun:after{display:none}
-.pthumb.wimun{background-image:linear-gradient(90deg,transparent 14px,rgba(200,60,50,.5) 14px 15px,transparent 15px),repeating-linear-gradient(to bottom,transparent 0 15px,var(--lc) 15px 16px);border-top:5px double rgba(200,60,50,.6)}
 .pthumb.sel{border-color:var(--blue);box-shadow:0 0 14px rgba(79,195,255,.8)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fchip{border:3px solid transparent;border-radius:12px;padding:10px 8px;background:var(--pbg);color:var(--ink);text-align:center;line-height:1.2}
@@ -253,7 +249,6 @@ input.in{width:100%;padding:12px;border-radius:12px;border:1px solid #444;backgr
 .paperbox.pic{border-style:solid;border-width:var(--pbw);border-image:var(--pimg) var(--pslice) fill / var(--pbw) stretch;border-radius:0;padding:2px 6px}
 .paperbox.pic:before,.paperbox.pic:after,.paperbox.wimun:before,.paperbox.wimun:after{display:none}
 .paperbox.pic .ptop,.paperbox.wimun .ptop{padding-left:0}
-.paperbox.wimun{background:linear-gradient(90deg,transparent 30px,rgba(200,60,50,.45) 30px 31px,transparent 31px),var(--pbg);border-top:7px double rgba(200,60,50,.6);padding-left:40px}
 .paperbox:after{right:-6px;bottom:-8px;transform:rotate(168deg)}
 .ptop{font-size:22px;margin-bottom:6px;position:relative;z-index:1;padding-left:52px}
 .ptop input{border:none;background:transparent;border-bottom:1.5px dashed var(--lc);font:inherit;color:inherit;width:62%;outline:none}
@@ -398,7 +393,6 @@ body:not(.dark) #micBtn{background:var(--t-btn);color:var(--t-btnink);border-col
 #recStrip button{border:none;background:#555;color:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
 .bubble.voice{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:110px}
 .bubble.voice b{font-size:20px}
-.namerow{display:flex;gap:8px}
 /* 21번: 간단한 처음 화면 */
 .nbtn{display:block;width:100%;margin:0 0 10px;padding:14px 12px;border-radius:14px;border:1px solid #444;background:#26262c;color:#fff;font-size:17px;font-weight:700}
 .nbtn small{font-size:12px;font-weight:500;color:#bbb}
@@ -406,11 +400,6 @@ body:not(.dark) #micBtn{background:var(--t-btn);color:var(--t-btnink);border-col
 .nbtn.g b{color:#4285f4;font-size:19px;margin-right:4px}
 .nbtn.g small{color:#666}
 .nbtn.sv{margin:14px 0 0;background:#1d2350;border-color:#4a5290;font-size:19px}
-.nlab{margin:6px 2px 6px;color:#ccc;font-size:14px}
-.namerow .in{flex:1;margin:0}
-.namerow button{flex:none;border:none;border-radius:12px;background:#ffe14d;color:#222;font-weight:800;font-size:17px;padding:0 18px}
-#svMusic{display:none;flex:none;font-size:24px;padding:10px 14px;border-radius:16px;border:2px solid #ffd76a;background:#3a3410;color:#ffd76a;font-weight:800}
-#svMusic.show{display:block}
 .sv-m.voice{cursor:pointer}
 .sv-voices{display:flex;flex-direction:column;gap:8px}
 .sv-voices button{padding:12px;border-radius:14px;border:1px solid #4a5290;background:#1d2350;color:#fff;font-size:19px;text-align:left}
@@ -422,11 +411,6 @@ body:not(.dark) #micBtn{background:var(--t-btn);color:var(--t-btnink);border-col
 #mbar #mbPlay{border-radius:50%!important;background:#14532d!important;border:2px solid #1f7a43!important;color:#9fe3b4;font-size:17px}
 #mbar #mbPlay.on{background:#22e05a!important;border-color:#8dffb0!important;color:#06330f;box-shadow:0 0 12px rgba(34,224,90,.7)}
 #mbar #mbList{border-radius:6px;background:#55555e!important;border:1px solid #777!important;color:#fff}
-#mbar #mbClose{width:28px;color:#bbb;font-size:16px}
-#mbar.drag{opacity:.85}
-#musicPanel #mPrev,#musicPanel #mNext,#musicPanel #mStop{display:none}
-#musicPanel #mPlay{border-radius:50%;background:#14532d;border:2px solid #1f7a43;color:#9fe3b4}
-#musicPanel #mPlay.on{background:#22e05a;border-color:#8dffb0;color:#06330f}
 .tlist div.on{background:#22e05a!important;color:#06330f!important;font-weight:800;border-radius:8px}
 /* 16번: 실버 모드 우체통 · 가족 사진 */
 .sv-btn img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #fff}
@@ -513,9 +497,6 @@ a.mlink{color:#5ab0ff;text-decoration:underline;word-break:break-all}
 .sv-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .sv-btn .rn{font-size:15px;color:#ffd76a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sv-btn.live .rn{color:#7a4a00}
-#svInvBox{border:1px dashed #555;border-radius:14px;padding:10px;margin-top:10px}
-#svInvBox .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-#svInvBox .in{margin-top:8px}
 .chip.on{border-color:#ffe14d;background:#3a3410;color:#ffe14d}
 #toList .mrow b{flex:1}
 #toList .ck{font-size:22px;width:28px}
@@ -527,8 +508,6 @@ a.mlink{color:#5ab0ff;text-decoration:underline;word-break:break-all}
 #mbar #mbPlay,#musicPanel #mPlay{border-radius:0!important;background:none!important;border:none!important;box-shadow:none!important;width:46px;height:44px;color:#2fbf5c;padding:0;display:flex;align-items:center;justify-content:center}
 #mbar #mbPlay.on,#musicPanel #mPlay.on{color:#5dff8a;filter:drop-shadow(0 0 6px rgba(80,255,130,.7))}
 #mbar #mbNext,#musicPanel #mNext{display:flex!important;align-items:center;justify-content:center;width:34px;height:34px;border-radius:0!important;background:none!important;border:none!important;color:#cfd3e6;padding:0}
-.pico{width:30px;height:30px;display:block}.nico{width:22px;height:22px;display:block}
-.npromo{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#1d1d24;border:1px solid #3a3a44;color:#f2f2f6;font-size:15px;line-height:1.7}
 #instOv .panel{position:relative;text-align:center;max-width:380px}
 #instOv .ix{position:absolute;top:6px;right:8px;background:none;border:none;color:#bbb;font-size:24px;width:40px;height:40px}
 #instOv p{font-size:18px;line-height:1.5;margin:18px 6px 16px;color:#fff}
@@ -578,12 +557,7 @@ footer #micBtn{margin-right:-4px}
 /* 편지 쓰기: 받는 사람 줄 끝에 우체통 · 카톡 · 문자 */
 .ptop.wto{display:flex;align-items:center;gap:4px;padding-right:2px}
 .ptop.wto input{flex:1;min-width:0;width:auto}
-.toico{display:flex;gap:4px;flex:none}
-.toico button{width:28px;height:28px;padding:0;border:none;border-radius:8px;background:none;display:block}
-.toico svg{width:28px;height:28px;display:block;border-radius:8px}
 .sharerow{gap:22px}
-.invpic{display:flex;align-items:center;gap:8px}
-.invpic img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block}
 #pickList .mrow b{flex:1}
 /* ===== 27번 ===== */
 /* 실버 모드: 상대 말은 밝은 말풍선(왼쪽 + 이름), 내 말은 노란 말풍선(오른쪽), 답장 목록은 네모 버튼 */
@@ -642,11 +616,9 @@ body.lview #homeLogo{display:none}
 #lhQuote q:before,#lhQuote q:after{color:#e8c27a;font-size:30px;vertical-align:-6px}
 .lhic{position:absolute;bottom:16px;display:flex;gap:12px;z-index:2}
 .lhic.r{right:14px}
-.lhic.r.has #lhBox{animation:lhbump 1.2s ease-in-out infinite}
 @keyframes lhbump{0%,100%{transform:none}10%{transform:translateY(-6px) rotate(-8deg)}20%{transform:translateY(0) rotate(6deg)}30%{transform:translateY(-3px) rotate(-4deg)}40%{transform:none}}
 .lhic button{width:54px;height:54px;border-radius:14px;border:none;background:rgba(40,22,12,.72);font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.6);padding:0;transition:transform .08s;position:relative}
 .lhic button:active{transform:scale(.9)}
-.lhic #lhWrite{background:rgba(160,25,25,.8)}
 .lhic i{position:absolute;top:-6px;right:-6px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
 #lhArrive{display:none;position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:3;flex-direction:column;align-items:center;justify-content:center}
 #lhArrive.show{display:flex}
@@ -699,13 +671,7 @@ body.menuon #menuDim{display:block}
 #pickList .mrow b{flex:none;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pickList .mrow small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 메인: 나와의 대화 · 할 일 / 친구 */
-.htabs{display:flex;gap:6px;margin:0 12px 8px}
-.htab{flex:1;padding:10px 6px;border-radius:12px;border:1px solid #3a3b46;background:#1b1c23;color:#bbb;font-size:15px;font-weight:700;position:relative}
-.htab.on{background:#ffe14d;color:#222;border-color:#ffe14d}
-.htab i{font-style:normal;background:#ff3b36;color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:3px}
 .hsec{margin:0 12px;padding:4px 6px 8px;border-radius:16px;background:var(--card);border:1px solid #2c2d38}
-body.grpon .hpromo{display:none!important}
-.hpromo{text-align:left;display:table;margin-left:auto!important;margin-right:auto!important;margin:14px 12px 8px;padding:12px 14px;border-radius:14px;background:#17181e;border:1px dashed #3a3b46;font-size:14px;line-height:1.9;color:#d8d8e2}
 .hinvBar{margin-top:auto;position:sticky;bottom:0;padding:12px 0 12px;text-align:center;background:linear-gradient(rgba(17,18,23,0),var(--bg) 45%);z-index:2}
 .hinvBar .hinv{display:inline-block;margin:0;padding:7px 16px;font-size:14px;border-radius:24px;box-shadow:0 4px 14px rgba(224,50,47,.4)}
 .hadd{margin:6px 12px 6px;padding:0}
@@ -746,7 +712,6 @@ body.dev.typing #allBtn{display:block}
 .td.star .tdst{color:#ffd76a}
 .td.star .tdt span{font-weight:700}
 .tdmore,.tdempty{padding:10px;text-align:center;color:#9fa2b4;font-size:14px}
-.tdmore{cursor:pointer;text-decoration:underline}
 /* 104번: 체크하면 3초 뒤 사라짐 · 다 한 일 아이콘 */
 .td.going{animation:tdGo 3s ease-in forwards}
 @keyframes tdGo{0%,70%{opacity:1}100%{opacity:0;transform:translateX(30px)}}
@@ -849,8 +814,6 @@ body:not(.dark) .dyart{opacity:.22;color:#6a9fc4}
 /* 밝은 화면일 때 */
 body:not(.dark) .hsec,body:not(.dark) .hpromo{background:rgba(255,255,255,.78);border-color:var(--t-line);color:var(--t-ink)}
 body:not(.dark) .td{border-color:var(--t-line)}
-body:not(.dark) .htab{background:var(--t-btn);color:var(--t-btnink);border-color:var(--t-btnline)}
-body:not(.dark) .htab.on{background:#ffe14d;color:#222}
 body:not(.dark) .tdadd input{background:#fff;color:#222;border-color:var(--t-btnline)}
 body:not(.dark) .hinvBar{background:none}
 body:not(.dark) #selfBar{background:var(--t-bar)}
@@ -893,11 +856,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pmenu button{border:1px solid #474856;background:#2b2c36;border-radius:11px}
 body:not(.dark) .pmenu button{background:#fff;border-color:var(--t-btnline)}
 /* ===== 40번 ===== */
-.moderow{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
-.moderow button{flex:1;max-width:96px;padding:12px 4px;border-radius:18px 18px 18px 6px;border:1.5px solid #555;background:#26262c;color:#fff;font-size:24px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
-.moderow button b{font-size:15px}
-.moderow button.on{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,143,179,.35)}
-.moderow button.pick{background:#ffe14d;color:#222;border-color:#ffe14d;transform:scale(1.08)}
 .rooms .rb.mebtn{flex:none;max-width:64px;overflow:hidden;padding:0 8px;background:#5bb8f5;color:#06263d;border:1.5px solid #bfe6ff;font-weight:800;margin-right:2px}
 .rooms .rb.mebtn.cur{background:#9ad6ff}
 .rooms .rb.gbtn{flex:none;padding:0 6px;font-size:11px;font-weight:600;color:#ffd76a;background:transparent;border:1.5px dashed #c9a94a;opacity:.9}
@@ -923,8 +881,6 @@ body:not(.dark) #tgBtn b{text-shadow:none}
 .tkb .tkmic.on{background:#e0322f;animation:svpulse 1.4s infinite}
 .tkta{display:block;width:100%;min-height:38vh;font-size:19px;line-height:1.6;margin-top:10px;padding:12px;border-radius:14px;background:#1c1c22;color:#fff;border:1.5px solid #555;resize:vertical;font-family:inherit}
 /* ===== 75번 ===== */
-.nrow3 .nbtn{flex:1 1 0;min-width:0}
-.nrow3 .nbtn.sv{background:#e3302e;border-color:#e3302e;color:#fff}
 .wlinv{margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(0,0,0,.25);text-align:center;position:relative;z-index:1}
 .wlinv .wlt{font-size:20px;font-weight:700;margin-bottom:8px}
 .wlinv .wlt small{font-size:14px;font-weight:500}
@@ -932,9 +888,6 @@ body:not(.dark) #tgBtn b{text-shadow:none}
 .wlinv button{border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:700;color:inherit}
 .wlinv button svg{width:58px;height:58px}
 .rpage{position:relative}
-.rpspk{position:absolute;top:6px;right:6px;z-index:2;width:44px;height:44px;border:none;background:none;font-size:26px;padding:0;filter:sepia(1) saturate(6) hue-rotate(5deg) brightness(1.15)}
-.wspk,.dyspk{filter:sepia(1) saturate(6) hue-rotate(5deg) brightness(1.15)}
-.dyspk{font-size:22px}
 /* ===== 42번 ===== */
 .hadd{gap:0}
 .hadd .ok,.hadd .mic,.hadd .hlist{width:38px;height:40px;border:none!important;background:none;border-radius:10px}
@@ -950,7 +903,6 @@ body:not(.dark) #tgBtn b{text-shadow:none}
 #toOv .panel{display:flex;flex-direction:column;max-height:88vh;overflow:hidden}
 #toOv #toList{flex:1 1 auto;min-height:0;overflow-y:auto}
 #toOv .panel>.big,#toOv #toMe,#toOv h2{flex:none}
-.toico #toBtn svg{transform:scale(1.25)}
 .stkn{position:absolute;top:-6px;right:-6px;font-style:normal;background:#ff3b36;color:#fff;border-radius:10px;padding:0 5px;font-size:11px;line-height:16px}
 #morePanel .mav{position:relative}
 #morePanel .mav .cnt{position:absolute;top:-7px;right:-8px;font-style:normal;background:#ff3b36;color:#fff;border-radius:9px;padding:0 4px;font-size:10px;line-height:15px;border:1.5px solid #1b1b20}
@@ -1006,7 +958,6 @@ html.locked body>*:not(#appLockOv):not(script){visibility:hidden!important}
 .lhic button{width:46px;height:46px;border-radius:12px;font-size:22px}
 .lhic .cardic svg{width:34px;height:34px}
 #lhXmas i{font-size:11px;padding:1px 5px}
-.toico #wCard{font-size:21px;line-height:28px;text-align:center}
 .bubble{border-width:1px!important}
 .me .bubble{border:1px solid var(--pink)}
 .them .bubble{border:1px solid #8a8da0}
@@ -1115,10 +1066,6 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 .albgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .albgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer}
 #promoGo{display:inline-block;margin-left:8px;padding:5px 12px;border-radius:14px;border:none;background:#ff8fb1;color:#2b0a16;font-weight:800;font-size:14px;vertical-align:middle}
-.nrow3{display:flex;gap:8px;margin:6px 0 12px}
-.nrow3 .nbtn{flex:1;margin:0!important;padding:10px 2px;font-size:14px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:16px;line-height:1.15;min-height:64px}
-.nrow3 .nbtn i{font-style:normal;font-size:22px}
-.nrow3 .nbtn.g b{margin:0;font-size:22px}
 .latts{margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:#1d1d24;border:1px solid #3a3a44}
 .latts .lab2{font-size:13px;color:#ffd76a;margin-bottom:4px}
 .latt{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #333;color:#fff;font-size:15px}
@@ -1130,12 +1077,6 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 /* 홈 화면 정가운데 새 메시지 말풍선 (최대 3개 · 꿈틀) */
 #lhBubs{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2;pointer-events:none;padding:0 16px}
 #lhBubs:empty{display:none}
-#lhBubs .lhb{pointer-events:auto;max-width:88%;min-width:150px;background:#ff4d4a;color:#fff;border:none;border-radius:22px 22px 22px 6px;padding:11px 16px;font-size:19px;font-weight:800;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.6);text-align:left;animation:rbflash 1.8s ease infinite;display:flex;align-items:center;gap:10px}
-#lhBubs .lhb span{min-width:0;flex:1}
-#lhBubs .lhb small{display:block;font-size:14px;font-weight:600;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lhBubs .lhb i{font-style:normal;background:#fff;color:#e0322f;border-radius:12px;padding:1px 8px;font-size:14px;flex:none}
-#lhBubs .lhb:nth-child(2){animation-delay:.6s}
-#lhBubs .lhb:nth-child(3){animation-delay:1.2s}
 /* 고정 말풍선: 친구가 지금 우리 방에 와 있으면 밝은 노랑 */
 #roomBar .rb.pin.here:not(.unread),body:not(.dark) #roomBar .rb.pin.here:not(.unread){background:#ffe14d!important;border-color:#fff6b0!important;color:#222!important;font-weight:800!important;box-shadow:0 0 10px rgba(255,225,77,.85)!important}
 /* 편지 쓰기: 가게 가기 아이콘 (테두리 없이 그림만) */
@@ -1154,16 +1095,10 @@ body:not(.dark) .who.mine::before{filter:brightness(.35)}
 .lhNav small{font-size:14px;font-weight:700}
 .lhNav i{position:absolute;top:-6px;right:-8px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
 #lhMain #lhBubs{position:static;transform:none;flex-direction:row;justify-content:center;flex-wrap:nowrap;gap:10px;padding:6px 10px 0;max-width:100%;box-sizing:border-box}
-#lhMain #lhBubs .lhb{position:relative;min-width:0;max-width:31vw;flex:0 1 auto;font-size:15px;padding:8px 11px;border-radius:16px 16px 16px 5px;overflow:visible}
-#lhMain #lhBubs .lhb small{font-size:12px}
-#lhMain #lhBubs .lhb i{font-size:12px;padding:0 6px}
-#lhMain #lhBubs .lhb.gm{background:#2f7d3a}
-#lhMain #lhBubs .lbx{position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:50%;background:#222;color:#fff;font-size:12px;line-height:20px;text-align:center;font-style:normal;font-weight:800;padding:0}
 #lhPromo:empty{display:none}
 #plusMenu [data-tg="aread"].on{color:#ffe14d!important;font-weight:800}
 .wfbar [data-whosay]{margin-right:6px}
 #lhPromo #promoBar{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:2px 14px 0!important;font-size:14px!important;max-width:calc(100vw - 28px);box-sizing:border-box}
-.lhfly{position:fixed;z-index:99;font-size:60px;line-height:1;pointer-events:none;transition:all .45s ease-in}
 /* 78번: 편지 쓰기 고르기 (손글씨 · 일반 · 연하장 · 크리스마스) */
 #lwGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin:10px 0 4px}
 #lwGrid button{border:none;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px}
@@ -1218,32 +1153,10 @@ body.lview #homeList > .hadd{display:none!important}   /* 86번: 홈에서 친�
 #lwGrid b.pen{font-size:23px!important;white-space:nowrap}
 #lwGrid small{font-size:14px!important}
 .sgsub{color:#bbb;font-size:14px;margin-bottom:12px}
-.sgrow{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 10px;margin:8px 0;border-radius:14px;background:#26262c;border:1px solid #3a3a42;opacity:.45}
-.sgrow.now{opacity:1;border-color:#ffd54f;box-shadow:0 0 0 2px rgba(255,213,79,.25)}
-.sgrow.ok{opacity:1;border-color:#4caf50}
-.sgrow > b{font-size:22px;color:#ffd54f;flex:none}
-.sgrow.ok > b{color:#4caf50}
-.sgrow span{flex:1;min-width:0;font-size:17px;font-weight:800;color:#fff;line-height:1.3}
-.sgrow small{display:block;font-size:13px;font-weight:500;color:#bbb}
-.sgrow button{flex:none;min-width:70px;height:42px;border:none;border-radius:12px;background:#e3302e;color:#fff;font-size:16px;font-weight:800}
-.sgrow button:disabled{background:#444;color:#999}
-.sgrow.ok button{background:#2e7d32;color:#fff}
 .sglater{border:none;background:none;color:#999;font-size:14px;margin-top:10px;text-decoration:underline}
-body:not(.dark) .sgrow{background:#f4f4f6;border-color:#ddd}
-body:not(.dark) .sgrow span{color:#222}
 body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
 #lwGrid b i{position:absolute;margin:-30px 0 0 34px;background:#e3302e;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:10px;padding:1px 6px}
 /* 91번: 새 처음 화면 - 왼쪽 위 작은 아이콘 + 두 줄 홍보 글 · 작은 글씨 두 줄 · 실버톡·카톡·구글 한 줄 (가늘고 샤프한 버튼) */
-.nhead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
-.nhead img{width:52px;height:52px;flex:none;border-radius:12px}
-.nhl{flex:1;min-width:0;white-space:nowrap}
-.nhl b{display:block;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.25}
-.nhl b.p{color:#ff6b81;padding-left:22px;font-size:clamp(15px,5.2vw,20px)}
-.nsub{font-size:clamp(9px,2.9vw,12px);color:#bdbdbd;white-space:nowrap;letter-spacing:-.04em}
-.nsub2{margin-top:4px;font-size:clamp(10px,3.3vw,13px);color:#e6e6e6;white-space:nowrap;letter-spacing:-.03em}
-.nsub2 span{color:#ffd54f}
-.nline{height:1px;background:#2e2e34;margin:14px 0 12px}
-#nameBtns.nrow3{gap:6px;margin:0 0 12px}
 #nameBtns .nbtn{min-height:48px;padding:6px 2px;border-radius:8px;font-size:13px!important;font-weight:700;background:transparent;gap:2px;flex-direction:column}
 #nameBtns .nbtn i{font-size:15px}
 #nameBtns .nbtn.g b{font-size:15px;color:#8ab4f8}
@@ -1251,21 +1164,11 @@ body:not(.dark) .sgrow small,body:not(.dark) .sgsub{color:#666}
 #nameBtns .nbtn.sv small{font-size:9px;font-weight:500;color:#9a9a9a;white-space:nowrap;letter-spacing:-.05em}
 #nameBtns .nbtn.kk{border:1px solid #fee500;color:#fee500;background:transparent}
 #nameBtns .nbtn.g{border:1px solid #9aa0a6;color:#e8eaed;background:transparent}
-body:not(.dark) .nhl b{color:#222}
-body:not(.dark) .nsub{color:#666}
-body:not(.dark) .nsub2{color:#333}
 body:not(.dark) #nameBtns .nbtn.kk{color:#8a6d00;border-color:#d4b800}
 body:not(.dark) #nameBtns .nbtn.g{color:#333;border-color:#999}
 body:not(.dark) #nameBtns .nbtn.sv{color:#1f8a63;border-color:#1f8a63}
 /* 91번: 화면 고르기 - 위 작은 글씨 한 줄 · 테두리 없는 가는 선 아이콘 · 아래 작은 글씨 */
 #modeOv .mdtip{font-size:12px;color:#f6c344;margin:2px 0 4px}
-#modeOv .moderow{gap:6px;margin:12px 0 4px}
-#modeOv .moderow button{border:none;background:transparent;border-radius:0;padding:8px 2px 10px;border-bottom:2px solid transparent;max-width:none;gap:6px}
-#modeOv .moderow button b{font-size:12px;font-weight:600;color:#cfcfcf}
-#modeOv .moderow button.on{box-shadow:none;border-bottom-color:#ff6b81}
-#modeOv .moderow button.on b{color:#fff}
-#modeOv .moderow button.pick{background:transparent;transform:scale(1.1);border-bottom-color:#ffe14d}
-body:not(.dark) #modeOv .moderow button b{color:#444}
 /* 91번: 말풍선 이름 4~6글자는 글씨를 줄여 한 줄로 */
 .nm4,.nm5,.nm6{display:inline-block;white-space:nowrap;line-height:1;letter-spacing:-.04em}
 .nm4{font-size:.8em}.nm5{font-size:.66em}.nm6{font-size:.56em}

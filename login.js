@@ -9,7 +9,7 @@ function renameAll(){
     needKey(x.id);
     const mem = roomMembers[x.id] || {};
     const uids = realMe.ids.filter(u => u === realMe.uid || (mem[u] && mem[u].name !== me.name));   // 다른 폰에서 쓰던 내 번호도
-    uids.forEach(u => FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members/' + u), { name: me.name, at: Date.now() }).catch(() => {}));
+    uids.forEach(u => FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members/' + u), { name: me.name, at: Date.now(), lg: LS.get('rp_auth', null) ? 1 : 0, au: authUid || null }).catch(() => {}));   // 153번: 로그인 번호도 같이 (이름만 적으면 친구 폰이 새로 들어온 줄 알아요)
     /* 115번: 이 계정이 예전에(다른 설치·예전 닉네임) 남긴 방 사람 자리는 지워요 → 상대 화면에 예전 닉네임·숫자 3·4·5가 안 남아요 */
     const ol = LS.get('rp_olduids', []);   // 136번: 로그아웃 뒤 이 폰이 잠깐 쓰던 번호(예전 닉네임)도 같이 지워요 → 한 사람·새 닉네임 하나로
     if (authUid) FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + x.id + '/members')).then(sn => {
@@ -117,12 +117,14 @@ async function syncAccount(){
           realMe.uid = mu; realMe.ids = [mu];
         }
         if (main.name) au.main = main.name;
-        if (au.name && main.pn && main.pn !== au.name) {   // 83번: 카카오 닉네임을 바꿨으면 예전 이름 대신 새 이름
+        if (au.name && main.pn && main.pn !== au.name && main.name === main.pn) {   // 83번: 카카오 닉네임을 바꿨으면 예전 이름 대신 새 이름 · 153번: 내가 따로 정한 닉네임은 안 바꿔요
           au.main = au.name;
           if (realMe.name === main.name) { realMe.name = au.name.slice(0, 12); LS.set('rp_me', realMe); LS.set('rp_name_synced', ''); setTimeout(renameAll, 2000); }
         }
         if (au.name && main.pn !== au.name) D.update(mr, { pn: au.name }).catch(() => {});
-      } else { await D.set(mr, { uid: realMe.uid, name: realMe.name || au.name || '', pn: au.name || '', at: Date.now() }); D.set(D.ref(db, 'giftstory/owners/' + realMe.uid), au.uid).catch(() => {}); }
+      } else {
+        const nk = (await D.get(D.ref(db, base + '/nick'))).val() || ''; if (nk) au.main = nk;   // 153번: 로그아웃했다 다시 로그인해도 내가 정한 닉네임 그대로
+        await D.set(mr, { uid: realMe.uid, name: realMe.name || nk || au.name || '', pn: au.name || '', at: Date.now() }); D.set(D.ref(db, 'giftstory/owners/' + realMe.uid), au.uid).catch(() => {}); }
       if (realMe.name && (!main || main.name !== realMe.name)) D.update(mr, { name: realMe.name, at: Date.now() }).catch(() => {});
       LS.set('rp_auth', au);
     } catch (e) {}

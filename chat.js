@@ -66,6 +66,7 @@ function watchRoom(id){
     if (m.type === 'letter' && m.letter && m.letter.deliverAt > Date.now()) return;   // 아직 도착 안 한 편지
     const u = unread[id] || (unread[id] = { keys: new Set(), first: m.at || Date.now() });
     u.keys.add(snap.key); u.first = Math.min(u.first, m.at || Date.now());
+    if (window.jumpGot) jumpGot(id, m);   // 153번
     if ((m.at || 0) >= t0 - 3000) { flashRoom(id); msgNotify(); svIncoming(id, { ...m, id: snap.key }); hereNote(id, m.from); if (m.type === 'gm') gmAsk(m, id, snap.key); }   // 76번: 밝아지기 · 게임 초대 창
     if (m.type === 'gm' && /^(gawibawibo|ppopgi|penalty)\.html$/.test(m.game || '') && Date.now() - (m.at || 0) < 864e5 && (m.at || 0) > gmSeenAt(id)) gmPend[id] = { game: m.game, key: snap.key, at: m.at || Date.now() }, setTimeout(() => gmCheck(id), 3000);   // 78번 · 141번: 닫힌 게임이면 치워요
     if (m.type === 'ginv') ginvAsk(m, snap.key);   // 70번: 빨간 우체통 공동체 초대장 → '들어갈까요?'
@@ -129,32 +130,18 @@ function moreRooms(all){
   const p = barSet || new Set(getPins());   // 78번: 더보기 = 친구 목록에서 위 말풍선에 안 보이는 친구 전부 (서로 맞게)
   return visibleRooms().filter(x => !p.has(x.id)).sort(roomOrder);
 }
-/* 141번: 대화 목록의 친구가 앱에 들어오면 위쪽에 "○○님이 들어왔어요" 2초 + 딩동 (잠깐 나갔다 온 건 안 알려요) */
-const liveOff = {}, liveSaid = {};   // 자리 비운 때 · 마지막으로 알린 때
-function liveWatch(id, uid){
+/* 153번: 친구가 앱에 들어와도 알리지 않아요 - 지금 보고 있는지(초록 표시)만 봐요 */
+function liveWatch(uid){
   if (!FB || !uid || liveUn[uid] || me.ids.includes(uid)) return;
-  let first = true;
   liveUn[uid] = FB.D.onValue(FB.D.ref(FB.db, 'giftstory/live/' + uid), s => {
-    const v = +(s.val() || 0), now = Date.now(), old = liveAt[uid] || 0;
-    liveAt[uid] = v;
-    if (!v) { if (!liveOff[uid]) liveOff[uid] = first ? 1 : now; }
-    else {
-      const away = liveOff[uid] || (old && now - old > 150e3 ? old : 0); liveOff[uid] = 0;
-      if (!first && now - v < 90e3 && away && now - away > 60e3 && now - (liveSaid[uid] || 0) > 10 * 60e3) { liveSaid[uid] = now; liveSay(id, uid); }
-    }
-    first = false;
+    liveAt[uid] = +(s.val() || 0);
     if (Object.values(hereU).includes(uid)) { barHTML = ''; queueRender(); }
   }, () => {});
-}
-function liveSay(id, uid){
-  if (document.hidden || call || S.on || isBlocked(uid) || !getRooms().some(x => x.id === id)) return;
-  const n = nameMulti(id) ? ((roomMembers[id] || {})[uid] || {}).name : roomName(id); if (!n) return;
-  showBanner(`🔔 ${n}님이 들어왔어요`, 2000); dingdong();
 }
 function hereNote(id, uid){
   if (!id || !uid || me.ids.includes(uid)) return;
   hereAt[id] = Date.now(); hereU[id] = uid;
-  liveWatch(id, uid);
+  liveWatch(uid);
   barHTML = ''; queueRender();
 }
 function isHere(id){
@@ -196,7 +183,7 @@ function drawBar(){
 function blocked(){ if (!blkSet) blkSet = new Set(LS.get('rp_block', [])); return blkSet; }
 function isBlocked(uid){ return !!uid && blocked().has(uid); }
 function blockRoom(id){
-  const others = Object.keys(roomMembers[id] || {}).filter(u => !me.ids.includes(u) && (roomMembers[id][u] || {}).name !== me.name);
+  const others = Object.keys(roomMembers[id] || {}).filter(u => !me.ids.includes(u) && !oldMine(roomMembers[id][u] || {}));
   Object.values(msgs).forEach(m => { if (m.from && !me.ids.includes(m.from) && !isMine(m)) others.push(m.from); });
   const pi = pairInfo[id]; if (pi && pi.uid) others.push(pi.uid);
   const add = [...new Set(others)];
@@ -243,28 +230,11 @@ function mselStart(box, sel, key, nameOf, del, first){
 }
 function mselDraw(){ if (!MS) return; MS.box.querySelectorAll(MS.sel).forEach(r => r.classList.toggle('msel-on', MS.set.has(r.getAttribute(MS.key)))); const t = `🗑 ${MS.set.size}개 지우기`; if ($('mselDel').textContent !== t) $('mselDel').textContent = t; }
 function mselEnd(){ if (!MS) return; mselMO.disconnect(); MS.box.classList.remove('msel'); MS.box.querySelectorAll('.msel-on').forEach(r => r.classList.remove('msel-on')); MS = null; $('mselBar').style.display = 'none'; }
-function makeNewRoom(){
-  const id = newRoomId; if (!id || getRooms().some(x => x.id === id)) return;
-  { const pd = LS.get('rp_invpend', {}); pd[id] = Date.now(); LS.set('rp_invpend', pd); }   // 91번: 친구가 들어오기 전까지는 목록에 안 보여요
-  saveRoom(id, $('newName').value.trim());
-  if (svInvNow()) { openRoom(id); return; }   // 어르신 초대는 예전처럼 그 방으로
-  /* 133번: 카톡 갔다가 안 보내고 돌아와도 그 방으로 끌려가지 않게 - 방은 숨겨 두고(친구가 들어오면 보여요) 주소만 써요 */
-  try { if (FB && typeof joinRoom === 'function') joinRoom(id); } catch (e) {}
-}
-function openInvite(){   // 26번: ＋ 메뉴의 친구 초대 (대화방에서는 이 방에 부르기, 메인에서는 새 친구)
-  click();
-  if (homeOn) { $('addRoom').click(); return; }
-  $('demoNote').textContent = fb ? '' : '※ 지금은 연습 모드예요.';
-  showOv('inviteOv');
-}
-function svInvPicDraw(){ $('svInvPic').innerHTML = svInvPh ? `<img src="${svInvPh}" alt="">` : ''; $('svInvPicDel').style.display = svInvPh ? '' : 'none'; $('svInvPicBtn').textContent = svInvPh ? '🖼 바꾸기' : '🖼 사진 넣기'; }
-function svInvURL(){
-  const q = new URLSearchParams({ room, sv: 1, g: svInvG, r: svInvR, n: $('svInvName').value.trim(), p: $('svInvPhone').value.trim(), k: me.name });
-  return location.origin + location.pathname + '?' + q.toString();
-}
-function invRoom(){   // 83번: 이미 다른 사람과 대화 중인 1:1 방에서 새 친구를 부르면 새 방을 만들어 초대 (예전 방·예전 대화에 안 섞이게)
-  if (nameMulti(room) || !othersIn(room).length) return room;
-  const id = rid(); saveRoom(id, ''); return id;
+function makeNewRoom(){   // 카톡·문자로 새 친구 부르기 → 숨은 새 방 (친구가 들어오면 보여요 · 133번: 안 보내고 돌아와도 그 방으로 끌려가지 않아요)
+  const id = rid(), pd = LS.get('rp_invpend', {}); pd[id] = Date.now(); LS.set('rp_invpend', pd);
+  saveRoom(id, '초대 ' + (getRooms().filter(x => /^초대 \d+$/.test(x.title || '')).length + 1));   // 친구가 들어오면 친구 이름으로 바뀌어요
+  try { if (FB) joinRoom(id); } catch (e) {}
+  return id;
 }
 async function shareTo(kind, url, text, env){
   if (kind === 'copy') { copy(text + '\n' + url); return; }
@@ -283,27 +253,6 @@ function pickFriend(title, cb, opt){
   $('pickList').innerHTML = (opt.all && list.length > 1 ? `<div class="mrow inv" data-pick="__all">📨 모두에게 보내기 (${list.length}명)</div>` : '')
     + list.map(x => `<div class="mrow" data-pick="${x.id}"><b>${esc(roomName(x.id))}${dupNo(x.id) ? ` <small class="dupt">${dupNo(x.id)}</small>` : ''}</b><small style="color:#999">${esc((lastMsg[x.id] || {}).t || '')}</small></div>`).join('');
   showOv('pickOv');
-}
-function sharePost(b){
-  if (b.closest('#newOv')) {
-    const sv = svInvNow();
-    if (sv && (!$('svInvName').value.trim() || !$('svInvPhone').value.trim())) { toast('어르신 초대는 내 이름과 핸드폰 번호를 꼭 적어 주세요'); return; }
-    pickFriend(sv ? '👵 어느 어르신께 보낼까요?' : '📮 빨간 우체통 친구', id => {
-      newRoomId = null; hideOv('newOv');
-      if (sv) {   // 이미 빨간 우체통 친구인 어르신 → 그 방으로 가족 정보 보내기
-        const inv = svInvObj(); LS.set('rp_inv_me', { n: inv.n, p: inv.p, ph: inv.ph });
-        svPutInvite(id, inv);
-        if (FB && me === realMe) { needKey(id); FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + realMe.uid), { name: me.name, at: Date.now(), sv: inv }).catch(() => {}); }
-        toast('👵 어르신 가족 버튼에 내 정보가 들어가요');
-      } else toast('이미 친구예요 · 대화방을 열었어요');
-      openRoom(id);
-    });
-    return;
-  }
-  const here = room;   // 이 방에 부르기 → 친구 방으로 이 방 주소를 보내요
-  pickFriend('👥 이 방에 부를 친구', id => {   // 139번: 고른 친구가 이 방으로 저절로 들어와요 (3명부터 단체방)
-    hideOv('inviteOv'); grpInvite(here, [id]);
-  }, { skip: here });
 }
 function loadScript(src){
   return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });

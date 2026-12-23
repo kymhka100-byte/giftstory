@@ -57,7 +57,7 @@
     let n = 0;
     (function go(){
       if (typeof openRoom === 'function' && typeof saveRoom === 'function' && typeof FB !== 'undefined' && FB) {
-        try { unRemove(room); saveRoom(room, d.name || d.title || null); openRoom(room); } catch (e) {}
+        try { if (window.jumpStop) jumpStop(); unRemove(room); saveRoom(room, d.name || d.title || null); openRoom(room); } catch (e) {}
       } else if (++n < 60) setTimeout(go, 250);
     })();
   }).catch(() => {});

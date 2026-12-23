@@ -22,8 +22,7 @@ function nkListen(){
 }
 setInterval(() => { nkPut(); nkListen(); }, 20000);
 setTimeout(() => { nkPut(); nkListen(); }, 6000);
-/* 찾기 창 */
-function nkOpen(){ try { closeMenus(); } catch (e) {} ['newOv', 'inviteOv'].forEach(o => $(o).classList.remove('show')); $('nickRes').innerHTML = ''; showOv('nickOv'); setTimeout(() => $('nickQ').focus(), 250); }
+/* 찾기 (153번: 친구 창 안으로 들어갔어요) */
 let nkFound = [];
 async function nkSearch(){
   const q = nkKey($('nickQ').value); if (!q) { toast('찾을 닉네임을 적어 주세요'); return; }
@@ -50,11 +49,10 @@ async function nkAsk(t){
     await needKey(id); joinRoom(id);
     if (t.u) FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + t.u), { name: t.n, at: Date.now() }).catch(() => {});   // 알림이 가게
     await FB.D.set(FB.D.ref(FB.db, 'giftstory/nicks/' + t.uid + '/req/' + authUid), { room: id, n: me.name, at: Date.now() });
-    hideOv('nickOv'); openRoom(id); toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받으면 여기서 대화해요`);
+    hideOv('newOv'); openRoom(id); toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받으면 여기서 대화해요`);
   } catch (e) { toast('친구 신청이 안 됐어요 · 잠시 뒤 다시 해 주세요'); }
 }
 $('nickGo').onclick = nkSearch;
 $('nickQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nkSearch(); } });
 $('nickRes').addEventListener('click', e => { const b = e.target.closest('[data-nk]'); if (b) nkAsk(nkFound[+b.dataset.nk]); });
-$('tmFind').onclick = nkOpen;
-$('newFind').onclick = () => { newRoomId = null; pinWant = null; nkOpen(); };
+

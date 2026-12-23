@@ -9,7 +9,7 @@ function uidOf(name){
   const m = sorted().slice().reverse().find(x => x.name === name && !isMine(x));
   return m ? m.from : null;
 }
-function otherName(){ const n = roomName(room); if (n && n !== '새 방' && n !== me.name) return n; const o = sorted().slice().reverse().find(m => !isMine(m) && m.name !== me.name); return o ? o.name : '';   }   // 49번: 대화 상대 이름 (내 이름 X)
+function otherName(){ const n = roomName(room); if (n && n !== '새 방' && (n !== me.name || othersIn(room).length)) return n; const o = sorted().slice().reverse().find(m => !isMine(m)); return o ? o.name : '';   }   // 49번: 대화 상대 이름 (내 이름 X)
 function attDraw(){
   const L = (W && W.atts) || [];
   $('attList').innerHTML = L.length ? `<div class="latts">${L.map((x, i) => `<div class="latt">${x.kind === 'image' && x.thumb ? `<img src="${esc(x.thumb)}" alt="">` : `<span style="font-size:22px">${x.kind === 'audio' ? '♪' : '📄'}</span>`}<span class="bn">${esc(x.fname)}<small>${fmtSize(x.size || 0)}</small></span><button class="stb" data-attx="${i}">✕</button></div>`).join('')}</div>` : '';

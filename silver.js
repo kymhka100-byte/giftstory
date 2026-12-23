@@ -57,11 +57,6 @@ async function svFetchInvite(id){
   if (!FB || !id) return;
   try { const v = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/svinv'))).val(); if (v && v.k !== me.name) svApplyInvite({ ...v, room: id }); } catch (e) {}
 }
-function svPutInvite(id, inv){
-  if (!FB || !id) return;
-  const put = () => FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/svinv'), inv);
-  put().catch(() => setTimeout(() => put().catch(() => {}), 2500));
-}
 /* 열기 · 닫기 */
 function svOpen(){
   S.on = true; S.view = 'home'; LS.set('rp_silver_on', 1);

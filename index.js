@@ -1,4 +1,4 @@
-// 빨간 우체통 알림 서버 (141번: 친구가 앱에 들어오면 이름 알림 · 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
+// 빨간 우체통 알림 서버 (153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
 //  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
@@ -103,9 +103,14 @@ exports.redpostJoin = onValueWritten(
   async (event) => {
     const b = event.data.before.val(), a = event.data.after.val(), room = event.params.room, uid = event.params.uid;
     if (!a || a.lg === undefined || (b && b.lg !== undefined)) return;   // 앱에서 처음 들어올 때 한 번만 (lg = 앱이 들어오며 적는 값)
-    const members = (await getDatabase().ref(`giftstory/rooms/${room}/members`).get()).val() || {};
-    const targets = Object.keys(members).filter(u => u !== uid && members[u] && members[u].lg !== undefined && !(a.au && members[u].au === a.au));   // 이미 들어와 있던 사람에게만
+    if (!a.joined || Date.now() - a.joined > 120000) return;   // 153번: 이미 있던 방에 다시 들어온 것은 안 알려요
+    const db = getDatabase(), members = (await db.ref(`giftstory/rooms/${room}/members`).get()).val() || {};
+    const others = Object.entries(members).filter(([u, v]) => u !== uid && v);
+    if (others.some(([, v]) => v.lg !== undefined && ((a.au && v.au === a.au) || v.name === a.name))) return;   // 같은 사람이 새 번호로 다시 들어온 것
+    const targets = others.filter(([, v]) => v.lg !== undefined).map(([u]) => u);   // 이미 들어와 있던 사람에게만
     if (!targets.length) return;
+    const ms = Object.values((await db.ref(`giftstory/rooms/${room}/msgs`).limitToLast(30).get()).val() || {});
+    if (ms.some(m => m && m.from && (m.from === uid || m.name === a.name || (targets.length === 1 && m.from !== targets[0])))) return;   // 153번: 대화하던 방이면 안 알려요
     await sendTo(targets, { title: '빨간 우체통', body: `🔔 ${a.name || '친구'}님이 들어왔어요`, room, at: String(Date.now()), url: `${SITE}?room=${room}` }, '들어옴 ' + room);
   }
 );
@@ -123,26 +128,8 @@ exports.redpostTogether = onValueCreated(
 /* 141번: 30분 뒤 다시 알림은 없앴어요 (전에 예약된 것이 와도 아무것도 안 보내요) */
 exports.redpostRemind = onTaskDispatched({ region: 'asia-southeast1', retryConfig: { maxAttempts: 1 } }, async () => {});
 
-/* 141번: 친구가 (30분 넘게 안 쓰다가) 앱에 들어오면 → 앱 밖에 있는 친구에게 이름만 알림 */
-exports.redpostCame = onValueWritten(
-  { ref: '/giftstory/users/{uid}/my/came', ...DB },
-  async (event) => {
-    const v = event.data.after.val(), b = event.data.before.val(), uid = event.params.uid;
-    if (!v || !v.u || !v.rooms || (b && (v.at || 0) - (b.at || 0) < 10 * 60000)) return;
-    const db = getDatabase(), to = {};   // 받을 사람 → 방
-    await Promise.all(Object.keys(v.rooms).slice(0, 50).map(async room => {
-      const ms = (await db.ref(`giftstory/rooms/${room}/members`).get()).val() || {}, mine = ms[v.u];
-      if (!mine || mine.au !== uid) return;   // 정말 그 방 사람일 때만
-      Object.keys(ms).forEach(u => { if (u !== v.u && ms[u] && ms[u].au !== uid && ms[u].lg !== undefined && !to[u]) to[u] = room; });
-    }));
-    const name = String(v.n || '친구').slice(0, 20);
-    await Promise.all(Object.entries(to).map(async ([u, room]) => {
-      const live = +((await db.ref(`giftstory/live/${u}`).get()).val() || 0);
-      if (Date.now() - live < 150000) return;   // 앱을 보고 있으면 화면에서 알려 줘요
-      await sendTo([u], { title: name, body: '들어왔어요', room, at: String(v.at || Date.now()), url: `${SITE}?room=${room}` }, '친구 들어옴');
-    }));
-  }
-);
+/* 153번: 친구가 앱에 들어왔다는 알림은 없앴어요 (예전 화면을 쓰는 폰이 적어도 아무것도 안 보내요) */
+exports.redpostCame = onValueWritten({ ref: '/giftstory/users/{uid}/my/came', ...DB }, async () => {});
 
 /* 34번: 화면 끄고 시험 - 앱에서 누르면 2분 30초 기다렸다가 알림 */
 exports.pingTest = onValueWritten(

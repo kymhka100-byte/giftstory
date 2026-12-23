@@ -209,7 +209,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   const ti = document.createElement('div'); ti.id = 'toIcons';
   ti.innerHTML = `<button type="button" data-toi="post" title="빨간 우체통 친구 찾기"><img src="icon-192.png" alt="빨간 우체통" style="width:56px;height:56px;border-radius:14px;background:#fff;display:block"></button><button type="button" data-tvia="kakao" title="카톡">${ICON_KAKAO}</button><button type="button" data-tvia="sms" title="문자">${ICON_SMS.replace(/smsG/g, 'smsG2')}</button>`;   // 그림 속 이름이 겹치면 문자 아이콘이 안 보여요
   $('toSend').parentNode.insertBefore(ti, $('toSend'));
-  ti.querySelector('[data-toi]').onclick = e => { e.stopPropagation(); click(); hideOv('toOv'); try { nkOpen(); } catch (x) { $('tmFind').click(); } };
+  ti.querySelector('[data-toi]').onclick = e => { e.stopPropagation(); click(); hideOv('toOv'); $('addRoom').click(); };
   const dt = drawTo;
   window.drawTo = function(){ dt(); const list = visibleRooms(), all = list.length && list.every(x => toSel.has(x.id)); $('toAll').textContent = (all ? '☑' : '☐') + ' 모두 선택'; };   // 체크 안 된 상태로 보이게
   drawTo = window.drawTo;
@@ -257,7 +257,6 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 #wKinds{gap:7px}
 #wKinds button{width:36px;height:36px;opacity:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 #wKinds button svg{width:36px;height:36px}
-#newName,#svInvBtn,#svInvBox,[data-shares] + .shhint{display:none!important}
 .shico img.shpost{width:62px;height:62px;border-radius:18px;background:#fff;display:block;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .shico:active img.shpost{transform:scale(.92)}
 .sharerow .shico{font-size:0;gap:0}
@@ -372,9 +371,7 @@ body.bigz #txt::placeholder{font-size:15px}
   $('wlAskC').onclick = () => {   // 그냥 채팅하기 → 바로 카톡 친구 고르기 (방은 친구가 들어올 때까지 숨김)
     click(); hideOv('wlAsk'); goHomeNow();
     /* 139번: 친구 부르기 창을 거치지 않고 바로 카카오톡 친구 고르기 (누른 순간 바로 열어야 폰이 막지 않아요) */
-    newRoomId = rid(); svInvOn = false; $('newName').value = ''; makeNewRoom();
-    const id = newRoomId; newRoomId = null;
-    shareTo('kakao', inviteURL(id), inviteText(), { f: me.name, t: '' });
+    shareTo('kakao', inviteURL(makeNewRoom()), inviteText(), { f: me.name, t: '' });
   };
   const rx = $('rX');
   if (rx) {
