@@ -26,7 +26,7 @@ p{margin:0;text-align:center}
 ol{list-style:none;margin:22px 0 16px;padding:0;display:grid;gap:12px}
 ol a{display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 18px;border-radius:14px;background:#c81722;color:#fff;font-size:22px;font-weight:700;text-decoration:none}
 ol b{flex:none;width:38px;height:38px;border-radius:50%;background:#f6ead6;color:#a30f19;display:grid;place-items:center;font-size:21px}
-.tip{font-size:18px;margin:7px 0 4px;color:#f6ead6}
+ol small,.sub small{display:block;font-size:18px;font-weight:400;line-height:1.45;margin-top:3px}
 a:active{filter:brightness(1.2)}
 a:focus-visible{outline:3px solid #f6ead6;outline-offset:3px}
 .sign{font-family:"Nanum Pen Script",cursive;font-size:34px;text-align:right;margin:8px 6px 22px;color:#f6ead6}
@@ -40,14 +40,14 @@ a:focus-visible{outline:3px solid #f6ead6;outline-offset:3px}
 <h1>빨간 우체통 비공개 초대</h1>
 <p>플레이스토어 심사를 거쳐 등록된 앱이에요.<br>당분간 구글 그룹을 통해 비공개로 운영해요.<br>아래 순서대로 설치하시면 돼요.</p>
 <ol>
-<li><a href="https://groups.google.com/g/giftwav" target="_blank" rel="noopener"><b>1</b>플레이스토어 구글 그룹 입장</a><p class="tip">가입 버튼을 두 번 눌러 주세요.</p></li>
-<li><a href="https://play.google.com/apps/testing/com.giftwav.twa" target="_blank" rel="noopener"><b>2</b>입장 확인</a><p class="tip">구글 페이지가 열리면 파란 버튼을 눌러 주세요.</p></li>
+<li><a href="https://groups.google.com/g/giftwav" target="_blank" rel="noopener"><b>1</b><span>플레이스토어 구글 그룹 입장<small>가입 버튼을 두 번 눌러 주세요.</small></span></a></li>
+<li><a href="https://play.google.com/apps/testing/com.giftwav.twa" target="_blank" rel="noopener"><b>2</b><span>입장 확인<small>구글 페이지가 열리면 파란 버튼을 눌러 주세요.</small></span></a></li>
 <li><a id="play" href="https://play.google.com/store/apps/details?id=com.giftwav.twa" target="_blank" rel="noopener"><b>3</b>플레이스토어에서 설치</a></li>
 </ol>
 <p>순서대로 누르면 끝나요.</p>
 <div class="sign">김영민 드림</div>
 <div class="sub" id="have" hidden><p>이미 설치하셨으면</p><a id="open" href="/">대화방 열기</a></div>
-<div class="sub"><p>애플 사용자는 앱에 직접 들어가서 사용하세요</p><a id="apple" href="https://giftwav.com/">giftwav.com</a></div>
+<div class="sub"><a id="apple" href="https://giftwav.com/">애플 사용자는 앱에 직접 들어가서 사용하세요<small>giftwav.com</small></a></div>
 </main>
 <script>
 (() => {
