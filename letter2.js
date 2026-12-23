@@ -69,8 +69,8 @@
     family: '<svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="#e07a20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="#ffd9b0" stroke="#e07a20" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 18.2s-2.6-1.5-2.6-3.2a1.3 1.3 0 0 1 2.6-.4 1.3 1.3 0 0 1 2.6.4c0 1.7-2.6 3.2-2.6 3.2z" fill="#e0466e"/></svg>'
   };
   let kind = 'friend';
-  const nm = () => { const v = (($('wTo') && $('wTo').value) || (W && W.to) || '').trim(); if (/모든 친구|,/.test(v)) return NAME_TAG; return !v || v === '모르는 분' ? '소중한 분' : v; };   // 130번: 여러 사람이면 {이름}
-  const exNow = () => (KINDS.find(x => x.k === kind) || KINDS[0]).ex(nm());
+  const nm = () => { const v = (($('wTo') && $('wTo').value) || (W && W.to) || '').trim(); if (/모든 친구|All friends|,/.test(v)) return NAME_TAG; return !v || v === '모르는 분' || v === T('모르는 분') ? T('소중한 분') : v; };   // 130번: 여러 사람이면 {이름}
+  const exNow = () => T((KINDS.find(x => x.k === kind) || KINDS[0]).ex(nm()));
   function exSet(){ W_EX = exNow(); try { wExDraw(); } catch (e) {} kindDraw(); }
 
   /* ---------- 편지 쓰기 화면 고치기 ---------- */
@@ -148,7 +148,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   /* 카톡·문자: 받는 분 이름을 먼저 (나중에 보내기 누르면 카톡·문자로) */
   function nameMode(){
     const t = $('wTo'); t.readOnly = false; t.placeholder = '받는 분 이름'; t.classList.add('l2name');
-    if (W && (W.to === '친구' || /모든 친구/.test(W.to || ''))) { W.to = ''; t.value = ''; }
+    if (W && (W.to === '친구' || /모든 친구|All friends/.test(W.to || ''))) { W.to = ''; t.value = ''; }
     setTimeout(() => { try { t.focus(); } catch (e) {} }, 250);
     toast(`${W.via === 'kakao' ? '카톡' : '문자'}으로 보내요 · 받는 분 이름을 먼저 써 주세요`);
     exSet();
@@ -304,7 +304,7 @@ footer #fbEar{display:none!important}
   /* 말로 쓸 때 "이름"이라고 말하면 {이름} 자리로 */
   setInterval(() => {
     const m = $('wMic'), ta = $('wBody'); if (!m || !ta || !m.classList.contains('on')) return;
-    const v = ta.value, nv = v.replace(/(^|[\s,.!?])이름(?=[\s,.!?]|$)/g, (x, a) => a + NAME_TAG);
+    const v = ta.value, nv = v.replace(window.rpEn ? /$^/ : /(^|[\s,.!?])이름(?=[\s,.!?]|$)/g, (x, a) => a + NAME_TAG);
     if (nv !== v) { ta.value = nv; try { readW(); } catch (x) {} }
   }, 500);
   /* 보내기: 글씨가 들어오면 색이 차올라요 */

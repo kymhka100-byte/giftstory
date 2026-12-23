@@ -158,7 +158,7 @@ $('sbDiary').onclick = () => { if (needLogin()) diaryOpen(); };
     tdqT = setTimeout(go, 1000);
     try {
       if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance('할 일을 말씀해 주세요'); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
+        const u = new SpeechSynthesisUtterance('할 일을 말씀해 주세요'); u.lang = RPL; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
         clearTimeout(tdqT); tdqT = setTimeout(go, 3500);
         u.onend = u.onerror = go; speechSynthesis.cancel(); speechSynthesis.speak(u);
       }
@@ -178,7 +178,7 @@ $('sbDiary').onclick = () => { if (needLogin()) diaryOpen(); };
     if (dictR && dictR._btn === $('tdqMic')) dictOff();
     const t = $('tdqIn').value.trim(), l = tdActive();
     const say = t || (l.length ? `할 일 ${l.length}개. ` + l.map((x, i) => `${i + 1}번, ${x.t}`).join('. ') : '할 일이 없어요');
-    const u = new SpeechSynthesisUtterance(say); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
+    const u = new SpeechSynthesisUtterance(say); u.lang = RPL; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
     u.onend = u.onerror = () => b.classList.remove('on'); b.classList.add('on'); speechSynthesis.speak(u);
   };
   $('tdqList').onclick = () => {   // 할 일 목록: 체크하고 지우는 곳

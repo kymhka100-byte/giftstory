@@ -16,7 +16,7 @@ function attDraw(){
 }
 function openWriter(data){ lwFrom = false;   // 79번 · 26번: 상대를 안 정해도 열려요 (받는 사람은 편지 쓰기 안에서 고르기)
   W = data || { to: homeOn ? '' : otherName(), body: '', paper: 'tulip', font: 'pen', stickers: ['🌷'], voice: null, draftId: null, align: '' };   // 102번: 튤립 스티커 하나는 기본
-  $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name; $('wDate').textContent = dayKo() + ' 씀';
+  $('wTo').value = W.to; $('wBody').value = W.body; $('wFrom').textContent = who().name; $('wDate').textContent = dayKo() + (window.rpEn ? '' : ' 씀');
   $('wAllBtn').classList.remove('on'); $('wAllBtn').textContent = '☐ 모두';   // 36번
   buildPick(); buildStk(); applyW(); updRec(); attDraw();
   step(2);   // 34번: 바로 편지 쓰기 (편지지·글씨는 위 버튼으로)
@@ -64,7 +64,7 @@ async function sendLetterLink(kind, when){
   const id = W.linkRoom || rid(), u = who(), again = !!W.linkRoom;
   const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
     letter: { to: W.to, toUid: null, fromName: u.name, body: nameFill(W.body, W.to === '친구' ? '' : W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when || 0, card: W.env || null, atts: attsOf() } };
-  const text = `💌 ${u.name}님이 ${W.to}님께 손편지를 보냈어요. 빨간 우체통에서 열어 보세요.`;
+  const text = T(`💌 ${u.name}님이 ${W.to}님께 손편지를 보냈어요. 빨간 우체통에서 열어 보세요.`);
   const shared = shareTo(kind, roomURL(id) + '&lt=1', text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
   if (!again) { pushTo(id, m); saveRoom(id, W.to); W.linkRoom = id; }   // 같은 편지를 다시 보내면 같은 링크
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
@@ -249,7 +249,7 @@ function sayTxt(parts, stopIfBusy){
   const ss = speechSynthesis; if (stopIfBusy && ss.speaking) { ss.cancel(); musicDuck(false); return; }
   parts = parts.map(t => String(t || '').trim()).filter(Boolean); if (!parts.length) return;
   const v = koVoice(); musicDuck(true);
-  parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => musicDuck(false); u.onerror = () => musicDuck(false); ss.speak(u); });
+  parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = RPL; u.rate = TTS_RATE; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => musicDuck(false); u.onerror = () => musicDuck(false); ss.speak(u); });
 }
 function arMark(){ const b = document.querySelector('#plusMenu [data-tg="aread"]'); if (b) b.classList.toggle('on', !!LS.get('rp_autoread', 1)); }
 function readAloud(){
@@ -265,7 +265,7 @@ function readAloud(){
   setTimeout(() => {
     parts.forEach((t, i) => {
       const u = new SpeechSynthesisUtterance(t);
-      u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v;
+      u.lang = RPL; u.rate = TTS_RATE; if (v) u.voice = v;
       if (i === parts.length - 1) u.onend = () => musicDuck(false);
       u.onerror = e => { musicDuck(false); if (e.error !== 'interrupted' && e.error !== 'canceled') toast('읽기가 안 돼요 (휴대폰 설정 → 텍스트 음성 변환에서 한국어 확인)'); };
       ss.speak(u);

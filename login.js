@@ -41,8 +41,8 @@ async function ptInit(uid){
 const WELCOME_BODY = '빨간 우체통에 오신 걸 환영합니다.\n누구나 쉽게,\n말로 문자하고 말로 편지 쓰고,\n소리로 들을 수 있어요.\n빨간 우체통 친구는 물론,\n카톡 친구나 문자 친구에게도\n편지를 보낼 수 있어요.\n오늘은 소중한 분께\n따뜻한 마음의 편지 한 통\n보내 보세요.';   // 125번: 출시용 첫 편지 (끝에 '누구에게 편지 쓸까요?' + 아이콘 3개)
 function welcomeLetter(){
   const to = me.name || '친구';
-  const m = { id: 'welcome_' + rid(), self: true, welcome: true, from: 'redpost', name: '빨간 우체통', type: 'letter', at: Date.now(), read: false,
-    letter: { to, toUid: null, fromName: '빨간 우체통', body: WELCOME_BODY, paper: 'tulip', font: 'gaegu_w', stickers: ['🌷'], align: '' } };
+  const m = { id: 'welcome_' + rid(), self: true, welcome: true, from: 'redpost', name: T('빨간 우체통'), type: 'letter', at: Date.now(), read: false,
+    letter: { to, toUid: null, fromName: T('빨간 우체통'), body: T(WELCOME_BODY), paper: 'tulip', font: 'gaegu_w', stickers: ['🌷'], align: '' } };
   LS.set('rp_selfletters', [...selfL().filter(x => !x.welcome), m].slice(-60));   // 지난 환영 편지는 빼고 새로 한 통
   try { updateFlag(); if (homeOn) drawHome(); } catch (e) {}
 }

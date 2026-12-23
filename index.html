@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<!-- 화면 153번: 들어왔어요 알림 없앰 · 알림 듣고 열면 그 방·게임으로 · 친구 창 하나로 · 같은 닉네임 고침 (예전 기록은 GitHub 기록과 노트에 있어요) -->
+<!-- 화면 154번: 영어 버전 (lang.js·en.js · 폰 언어 따라 · 설정의 English 버튼) (예전 기록은 GitHub 기록과 노트에 있어요) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="lang.js?v=154"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -19,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=153">
+<link rel="stylesheet" href="style.css?v=154">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -122,7 +123,7 @@
       <button id="bubBtn">💬 말풍선 색</button>
       <button data-dark id="darkBtn">☀ 밝은 화면</button>
       <button id="roomBtn">🔔 알림 · 로그인</button>
-      <button id="tmEng">🌐 English</button>
+      <button id="tmEng" data-nt>🌐 English</button>
       <button id="tmSilver">👵 실버 모드로 가기</button>
       <button id="tmLock">🔒 잠금 (지문 · 핀 번호)</button>
       <button id="tmMicW">🎤 자동 보내기 1초</button>
@@ -777,17 +778,17 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=153"></script>
-<script src="invite.js?v=153"></script>
-<script src="native.js?v=153"></script>
+<script src="notice.js?v=154"></script>
+<script src="invite.js?v=154"></script>
+<script src="native.js?v=154"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=153"><\/script>')</script>
-<script src="login.js?v=153"></script>
-<script src="chat.js?v=153"></script>
-<script src="letter.js?v=153"></script>
-<script src="todo2.js?v=153"></script>
-<script src="room.js?v=153"></script>
-<script src="card.js?v=153"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=154"><\/script>')</script>
+<script src="login.js?v=154"></script>
+<script src="chat.js?v=154"></script>
+<script src="letter.js?v=154"></script>
+<script src="todo2.js?v=154"></script>
+<script src="room.js?v=154"></script>
+<script src="card.js?v=154"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -808,7 +809,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '153';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '154';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1312,7 +1313,7 @@ $('notiTest').onclick = () => {
 
 /* ----- 화면 그리기 ----- */
 let rq = 0;
-const fmtTime = t => { const d = new Date(t); return `${d.getHours() < 12 ? '오전' : '오후'} ${(d.getHours() % 12) || 12}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const fmtTime = t => { const d = new Date(t); if (window.rpEn) return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); return `${d.getHours() < 12 ? '오전' : '오후'} ${(d.getHours() % 12) || 12}:${String(d.getMinutes()).padStart(2,'0')}`; };
 const fmtDate = t => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`; };
 const arrived = m => !m.letter.deliverAt || m.letter.deliverAt <= Date.now();
 const whenOf = m => (m.letter && m.letter.deliverAt) || m.at;
@@ -1690,7 +1691,7 @@ $('scPlain').onclick = () => { click(); $('scOv').classList.remove('show'); W.en
 $('scDeco').onclick = () => {
   click(); rustle(.4); $('scOv').classList.remove('show');
   EO = { env: 'wine', stamp: '', seal: 'gold', rib: '', ...(W.env || {}), when: 0 };
-  $('envTo').value = (W.env && W.env.to) || (/모든 친구|,/.test(W.to || '') ? '' : (W.to || ''));
+  $('envTo').value = (W.env && W.env.to) || (/모든 친구|All friends|,/.test(W.to || '') ? '' : (W.to || ''));
   $('envFrom').value = (W.env && W.env.from) || who().name;
   $('envWhen').value = ''; drawEnv(); showOv('envOv'); syncLayer();
 };
@@ -1720,7 +1721,7 @@ $('wAllBtn').onclick = () => {
   const b = $('wAllBtn'), on = !b.classList.contains('on'), list = visibleRooms();
   if (on && !list.length) { toast('아직 빨간 우체통 친구가 없어요'); return; }
   b.classList.toggle('on', on); b.textContent = on ? '☑ 모두' : '☐ 모두';
-  if (on) { W.allPrev = { to: W.to, toIds: W.toIds || null, self: !!W.self, via: W.via || null }; W.self = false; W.via = null; W.toIds = list.map(x => x.id); W.to = `모든 친구 (${list.length}명)`; }
+  if (on) { W.allPrev = { to: W.to, toIds: W.toIds || null, self: !!W.self, via: W.via || null }; W.self = false; W.via = null; W.toIds = list.map(x => x.id); W.to = T(`모든 친구 (${list.length}명)`); }
   else { const p = W.allPrev || { to: '', toIds: null, self: false, via: null }; W.allPrev = null; W.to = p.to; W.toIds = p.toIds; W.self = p.self; W.via = p.via; }   // 70번: 체크 풀면 원래 받는 사람으로 (카톡·문자 창이 뜨던 것)
   $('wTo').value = W.to;
 };
@@ -1800,7 +1801,7 @@ let curLetter = null, voiceAudio = null;
 const LETTER_BGM = ['sound/letter_bgm1.mp3', 'sound/letter_bgm2.mp3', 'sound/letter_bgm3.mp3'], LBGM_VOL = .25;
 let lbgm = null, lbgmLast = -1;
 /* 86번: 편지 맨 밑 날짜 (2026년 12월 1일 씀) */
-const dayKo = t => { const d = new Date(t || Date.now()); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
+const dayKo = t => { const d = new Date(t || Date.now()); return window.rpEn ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
 /* 94번: 편지를 열면 '스피커를 켤까요?' → 켤게요 = 처음부터 끝까지 읽어 주기 */
 let lrT = 0;
 /* 42번: 편지지 한 장 = 14줄 · 넘치면 다음 장으로 → 128번: 한 장 = 화면 높이에 맞는 줄 수 */
@@ -1842,7 +1843,7 @@ function rdGo(list, again){
   const say = n => {   // 한 문장이 끝나면 다음 문장
     if (rdSay !== my) return;
     if (n >= list.length) { rdSay = 0; musicDuck(false); rdMark(false); return; }
-    const u = new SpeechSynthesisUtterance(list[n][1]); rdGo.u = u; u.lang = 'ko-KR'; u.rate = TTS_RATE; if (v) u.voice = v;
+    const u = new SpeechSynthesisUtterance(list[n][1]); rdGo.u = u; u.lang = RPL; u.rate = TTS_RATE; if (v) u.voice = v;
     u.onstart = () => { if (rdSay === my) { began = true; page(list[n][0]); } };
     u.onend = () => { began = true; say(n + 1); };
     u.onerror = () => { if (began) say(n + 1); else fail(); };
@@ -1864,7 +1865,7 @@ document.addEventListener('click', e => {   // 78번: 그 사람이 한 말 전�
 });
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); if (typeof svVoicesDraw === 'function' && $('svSetup').classList.contains('show')) svVoicesDraw(); }; }
 /* 한국어 목소리: 고른 목소리 → 사람 같은(자연스러운) 목소리 → 아무 한국어 목소리 */
-const koVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(x => x.lang && x.lang.toLowerCase().replace('_', '-').startsWith('ko'));
+const koVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(x => x.lang && x.lang.toLowerCase().replace('_', '-').startsWith(RPL.slice(0, 2)));
 $('rTTS').onclick = readAloud;
 $('rClose').onclick = closeReader;
 $('rStRep').onclick = () => { click(); const m = curLetter; if (!m || !m.stranger) return; repOpen(null, { name: m.letter.fromName || '모르는 분', uid: m.fromUid || null }); };
@@ -1893,9 +1894,9 @@ $('rReply').onclick = () => {
 const sampleOf = (id, from, paper, font, body, stickers, day) => ({ id, sample: true, read: true, at: Date.now() - day * 86400000,
   letter: { to: me.name || '친구', fromName: from, body, paper, font, stickers, align: '' } });
 const SAMPLES = () => [
-  sampleOf('s_hong', '홍길동', 'tulip', 'pen', '잘 지내지?\n요즘 바쁘다는 핑계로 연락을 못 했네.\n지난번에 고마웠다는 말, 꼭 하고 싶었어.\n다음에 밥 한번 먹자!', ['🌸', '💗'], 3),
-  sampleOf('s_post', '빨간 우체통', 'plain', 'pen', '편지는 이렇게\n보관함에 차곡차곡 쌓여요.\n\n못다한 그 말,\n오늘은 편지로 전해 보세요.', ['💌'], 2),
-  sampleOf('s_mom', '엄마', 'tulip', 'pen', '밥은 잘 챙겨 먹고 다니니?\n날이 추워졌으니 따뜻하게 입고 다녀라.\n늘 고맙고 사랑한다.', ['🌷'], 1)
+  sampleOf('s_hong', TN(T('홍길동')), 'tulip', 'pen', T('잘 지내지?\n요즘 바쁘다는 핑계로 연락을 못 했네.\n지난번에 고마웠다는 말, 꼭 하고 싶었어.\n다음에 밥 한번 먹자!'), ['🌸', '💗'], 3),
+  sampleOf('s_post', TN(T('빨간 우체통')), 'plain', 'pen', T('편지는 이렇게\n보관함에 차곡차곡 쌓여요.\n\n못다한 그 말,\n오늘은 편지로 전해 보세요.'), ['💌'], 2),
+  sampleOf('s_mom', TN(T('엄마')), 'tulip', 'pen', T('밥은 잘 챙겨 먹고 다니니?\n날이 추워졌으니 따뜻하게 입고 다녀라.\n늘 고맙고 사랑한다.'), ['🌷'], 1)
 ];
 let pileItems = {};
 let pileMode = 'in';
@@ -2265,7 +2266,8 @@ $('tmMicSys').onclick = () => { click(); micSysReset(); }; micSysLbl();   // 142
 /* 103번: 대화방에 들어가면 마이크가 저절로 켜지는 것 끄고 켜기 (노트 8 시험용) */
 function micAutoLbl(){ const b = document.getElementById('tmMicA'); if (b) b.textContent = '🎤 대화방 마이크 저절로 켜기: ' + (LS.get('rp_automic', 1) ? '켬' : '끔'); }
 $('tmMicA').onclick = () => { click(); const on = !LS.get('rp_automic', 1); LS.set('rp_automic', on ? 1 : 0); micAutoLbl(); toast(on ? '🎤 대화방에 들어가면 마이크가 저절로 켜져요' : '🎤 대화방 마이크는 눌러야 켜져요'); }; micAutoLbl();
-$('tmEng').onclick = () => { click(); toast('🌐 English version is coming soon · 준비 중이에요'); };
+if (window.rpEn) $('tmEng').textContent = '🌐 한국어';
+$('tmEng').onclick = () => { click(); rpSetLang(window.rpEn ? 'ko' : 'en'); };   // 154번: 언어 바꾸기
 $('topMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(closeMenus, 0); });
 
 /* ===== 32번: 나만의 할 일 · 일기장 (서버 + 내 폰 둘 다 저장) ===== */
@@ -2393,6 +2395,7 @@ const CARD_TXT = {
   xmas: '{이름}님,\n메리 크리스마스!\n\n올 한 해 곁에 있어 주셔서 정말 고마웠어요.\n따뜻하고 행복한 성탄절 보내세요.\n늘 건강하시고 웃는 날만 가득하길 바랄게요.',
   ny: '{이름}님,\n새해 복 많이 받으세요!\n\n지난 한 해 함께해 주셔서 고마웠어요.\n새해에도 건강하시고\n하시는 일마다 좋은 일만 가득하길 바랄게요.'
 };
+for (const k in CARD_TXT) CARD_TXT[k] = T(CARD_TXT[k]);   // 154번
 let cardKind = 'xmas';
 $('wCard').onclick = () => { click(); openCards(W.card || 'xmas'); };
 $('cardOv').addEventListener('click', e => {
@@ -2401,7 +2404,7 @@ $('cardOv').addEventListener('click', e => {
   const c = CARDS.find(x => x.id === b.dataset.card); click();
   const was = W.card; W.paper = c.id; W.card = c.kind; W.font = 'pen';
   if (was !== c.kind) W.stickers = [];
-  const ex = Object.values(CARD_TXT), nm = W.to && !W.via && !/모든 친구|,/.test(W.to) ? W.to : '';   // 55번: 받는 사람이 정해져 있으면 카드에 그 이름
+  const ex = Object.values(CARD_TXT), nm = W.to && !W.via && !/모든 친구|All friends|,/.test(W.to) ? W.to : '';   // 55번: 받는 사람이 정해져 있으면 카드에 그 이름
   if (!W.body.trim() || ex.includes(W.body) || W.body === W._ex) { W.body = W._ex = nm ? CARD_TXT[c.kind].split(NAME_TAG).join(nm) : CARD_TXT[c.kind]; $('wBody').value = W.body; }   // 예시 문구 (그대로 보내도, 지우고 써도 돼요)
   hideOv('cardOv'); buildStk(); applyW(); step(2);
   toast('✏ 예시 문구를 그대로 보내도 되고, 지우고 새로 써도 돼요');
@@ -2431,7 +2434,7 @@ $('wEnv').onclick = () => {
   click(); rustle(.4);
   const when = cardDay(W.card);
   EO = { env: 'wine', stamp: '', seal: 'gold', rib: '', ...(W.env || {}), when };
-  $('envTo').value = (W.env && W.env.to) || (W.via || /모든 친구|,/.test(W.to) ? '' : W.to);
+  $('envTo').value = (W.env && W.env.to) || (W.via || /모든 친구|All friends|,/.test(W.to) ? '' : W.to);
   $('envFrom').value = (W.env && W.env.from) || who().name;
   $('envWhen').value = when ? toLocal(when) : '';
   drawEnv(); showOv('envOv');
@@ -2469,7 +2472,7 @@ $('myPhoneOk').onclick = () => {
   if (FB) grpList().forEach(g => joinRoom(g.id));
   toast(ph ? '📞 전화번호를 저장했어요' : '전화번호를 지웠어요');
 };
-const NAME_TAG = '{이름}';
+const NAME_TAG = window.rpEn ? '{name}' : '{이름}';
 $('nameInsBtn').onclick = () => {
   click(); const ta = $('wBody'), a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
   ta.value = ta.value.slice(0, a) + NAME_TAG + ta.value.slice(b);
@@ -2778,8 +2781,8 @@ let W_EX = `늘 고마운 당신에게
 감기 조심하고, 밥 잘 챙겨 먹어요.
 조만간 따뜻한 차 한잔 같이해요.
 
-늘 당신을 응원하는 사람이`;
-const W_PH = '친구에게 못다한 그 말을 여기에 적어 보세요...';
+늘 당신을 응원하는 사람이`; W_EX = T(W_EX);
+const W_PH = T('친구에게 못다한 그 말을 여기에 적어 보세요...');
 const wHasTo = () => !!(W && ((W.to || '').trim() || (W.toIds && W.toIds.length) || W.self || W.via || W.stranger));
 function wExDraw(){ const b = $('wBody'), em = !b.value.trim(), card = W && W.card, foc = document.activeElement === b;
   b.placeholder = em && !card && !foc ? W_EX : (foc ? '' : W_PH); $('wExGo').style.display = em && !card && !foc ? '' : 'none'; }
@@ -2796,7 +2799,7 @@ $('wSpk').onclick = () => { click(); const b = $('wSpk'), t = $('wBody').value.t
   if (!('speechSynthesis' in window)) return; const ss = speechSynthesis;
   if (ss.speaking || b.classList.contains('on')) { ss.cancel(); b.classList.remove('on'); return; }
   if (!t) { toast('아직 쓴 글이 없어요'); return; }
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
+  const u = new SpeechSynthesisUtterance(t); u.lang = RPL; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v;
   u.onend = u.onerror = () => b.classList.remove('on'); b.classList.add('on'); ss.speak(u); };
 $('wPost').onclick = e => { e.stopPropagation(); click(); $('wpmAll').textContent = ($('wAllBtn').classList.contains('on') ? '☑' : '☐') + ' 빨간 우체통 친구 모두에게'; $('wPmenu').classList.toggle('show'); };
 $('wPmenu').addEventListener('click', e => { const b = e.target.closest('[data-wpm]'); if (!b) return; $('wPmenu').classList.remove('show'); $(b.dataset.wpm).click(); setTimeout(wExDraw, 50); });
@@ -2804,22 +2807,22 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=153"></script>
-<script src="together.js?v=153"></script>
-<script src="videocall.js?v=153"></script>
-<script src="silver.js?v=153"></script>
-<script src="todo.js?v=153"></script>
-<script src="storage.js?v=153"></script>
-<script src="diary.js?v=153"></script>
-<script src="community.js?v=153"></script>
-<script src="lock.js?v=153"></script>
-<script src="nick.js?v=153"></script>
-<script src="letter2.js?v=153"></script>
-<script src="nudge.js?v=153"></script>
-<script src="group.js?v=153"></script>
-<script src="spk.js?v=153"></script>
-<script src="appask.js?v=153"></script>
-<script src="jump.js?v=153"></script>
+<script src="shop.js?v=154"></script>
+<script src="together.js?v=154"></script>
+<script src="videocall.js?v=154"></script>
+<script src="silver.js?v=154"></script>
+<script src="todo.js?v=154"></script>
+<script src="storage.js?v=154"></script>
+<script src="diary.js?v=154"></script>
+<script src="community.js?v=154"></script>
+<script src="lock.js?v=154"></script>
+<script src="nick.js?v=154"></script>
+<script src="letter2.js?v=154"></script>
+<script src="nudge.js?v=154"></script>
+<script src="group.js?v=154"></script>
+<script src="spk.js?v=154"></script>
+<script src="appask.js?v=154"></script>
+<script src="jump.js?v=154"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -2895,7 +2898,7 @@ $('repSend').onclick = async () => {
 function tkOff(){ if (dictR && dictR._btn.dataset.tk) dictOff(); }
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-tks]');
-  if (sp) { click(); const t = $(sp.dataset.tks).value.trim(); if (!('speechSynthesis' in window) || !t) return; const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v; ss.speak(u); return; }
+  if (sp) { click(); const t = $(sp.dataset.tks).value.trim(); if (!('speechSynthesis' in window) || !t) return; const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(t); u.lang = RPL; u.rate = TTS_RATE; const v = koVoice(); if (v) u.voice = v; ss.speak(u); return; }
   const b = e.target.closest('[data-tk]'); if (!b) return;
   dictate($(b.dataset.tk), b);
 });
@@ -2933,7 +2936,7 @@ async function banCheck(){
   try { const b = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/banned/' + authUid))).val(); if (b) { showOv('banOv'); document.body.style.pointerEvents = 'none'; $('banOv').style.pointerEvents = 'auto'; } } catch (e) {}
 }
 /* 🛠 관리자 화면 */
-const ago = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const ago = t => new Date(t).toLocaleString(RPL, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 $('admBtn').onclick = () => { click(); if (!isAdm()) return; showOv('admOv'); admLoad('reports'); };
 $('admRep').onclick = () => { click(); admLoad('reports'); };
 $('admFb').onclick = () => { click(); admLoad('feedback'); };
@@ -2968,7 +2971,7 @@ const stOffOn = () => !!LS.get('rp_noStranger', false);
 function stOffUi(){ $('stOff').textContent = stOffOn() ? '🍀 모르는 편지 받기: 꺼짐 (안 받아요)' : '🍀 모르는 편지 받기: 켜짐'; }
 $('stOff').onclick = () => { click(); LS.set('rp_noStranger', !stOffOn()); stOffUi(); toast(stOffOn() ? '이제 모르는 사람 편지는 안 받아요' : '모르는 사람 편지를 다시 받아요'); };
 $('toStranger').onclick = () => {
-  click(); readW(); W.stranger = { uid: null }; W.toIds = null; W.self = false; W.via = null; W.to = '모르는 분'; $('wTo').value = W.to; hideOv('toOv');
+  click(); readW(); W.stranger = { uid: null }; W.toIds = null; W.self = false; W.via = null; W.to = T('모르는 분'); $('wTo').value = W.to; hideOv('toOv');
   if (!W.body.trim()) { toast('🍀 모르는 누군가에게 보내요 · 편지를 다 쓰고 보내기를 누르세요'); return; }
   sendLetter(false);
 };
@@ -3031,7 +3034,7 @@ const PROMO_GO = [
   () => $('meBtn').click(),
   () => { const b = document.querySelector('[data-tg="music"]'); if (b) b.click(); },
   () => { const b = document.querySelector('[data-tg="rps"]'); if (b) b.click(); },
-  () => { openWriter(); W.stranger = { uid: null }; W.to = '모르는 분'; $('wTo').value = W.to; toast('🍀 모르는 누군가에게 편지를 써 보세요'); },
+  () => { openWriter(); W.stranger = { uid: null }; W.to = T('모르는 분'); $('wTo').value = W.to; toast('🍀 모르는 누군가에게 편지를 써 보세요'); },
   () => $('grpBtn').click(),
   () => { openWriter(); openCards('xmas'); },
   () => { openWriter(); openCards('ny'); },

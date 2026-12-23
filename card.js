@@ -35,7 +35,7 @@ function drawEnv(thump){
 function phoneClean(t){ const d = String(t || '').replace(/[^\d+]/g, ''); return d.length >= 8 ? d.slice(0, 16) : ''; }
 function phoneOf(id){ const v = othersIn(id).find(x => x.ph); return v ? v.ph : ''; }
 function telBtn(ph){ return ph ? `<button class="telb" data-tel="${esc(ph)}" title="전화 걸기">📞</button>` : ''; }
-function nameFill(t, n){ return String(t || '').split(NAME_TAG).join(n || ''); }
+function nameFill(t, n){ return String(t || '').split(/\{이름\}|\{name\}/).join(n || ''); }
 function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; const sv = $('mePicBtn').querySelector('svg'); $('mePicBtn').innerHTML = (mePicD ? '' : (sv ? sv.outerHTML : '')) + (mePicD ? '사진 바꾸기' : '사진 넣기<small>안 넣어도 돼요</small>'); }
 function begin(){
   const newRoom = urlRoom && !getRooms().some(x => x.id === urlRoom);   // 링크로 처음 들어온 방

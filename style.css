@@ -1422,3 +1422,6 @@ body.bigz #lhMain{padding-bottom:84px}
 #verRow span{flex:1}
 #verRow button{flex:none;border:none;border-radius:10px;padding:9px 14px;background:#2f7fc8;color:#fff;font-size:15px;font-weight:700}
 #musicPanel.pick #mPick{flex-wrap:wrap}
+/* 154번: 가운데 말풍선 줄은 한 번 밀면 하나씩만 넘어가게 */
+#lhMain #lhBubs{scroll-snap-type:x mandatory;scroll-padding:0 6px 0 50px}
+#lhBubs > .hb:not(.add){scroll-snap-align:start;scroll-snap-stop:always}

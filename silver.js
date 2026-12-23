@@ -3,19 +3,20 @@
    · 숨김: 맨 위 작은 우체통을 길게 누르면 열려요
    · 화면은 늘 큰 글씨 + 어두운 화면 (바꿀 수 없음 → 다시 열어도 그대로)
    · 실버 모드 제목을 길게 누르면 테스트 메시지가 와요 (진짜로 보내지 않음) */
-const SV_GROUPS = [['kids', '자식'], ['grand', '손주'], ['inlaw', '사위'], ['friend', '친구']];
+const SV_GROUPS = [['kids', '자식'], ['grand', '손주'], ['inlaw', '사위'], ['friend', '친구']].map(([g, l]) => [g, T(TN(l))]);
 const svData = () => LS.get('rp_silver', { elder: null, fam: [] });
 const svSave = d => LS.set('rp_silver', d);
 const S = { on: false, view: 'home', room: null, fam: null, test: false, edit: null, gen: 'f' };
 /* 어르신이 자기를 부르는 말: 자식에게 엄마, 손주에게 할머니 … */
 function svCall(g){
   const e = svData().elder || { gen: 'f', name: '' }, f = e.gen !== 'm';
-  return { kids: f ? '엄마' : '아빠', grand: f ? '할머니' : '할아버지', inlaw: f ? '장모' : '장인', friend: '나' }[g] || (f ? '엄마' : '아빠');
+  return TN({ kids: f ? '엄마' : '아빠', grand: f ? '할머니' : '할아버지', inlaw: f ? '장모' : '장인', friend: '나' }[g] || (f ? '엄마' : '아빠'));
 }
 /* 부르는 이름: 민지 → 민지야, 지영 → 지영아, 아들 → 아들 */
 function svVoc(name){
   const n = String(name || '').trim(); if (!n) return '';
   if (/(아들|딸|사위|며느리|손자|손녀|손주|형|언니|오빠|누나|동생)\d*$/.test(n)) return n;
+  if (window.rpEn) return n;
   const c = n.charCodeAt(n.length - 1) - 0xAC00;
   return c >= 0 && c < 11172 ? n + (c % 28 ? '아' : '야') : n;
 }
@@ -249,7 +250,7 @@ function svEnter(f, quiet){
   const hello = LS.get('rp_sv_hello', {});
   if (!quiet && !f.grp && Date.now() - (hello[f.room] || 0) > 300000) {   // 97번: 공동체 방엔 인사 안 보냄
     hello[f.room] = Date.now(); LS.set('rp_sv_hello', hello);
-    svSend(`${svVoc(f.name)}, ${svCall(f.g)} 들어왔다. 지금 뭐하니?`);
+    svSend(T(`${svVoc(f.name)}, ${svCall(f.g)} 들어왔다. 지금 뭐하니?`));
   }
   svChat(); syncLayer();
 }
@@ -336,7 +337,7 @@ function svIncoming(id, m){
 }
 /* 27번: 답장 문구는 사람마다 따로 (추가 · 수정) */
 const svRepAll = () => LS.get('rp_sv_reps', {});
-function svReps(f){ const a = svRepAll()[f.id]; if (Array.isArray(a) && a.length) return a; const v = svVoc(f.name), c = svCall(f.g); return SV_REPLIES.map(r => r(v, c)); }
+function svReps(f){ const a = svRepAll()[f.id]; if (Array.isArray(a) && a.length) return a; const v = svVoc(f.name), c = svCall(f.g); return SV_REPLIES.map(r => T(r(v, c))); }
 let svREdit = false, svRepF = null;
 function svRepDraw(focusLast){
   const f = svRepF; if (!f) return;
@@ -392,7 +393,7 @@ function svTest(){
   const f = S.fam || fam.find(x => x.room) || fam[0] || { id: 'test', g: 'grand', name: '민지', room: null };
   if (f.room && (S.view !== 'chat' || S.room !== f.room)) svEnter(f, true);
   S.test = true;
-  svShowMsg({ id: 'test_' + rid(), name: f.name, text: `${svCall(f.g)} 밥 먹었어?` }, f);
+  svShowMsg({ id: 'test_' + rid(), name: f.name, text: T(`${svCall(f.g)} 밥 먹었어?`) }, f);
   toast('🧪 테스트 메시지예요 (답장은 보내지 않아요)');
 }
 
@@ -406,7 +407,7 @@ function svSpeak(t, done){
   const ss = speechSynthesis; ss.cancel();
   t = String(t).replace(/[^\p{L}\p{N}\s.,!?~]/gu, ' ').replace(/\s+/g, ' ').trim();   // 그림 글자(이모지)는 읽지 않게
   const u = new SpeechSynthesisUtterance(t), v = koVoice();
-  u.lang = 'ko-KR'; u.rate = (typeof TTS_RATE !== 'undefined' ? TTS_RATE : 1.4); u.pitch = 1.0; if (v) u.voice = v;
+  u.lang = RPL; u.rate = (typeof TTS_RATE !== 'undefined' ? TTS_RATE : 1.4); u.pitch = 1.0; if (v) u.voice = v;
   u.onend = end; u.onerror = end;
   musicDuck(true);
   const busy = ss.speaking || ss.pending;

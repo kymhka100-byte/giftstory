@@ -211,6 +211,9 @@ function micTick(s){
   if (!micCur && now >= s.next && now - micEndAt >= 250) micListen(s);
 }
 
+/* 154번: 영어 - 잠깐 쉬고 "send" · "cancel" · "stop" 한 마디만 (말 속에 섞인 건 그냥 글로) */
+function micEn(t){ const m = t.match(/^(send|cancel|stop)(?: (?:it|message|that|the message|microphone))?[\s.,!?]*$/i); return m && [t, '', { send: '전송', cancel: '취소', stop: '종료' }[m[1].toLowerCase()]]; }
+
 /* "전송" · "취소" · "종료" */
 function micCmd(s){
   const c = s.cmd, body = s.cmdBody; s.cmd = '';
@@ -232,7 +235,7 @@ function micListen(s){
   let err = '';
   micCur = r; r._txt = ''; r._t0 = t0;
   s.base = s.shown = s.el.value; s.talk = false;
-  r.lang = 'ko-KR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+  r.lang = window.RPL || 'ko-KR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
 
   if (s.old) r.onstart = () => { if (mine() && !s.oldAt) s.oldAt = Date.now(); };
   r.onspeechstart = () => { if (mine() && !r._txt) { r._spoke = true; if (!micSpeaking()) s.talk = true; } };   // 말을 시작했으면 글씨가 나올 때까지 안 보내요
@@ -245,7 +248,7 @@ function micListen(s){
     r._txt = t; s.talk = false; s.fail = 0; s.at = Date.now();
     try { wakePoke(); } catch (x) {}
     const join = w => s.base + (w && s.base && !/\s$/.test(s.base) ? ' ' : '') + w;
-    const m = t.match(/^(?:(.*)\s)?(전송|취소|종료)[\s.,!?~]*$/s);
+    const m = window.rpEn ? micEn(t) : t.match(/^(?:(.*)\s)?(전송|취소|종료)[\s.,!?~]*$/s);
     s.cmd = m && !s.plain && (m[2] !== '전송' || s.send) ? m[2] : '';
     if (s.cmd) { s.cmdAt = Date.now(); s.cmdBody = join((m[1] || '').trim()); }
     micPut(s, join(t));

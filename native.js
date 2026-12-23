@@ -288,9 +288,9 @@
   const q = []; let busy = false, gen = 0;
   const ss = {
     get speaking(){ return busy; }, get pending(){ return q.length > 0; }, paused: false,
-    getVoices(){ return [{ name: '한국어', lang: 'ko-KR', localService: true, default: true, voiceURI: 'ko-KR' }]; },
+    getVoices(){ return [window.rpEn ? { name: 'English', lang: 'en-US', localService: true, default: true, voiceURI: 'en-US' } : { name: '한국어', lang: 'ko-KR', localService: true, default: true, voiceURI: 'ko-KR' }]; },
     onvoiceschanged: null,
-    speak(u){ q.push(u); if (!busy) next(); },
+    speak(u){ if (window.rpTts) rpTts(u); q.push(u); if (!busy) next(); },
     cancel(){ q.length = 0; gen++; busy = false; TTS.stop().catch(() => {}); },
     pause(){}, resume(){},
     addEventListener(){}, removeEventListener(){}
@@ -300,7 +300,7 @@
     busy = true; const g = gen;
     if (u.onstart) try { u.onstart({}); } catch (e) {}
     const rate = Math.max(.5, Math.min(2, (+u.rate || 1) * .9));   // 웹 속도와 비슷하게
-    TTS.speak({ text: u.text, lang: 'ko-KR', rate, pitch: +u.pitch || 1, volume: +u.volume || 1, category: 'playback', queueStrategy: 0 })
+    TTS.speak({ text: u.text, lang: u.lang || 'ko-KR', rate, pitch: +u.pitch || 1, volume: +u.volume || 1, category: 'playback', queueStrategy: 0 })
       .then(() => { if (g !== gen) return; if (u.onend) try { u.onend({}); } catch (e) {} next(); })
       .catch(() => { if (g !== gen) return; if (u.onerror) try { u.onerror({ error: 'synthesis-failed' }); } catch (e) {} next(); });
   }
