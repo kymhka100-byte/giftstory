@@ -374,7 +374,7 @@ body.bigz #txt::placeholder{font-size:15px}
     /* 139번: 친구 부르기 창을 거치지 않고 바로 카카오톡 친구 고르기 (누른 순간 바로 열어야 폰이 막지 않아요) */
     newRoomId = rid(); svInvOn = false; $('newName').value = ''; makeNewRoom();
     const id = newRoomId; newRoomId = null;
-    shareTo('kakao', roomURL(id), inviteText(), { f: me.name, t: '' });
+    shareTo('kakao', inviteURL(id), inviteText(), { f: me.name, t: '' });
   };
   const rx = $('rX');
   if (rx) {

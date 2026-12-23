@@ -201,7 +201,7 @@ $('svNicks').addEventListener('click', e => {
   const id = rid(); saveRoom(id, nm);
   S.edit.room = id; S.edit.nick = nm;
   $('svENick').textContent = '💬 ' + nm + ' (초대 보냄)'; $('svNicks').style.display = 'none';
-  shareTo(v.dataset.inv, roomURL(id), inviteText());
+  shareTo(v.dataset.inv, inviteURL(id), inviteText());
 });
 $('svESave').onclick = () => {
   const name = $('svEName').value.trim(); if (!name) { toast('이름을 적어 주세요'); return; }

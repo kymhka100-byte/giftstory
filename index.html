@@ -93,7 +93,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=146">
+<link rel="stylesheet" href="style.css?v=147">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -889,16 +889,16 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=146"></script>
-<script src="native.js?v=146"></script>
+<script src="notice.js?v=147"></script>
+<script src="native.js?v=147"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=146"><\/script>')</script>
-<script src="login.js?v=146"></script>
-<script src="chat.js?v=146"></script>
-<script src="letter.js?v=146"></script>
-<script src="todo2.js?v=146"></script>
-<script src="room.js?v=146"></script>
-<script src="card.js?v=146"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=147"><\/script>')</script>
+<script src="login.js?v=147"></script>
+<script src="chat.js?v=147"></script>
+<script src="letter.js?v=147"></script>
+<script src="todo2.js?v=147"></script>
+<script src="room.js?v=147"></script>
+<script src="card.js?v=147"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -919,7 +919,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '146';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '147';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -984,13 +984,13 @@ if (urlQ.get('state') === 'rpk' && !urlQ.get('room')) {
 /* 127번: 카톡 편지 링크(lt=1)를 안드로이드 웹(크롬)에서 열면 → 빨간 우체통 앱으로 (앱이 없으면 플레이스토어 · 설치하면 이 편지가 먼저 나와요) */
 if (urlQ.get('lt') && urlQ.get('room') && /Android/i.test(navigator.userAgent) && !/KAKAOTALK/i.test(navigator.userAgent) && !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) {
   const lq = new URLSearchParams(); ['room', 'f', 'iv', 'lt'].forEach(k => { if (urlQ.get(k)) lq.set(k, urlQ.get(k)); });
-  const qs = lq.toString(), play = 'https://play.google.com/store/apps/details?id=com.giftwav.twa&referrer=' + encodeURIComponent(qs);
+  const qs = lq.toString(), play = location.origin + '/invite.html?' + qs;   // 147번: 앱이 없으면 비공개 초대 안내 페이지로 (정식 출시하면 플레이스토어로)
   const go = () => { location.href = 'intent://open?' + qs + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(play) + ';end'; };
   const show = () => { const d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font-size:21px;line-height:1.5';
     d.innerHTML = '<img src="icon-192.png" style="width:110px;height:110px;border-radius:22px;background:#fff">' + '<div>💌 ' + (urlQ.get('f') ? urlQ.get('f').slice(0, 12).replace(/[<>&"]/g, '') + '님이 보낸 ' : '') + '편지가 도착했어요<br>빨간 우체통 앱에서 열어 보세요</div>'
       + '<a id="lkOpen" style="display:block;width:260px;padding:15px;border-radius:14px;background:#e0322f;color:#fff;text-decoration:none;font-size:19px">앱에서 편지 열기</a>'
-      + '<a href="' + play + '" style="display:block;width:260px;padding:15px;border-radius:14px;border:1px solid #888;color:#fff;text-decoration:none;font-size:19px">플레이스토어에서 받기</a>';
+      + '<a href="' + play + '" style="display:block;width:260px;padding:15px;border-radius:14px;border:1px solid #888;color:#fff;text-decoration:none;font-size:19px">설치하기</a>';
     (document.body || document.documentElement).appendChild(d); d.querySelector('#lkOpen').onclick = go; };
   if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
   setTimeout(go, 300);
@@ -1412,7 +1412,8 @@ document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
   if (kind !== 'copy') { hideOv('newOv'); hideOv('inviteOv'); }   // 돌아오면 바로 그 방 대화창
 });
 const roomURL = id => location.origin + location.pathname + '?room=' + id + (me.name ? '&f=' + encodeURIComponent(me.name) : '') + (LS.get('rp_auth', null) && authUid ? '&iv=' + authUid : '');   // 66번: 초대한 사람 (친구가 가입하면 +500점)   // 32번: 받은 사람 화면에 '새 방' 대신 내 이름
-const inviteText = () => `말로 하는 편한 메신저, 빨간 우체통\n${me.name}님이 초대했어요.`;   // 129번
+const inviteURL = id => location.origin + '/invite.html' + roomURL(id).slice(roomURL(id).indexOf('?'));   // 147번: 친구 초대 링크 = 비공개 초대 안내 페이지 (정식 출시하면 여기만 바꿔요)
+const inviteText = () => `빨간 우체통 비공개 초대\n${me.name}님이 초대했어요.\n구글 플레이 심사를 거친 앱이에요.`;   // 147번
 /* 22번: 어르신 초대 - 링크에 호칭 · 이름 · 전화번호 · 닉네임을 같이 넣어요 → 어르신 가족 버튼에 저절로 */
 let svInvOn = false, svInvG = 'f', svInvR = '아들', svInvPh = '';
 const svInvObj = () => ({ g: svInvG, r: svInvR, n: $('svInvName').value.trim(), p: $('svInvPhone').value.trim(), k: me.name, ph: svInvPh || '', at: Date.now() });
@@ -1438,7 +1439,7 @@ const svInvTitle = () => { const t = SV_TITLE[relGroup(svInvR)]; return svInvR =
 const invTo = () => { const nw = getComputedStyle($('newOv')).display !== 'none', v = $('newName').value.trim(); return nw && v && !/^초대 \d+$/.test(v) ? v : (nw ? '' : roomName(room)); };   // 50번: 봉투에 쓸 받는 사람
 const shareInvite = kind => svInvNow()
   ? shareTo(kind, svInvURL(), `📮 ${svInvR} ${$('svInvName').value.trim() || me.name}이(가) 빨간 우체통에 초대했어요. 누르면 큰 글씨 화면으로 열려요.`, { f: $('svInvName').value.trim() || me.name, t: svInvTitle() })
-  : shareTo(kind, roomURL(newRoomId && $('newOv').classList.contains('show') && getRooms().some(x => x.id === newRoomId) ? newRoomId : invRoom()), inviteText(), { f: me.name, t: invTo() });   // 133번: 새 초대 방은 열지 않고 주소만
+  : shareTo(kind, inviteURL(newRoomId && $('newOv').classList.contains('show') && getRooms().some(x => x.id === newRoomId) ? newRoomId : invRoom()), inviteText(), { f: me.name, t: invTo() });   // 133번: 새 초대 방은 열지 않고 주소만
 $('svInvBtn').onclick = () => {
   click(); svInvOn = !svInvOn;
   $('svInvBox').style.display = svInvOn ? '' : 'none';
@@ -1992,7 +1993,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-wlinv]'); if (!b) return;
   click(); const kind = b.dataset.wlinv, id = rid(), n = getRooms().filter(x => /^초대 \d+$/.test(x.title || '')).length + 1;
   saveRoom(id, '초대 ' + n);
-  shareTo(kind, roomURL(id), inviteText(), { f: me.name, t: '' });
+  shareTo(kind, inviteURL(id), inviteText(), { f: me.name, t: '' });
   closeReader(); setTimeout(() => openRoom(id), 300);
 });
 /* 75번: 받은 편지 장마다 🔊 - 첫 장 = 처음부터 끝까지, 다른 장 = 그 장만 */
@@ -2979,19 +2980,19 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=146"></script>
-<script src="together.js?v=146"></script>
-<script src="videocall.js?v=146"></script>
-<script src="silver.js?v=146"></script>
-<script src="todo.js?v=146"></script>
-<script src="storage.js?v=146"></script>
-<script src="diary.js?v=146"></script>
-<script src="community.js?v=146"></script>
-<script src="lock.js?v=146"></script>
-<script src="nick.js?v=146"></script>
-<script src="letter2.js?v=146"></script>
-<script src="nudge.js?v=146"></script>
-<script src="group.js?v=146"></script>
+<script src="shop.js?v=147"></script>
+<script src="together.js?v=147"></script>
+<script src="videocall.js?v=147"></script>
+<script src="silver.js?v=147"></script>
+<script src="todo.js?v=147"></script>
+<script src="storage.js?v=147"></script>
+<script src="diary.js?v=147"></script>
+<script src="community.js?v=147"></script>
+<script src="lock.js?v=147"></script>
+<script src="nick.js?v=147"></script>
+<script src="letter2.js?v=147"></script>
+<script src="nudge.js?v=147"></script>
+<script src="group.js?v=147"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
