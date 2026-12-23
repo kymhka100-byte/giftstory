@@ -203,7 +203,6 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 #toOv #toSend{background:#e0322f;border:1px solid #e0322f;color:#fff}
 #toOv [data-close]{background:#000;border:1px solid rgba(255,255,255,.55);color:#fff}
 #readOv .panel{padding-bottom:96px}
-#lhBubs > .hb.add{position:static!important;width:30px!important;height:30px!important;font-size:18px!important;margin-right:2px;flex:none}
 `;
   document.head.appendChild(st2);
   const ti = document.createElement('div'); ti.id = 'toIcons';
@@ -260,8 +259,6 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 .shico img.shpost{width:62px;height:62px;border-radius:18px;background:#fff;display:block;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .shico:active img.shpost{transform:scale(.92)}
 .sharerow .shico{font-size:0;gap:0}
-#lhBubs > .hb.add{margin-left:auto!important;margin-right:0!important;width:38px!important;height:38px!important;font-size:24px!important;border:1.5px solid rgba(255,233,138,.95)!important;color:#ffe98a!important;background:rgba(20,20,24,.75)!important}
-#lhBubs > .hb.add + .hb{margin-left:0!important}
 `;
   document.head.appendChild(st4);
   /* 새 말풍선이 생기면 옆에서 스르륵 밀려 나와요 */
@@ -334,7 +331,6 @@ body.bigz #lhQuote q{font-size:4.6vw!important;white-space:nowrap;max-width:none
 #lhIcons > button > b,#lhIcons > button > svg{height:38px;display:flex;align-items:center;justify-content:center}
 #lhIcons #lhBig b{font-size:30px!important}
 body.bigz #lhIcons{gap:26px!important}
-body.bigz #lhMain #lhBubs{max-width:calc(100% - 16px)!important}
 body.bigz #txt::placeholder{font-size:15px}
 `;
   document.head.appendChild(st6);

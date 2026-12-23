@@ -5,7 +5,7 @@
 if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.html?gi='+encodeURIComponent(location.pathname.split('/').pop()||'')+'&gg='+encodeURIComponent(g)+(q.get('n')?'&gn='+encodeURIComponent(q.get('n')):''));}}catch(e){}})();
 </script>
 <meta charset="utf-8">
-<script src="lang.js?v=154"></script>
+<script src="lang.js?v=155"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>승부차기 게임</title>
 <!-- 141번: 확인·시작 눌러도 안 되던 것 고침(친구 ⭐을 늦게 읽던 것) · 뒤로 가기·나가기 = 게임 목록으로 · 나간 사람은 ⭐ 잃음 · 화면 안 꺼짐 -->
@@ -79,8 +79,8 @@ body{padding-top:18px;box-sizing:border-box}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="invite.js?v=154"></script>
-<script src="game_common.js?v=154"></script>
+<script src="invite.js?v=155"></script>
+<script src="game_common.js?v=155"></script>
 <script>
 function fitH(){const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--vh',h+'px');setTimeout(sizeCv,50)}
 addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);

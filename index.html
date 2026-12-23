@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 화면 154번: 영어 버전 (lang.js·en.js · 폰 언어 따라 · 설정의 English 버튼) (예전 기록은 GitHub 기록과 노트에 있어요) -->
+<!-- 화면 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=154"></script>
+<script src="lang.js?v=155"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=154">
+<link rel="stylesheet" href="style.css?v=155">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -72,7 +72,7 @@
       <div class="lhic r"><button id="lhXmas" title="크리스마스 카드"></button><button class="cardic" id="lhNY" title="연말연시 카드" style="background:rgba(25,30,70,.85)"><svg viewBox="0 0 40 40"><g stroke="#ffd54f" stroke-width="2.2" stroke-linecap="round"><path d="M20 20V8M20 20l9-6M20 20l9 6M20 20l-9 6M20 20l-9-6M20 20v12"/></g><g fill="#ff7a59"><circle cx="20" cy="6" r="2"/><circle cx="31" cy="13" r="2"/><circle cx="9" cy="27" r="2"/></g><g fill="#fff"><circle cx="31" cy="27" r="1.6"/><circle cx="9" cy="13" r="1.6"/><circle cx="20" cy="34" r="1.6"/></g></svg></button><button class="cardic" id="lhInv" title="친구 불러오기"><svg viewBox="0 0 40 40"><circle cx="16" cy="13" r="6.5" fill="#ffd54f"/><path d="M4 34q0-12 12-12t12 12z" fill="#ffd54f"/><g stroke="#ff5a52" stroke-width="3.4" stroke-linecap="round"><path d="M32 12v12M26 18h12"/></g></svg></button></div>
       <div id="lhMain"><div id="lhIcons"><button id="lhBig" title="편지 쓰기"><b>✍️</b>편지 쓰기</button><button id="lhTodo" data-hv="todo" title="할 일"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#fff8e7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="5" width="26" height="30" rx="4"/><path d="M13 14l3 3 5-6M24 15h4M13 24l3 3 5-6M24 25h4"/></svg>할 일</button><button id="lhVoice" title="음성 문자"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#fff8e7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 5C11.2 5 4 10.8 4 18c0 4.3 2.6 8.1 6.6 10.5L9 35l7.2-4.4c1.2.2 2.5.4 3.8.4 8.8 0 16-5.8 16-13S28.8 5 20 5z"/><path d="M13 15.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M23.5 15a4.2 4.2 0 0 1 0 6M26.5 12.5a7.6 7.6 0 0 1 0 11"/></svg>음성 문자</button></div>
         <div class="lhNav"><button data-hv="friends" title="친구 목록"><b>👥</b><small>친구 목록</small><i id="lhFrN" style="display:none"></i></button><button data-hv="todo" title="할 일"><b>✅</b><small>할 일</small></button></div>
-        <div id="lhBubs"></div><div id="lhPromo"></div></div>
+        <div id="lhRow"><button class="hb add" id="lhAdd" data-hadd title="친구 불러오기">＋</button><div id="lhBubs"></div></div><div id="lhPromo"></div></div>
       <div id="lhArrive"><div id="lhMsg">편지가 도착했어요!</div><div class="lhenv" id="lhEnv"><div class="f"></div><div class="t"></div></div><div id="lhHint">봉투를 누르면 편지가 열려요</div></div>
     </div>
     <div id="hGroup" class="hsec"></div>
@@ -778,17 +778,17 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=154"></script>
-<script src="invite.js?v=154"></script>
-<script src="native.js?v=154"></script>
+<script src="notice.js?v=155"></script>
+<script src="invite.js?v=155"></script>
+<script src="native.js?v=155"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=154"><\/script>')</script>
-<script src="login.js?v=154"></script>
-<script src="chat.js?v=154"></script>
-<script src="letter.js?v=154"></script>
-<script src="todo2.js?v=154"></script>
-<script src="room.js?v=154"></script>
-<script src="card.js?v=154"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=155"><\/script>')</script>
+<script src="login.js?v=155"></script>
+<script src="chat.js?v=155"></script>
+<script src="letter.js?v=155"></script>
+<script src="todo2.js?v=155"></script>
+<script src="room.js?v=155"></script>
+<script src="card.js?v=155"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -809,7 +809,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '154';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '155';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2641,7 +2641,14 @@ function bubRooms(){
    오래된 → 새것 순서(새로 온 건 맨 오른쪽, 안 읽은 건 그보다 더 오른쪽) · 맨 왼쪽 ＋ = 친구 불러오기 · 새로 오면 오른쪽 끝으로 당겨요 */
 let hbSig = '', hbTouch = 0;
 /* 145번: 새로 온 말풍선(대화·게임 초대·신청)이 화면 밖에 숨지 않게 맨 오른쪽 끝까지 바로 당겨요 */
-function hbEnd(){ const x = $('lhBubs'), go = () => { try { x.scrollTo({ left: x.scrollWidth, behavior: 'instant' }); } catch (e) { x.scrollLeft = x.scrollWidth; } }; go(); requestAnimationFrame(go); setTimeout(go, 600); }
+/* 155번: 이름이 칸보다 길 때만 글씨를 칸에 맞게 줄여요 */
+function hbFit(){
+  $('lhBubs').querySelectorAll('.hbn,.gtag').forEach(t => {
+    const b = t.closest('.hb'), w = b.clientWidth, k = w + '|' + getComputedStyle(b).fontSize; if (!w || t._f === k) return;
+    t._f = k; t.style.fontSize = '1em'; const r = (w - (t.matches('.gtag') ? 24 : 12)) / t.scrollWidth; if (r < 1) t.style.fontSize = Math.max(.4, r) + 'em';
+  });
+}
+function hbEnd(){ hbFit(); const x = $('lhBubs'), go = () => { try { x.scrollTo({ left: x.scrollWidth, behavior: 'instant' }); } catch (e) { x.scrollLeft = x.scrollWidth; } }; go(); requestAnimationFrame(go); setTimeout(go, 600); }
 function homeBubDraw(letters){
   const box = $('lhBubs'); if (!box) return;
   box.style.display = letters ? 'none' : '';   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
@@ -2649,11 +2656,12 @@ function homeBubDraw(letters){
   const rq = reqAll(), ib = invBubs();
   const hot = id => (unreadN(id) || gmPend[id] || rq[id] || ib.includes(id)) ? 1 : 0;   // 100번: 대화 신청·초대받은 새 방도 안 읽은 것
   ids.sort((a, b) => hot(a) - hot(b) || bubAt(a) - bubAt(b) || (((getRooms().find(x => x.id === a) || {}).at || 0) - ((getRooms().find(x => x.id === b) || {}).at || 0)));
-  const sh = n => nm6(n);
-  setHTML('lhBubs', '<button class="hb add" data-hadd title="친구 불러오기">＋</button>' + ids.map(id => {
+  const sh = n => '<span class="hbn">' + nm6(n).replace(/<[^>]*>/g, '') + '</span>';
+  box.style.setProperty('--n', Math.min(3, ids.length)); $('lhRow').style.display = letters ? 'none' : '';
+  setHTML('lhBubs', ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
     return `<button class="hb ${gtag(id) ? 'gr' : ''} ${n || g || rq[id] ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gtag(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
-  }).join(''));   // 117번: ＋는 맨 왼쪽 하나만 (흐리게) · 말풍선은 오른쪽부터, 맨 오른쪽이 가장 최근
+  }).join('')); hbFit();   // 117번: ＋는 맨 왼쪽 하나만 (155번: 줄 밖에 두어 늘 보여요) · 말풍선은 오른쪽부터, 맨 오른쪽이 가장 최근
   hbAuto(ids.some(id => hot(id)));   // 100번: 안 읽은 게 있으면 말풍선이 내려와 있고, 다 읽으면 15초 뒤 올라가요
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
   if (sig !== hbSig && (Date.now() - hbTouch > 3000 || hot(last))) { hbSig = sig; hbEnd(); }
@@ -2807,22 +2815,22 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=154"></script>
-<script src="together.js?v=154"></script>
-<script src="videocall.js?v=154"></script>
-<script src="silver.js?v=154"></script>
-<script src="todo.js?v=154"></script>
-<script src="storage.js?v=154"></script>
-<script src="diary.js?v=154"></script>
-<script src="community.js?v=154"></script>
-<script src="lock.js?v=154"></script>
-<script src="nick.js?v=154"></script>
-<script src="letter2.js?v=154"></script>
-<script src="nudge.js?v=154"></script>
-<script src="group.js?v=154"></script>
-<script src="spk.js?v=154"></script>
-<script src="appask.js?v=154"></script>
-<script src="jump.js?v=154"></script>
+<script src="shop.js?v=155"></script>
+<script src="together.js?v=155"></script>
+<script src="videocall.js?v=155"></script>
+<script src="silver.js?v=155"></script>
+<script src="todo.js?v=155"></script>
+<script src="storage.js?v=155"></script>
+<script src="diary.js?v=155"></script>
+<script src="community.js?v=155"></script>
+<script src="lock.js?v=155"></script>
+<script src="nick.js?v=155"></script>
+<script src="letter2.js?v=155"></script>
+<script src="nudge.js?v=155"></script>
+<script src="group.js?v=155"></script>
+<script src="spk.js?v=155"></script>
+<script src="appask.js?v=155"></script>
+<script src="jump.js?v=155"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

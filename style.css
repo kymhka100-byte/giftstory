@@ -1137,14 +1137,12 @@ body:not(.dark) #leaveNm{color:#444}
 #lhMain #lhBubs{display:flex!important;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;gap:10px;width:222px;max-width:calc(100vw - 32px);overflow-x:auto;overflow-y:hidden;padding:12px 4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;pointer-events:auto}
 #lhMain #lhBubs[style*="none"]{display:none!important}
 #lhBubs::-webkit-scrollbar{display:none}
-#lhBubs > :first-child{margin-left:auto}
 #lhBubs .hb{flex:none;position:relative;width:64px;height:34px;padding:0 6px;border-radius:16px 16px 16px 4px;border:1px solid #f0d64a;background:#ffe98a;color:#3a2e00;font-size:14px;font-weight:800;white-space:nowrap;overflow:visible;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 10px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #lhBubs .hb .gav em{background:rgba(58,46,0,.12)}
 #lhBubs .hb.new,#lhBubs .hb.here{background:#fff35a;border-color:#fffbd0;color:#2a2000;box-shadow:0 0 14px rgba(255,240,90,.95),0 3px 10px rgba(0,0,0,.45);animation:rbflash 1.8s ease infinite}
 #lhBubs .hb.gm{background:#9cf07a;border-color:#d8ffc8}
 #lhBubs .hb .hbg{font-size:13px;font-weight:400}
 #lhBubs .hb .cnt{position:absolute;top:-11px;right:-4px;background:#e3302e;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:10px;padding:0 5px;line-height:16px}
-#lhBubs .hb.add{width:34px;padding:0;border:1px dashed #ffe98a;background:rgba(0,0,0,.35);color:#ffe98a;font-size:20px;font-weight:400;box-shadow:none}
 body.lview #homeList > .hadd{display:none!important}   /* 86번: 홈에서 친구 목록·할 일 바꾸기 버튼 없앰 */
 #lwGrid{grid-template-columns:1fr 1fr 1fr!important}
 /* 89번: 홈 가운데(편지 쓰기 · 친구 목록·할 일 · 말풍선 줄)를 한 단계 위로 */
@@ -1228,14 +1226,13 @@ body:not(.dark) .nsPic #mePicDel{color:#444}
 #lhIcons{gap:36px}
 #lhVoice.blink svg{animation:lhvBlink .5s ease-in-out 4 alternate}
 @keyframes lhvBlink{from{filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}to{filter:drop-shadow(0 0 14px #ffe14d) brightness(1.6)}}
-body.hbClosing #lhMain #lhBubs{animation:hbout .45s ease forwards!important}
+body.hbClosing #lhMain #lhRow{animation:hbout .45s ease forwards!important}
 @keyframes hbout{to{transform:translateY(-46px) scale(.15);opacity:0}}
 #lhIcons #lhVoice.on{color:#6ea8ff}
-body:not(.hbOpen) #lhMain #lhBubs{display:none!important}
-body.hbOpen #lhMain #lhBubs{animation:hbin .35s ease both}
+body:not(.hbOpen) #lhMain #lhRow{display:none!important}
+body.hbOpen #lhMain #lhRow{animation:hbin .35s ease both}
 @keyframes hbin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #lhMain #lhBubs{width:290px}
-#lhBubs .hb.add{width:64px}
 body:not(.dark) #nameKakao svg{stroke:#b39200}
 /* 94번: 편지를 열면 '스피커를 켤까요?' */
 #lrAsk{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#2c2c2e;border:1.5px solid #8e8e93;color:#fff;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap}
@@ -1275,8 +1272,6 @@ body:not(.dark) .umic:not(.on),body:not(.dark) .uspk:not(.on){background:var(--t
 #writer:has(#step2[style*="none"]) #wMbar{display:none}
 #dyMbar{bottom:calc(22px + env(safe-area-inset-bottom))}
 /* 108번: 큰 글씨 모드에서 홈 말풍선 글씨가 위아래로 잘리던 것 */
-body.bigz #lhMain #lhBubs{padding-top:14px;padding-bottom:10px}
-body.bigz #lhBubs .hb{height:auto;min-height:34px;line-height:1.3;padding:3px 6px}
 /* 108번: 첫 화면 인증 창을 조금 더 위로 */
 .ns{padding-top:18px}
 .nsTop{padding-top:0}
@@ -1309,17 +1304,13 @@ body.bigz #lhBubs .hb{height:auto;min-height:34px;line-height:1.3;padding:3px 6p
 .tdqX{position:absolute;top:8px;right:8px;width:34px;height:34px;border:none;background:none;color:#aaa;font-size:18px}
 /* 홈 말풍선 줄: ＋ 하나만 흐리게 맨 왼쪽 · 말풍선은 오른쪽부터(맨 오른쪽이 가장 최근) · 더 크게 */
 #lhMain #lhBubs{width:min(340px,calc(100vw - 24px))!important;gap:10px}
-#lhBubs > :first-child{margin-left:0;position:sticky;left:0;z-index:2}
-#lhBubs > .hb.add + .hb{margin-left:auto}
 #lhBubs .hb{width:80px;height:44px;font-size:17px;border-radius:18px 18px 18px 5px}
 #lhBubs .hb .gav{width:54px;height:32px}
 #lhBubs .hb .cnt{font-size:13px;line-height:18px;padding:0 6px;top:-12px}
-#lhBubs .hb.add{width:40px!important;height:40px;align-self:center;border-radius:50%;border:1px dashed rgba(255,233,138,.5);background:rgba(20,20,24,.85);color:rgba(255,233,138,.55);font-size:22px}
 body.hbOpen #lhMain #lhBubs .hb:not(.add):not(.new):not(.here){animation:hbslide .5s cubic-bezier(.2,.8,.3,1) both}
 body.hbOpen #lhMain #lhBubs .hb:not(.add):nth-last-child(2){animation-delay:.05s}
 body.hbOpen #lhMain #lhBubs .hb:not(.add):nth-last-child(3){animation-delay:.1s}
 @keyframes hbslide{from{transform:translateX(70px);opacity:0}to{transform:none;opacity:1}}
-body.bigz #lhBubs .hb{height:auto;min-height:44px}
 
 /* ===== 145번: MP3 플레이어 (말풍선 밑) · 노래 목록(오른쪽 반) · '큰' 버튼(우체통 오른쪽) ===== */
 #mbar#mbar,body:not(.dark) #mbar#mbar{position:relative;top:auto;right:auto;left:auto;display:none;flex:none;width:100%;box-sizing:border-box;height:40px;margin:0;padding:0 6px 0 8px;gap:2px;align-items:center;border:none!important;border-bottom:1px solid #2a2a31!important;border-radius:0;background:#1a1e27!important;box-shadow:none;color:#fff;z-index:5;touch-action:manipulation}
@@ -1401,9 +1392,6 @@ body:not(.dark) #app .rooms #hotBar .rb,#app .rooms #roomBar .rb.unread,body:not
 #roomBar .rb.here::before,#lhBubs .hb.here::before{content:'';position:absolute;left:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#ffe14d}
 #roomBar .rb{position:relative}
 /* 큰 글씨: 가운데 말풍선도 같이 크게 · 위아래 안 잘리게 */
-body.bigz #lhMain #lhBubs{flex:none;width:100%!important;max-width:100%!important;padding:14px 6px 8px;gap:8px}
-body.bigz #lhMain #lhBubs .hb:not(.add){height:46px;min-height:46px;width:82px;font-size:18px;line-height:1.2;padding:0 6px}
-body.bigz #lhMain #lhBubs .hb.gr:not(.add){width:auto}
 #lhMain #lhBubs{flex:none}
 body.bigz #lhMain{padding-bottom:84px}
 /* 아이콘 창은 모두 ＋ 메뉴처럼 널찍하게 · 밑에 이름 */
@@ -1422,6 +1410,12 @@ body.bigz #lhMain{padding-bottom:84px}
 #verRow span{flex:1}
 #verRow button{flex:none;border:none;border-radius:10px;padding:9px 14px;background:#2f7fc8;color:#fff;font-size:15px;font-weight:700}
 #musicPanel.pick #mPick{flex-wrap:wrap}
-/* 154번: 가운데 말풍선 줄은 한 번 밀면 하나씩만 넘어가게 */
-#lhMain #lhBubs{scroll-snap-type:x mandatory;scroll-padding:0 6px 0 50px}
-#lhBubs > .hb:not(.add){scroll-snap-align:start;scroll-snap-stop:always}
+/* 155번: 가운데 말풍선 - 작은 ＋ 하나 + 늘 세 칸 · 크게 · 밀면 칸에 딱 맞춰 서요 (＋는 줄 밖이라 늘 보여요) */
+#lhMain #lhRow{--c:calc((min(100vw - 70px,340px) - 16px)/3);display:flex;align-items:center;justify-content:center;gap:8px;flex:none;pointer-events:none}
+#lhMain #lhRow #lhAdd{flex:none;width:38px;height:38px;padding:0;margin-top:8px;border-radius:50%;border:1.5px solid rgba(255,233,138,.95);background:rgba(20,20,24,.75);color:#ffe98a;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#lhMain #lhRow #lhBubs{flex:none;width:calc(var(--c)*var(--n,3) + 8px*(var(--n,3) - 1))!important;max-width:none!important;gap:8px;padding:20px 0 10px;scroll-snap-type:x mandatory;scroll-padding:0}
+#lhMain #lhRow #lhBubs .hb{flex:0 0 var(--c);width:var(--c);min-width:0;height:54px;padding:0 4px;font-size:24px;scroll-snap-align:start;scroll-snap-stop:always}
+#lhMain #lhRow #lhBubs .hb .cnt{right:0}
+#lhMain #lhRow #lhBubs .gtag,#lhMain #lhRow #lhBubs .hbn{flex:none;white-space:nowrap}
+body.bigz #lhMain #lhRow #lhBubs .hb{height:58px;min-height:58px;font-size:27px}
+body.bigz #lhMain #lhRow{--c:calc((min(100vw/1.2 - 66px,340px) - 16px)/3)}
