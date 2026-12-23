@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#111217">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111217;color:#fff;font-family:"Noto Sans KR",sans-serif;font-size:min(4.6vw,20px);line-height:1.55;word-break:keep-all}
@@ -23,7 +23,7 @@ main{max-width:440px;margin:0 auto;padding:28px 14px 36px}
 h1{display:flex;align-items:center;justify-content:center;gap:.22em;font-size:min(8vw,35px);line-height:1.3;margin:0 0 18px;white-space:nowrap}
 .env{flex:none;width:1.15em;height:.7em;border-radius:.08em;background:url(letter_invite.jpg) -.101em -.079em/1.353em auto}
 p{margin:0}
-.info{padding:12px 13px;font-size:min(4.45vw,19.5px);border:1px solid #4a4b58;border-radius:14px}
+.info{padding:13px 14px;font-size:min(5.3vw,23px);font-weight:500;line-height:1.5;border:1px solid #4a4b58;border-radius:14px}
 .star{margin:18px 4px 8px;font-size:.93em;text-align:right}
 ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
 ol a,.sub a{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border-radius:14px;border:1.5px solid #c9a99a;background:#26262c;color:#fff;font-size:min(5.3vw,23px);font-weight:700;line-height:1.4;text-decoration:none}
@@ -31,7 +31,7 @@ ol b{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:#4fc3ff;c
 small{display:block;font-size:min(4.5vw,19px);font-weight:400;line-height:1.45;margin-top:2px}
 ol a:active,.sub a:active{background:#1d4a63;border-color:#4fc3ff}
 a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
-.sign{font-family:"Nanum Pen Script",cursive;font-size:34px;margin:8px 6px 22px;color:#f6ead6}
+.sign{font-family:"Nanum Pen Script",cursive;font-size:min(6.2vw,27px);text-align:right;margin:20px 6px 0;color:#f6ead6}
 .sub{border-top:1px solid #2a2b34;padding-top:18px;margin-top:18px}
 .sub p{margin-bottom:8px}
 .sub a{padding:10px 13px;font-size:min(4.25vw,18.5px)}
@@ -47,9 +47,9 @@ a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
 <li><a href="https://play.google.com/apps/testing/com.giftwav.twa" target="_blank" rel="noopener"><b>2</b><span>입장 확인<small>구글 페이지가 열리면 파란 버튼을 눌러 주세요.</small></span></a></li>
 <li><a id="play" href="https://play.google.com/store/apps/details?id=com.giftwav.twa" target="_blank" rel="noopener"><b>3</b>플레이스토어에서 설치</a></li>
 </ol>
-<div class="sign">김영민 드림</div>
 <div class="sub" id="have" hidden><p>이미 설치하셨으면</p><a id="open" href="/">대화방 열기</a></div>
 <div class="sub"><a id="apple" href="https://giftwav.com/"><span>애플 사용자는 앱에 직접 들어가서 사용하세요<small>giftwav.com</small></span></a></div>
+<div class="sign">김영민 드림</div>
 </main>
 <script>
 (() => {
