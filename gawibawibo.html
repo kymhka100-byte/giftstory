@@ -115,8 +115,8 @@ body{padding-top:18px;box-sizing:border-box}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="invite.js?v=150"></script>
-<script src="game_common.js?v=141"></script>
+<script src="invite.js?v=151"></script>
+<script src="game_common.js?v=151"></script>
 <script>
 /* 41번: 폰 아래 버튼줄에 안 가리게 - 실제로 보이는 높이로 맞춰요 */
 function fitH(){const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--vh',h+'px')}
@@ -217,7 +217,7 @@ try{firebase.initializeApp(CFG);db=firebase.database();firebase.auth().onAuthSta
 /* ===== 66번: 게임 점수 (빨간 우체통과 같은 점수 · 서버 giftstory/points) ===== */
 let ptRef=null;
 function ptWhy(t){const e=document.querySelector('.me span');if(e)e.textContent=t||'내 ⭐'}
-function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 연결 안 됨');if(!FU)return ptWhy('로그인 필요');if(FU.isAnonymous)ptWhy('구글·카톡 로그인 필요');else ptWhy('');ptRef=db.ref('giftstory/points/'+FU.uid+'/p');ptRef.on('value',s=>{if(s.val()==null)ptGift();pt=+(s.val()||0);save();const f=!ptLoaded;ptLoaded=true;if(f&&R)onRps(R)},()=>{ptWhy('⭐ 서버 막힘');big('⭐을 못 불러왔어요 (서버 규칙 확인)','#ff3b3b')})}
+function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 연결 안 됨');if(!FU)return ptWhy('로그인 필요');if(FU.isAnonymous)ptWhy('구글·카톡 로그인 필요');else ptWhy('');ptRef=db.ref('giftstory/points/'+FU.uid+'/p');ptRef.on('value',s=>{if(s.val()==null)ptGift();pt=+(s.val()||0);gcLow(s.val());save();const f=!ptLoaded;ptLoaded=true;if(f&&R)onRps(R)},()=>{ptWhy('⭐ 서버 막힘');big('⭐을 못 불러왔어요 (서버 규칙 확인)','#ff3b3b')})}
 /* 68번: 구글·카카오로 로그인했는데 가입 500점이 없으면 여기서 넣어요 (한 번만) */
 function ptGift(){if(!db||!FU||FU.isAnonymous||ptGift.d)return;ptGift.d=1;db.ref('giftstory/points/'+FU.uid).transaction(v=>{if(v&&v.p!=null)return;return Object.assign(v||{},{p:500,name:myName,at:Date.now()})}).catch(()=>{})}
 function ptAdd(n){if(!db||!FU)return Promise.resolve(false);return db.ref('giftstory/points/'+FU.uid+'/p').transaction(v=>{v=+(v||0);if(v+n<0)return;return v+n}).then(r=>r.committed).catch(()=>false)}

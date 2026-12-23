@@ -73,3 +73,16 @@ function gcLate(gone, uids, ms){
 }
 /* 모두 나간 지 3분 넘은 방 = 닫힌 게임 */
 const gcDead = v => { const p = Object.keys((v && v.players) || {}); return !p.length || p.every(u => v.gone && v.gone[u] && Date.now() - v.gone[u] > 180e3); };
+
+/* 151번: ⭐이 100점 밑이면 내 점수 위쪽에 안내 한 줄 (100점이 넘으면 사라져요) */
+function gcLow(p){
+  let d = document.getElementById('gcLow');
+  const on = typeof p === 'number' && p < 100;
+  if (!on) { if (d) { d.remove(); dispatchEvent(new Event('resize')); } return; }
+  if (d) return;
+  const at = document.querySelector('.btns') || document.querySelector('.pts'); if (!at) return;
+  d = document.createElement('div'); d.id = 'gcLow';
+  d.style.cssText = 'flex:none;text-align:center;font-size:17px;font-weight:800;line-height:1.4;color:#ffd84a;word-break:keep-all;padding:2px 6px';
+  d.innerHTML = '카톡에서 친구를 새로 데려오면<br>별풍선 500점이 생겨요';
+  at.before(d); dispatchEvent(new Event('resize'));
+}

@@ -43,7 +43,7 @@ a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
 <p class="info">플레이스토어 심사를 거쳐 등록된 앱이에요.<br>당분간 구글 그룹을 통해 비공개로 운영해요.</p>
 <p class="star">★ 아래 순서대로 누르시면 돼요.</p>
 <ol>
-<li><a href="https://groups.google.com/g/giftwav" target="_blank" rel="noopener"><b>1</b><span>플레이스토어 구글 그룹 입장<small>가입 버튼을 두 번 눌러 주세요.</small></span></a></li>
+<li><a href="https://groups.google.com/g/giftwav" target="_blank" rel="noopener"><b>1</b><span>플레이스토어 구글 그룹 입장<small>"그룹 참여" 버튼을 눌러 주세요.</small></span></a></li>
 <li><a href="https://play.google.com/apps/testing/com.giftwav.twa" target="_blank" rel="noopener"><b>2</b><span>입장 확인<small>구글 페이지가 열리면 파란 버튼을 눌러 주세요.</small></span></a></li>
 <li><a id="play" href="https://play.google.com/store/apps/details?id=com.giftwav.twa" target="_blank" rel="noopener"><b>3</b>플레이스토어에서 설치</a></li>
 </ol>
@@ -67,8 +67,21 @@ a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
     if (/Android/i.test(ua)) { $('have').hidden = false;
       $('open').href = 'intent://open?' + qs + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(web.replace(/&lt=[^&]*/, '')) + ';end'; }
   }
-  /* 카톡 안 화면에서는 구글 로그인이 안 되니 크롬으로 한 번 열어요 */
-  if (/KAKAOTALK/i.test(ua) && /Android/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  /* 151번: 카톡 안 화면에서는 구글 로그인이 안 돼요 → 저절로 크롬으로 (크롬이 없으면 폰 기본 브라우저), 넘어가면 카톡 안 창은 닫아요
+     폰이 막아서 저절로 안 넘어갔을 때는 1·2·3번 아무 데나 눌러도 크롬으로 넘어가요 */
+  if (/KAKAOTALK/i.test(ua) && /Android/i.test(ua)) {
+    const u = location.href; let left = false;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) left = true; });
+    const out = () => {
+      location.href = 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+      setTimeout(() => { if (!left) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u); }, 1500);
+      setTimeout(() => { if (left) location.href = 'kakaotalk://inappbrowser/close'; }, 2500);
+    };
+    document.querySelectorAll('ol a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); left = false; out(); }));
+    out();
+  }
+  /* 151번: 앱 대화창에서 이 페이지를 열었을 때 폰 뒤로 가기 = 보던 대화창으로 (전에는 앱 밖으로 나갔어요) */
+  window.rpBack = () => { if (history.length > 1) { history.back(); setTimeout(() => location.replace('/'), 1500); } else location.replace('/'); return 'stay'; };
 })();
 </script>
 </body>

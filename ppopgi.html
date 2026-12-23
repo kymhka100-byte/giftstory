@@ -216,8 +216,8 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>window.GC_OWN_HISTORY = true;</script>
-<script src="invite.js?v=150"></script>
-<script src="game_common.js?v=141"></script>
+<script src="invite.js?v=151"></script>
+<script src="game_common.js?v=151"></script>
 <script>
 // ===== 설정 =====
 const MEDIA = 'sound/';   // 소리 파일은 sound 폴더
@@ -287,7 +287,7 @@ function rtdb(){ const d=firebase.database(); return {
 };}
 const key = id=>DB.set('giftstory/rooms/'+id+'/keys/'+me.uid,true);   // index 와 같은 '열쇠' 방식
 
-async function loadPts(){ const v=await DB.get(PTS()).catch(()=>null); myPts=typeof v==='number'?v:0; $('myPts').textContent=$('lMy').textContent=myPts.toLocaleString(); }
+async function loadPts(){ const v=await DB.get(PTS()).catch(()=>null); myPts=typeof v==='number'?v:0; gcLow(v); $('myPts').textContent=$('lMy').textContent=myPts.toLocaleString(); }
 async function addPts(n){ await DB.tx(PTS(),v=>{ v=+(v||0); if(v+n<0) return; return v+n; }).catch(()=>{}); await loadPts(); }   // 66번: 0점 밑으로는 안 내려가요
 function rankWatch(){ try{ firebase.database().ref('giftstory/points').orderByChild('p').limitToLast(3).on('value',s=>{ const a=[]; s.forEach(c=>{ const x=c.val()||{}; if(x.p>0) a.push(x); }); rkShow(a.reverse()); },()=>{}); }catch(e){} }
 function rkShow(a){   // 88번: 랭킹 1·2·3위가 한 줄로 흘러가요

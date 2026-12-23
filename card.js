@@ -40,10 +40,23 @@ function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt=
 function begin(){
   const newRoom = urlRoom && !getRooms().some(x => x.id === urlRoom);   // 링크로 처음 들어온 방
   if (!me.name && urlRoom) LS.set('rp_rooms', getRooms().filter(x => x.id === urlRoom));   // 처음 온 사람은 받은 방 하나만
+  if (!me.name && !svInv && LS.get('rp_auth', null)) nsReset();   // 151번: 가입을 안 끝내고 나갔다 오면 처음부터
   const mustLogin = !LS.get('rp_auth', null) && !svInv && !LS.get('rp_silver_on', 0);   // 60번: 로그인 필수 (어르신 실버 모드는 빼고)
   if (!me.name || (svInv && newRoom) || mustLogin) {   // 28번: 이름이 있으면 이름 화면 없이 바로 그 방으로
     nameScreen();
   } else start();
+}
+/* 151번: 카톡 인증만 하고 나갔다 다시 들어오면 카톡으로만 묶여 있던 것 → 인증을 풀고 카카오·구글을 다시 고를 수 있게 */
+async function nsReset(){
+  window.rpFresh = 1;   // 푸는 동안 설치형 앱이 예전 인증을 되살리지 않게
+  LS.set('rp_auth', null); LS.set('rp_owner', null); accReset();
+  try {
+    if (urlQ.get('state') === 'rpk') return;   // 지금 카카오에서 막 돌아온 길이면 새 인증이 덮어써요
+    if (window.rpNativeKakaoLogout) rpNativeKakaoLogout();
+    const { A, auth } = await loginPrep();
+    if (auth.authStateReady) await auth.authStateReady();
+    if (auth.currentUser && !auth.currentUser.isAnonymous && !LS.get('rp_auth', null)) await A.signOut(auth);
+  } catch (e) {} finally { window.rpFresh = 0; }
 }
 function nsSync(){
   $('nsGo').classList.toggle('off', !nsAuthOk());
@@ -109,7 +122,9 @@ function nameScreen(){
     /* 구글 간편 로그인: 구글 이름이 닉네임 칸에 들어가요 (고쳐 쓸 수 있음) */
     $('nameLogin').onclick = () => {   // 29번: 기다리지 않고 바로 로그인 창
       click(); nsSilver = false;
-      if (LS.get('rp_auth', null)) { nameFromLogin(); nsSync(); return; }
+      const au = LS.get('rp_auth', null);
+      if (au && au.k !== 'kakao') { nameFromLogin(); nsSync(); return; }
+      if (au) $('nameIn').value = me.name || '';   // 151번: 카카오로 인증한 뒤에도 구글로 바꿀 수 있어요
       googleLogin();
     };
     $('nameIn').readOnly = false; $('nameIn').disabled = false;

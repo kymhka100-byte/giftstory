@@ -93,7 +93,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=150">
+<link rel="stylesheet" href="style.css?v=151">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -889,17 +889,17 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=150"></script>
-<script src="invite.js?v=150"></script>
-<script src="native.js?v=150"></script>
+<script src="notice.js?v=151"></script>
+<script src="invite.js?v=151"></script>
+<script src="native.js?v=151"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=150"><\/script>')</script>
-<script src="login.js?v=150"></script>
-<script src="chat.js?v=150"></script>
-<script src="letter.js?v=150"></script>
-<script src="todo2.js?v=150"></script>
-<script src="room.js?v=150"></script>
-<script src="card.js?v=150"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=151"><\/script>')</script>
+<script src="login.js?v=151"></script>
+<script src="chat.js?v=151"></script>
+<script src="letter.js?v=151"></script>
+<script src="todo2.js?v=151"></script>
+<script src="room.js?v=151"></script>
+<script src="card.js?v=151"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -920,7 +920,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '150';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '151';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1626,7 +1626,10 @@ const fqAdd = b => LS.set('rp_fq', { m: fqMonth(), b: fqUsed() + b });
 $('fqCopy').onclick = () => { click(); copy(FQ_MAIL); };
 ['sendFile'].forEach(id => $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) sendFiles(fs); });
 $('msgs').addEventListener('click', e => {
-  if (e.target.closest('a.mlink')) return;   // 50번: 링크는 그대로 열기 (새 창)
+  { const a = e.target.closest('a.mlink');   // 50번: 링크는 그대로 열기 (새 창)
+    if (a) {   // 151번: 우리 안내 페이지(초대·개인정보)는 새 창 말고 이 창에서 → 뒤로 가기 하면 이 대화창으로 돌아와요
+      if (a.host === location.host && /^\/(invite|privacy)(\.html)?$/.test(a.pathname)) { e.preventDefault(); leaving = true; location.href = a.href; }
+      return; } }
   const wo = e.target.closest('[data-whooff]');   // 45번: 모두 보기
   if (wo) { click(); whoF = null; render.jump = true; render(); return; }
   const wg = e.target.closest('[data-whogo]');   // 45번: 이 사람이 한 말 보기
@@ -2213,8 +2216,10 @@ function backStep(){
     return;
   }
   if (whoF && !homeOn && !anyOv()) { whoF = null; render.jump = true; render(); syncLayer(); return; }   // 60번: '한 말만 보기'에서 뒤로 → 원래 대화로
+  if ($('paOv') && $('paOv').classList.contains('show')) { hideOv('paOv'); syncLayer(); return; }   // 151번: 플레이스토어 설치 창만 닫기
   if ($('writer').classList.contains('show') && $('toOv').classList.contains('show')) { hideOv('toOv'); syncLayer(); return; }   // 42번: 받는 사람 고르기에서 뒤로 → 쓰던 편지로
   if (lwFrom && $('writer').classList.contains('show')) { lwFrom = false; closeAll(); showOv('lwOv'); syncLayer(); return; }   // 79번: 카드·편지 쓰기에서 뒤로 → 아이콘 4개 고르는 화면으로
+  const wl = $('readOv').classList.contains('show') && !!(curLetter && curLetter.welcome);   // 151번: 첫 편지는 뒤로 가기로 닫아도 '친구에게 편지를 쓸까요?' 창
   const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn, wasRW = $('writer').classList.contains('show') || $('readOv').classList.contains('show') || $('lwOv').classList.contains('show');   // 78번 · 79번: 아이콘 4개 화면에서 뒤로 → 할 일·친구 목록
   closeAll(); showPanel('musicPanel', false); if (vOn) document.querySelector('[data-tclose="videoPanel"]').click();
   /* 47번: 뒤로 가기는 늘 바로 전 단계로 (열린 창 → 대화방 → 공동체 목록 → 메인 화면) */
@@ -2224,7 +2229,8 @@ function backStep(){
     else if (homeView() !== 'letter') { hvAuto = false; LS.set('rp_homeview', 'letter'); drawHome(); }   // 76번: 할 일·친구 목록 → 편지 쓰기 홈
   }
   lwFrom = false;
-  if (wasRW && homeOn) peekAfter();   // 78번: 편지 쓰기·읽기 뒤 → 친구 목록·할 일 → 뒤로 가기 → 홈
+  if (wl) showOv('wlAsk');
+  else if (wasRW && homeOn) peekAfter();   // 78번: 편지 쓰기·읽기 뒤 → 친구 목록·할 일 → 뒤로 가기 → 홈
   syncLayer();
 }
 /* 81번: 크롬은 화면을 안 만지고 쌓은 뒤로 가기 칸을 건너뛰어서, 칸이 모자라면 홈을 안 거치고 앱이 꺼졌어요.
@@ -2981,19 +2987,20 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=150"></script>
-<script src="together.js?v=150"></script>
-<script src="videocall.js?v=150"></script>
-<script src="silver.js?v=150"></script>
-<script src="todo.js?v=150"></script>
-<script src="storage.js?v=150"></script>
-<script src="diary.js?v=150"></script>
-<script src="community.js?v=150"></script>
-<script src="lock.js?v=150"></script>
-<script src="nick.js?v=150"></script>
-<script src="letter2.js?v=150"></script>
-<script src="nudge.js?v=150"></script>
-<script src="group.js?v=150"></script>
+<script src="shop.js?v=151"></script>
+<script src="together.js?v=151"></script>
+<script src="videocall.js?v=151"></script>
+<script src="silver.js?v=151"></script>
+<script src="todo.js?v=151"></script>
+<script src="storage.js?v=151"></script>
+<script src="diary.js?v=151"></script>
+<script src="community.js?v=151"></script>
+<script src="lock.js?v=151"></script>
+<script src="nick.js?v=151"></script>
+<script src="letter2.js?v=151"></script>
+<script src="nudge.js?v=151"></script>
+<script src="group.js?v=151"></script>
+<script src="appask.js?v=151"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

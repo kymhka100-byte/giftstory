@@ -73,6 +73,7 @@ async function afterLogin(user, kind){
   if (!user) return;
   LS.set('rp_auth', { uid: user.uid, name: user.displayName || '', k: kind || 'google' });   // 48번: 카카오인지 구글인지
   if ($('nameOv').classList.contains('show')) {
+    { const o = kind === 'kakao' ? $('nameLogin') : $('nameKakao'), os = o.querySelector('svg'); o.innerHTML = (os ? os.outerHTML : '') + (kind === 'kakao' ? '구글' : '카카오') + ' 인증'; }   // 151번: 다른 쪽 '인증됨' 글씨는 되돌려요
     { const b = kind === 'kakao' ? $('nameKakao') : $('nameLogin'), sv = b.querySelector('svg'); b.innerHTML = (sv ? sv.outerHTML : '') + '✓ ' + (kind === 'kakao' ? '카카오' : '구글') + ' 인증됨'; } nsSilver = false; nsSync(); toast('예전 대화를 찾는 중…');   // 94번
     await syncAccount();   // 31번: 예전 번호·방·이름을 먼저 불러와요 → 원래 이름 그대로
     nameFromLogin(); ptInit(user.uid); welcomeLetter(); return;

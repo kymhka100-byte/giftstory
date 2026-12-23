@@ -162,7 +162,7 @@
      → 앱이 다시 보일 때마다 파이어베이스 로그인 상태를 보고 기억을 맞춰요 */
   async function rpRecoverAuth(){
     try {
-      if (LS.get('rp_auth', null)) return;
+      if (LS.get('rp_auth', null) || window.rpFresh) return;   // 151번: 가입 처음부터 다시 하는 중이면 되살리지 않아요
       if (typeof fbInit !== 'function' || typeof authModule !== 'function') return;
       await fbInit();
       const A = await authModule(), u = A.getAuth(FB.app).currentUser;
