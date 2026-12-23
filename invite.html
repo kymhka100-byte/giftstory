@@ -38,9 +38,9 @@ a:focus-visible{outline:3px solid #f6ead6;outline-offset:3px}
 <main>
 <img class="env" src="letter_invite.jpg" alt="빨간 리본을 묶은 편지 봉투">
 <h1>빨간 우체통 비공개 초대</h1>
-<p>플레이스토어 심사를 거쳐 등록된 앱이에요.<br>당분간 비공개로 운영해요.<br>아래 순서대로 설치하시면 돼요.</p>
+<p>플레이스토어 심사를 거쳐 등록된 앱이에요.<br>당분간 구글 그룹을 통해 비공개로 운영해요.<br>아래 순서대로 설치하시면 돼요.</p>
 <ol>
-<li><a href="https://groups.google.com/g/giftwav" target="_blank" rel="noopener"><b>1</b>플레이스토어 비공개 입장</a></li>
+<li><a href="https://groups.google.com/g/giftwav" target="_blank" rel="noopener"><b>1</b>플레이스토어 구글 그룹 입장</a><p class="tip">가입 버튼을 두 번 눌러 주세요.</p></li>
 <li><a href="https://play.google.com/apps/testing/com.giftwav.twa" target="_blank" rel="noopener"><b>2</b>입장 확인</a><p class="tip">구글 페이지가 열리면 파란 버튼을 눌러 주세요.</p></li>
 <li><a id="play" href="https://play.google.com/store/apps/details?id=com.giftwav.twa" target="_blank" rel="noopener"><b>3</b>플레이스토어에서 설치</a></li>
 </ol>
@@ -53,10 +53,13 @@ a:focus-visible{outline:3px solid #f6ead6;outline-offset:3px}
 (() => {
   /* 초대한 방·이름을 설치 뒤에도, 웹에서도 그대로 이어 줘요 */
   const q = new URLSearchParams(location.search), o = new URLSearchParams(), ua = navigator.userAgent, $ = id => document.getElementById(id);
-  if (/^[\w-]{3,64}$/.test(q.get('room') || '')) ['room', 'f', 'iv', 'lt'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
+  if (/^[\w-]{3,64}$/.test(q.get('room') || '')) ['room', 'f', 'iv', 'lt', 'gn', 'sv', 'g', 'r', 'n', 'p', 'k'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
+  const gm = /^(gawibawibo|ppopgi|penalty)\.html$/.test(q.get('gi') || '') && q.get('gg');   // 149번: 게임 초대
+  if (gm) ['gi', 'gg', 'gn'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
   const qs = o.toString();
   if (qs) {
-    const web = location.origin + '/?' + qs;
+    const web = gm ? location.origin + '/' + q.get('gi') + '?g=' + encodeURIComponent(gm) + '&n=' + encodeURIComponent(q.get('gn') || '') : location.origin + '/?' + qs;
+    if (gm) $('open').textContent = '게임 열기';
     $('apple').href = web;
     $('play').href += '&referrer=' + encodeURIComponent(qs);
     if (/Android/i.test(ua)) { $('have').hidden = false;

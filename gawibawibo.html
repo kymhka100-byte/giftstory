@@ -115,6 +115,7 @@ body{padding-top:18px;box-sizing:border-box}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="invite.js?v=149"></script>
 <script src="game_common.js?v=141"></script>
 <script>
 /* 41번: 폰 아래 버튼줄에 안 가리게 - 실제로 보이는 높이로 맞춰요 */
@@ -269,9 +270,9 @@ async function friendGo(){
   gcArm(db,'giftstory/rooms/'+gid+'/rps/gone/'+FU.uid);inRoom=false;ref.on('value',s=>onRps(s.val()));
 }
 function shareLink(){
-  const url=location.origin+location.pathname+'?g='+gid+'&n='+encodeURIComponent(myName),t='✊ 가위바위보 같이 해요! 눌러서 들어오세요';
+  const url=RPINV.game('gawibawibo.html',gid,myName),t=RPINV.text(myName+'님이 가위바위보 같이 하자고 초대했어요.');
   if(navigator.share)navigator.share({title:'가위바위보',text:t,url}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+url).then(()=>big('링크를 복사했어요'));
+  else if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(()=>big('링크를 복사했어요'));
 }
 function potShow(n){const b=$('pot2');if(n){$('potN').textContent='⭐ '+n;b.style.display='flex'}else b.style.display='none'}
 let inRoom=false,roundAt=0;

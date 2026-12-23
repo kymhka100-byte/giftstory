@@ -342,7 +342,7 @@ function kakaoShare(url, text, env){
       const f = (env && env.f) || me.name || '', t = (env && env.t) || '';
       const up = await envUpload(f, t), iv = url.includes('/invite.html');   // 147번: 친구 초대는 비공개 초대 글로
       Kakao.Share.sendDefault({ objectType: 'feed',
-        content: { title: iv ? '빨간 우체통 비공개 초대' : `💌 ${f}님이 보낸 편지`, description: iv ? `${f}님이 초대했어요. 플레이스토어 심사를 거쳐 등록된 앱이에요. 당분간 비공개로 운영해요.` : t ? `To. ${t}님께 · 눌러서 편지를 열어 보세요` : '눌러서 편지를 열어 보세요',
+        content: { title: iv ? '빨간 우체통 비공개 초대' : `💌 ${f}님이 보낸 편지`, description: iv ? text.split('\n').slice(1, 4).join(' ') : t ? `To. ${t}님께 · 눌러서 편지를 열어 보세요` : '눌러서 편지를 열어 보세요',
           imageUrl: up ? up.url : ENV_IMG, imageWidth: up ? up.width : 650, imageHeight: up ? up.height : 410, link: { mobileWebUrl: url, webUrl: url } },
         buttons: [{ title: iv ? '초대장 열기' : '💌 편지 열어 보기', link: { mobileWebUrl: url, webUrl: url } }] });
       return true;

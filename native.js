@@ -310,9 +310,11 @@
   const SSg = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, SSs = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
   function rpGoLetter(qs){
     const q = new URLSearchParams(String(qs || '').replace(/^\?/, '')), r = q.get('room');
+    const gi = q.get('gi'), gg = q.get('gg');   // 149번: 게임 초대로 설치한 친구 → 그 게임으로 (가입 전이면 게임이 알아서 가입부터)
+    if (gg && /^(gawibawibo|ppopgi|penalty)\.html$/.test(gi || '')) { location.replace(location.origin + '/' + gi + '?g=' + encodeURIComponent(gg) + '&n=' + encodeURIComponent(q.get('gn') || '')); return true; }
     if (!r || !/^[\w-]{3,64}$/.test(r)) return false;
     if (new URLSearchParams(location.search).get('room') === r) return false;
-    const o = new URLSearchParams(); ['room', 'f', 'iv', 'lt'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
+    const o = new URLSearchParams(); ['room', 'f', 'iv', 'lt', 'gn', 'sv', 'g', 'r', 'n', 'p', 'k'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
     location.replace(location.origin + '/?' + o.toString()); return true;
   }
   function rpFromUrl(u){
@@ -326,7 +328,7 @@
       if (!r || !r.ok) return;   // 플레이스토어와 연결이 안 되면 다음에 켤 때 다시
       LS.set('rp_ref_done', 1);
       let s = r.ref || ''; try { s = decodeURIComponent(s); } catch (e) {}
-      if (/(^|&)room=/.test(s)) rpGoLetter(s);
+      if (/(^|&)(room|gg)=/.test(s)) rpGoLetter(s);
     }).catch(() => {});   // 설치형 15 이하(기능 없음)는 그냥 넘어가요
   }
   try {

@@ -93,7 +93,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=148">
+<link rel="stylesheet" href="style.css?v=149">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -889,16 +889,17 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=148"></script>
-<script src="native.js?v=148"></script>
+<script src="notice.js?v=149"></script>
+<script src="invite.js?v=149"></script>
+<script src="native.js?v=149"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=148"><\/script>')</script>
-<script src="login.js?v=148"></script>
-<script src="chat.js?v=148"></script>
-<script src="letter.js?v=148"></script>
-<script src="todo2.js?v=148"></script>
-<script src="room.js?v=148"></script>
-<script src="card.js?v=148"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=149"><\/script>')</script>
+<script src="login.js?v=149"></script>
+<script src="chat.js?v=149"></script>
+<script src="letter.js?v=149"></script>
+<script src="todo2.js?v=149"></script>
+<script src="room.js?v=149"></script>
+<script src="card.js?v=149"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -919,7 +920,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '148';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '149';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1412,8 +1413,8 @@ document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
   if (kind !== 'copy') { hideOv('newOv'); hideOv('inviteOv'); }   // 돌아오면 바로 그 방 대화창
 });
 const roomURL = id => location.origin + location.pathname + '?room=' + id + (me.name ? '&f=' + encodeURIComponent(me.name) : '') + (LS.get('rp_auth', null) && authUid ? '&iv=' + authUid : '');   // 66번: 초대한 사람 (친구가 가입하면 +500점)   // 32번: 받은 사람 화면에 '새 방' 대신 내 이름
-const inviteURL = id => location.origin + '/invite.html' + roomURL(id).slice(roomURL(id).indexOf('?'));   // 147번: 친구 초대 링크 = 비공개 초대 안내 페이지 (정식 출시하면 여기만 바꿔요)
-const inviteText = () => `빨간 우체통 비공개 초대\n${me.name}님이 초대했어요.\n플레이스토어 심사를 거쳐 등록된 앱이에요.\n당분간 비공개로 운영해요.\n아래 링크를 눌러 순서대로 설치하시면 돼요.`;   // 148번: 안내 페이지와 같은 글
+const inviteURL = id => RPINV.url(roomURL(id));   // 149번: 초대 글·주소는 invite.js 한 곳에서
+const inviteText = () => RPINV.text(`${me.name}님이 초대했어요.`);
 /* 22번: 어르신 초대 - 링크에 호칭 · 이름 · 전화번호 · 닉네임을 같이 넣어요 → 어르신 가족 버튼에 저절로 */
 let svInvOn = false, svInvG = 'f', svInvR = '아들', svInvPh = '';
 const svInvObj = () => ({ g: svInvG, r: svInvR, n: $('svInvName').value.trim(), p: $('svInvPhone').value.trim(), k: me.name, ph: svInvPh || '', at: Date.now() });
@@ -1438,7 +1439,7 @@ const relGroup = r => /아들|딸/.test(r) ? 'kids' : /손자|손녀|손주/.tes
 const svInvTitle = () => { const t = SV_TITLE[relGroup(svInvR)]; return svInvR === '며느리' ? (svInvG === 'f' ? '어머님' : '아버님') : t[svInvG === 'f' ? 0 : 1]; };
 const invTo = () => { const nw = getComputedStyle($('newOv')).display !== 'none', v = $('newName').value.trim(); return nw && v && !/^초대 \d+$/.test(v) ? v : (nw ? '' : roomName(room)); };   // 50번: 봉투에 쓸 받는 사람
 const shareInvite = kind => svInvNow()
-  ? shareTo(kind, svInvURL(), `📮 ${svInvR} ${$('svInvName').value.trim() || me.name}이(가) 빨간 우체통에 초대했어요. 누르면 큰 글씨 화면으로 열려요.`, { f: $('svInvName').value.trim() || me.name, t: svInvTitle() })
+  ? shareTo(kind, RPINV.url(svInvURL()), RPINV.text(`${svInvR} ${$('svInvName').value.trim() || me.name}님이 초대했어요.`), { f: $('svInvName').value.trim() || me.name, t: svInvTitle() })
   : shareTo(kind, inviteURL(newRoomId && $('newOv').classList.contains('show') && getRooms().some(x => x.id === newRoomId) ? newRoomId : invRoom()), inviteText(), { f: me.name, t: invTo() });   // 133번: 새 초대 방은 열지 않고 주소만
 $('svInvBtn').onclick = () => {
   click(); svInvOn = !svInvOn;
@@ -2980,19 +2981,19 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=148"></script>
-<script src="together.js?v=148"></script>
-<script src="videocall.js?v=148"></script>
-<script src="silver.js?v=148"></script>
-<script src="todo.js?v=148"></script>
-<script src="storage.js?v=148"></script>
-<script src="diary.js?v=148"></script>
-<script src="community.js?v=148"></script>
-<script src="lock.js?v=148"></script>
-<script src="nick.js?v=148"></script>
-<script src="letter2.js?v=148"></script>
-<script src="nudge.js?v=148"></script>
-<script src="group.js?v=148"></script>
+<script src="shop.js?v=149"></script>
+<script src="together.js?v=149"></script>
+<script src="videocall.js?v=149"></script>
+<script src="silver.js?v=149"></script>
+<script src="todo.js?v=149"></script>
+<script src="storage.js?v=149"></script>
+<script src="diary.js?v=149"></script>
+<script src="community.js?v=149"></script>
+<script src="lock.js?v=149"></script>
+<script src="nick.js?v=149"></script>
+<script src="letter2.js?v=149"></script>
+<script src="nudge.js?v=149"></script>
+<script src="group.js?v=149"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

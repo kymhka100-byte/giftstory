@@ -190,7 +190,7 @@ document.querySelectorAll('[data-ginvk]').forEach(b => b.onclick = () => {
   if (!grpInvId) return; click();
   if (b.dataset.ginvk === 'post') { const gid = grpInvId; hideOv('grpInvOv'); grpPick(gid); return; }   // 70번
   const url = location.origin + location.pathname + '?room=' + grpInvId + '&gn=' + encodeURIComponent(grpName(grpInvId));   // 97번: 공동체 이름도 같이 (서버를 못 읽어도 '우리 공동체'로 안 나오게) · 51번: 짧은 주소 (공동체 이름은 서버에서)
-  shareTo(b.dataset.ginvk, url, `👥 ${me.name}님이 '${grpName(grpInvId)}' 공동체에 초대했어요. 누르면 공동체 사람들 이름이 저절로 생겨요.`, { f: me.name, t: grpName(grpInvId) });
+  shareTo(b.dataset.ginvk, RPINV.url(url), RPINV.text(`${me.name}님이 '${grpName(grpInvId)}' 공동체에 초대했어요.`), { f: me.name, t: grpName(grpInvId) });
 });
 $('hGroup').addEventListener('click', e => {
   const id = grpSel; if (!id) return;
