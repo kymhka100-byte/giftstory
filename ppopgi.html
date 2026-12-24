@@ -7,7 +7,7 @@ if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.h
 </script>
 
 <meta charset="UTF-8">
-<script src="lang.js?v=159"></script>
+<script src="lang.js?v=160"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>뽑기 - 빨간 우체통</title>
 <!-- 88번: 다 신청하면 5초 없이 바로 카드 · 당첨된 사람만 축하 음악 · 결과에 ✔확인·👀보기(누가 돼지·기부천사·몇 등·낙첨) · 꽝 적립 확인 · 아래 버튼이 안 잘리게 · 판돈 합계 크게 · 맨 위 랭킹 1·2·3위 흘러가요 · 안 고르면 30초에 저절로 · 점수 부족하면 신청 못 해요 -->
@@ -108,14 +108,6 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 .ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:70}
 .ov .panel{background:#1d1d1d;border:2px solid #444;border-radius:18px;padding:18px;width:92%;max-width:420px;text-align:center}
 .ov h2{font-size:22px;margin-bottom:6px}
-.sharerow{display:flex;justify-content:center;gap:22px;margin:16px 0 8px}
-.shico{background:none;border:none;color:#fff;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
-.shico svg{width:62px;height:62px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.shico:active svg{transform:scale(.92)}
-#invQ{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px solid #555;background:#111;color:#fff;margin:8px 0}
-#invL{max-height:40vh;overflow:auto;text-align:left}
-#invL button{display:block;width:100%;background:#2a2a2a;border:none;color:#fff;font-size:19px;padding:12px;border-radius:10px;margin:5px 0;text-align:left}
-#invL p{color:#aaa;font-size:16px;text-align:center;padding:10px}
 #rVote{margin:8px 0;font-size:20px}
 #rDon{font-size:20px;color:#ffb3c6;margin:6px 0}
 #pop{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#222;border:3px solid #ffd54a;border-radius:16px;padding:16px 20px;font-size:20px;font-weight:700;z-index:60;display:none;max-width:88vw;text-align:center}
@@ -181,14 +173,6 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
   <div class="lbar"><div class="pts">⭐ <b id="lMy">-</b></div><button class="btn red" id="lApply">신청</button><button class="btn green" id="lStart">시작</button></div>
 </div>
 
-<!-- 87번: 친구 부르기 창 (메인과 같은 📮빨간 우체통 · 카톡 · 문자) -->
-<div class="ov" id="inv"><div class="panel">
-  <h2>👥 친구 부르기</h2>
-  <div class="sharerow" id="invRow"></div>
-  <div id="invF" style="display:none"><input id="invQ" placeholder="🔍 친구 이름 찾기" oninput="invDraw()"><div id="invL"></div></div>
-  <button class="btn" onclick="invCopy()">🔗 주소 복사</button><button class="btn" onclick="invClose()">닫기</button>
-</div></div>
-
 <!-- 카드판 -->
 <div class="scr" id="sPlay">
   <div class="top"><button class="x" onclick="gcTry(leaveGame)">✕ 나가기</button><span id="pPot" style="color:#ffd54a;font-size:18px"></span></div>
@@ -217,8 +201,8 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>window.GC_OWN_HISTORY = true;</script>
-<script src="invite.js?v=159"></script>
-<script src="game_common.js?v=159"></script>
+<script src="invite.js?v=160"></script>
+<script src="game_common.js?v=160"></script>
 <script>
 // ===== 설정 =====
 const MEDIA = 'sound/';   // 소리 파일은 sound 폴더
@@ -308,7 +292,7 @@ const scrOn=id=>$(id).classList.contains('on');
 GC.stop=()=>{ stopAll(); };
 GC.playing=()=>!!(G&&!local&&(G.status==='pick'||G.status==='count')&&(G.type!=='pig'||(G.apps&&G.apps[myId])));
 GC.step=()=>{
-  if($('inv').style.display==='flex'){ invClose(); return true; }
+  if(gcFr){ invClose(); return true; }
   if($('res').style.display==='flex'&&$('rOk').style.display==='none'){ closeRes(); return true; }
   if(scrOn('sPlay')||scrOn('sWait')||scrOn('sLobby')){ gcTry(leaveGame); return true; }
   if(scrOn('sMode')){ goMenu(); return true; }
@@ -382,28 +366,11 @@ $('wStart').onclick=async()=>{
   ssuk(); const cards=makeCards(G.type,n);
   await DB.tx(ROOM(gameId),v=>{ if(!v||v.status!=='wait') return; v.status='pick'; v.cards=cards; v.picks={}; v.pot=v.type==='pig'?n*BET:0; return v; });
 };
-/* ===== 87번: 친구 부르기 창 - 메인과 같은 📮빨간 우체통 · 카톡 · 문자 ===== */
-const ICON_KAKAO=`<svg viewBox="0 0 62 62"><rect width="62" height="62" rx="16" fill="#FEE500"/><ellipse cx="31" cy="29" rx="19" ry="15" fill="#3C1E1E"/><path d="M20 39 L17 48 L27 42 Z" fill="#3C1E1E"/><text x="31" y="33" font-size="10" font-weight="700" fill="#FEE500" text-anchor="middle" font-family="Arial">TALK</text></svg>`;
-const ICON_POST=`<svg viewBox="0 0 62 62"><rect width="62" height="62" rx="16" fill="#2b1416"/><rect x="16" y="27" width="30" height="24" rx="3" fill="#e3302e"/><path d="M13 29Q13 12 31 12Q49 12 49 29Z" fill="#ff5a52"/><rect x="13" y="27" width="36" height="4" rx="1.5" fill="#9c1218"/><rect x="23" y="35" width="16" height="3.4" rx="1.7" fill="#3a0507"/><rect x="25" y="51" width="12" height="6" fill="#555"/></svg>`;
-const ICON_SMS=`<svg viewBox="0 0 62 62"><defs><linearGradient id="smsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5df17a"/><stop offset="1" stop-color="#22c33f"/></linearGradient></defs><rect width="62" height="62" rx="16" fill="url(#smsG)"/><ellipse cx="31" cy="29" rx="19" ry="15" fill="#fff"/><path d="M19 38 L15 47 L26 41 Z" fill="#fff"/></svg>`;
-$('invRow').innerHTML=`<button class="shico" data-iv="post">${ICON_POST}빨간 우체통</button><button class="shico" data-iv="kakao">${ICON_KAKAO}카카오톡</button><button class="shico" data-iv="sms">${ICON_SMS}문자</button>`;
-const myRooms=()=>{ try{ return (JSON.parse(localStorage.getItem('rp_rooms'))||[]).filter(x=>x&&x.id&&x.title); }catch(e){ return []; } };
+/* ===== 160번: 친구 부르기 창 = 세 게임이 같이 쓰는 창 (game_common.js) ===== */
 const invURL=()=>RPINV.game('ppopgi.html',gameId,(me&&me.name)||'');
 const invText=()=>RPINV.text(((me&&me.name)||'친구')+'님이 '+NAMES[G.type]+' 같이 하자고 초대했어요.');
-function openInv(){ if(!gameId) return; $('invF').style.display='none'; $('inv').style.display='flex'; }
-function invClose(){ const o=$('inv'); if(o) o.style.display='none'; }
-function invCopy(){ const t=invText()+'\n'+invURL(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('주소를 복사했어요. 대화방에 붙여 넣으세요')).catch(()=>say(t)); }
-function invDraw(){
-  const q=$('invQ').value.trim(), l=myRooms().filter(x=>x.id!==gameId&&(!q||x.title.includes(q)));
-  $('invL').innerHTML=l.length?l.map(x=>`<button data-id="${esc(x.id)}" data-t="${esc(x.title)}">💌 ${esc(x.title)}</button>`).join(''):`<p>${q?'찾는 친구가 없어요':'빨간 우체통 친구가 없어요'}<br>카톡이나 문자로 불러요</p>`;
-  $('invL').querySelectorAll('button').forEach(b=>b.onclick=()=>invPost(b.dataset.id,b.dataset.t));
-}
-$('invRow').addEventListener('click',e=>{
-  const b=e.target.closest('[data-iv]'); if(!b||!gameId) return; ssuk(); const k=b.dataset.iv;
-  if(k==='post'){ $('invF').style.display='block'; $('invQ').value=''; invDraw(); return; }
-  if(k==='sms'){ location.href='sms:?body='+encodeURIComponent(invText()+'\n'+invURL()); return; }
-  if(navigator.share) navigator.share({title:'뽑기',text:invText(),url:invURL()}).catch(()=>{}); else invCopy();
-});
+function openInv(){ if(!gameId) return; gcFriends({ skip:gameId, pick:invPost, share:k=>{ ssuk(); gcSend(k,'뽑기',invText(),invURL(),()=>say('주소를 복사했어요. 대화방에 붙여 넣으세요')); } }); }
+function invClose(){ gcFrOff(); }
 async function invPost(rid,title){   // 친구 대화방에 '같이 하기' 말풍선 → 누르면 이 방으로 바로 들어와요
   const gid=gameId; let u=me.uid; try{ const m=JSON.parse(localStorage.getItem('rp_me')); if(m&&m.uid) u=m.uid; }catch(e){}
   try{

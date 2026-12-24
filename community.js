@@ -178,27 +178,15 @@ $('grpMake').onclick = () => {
   const id = 'grp' + rid();
   needKey(id);
   FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group'), { name: n, owner: realMe.uid, at: Date.now() })
-    .then(() => { grpJoin(id, n); grpSel = id; LS.set('rp_grp_new', id); hideOv('grpNewOv'); drawHome(); grpInvite(id); toast(`👥 '${n}' 공동체를 만들었어요 · 초대 링크를 보내 주세요`); })
+    .then(() => { grpJoin(id, n); grpSel = id; LS.set('rp_grp_new', id); hideOv('grpNewOv'); drawHome(); grpPick(id); toast(`👥 '${n}' 공동체를 만들었어요 · 초대 링크를 보내 주세요`); })
     .catch(() => toast('공동체를 못 만들었어요 · 데이터베이스 규칙을 확인해 주세요'));
 };
 $('grpName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('grpMake').click(); } });
-let grpInvId = null;
-function grpInvite(id){
-  grpInvId = id; $('grpInvTitle').textContent = `👥 '${grpName(id)}'에 초대하기`;
-  document.querySelectorAll('#grpInvOv .shico').forEach(b => { const k = b.dataset.ginvk; b.innerHTML = k === 'post' ? ICON_POST + '빨간 우체통' : k === 'kakao' ? ICON_KAKAO + '카카오톡' : ICON_SMS + '문자'; });   // 70번: 빨간 우체통 · 카톡 · 문자
-  showOv('grpInvOv');
-}
-document.querySelectorAll('[data-ginvk]').forEach(b => b.onclick = () => {
-  if (!grpInvId) return; click();
-  if (b.dataset.ginvk === 'post') { const gid = grpInvId; hideOv('grpInvOv'); grpPick(gid); return; }   // 70번
-  const url = location.origin + location.pathname + '?room=' + grpInvId + '&gn=' + encodeURIComponent(grpName(grpInvId));   // 97번: 공동체 이름도 같이 (서버를 못 읽어도 '우리 공동체'로 안 나오게) · 51번: 짧은 주소 (공동체 이름은 서버에서)
-  shareTo(b.dataset.ginvk, RPINV.url(url), RPINV.text(`${me.name}님이 '${grpName(grpInvId)}' 공동체에 초대했어요.`), { f: me.name, t: grpName(grpInvId) });
-});
 $('hGroup').addEventListener('click', e => {
   const id = grpSel; if (!id) return;
   if (glpDone) { glpDone = false; return; }
   if (e.target.closest('[data-gall]')) { click(); openRoom(id); return; }
-  if (e.target.closest('[data-ginv]')) { click(); grpInvite(id); return; }
+  if (e.target.closest('[data-ginv]')) { click(); grpPick(id); return; }
   if (e.target.closest('[data-gview]')) { gnOpen(id); return; }   // 47번: 위 공지 누르기
   if (e.target.closest('[data-gtopic]')) { if (!grpIsOwner(id)) return; click(); gtAsk(id); return; }   // 60번: 오늘의 주제
   if (e.target.closest('[data-gnote]')) { if (!grpIsOwner(id)) return; gnOpen(id); setTimeout(() => $('gnTxt').focus(), 300); return; }   // 41번: 공지 쓰기 창
@@ -248,11 +236,11 @@ function grpInvSend(gid, ids){
   sentFx(); toast(`👥 ${ids.length}명에게 초대장을 보냈어요 · 친구가 '들어가기'를 누르면 목록에 생겨요`);
 }
 /* 70번: 빨간 우체통 친구 골라 초대 (사람 초대하기 창 · 우체통 친구 초대 버튼 둘 다) */
-function grpPick(gid){
+function grpPick(gid){   // 160번: 친구 창 하나로 - 친구 체크 · 닉네임 찾기 · 카톡 · 문자
   const inG = new Set(grpPeople(gid).map(p => pairId(p.uid)));
-  const any = visibleRooms().some(x => !isGroup(x.id) && !isSelf(x.id) && !inG.has(x.id));
-  if (!any) { toast('초대할 빨간 우체통 친구가 없어요 · 카톡이나 문자로 초대해 주세요'); return; }
-  pickFriend(`📮 '${grpName(gid)}'에 누구를 초대할까요?`, r => grpInvSend(gid, Array.isArray(r) ? r : [r]), { all: true });
+  frWin({ title: `👥 '${grpName(gid)}'에 초대하기`, multi: true, btn: '공동체에 초대하기', skip: id => isGroup(id) || nameMulti(id) || inG.has(id),
+    cb: r => grpInvSend(gid, [].concat(r)),
+    share: kind => shareTo(kind, RPINV.url(location.origin + location.pathname + '?room=' + gid + '&gn=' + encodeURIComponent(grpName(gid))), RPINV.text(`${me.name}님이 '${grpName(gid)}' 공동체에 초대했어요.`), { f: me.name, t: grpName(gid) }) });   // 97번: 공동체 이름도 주소에 같이
 }
 /* 70번: 빨간 우체통으로 공동체 초대장을 받으면 '들어갈까요?' (한 번만) */
 const ginvQ = [];

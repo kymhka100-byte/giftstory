@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=159"></script>
+<script src="lang.js?v=160"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 158번: 앱이 없는 분도 카톡·문자 편지 링크를 누르면 여기서 봉투를 열고 읽어요 → 다 읽으면 '답장하기' (설치 안내로)
      편지지·카드·봉투는 앱과 같은 파일(paper.js · card.js · style.css)을 써요 -->
@@ -16,7 +16,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=159">
+<link rel="stylesheet" href="style.css?v=160">
 <style>
 html,body{height:auto;min-height:100%;background:#111217}
 main{max-width:520px;margin:0 auto;padding:18px 12px calc(28px + env(safe-area-inset-bottom));word-break:keep-all}
@@ -78,10 +78,10 @@ const rpLines = () => Math.max(7, Math.min(24, Math.floor((innerHeight - 246) / 
 const play = (f, v) => { const a = new Audio('sound/' + f); a.volume = v; a.play().catch(() => {}); return a; };
 const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .6);
 </script>
-<script src="card.js?v=159"></script>
-<script src="paper.js?v=159"></script>
-<script src="letter.js?v=159"></script>
-<script src="room.js?v=159"></script>
+<script src="card.js?v=160"></script>
+<script src="paper.js?v=160"></script>
+<script src="letter.js?v=160"></script>
+<script src="room.js?v=160"></script>
 <script>
 (() => {
   const CFG = { apiKey: 'AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4', authDomain: 'giftwav-9ab6b.firebaseapp.com', databaseURL: 'https://giftwav-9ab6b-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'giftwav-9ab6b', appId: '1:790729206880:web:173a3a34e29e49a0b0a705' };

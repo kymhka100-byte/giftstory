@@ -50,6 +50,7 @@ async function nkAsk(t){
     if (t.u) FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + t.u), { name: t.n, at: Date.now() }).catch(() => {});   // 알림이 가게
     await FB.D.set(FB.D.ref(FB.db, 'giftstory/nicks/' + t.uid + '/req/' + authUid), { room: id, n: me.name, at: Date.now() });
     if (toWin) { toAdd(id); $('nickRes').innerHTML = ''; toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받는 사람에 넣었어요`); return; }   // 159번: 편지 쓰던 중이면 방으로 안 가요
+    if (nwAdd(id)) { $('nickRes').innerHTML = ''; toast(`💌 ${t.n}님께 친구 신청을 보냈어요`); return; }
     hideOv('newOv'); openRoom(id); toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받으면 여기서 대화해요`);
   } catch (e) { toast('친구 신청이 안 됐어요 · 잠시 뒤 다시 해 주세요'); }
 }

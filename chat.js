@@ -245,16 +245,7 @@ async function shareTo(kind, url, text, env){
   if (navigator.share) { try { await navigator.share(kind === 'kakao' ? { url } : { title: '빨간 우체통', text, url }); } catch (e) {} }   // 51번: 카톡은 글씨 없이 봉투 그림 카드만
   else copy(text + '\n' + url);
 }
-function pickFriend(title, cb, opt){
-  opt = opt || {};
-  const list = visibleRooms().filter(x => x.id !== opt.skip).sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0));
-  if (!list.length) { toast('아직 빨간 우체통 친구가 없어요 · 카톡이나 문자로 초대해 주세요'); return; }
-  pickCb = cb; pickAll = !!opt.all;
-  $('pickTitle').textContent = title;
-  $('pickList').innerHTML = (opt.all && list.length > 1 ? `<div class="mrow inv" data-pick="__all">📨 모두에게 보내기 (${list.length}명)</div>` : '')
-    + list.map(x => `<div class="mrow" data-pick="${x.id}"><b>${esc(roomName(x.id))}${dupNo(x.id) ? ` <small class="dupt">${dupNo(x.id)}</small>` : ''}</b><small style="color:#999">${esc((lastMsg[x.id] || {}).t || '')}</small></div>`).join('');
-  showOv('pickOv');
-}
+function pickFriend(title, cb, opt){ frWin({ title, cb, ...(opt || {}) }); }   // 160번: 친구 창 하나로 (group.js)
 function loadScript(src){
   return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 }

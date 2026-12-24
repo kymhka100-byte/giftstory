@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 화면 159번: 편지·카드 받는 사람도 친구 창 하나로 · 카드 봉투 사선 리본과 꽃 · 답장하기 버튼 늘 보이게 · 158번: 앱 없이도 편지·카드 읽기(letter.html) · 펼치는 카드 · 카드 예시 글 · 닉네임 고침 · 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
+<!-- 화면 160번: 친구 고르는 창을 전부 하나로 (문자·통화·파일·같이 듣기·공동체·게임) · 159번: 편지·카드 받는 사람도 친구 창 하나로 · 카드 봉투 사선 리본과 꽃 · 답장하기 버튼 늘 보이게 · 158번: 앱 없이도 편지·카드 읽기(letter.html) · 펼치는 카드 · 카드 예시 글 · 닉네임 고침 · 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=159"></script>
+<script src="lang.js?v=160"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=159">
+<link rel="stylesheet" href="style.css?v=160">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -623,15 +623,6 @@
   </div>
 </div>
 
-<!-- 26번: 빨간 우체통 친구 고르기 (메인 화면에서 보내기 · 초대 창 우체통 아이콘) -->
-<div class="ov" id="pickOv">
-  <div class="panel" style="max-width:380px">
-    <h2 id="pickTitle">📮 누구에게 보낼까요?</h2>
-    <div id="pickList"></div>
-    <button class="big" data-close>닫기</button>
-  </div>
-</div>
-
 <!-- 37번: 우리 공동체 만들기 · 초대 -->
 <!-- 41번: 공동체 공지 쓰기 (저장 버튼) -->
 <div class="ov" id="gnOv"><div class="panel" style="max-width:380px">
@@ -654,12 +645,6 @@
   <div style="color:#ccc;font-size:14px;line-height:1.6">공동체 이름을 정하고 초대 링크를 보내면,<br>들어온 사람들 이름이 서로 저절로 생겨요.</div>
   <input class="in" id="grpName" maxlength="14" placeholder="예: 영민의 가족, 영업 1팀" style="margin-top:12px">
   <button class="big y" id="grpMake">만들기</button><button class="big" data-close>닫기</button>
-</div></div>
-<div class="ov" id="grpInvOv"><div class="panel" style="max-width:380px">
-  <h2 id="grpInvTitle">👥 공동체에 초대하기</h2>
-  <div class="sharerow"><button class="shico" data-ginvk="post">POST</button><button class="shico" data-ginvk="kakao">KAKAO</button><button class="shico" data-ginvk="sms">SMS</button></div>
-  <div class="shhint">링크를 단체방에 한 번만 올려도 돼요</div>
-  <button class="big" data-ginvk="copy">🔗 공동체 주소 복사</button><button class="big" data-close>닫기</button>
 </div></div>
 <!-- 55번: 보내는 말풍선 색 (다크·일반 화면 따로) -->
 <!-- 62번: 나와의 창 📁 보관함 - 올린 파일을 차례대로 · 올리기 · 받기 -->
@@ -765,18 +750,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=159"></script>
-<script src="invite.js?v=159"></script>
-<script src="native.js?v=159"></script>
+<script src="notice.js?v=160"></script>
+<script src="invite.js?v=160"></script>
+<script src="native.js?v=160"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=159"><\/script>')</script>
-<script src="login.js?v=159"></script>
-<script src="chat.js?v=159"></script>
-<script src="letter.js?v=159"></script>
-<script src="todo2.js?v=159"></script>
-<script src="room.js?v=159"></script>
-<script src="card.js?v=159"></script>
-<script src="paper.js?v=159"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=160"><\/script>')</script>
+<script src="login.js?v=160"></script>
+<script src="chat.js?v=160"></script>
+<script src="letter.js?v=160"></script>
+<script src="todo2.js?v=160"></script>
+<script src="room.js?v=160"></script>
+<script src="card.js?v=160"></script>
+<script src="paper.js?v=160"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -797,7 +782,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '159';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '160';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -957,7 +942,7 @@ let isDev = !!LS.get('rp_dev', false); document.body.classList.toggle('dev', isD
 let keyed = {};
 /* 방 열기 (방마다 따로 대화) - 방은 이름이 아니라 고유 번호(room)로 찾아요 */
 /* 48번: 사람 목록마다 맨 위에 🔍 찾기 (4명 넘으면 보여요) */
-[['hFriends', '.hrow'], ['hGroup', '.hrow[data-gmem]'], ['pickList', '.mrow[data-pick]:not(.inv)'], ['pinList', '.mrow[data-id]']].forEach(([i, r]) => srchSetup(i, r));
+[['hFriends', '.hrow'], ['hGroup', '.hrow[data-gmem]'], ['pinList', '.mrow[data-id]']].forEach(([i, r]) => srchSetup(i, r));
 /* 18번: 친구 목록 첫 화면 (뒤로 가기 하면 여기로) */
 /* 48번: 편지 쓰기 메인 화면 그리기 (편지가 와 있으면 봉투를 크게) */
 let lasT = 0;
@@ -1230,6 +1215,7 @@ document.querySelectorAll('[data-shares]').forEach(d => d.innerHTML =
 /* 공유 창을 먼저 띄우고, 다 보내고 나서 초대 창을 닫아요 (먼저 닫으면 공유 창이 취소돼 친구 고르기가 안 나와요) */
 document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
   if (toWin) { toVia(b.dataset.share); return; }   // 159번: 편지·카드 받는 사람을 고르는 중
+  if (await nwShare(b.dataset.share)) return;   // 160번: 공동체 초대
   click();
   const here = !homeOn && room && !isSelf(room) && (nameMulti(room) || !othersIn(room).length) ? room : null;   // 단체방·아직 빈 방이면 이 방으로, 1:1 대화 중이면 새 방으로 (예전 대화에 안 섞이게)
   await shareTo(b.dataset.share, inviteURL(here || makeNewRoom()), inviteText(), { f: me.name, t: '' });
@@ -1240,13 +1226,6 @@ const inviteURL = id => RPINV.url(roomURL(id));   // 149번: 초대 글·주소�
 const inviteText = () => RPINV.text(`${me.name}님이 초대했어요.`);
 const relGroup = r => /아들|딸/.test(r) ? 'kids' : /손자|손녀|손주/.test(r) ? 'grand' : /사위|며느리/.test(r) ? 'inlaw' : /친구/.test(r) ? 'friend' : 'kids';
 /* 공유 창은 누른 순간 바로 띄워야 해요 (먼저 기다리면 휴대폰이 막아요) */
-/* 26번: 빨간 우체통 친구 고르기 창 */
-let pickCb = null, pickAll = false;
-$('pickList').addEventListener('click', e => {
-  const r = e.target.closest('[data-pick]'); if (!r || !pickCb) return;
-  click(); const cb = pickCb; pickCb = null; hideOv('pickOv');
-  cb(r.dataset.pick === '__all' ? visibleRooms().map(x => x.id) : r.dataset.pick);
-});
 /* 초대 창의 빨간 우체통 아이콘 */
 let kakaoReady = null;
 if (KAKAO_JS_KEY) kakaoLoad();   // 미리 불러 둠
@@ -2004,7 +1983,7 @@ function backStep(){
   }
   if (whoF && !homeOn && !anyOv()) { whoF = null; render.jump = true; render(); syncLayer(); return; }   // 60번: '한 말만 보기'에서 뒤로 → 원래 대화로
   if ($('paOv') && $('paOv').classList.contains('show')) { hideOv('paOv'); syncLayer(); return; }   // 151번: 플레이스토어 설치 창만 닫기
-  if ($('writer').classList.contains('show') && $('newOv').classList.contains('show')) { hideOv('newOv'); syncLayer(); return; }   // 42번: 받는 사람 고르기에서 뒤로 → 쓰던 편지로
+  if ($('newOv').classList.contains('show')) { hideOv('newOv'); syncLayer(); return; }   // 42번 · 160번: 친구 창에서 뒤로 → 바로 전 화면으로 (쓰던 편지 · 할 일)
   if (lwFrom && $('writer').classList.contains('show')) { lwFrom = false; closeAll(); showOv('lwOv'); syncLayer(); return; }   // 79번: 카드·편지 쓰기에서 뒤로 → 아이콘 4개 고르는 화면으로
   const wl = $('readOv').classList.contains('show') && !!(curLetter && curLetter.welcome);   // 151번: 첫 편지는 뒤로 가기로 닫아도 '친구에게 편지를 쓸까요?' 창
   const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn, wasRW = $('writer').classList.contains('show') || $('readOv').classList.contains('show') || $('lwOv').classList.contains('show');   // 78번 · 79번: 아이콘 4개 화면에서 뒤로 → 할 일·친구 목록
@@ -2758,22 +2737,22 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=159"></script>
-<script src="together.js?v=159"></script>
-<script src="videocall.js?v=159"></script>
-<script src="silver.js?v=159"></script>
-<script src="todo.js?v=159"></script>
-<script src="storage.js?v=159"></script>
-<script src="diary.js?v=159"></script>
-<script src="community.js?v=159"></script>
-<script src="lock.js?v=159"></script>
-<script src="nick.js?v=159"></script>
-<script src="letter2.js?v=159"></script>
-<script src="nudge.js?v=159"></script>
-<script src="group.js?v=159"></script>
-<script src="spk.js?v=159"></script>
-<script src="appask.js?v=159"></script>
-<script src="jump.js?v=159"></script>
+<script src="shop.js?v=160"></script>
+<script src="together.js?v=160"></script>
+<script src="videocall.js?v=160"></script>
+<script src="silver.js?v=160"></script>
+<script src="todo.js?v=160"></script>
+<script src="storage.js?v=160"></script>
+<script src="diary.js?v=160"></script>
+<script src="community.js?v=160"></script>
+<script src="lock.js?v=160"></script>
+<script src="nick.js?v=160"></script>
+<script src="letter2.js?v=160"></script>
+<script src="nudge.js?v=160"></script>
+<script src="group.js?v=160"></script>
+<script src="spk.js?v=160"></script>
+<script src="appask.js?v=160"></script>
+<script src="jump.js?v=160"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

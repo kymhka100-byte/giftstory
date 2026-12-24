@@ -19,6 +19,7 @@
 #newPick .gpr i{flex:none;width:22px;height:22px;border:2px solid #aaa;border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:900;color:#111}
 #newPick .gpr.on i{background:#ffd76a;border-color:#ffd76a}
 #newPick .gpr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#newOv{z-index:51}
 #newOv h2{margin:0 0 10px;font-size:20px}
 #newPickGo{display:none}
 #newPickGo.show{display:block}
@@ -36,23 +37,29 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   const row = (id, on, nm) => `<div class="gpr${on ? ' on' : ''}" data-gp="${id}"><i>${on ? '✓' : ''}</i><b>${nm}</b></div>`;
   let toNew = [];   // 이 창에서 방금 친구 신청한 사람 (아직 안 들어와서 목록에 없어요)
   const toRooms = () => { const l = visibleRooms().sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0)).map(x => x.id); return [...toNew.filter(id => !l.includes(id)), ...l]; };
-  function drawTo(){
-    const ids = toRooms(), all = ids.length && ids.every(id => toSel.has(id));
-    [...toSel].forEach(id => { if (id !== '__me' && !ids.includes(id)) toSel.delete(id); });
-    box.innerHTML = (ids.length > 1 ? row('__all', all, '모두 선택') : '') + ids.map(id => { const n = dupNo(id); return row(id, toSel.has(id), esc(roomName(id)) + (n ? ` <small class="dupt">${n}</small>` : '')); }).join('')
-      + row('__me', toSel.has('__me'), '나에게 쓰기 (내 편지함으로)');
-    go.textContent = (W && W.body.trim() ? '📮 보내기' : '✓ 받는 사람 정하기') + ` (${toSel.size}명)`;
-    go.classList.toggle('show', toSel.size > 0);
+  function drawTo(){   // 체크 목록 (편지 받는 사람 = toSel · 나머지 = sel)
+    const S = pk ? sel : toSel, one = pk && !pk.multi, ids = toRooms().filter(id => !(pk && pk.skip && pk.skip(id))), all = ids.length && ids.every(id => S.has(id));
+    [...S].forEach(id => { if (id !== '__me' && !ids.includes(id)) S.delete(id); });
+    box.innerHTML = (ids.length > 1 && !one ? row('__all', all, '모두 선택') : '') + ids.map(id => { const n = dupNo(id); return row(id, S.has(id), esc(roomName(id)) + (n ? ` <small class="dupt">${n}</small>` : '')); }).join('')
+      + (pk ? '' : row('__me', toSel.has('__me'), '나에게 쓰기 (내 편지함으로)'));
+    go.textContent = pk ? `👥 고른 친구 ${S.size}명 ${pk.btn || '보내기'}` : (W && W.body.trim() ? '📮 보내기' : '✓ 받는 사람 정하기') + ` (${S.size}명)`;
+    go.classList.toggle('show', S.size > 0 && !one);
   }
-  window.frWin = to => {   // 친구 창 열기 (to = 편지 받는 사람 고르기)
-    toWin = !!to; toNew = []; sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = '';
-    $('newHead').hidden = !toWin; go.classList.toggle('r', toWin);
+  /* 160번: 친구를 고르는 창은 어디서든 이 창 하나 (pickFriend도 여기로)
+     w = false: 친구 추가 · true: 편지 받는 사람 · { title, cb, multi, btn, skip, share }: 고르면 cb (한 명이면 번호, 여러 명이면 목록) */
+  let pk = null;
+  const pkDone = r => { const cb = pk.cb; pk = null; sel.clear(); hideOv('newOv'); cb(r); };
+  window.nwAdd = id => { if (!pk) return false; if (pk.multi) { toNew.unshift(id); sel.add(id); draw(); } else pkDone(id); return true; };   // 닉네임으로 찾아 신청한 친구
+  window.nwShare = async kind => { if (!pk || !pk.share) return false; click(); const f = pk.share; await f(kind); hideOv('newOv'); return true; };
+  window.frWin = w => {
+    pk = w && w.cb ? w : null; if (pk && pk.all) pk.multi = true; toWin = w === true; toNew = []; sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = '';
+    $('newHead').hidden = !toWin && !pk; $('newHead').textContent = pk ? pk.title : '📮 누구에게 보낼까요?'; go.classList.toggle('r', toWin);
     draw(); showOv('newOv'); box.scrollTop = 0;
   };
   window.toAdd = id => { toNew.unshift(id); toSel.add(id); draw(); };
 
   function draw(){
-    if (toWin) { drawTo(); return; }
+    if (toWin || pk) { drawTo(); return; }
     const here = hereRoom(), inHere = new Set(here ? roomPpl(here) : []);
     const list = visibleRooms().filter(x => x.id !== here && !nameMulti(x.id) && othersIn(x.id).length && !inHere.has(roomName(x.id)))
       .sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0));
@@ -64,13 +71,19 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   box.addEventListener('click', e => {
     const r = e.target.closest('[data-gp]'); if (!r) return;
     click(); const id = r.dataset.gp;
-    if (toWin && id === '__all') { const ids = toRooms(), all = ids.every(x => toSel.has(x)); ids.forEach(x => all ? toSel.delete(x) : toSel.add(x)); draw(); return; }
-    if (toWin) { toSel.has(id) ? toSel.delete(id) : toSel.add(id); draw(); return; }
+    if (toWin || pk) {
+      const S = pk ? sel : toSel;
+      if (id === '__all') { const ids = toRooms().filter(x => !(pk && pk.skip && pk.skip(x))), all = ids.every(x => S.has(x)); ids.forEach(x => all ? S.delete(x) : S.add(x)); }
+      else if (pk && !pk.multi) { r.classList.add('on'); pkDone(id); return; }   // 한 명만 고르는 일(통화 등)은 누르면 바로
+      else S.has(id) ? S.delete(id) : S.add(id);
+      draw(); return;
+    }
     sel.has(id) ? sel.delete(id) : sel.add(id); draw();
   });
   $('addRoom').onclick = () => { click(); closeMenus(); frWin(false); };
   go.onclick = () => {
     if (toWin) { if (toSel.size) toDone(); return; }
+    if (pk) { if (sel.size) { click(); const l = [...sel]; pkDone(l.length > 1 ? l : l[0]); } return; }
     if (!sel.size) return;
     click(); const ids = [...sel]; sel.clear();
     pinWant = null; hideOv('newOv');
