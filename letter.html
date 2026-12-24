@@ -94,7 +94,7 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
   $('reply').href = !and || (joined && !/KAKAOTALK/i.test(ua)) ? '/?' + qs + '&go=1' : /KAKAOTALK/i.test(ua) ? inv   // 카톡 안: 안내 페이지가 크롬으로 넘겨 줘요 (구글 로그인 때문)
     : 'intent://open?' + qs + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/' + inv) + ';end';   // 앱이 있으면 앱으로, 없으면 설치 안내
 
-  let msg = null, bgm = null, vo = null, mute = false;
+  let msg = null, bgm = null, vo = null, mute = false, autoT = 0;
   const say = (t, again) => { $('envMsg').textContent = t; $('again').hidden = !again; };
   async function load(){
     say('💌 편지를 가져오는 중…');
@@ -137,12 +137,13 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
     }
     const k = (CARDS.find(x => x.id === L.paper) || {}).kind;
     $('lhMsg').textContent = k === 'xmas' ? '크리스마스 카드가 왔어요!' : k === 'ny' ? '연하장이 왔어요!' : '편지가 왔어요!';
-    $('envGo').textContent = k ? '카드 열기' : '편지 열기'; if (k) $('ltFrom').textContent = '이 카드는 빨간 우체통에서 보냈어요';
-    say(''); $('envMsg').hidden = true; $('envGo').hidden = false;
+    if (k) $('ltFrom').textContent = '이 카드는 빨간 우체통에서 보냈어요';
+    say(''); $('envMsg').hidden = true; $('envGo').hidden = !!k;
     e.onclick = $('envGo').onclick = open;
+    clearTimeout(autoT); if (k) autoT = setTimeout(open, 2000);   // 159번: 카드는 버튼 없이 - 카드를 누르거나 2초 뒤 저절로 열려요
   }
   function open(){
-    $('lhEnv').onclick = $('envGo').onclick = null;
+    clearTimeout(autoT); $('lhEnv').onclick = $('envGo').onclick = null;
     const L = msg.letter;
     if (!(L.paper === 'plain' && L.font === 'gothic')) {   // 일반 편지는 배경음악 없이 (앱과 같게)
       bgm = new Audio(LETTER_BGM[Math.floor(Math.random() * LETTER_BGM.length)]); bgm.loop = true; bgm.volume = LBGM_VOL; bgm.play().catch(() => {}); $('snd').hidden = false; }
@@ -182,6 +183,9 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
     if (!vo.paused) { vo.pause(); return; }
     vo.currentTime = 0; vo.play().catch(() => {});
   }
+  /* 저절로 열리면 폰이 소리를 막아요 → 화면을 처음 만질 때 음악이 나와요 */
+  const wake = e => { if (!bgm) return; document.removeEventListener('click', wake, true); if (bgm.paused && !mute) { bgm.play().catch(() => {}); if (e.target.closest('#snd')) e.stopPropagation(); } };
+  document.addEventListener('click', wake, true);
   $('snd').onclick = () => { mute = !mute; $('snd').classList.toggle('off', mute); if (bgm) mute ? bgm.pause() : bgm.play().catch(() => {}); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (bgm) bgm.pause(); if (vo) vo.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } else if (bgm && !mute) bgm.play().catch(() => {}); });
   $('again').onclick = load;
