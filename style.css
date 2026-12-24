@@ -33,7 +33,10 @@ button{font-family:inherit;cursor:pointer}
 .mid .mbtns button.y{background:#e0322f;border-color:#e0322f}
 .rb.mebtn.today{box-shadow:0 0 0 2px #ffe14d}
 .ginvb{display:block;margin-top:8px;padding:8px 12px;border-radius:10px;border:0;background:#ffe14d;color:#222;font-weight:800;font-size:15px}
-#gnTxt{width:100%;min-height:110px;font-size:18px;padding:10px;border-radius:12px;background:#1c1c22;color:#fff;border:1.5px solid #c9a94a;resize:vertical}
+#gnTxt::placeholder,#gsTxt::placeholder{color:#8a8a94;opacity:1}
+.tkb.tkr{display:flex;justify-content:flex-end;gap:10px;margin:0 0 8px}
+.gsRow{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ddd;font-size:16px}
+#gnTxt,#gsTxt{box-sizing:border-box;width:100%;min-height:110px;font-size:18px;padding:10px;border-radius:12px;background:#1c1c22;color:#fff;border:1.5px solid #c9a94a;resize:vertical}
 @keyframes rbflash{0%{transform:none}10%{transform:translateY(-5px) scale(1.12)}20%{transform:rotate(-8deg)}30%{transform:translateY(-3px) rotate(7deg)}40%{transform:rotate(-5deg)}50%{transform:translateY(-2px) rotate(3deg)}65%{transform:none}100%{transform:none}}
 .rb.press{transform:scale(.9)}
 #app{position:relative}#app>*{position:relative}

@@ -148,8 +148,8 @@ function dictate(el, btn, opt){
 function micOpt(el, btn, chat){
   if (chat) return { send: () => $('sendBtn').onclick() };
   if (btn.id === 'tdqMic') return { send: () => tdqCommit(), hint: '' };
-  if (btn.id === 'wMic') return { line: true, idle: micLine, send: () => { const b = ['wSend', 'wEnv'].map($).find(x => x && x.getClientRects().length); if (b) b.click(); } };
-  if (btn.dataset.tk) return { line: true, idle: micLine, send: () => { const b = el.closest('.ov').querySelector('#gnSave,#repSend,#fbSend'); if (b) b.click(); } };
+  if (btn.id === 'wMic') return { line: true, idle: micLine, send: () => $('wGo').click() };
+  if (btn.dataset.tk) return { line: true, idle: micLine, send: () => { const b = el.closest('.ov').querySelector('#gnSave,#gsSend,#repSend,#fbSend'); if (b) b.click(); } };
   const add = document.querySelector(`[data-tdadd="${el.id}"]`);
   return { idle: () => {}, send: add ? () => add.click() : null, hint: '🎤 말씀하세요 · "취소" 지우기 · "종료" 끄기' };
 }

@@ -2,13 +2,6 @@
    · 편지 쓰기 열기·보내기 · 받는 사람 고르기 · 녹음 · 편지 읽기·읽어 주기 · 보관함·쓰던 편지
    · 이 파일은 index보다 먼저 읽혀요 (함수만 있어요) */
 
-function uidOf(name){
-  const mem = Object.entries(roomMembers[room] || {}).filter(([u]) => !me.ids.includes(u));
-  const hit = mem.find(([, v]) => v.name === name) || (mem.length === 1 ? mem[0] : null);
-  if (hit) return hit[0];
-  const m = sorted().slice().reverse().find(x => x.name === name && !isMine(x));
-  return m ? m.from : null;
-}
 function otherName(){ const n = roomName(room); if (n && n !== '새 방' && (n !== me.name || othersIn(room).length)) return n; const o = sorted().slice().reverse().find(m => !isMine(m)); return o ? o.name : '';   }   // 49번: 대화 상대 이름 (내 이름 X)
 function attDraw(){
   const L = (W && W.atts) || [];
@@ -59,7 +52,7 @@ async function sendLetterLink(kind, when){
   click(); readW();
   if (!W.body.trim()) { toast('✏ 편지 내용을 다 써 주세요'); $('wBody').focus(); return; }
   if (rec) await stopRec();
-  const tn = topName(); if (tn) W.to = tn;   // 54-1번: 맨 위 'OO에게' 이름으로
+  if (!W.to) { const tn = topName(); if (tn && tn !== T('소중한 분')) W.to = tn; }   // 54-1번: To.가 비었으면 맨 위 'OO에게' 이름으로
   if (!W.to) W.to = '친구';   // 42번: 받는 사람은 카톡·문자에서 고르니까 이름 안 적어도 돼요
   const id = W.linkRoom || rid(), u = who(), again = !!W.linkRoom;
   const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
@@ -93,11 +86,14 @@ async function sendPicked(slow, at){
   const u = who(), ids = W.toIds || [], when = at || (slow ? nextMorning() : 0);
   const mk = to => ({ from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
     letter: { to, toUid: null, fromName: u.name, body: nameFill(W.body, to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.stp || W.tstGo || '', deliverAt: when, card: W.env || null, atts: attsOf() } });
-  ids.forEach(id => { const m = mk(roomName(id)); if (id === room && !homeOn) addMsg(m); else pushTo(id, m); });
+  const fly = ids.length === 1 && !W.self && ids[0] === room && !homeOn ? mk(roomName(room)) : null;   // 지금 대화방 친구 하나면 편지가 우체통으로 날아가요
+  if (!fly) ids.forEach(id => { const m = mk(roomName(id)); if (id === room && !homeOn) addMsg(m); else pushTo(id, m); });
   if (ids.length) saveSent(ids.map(roomName).join(', ').slice(0, 40), mk(ids.length > 1 ? '' : roomName(ids[0])).letter);   // 54-1번
   if (W.self) LS.set('rp_selfletters', [...selfL(), { ...mk(u.name), id: 'self_' + rid(), self: true }].slice(-60));
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
-  closeWriter(); dingdong(); bumpBox(); render.jump = true; queueRender(); updateFlag();
+  closeWriter();
+  if (fly) { flyToMailbox(fly, () => { render.jump = true; addMsg(fly); updateFlag(); toast(when ? `⏰ ${cardWhen(when)}에 도착해요` : '📮 편지를 우체통에 넣었어요'); }); return; }
+  dingdong(); bumpBox(); render.jump = true; queueRender(); updateFlag();
   const n = ids.length + (W.self ? 1 : 0);
   toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 6시에 도착해요' : W.self && !ids.length ? '📝 나에게 편지를 보냈어요 · 우체통에 도착해요' : `📮 ${n}통 보냈어요`);
 }
@@ -110,19 +106,7 @@ async function sendLetter(slow, at){
   if (W.stranger) { stSend(slow); return; }   // 58번: 모르는 사람에게
   if (W.via) { sendLetterLink(W.via, at || (slow ? nextMorning() : 0)); return; }   // 53번
   if ((W.toIds && W.toIds.length) || W.self) { sendPicked(slow, at); return; }
-  if (homeOn) {   // 26번: 메인 화면에서 쓴 편지 → 이름이 같은 친구 방, 없으면 고르기
-    const hit = W.to && visibleRooms().find(x => roomName(x.id) === W.to);
-    if (hit) { W.toIds = [hit.id]; sendPicked(slow, at); return; }
-    toast('받는 사람을 골라 주세요'); $('toBtn').click(); return;
-  }
-  if (!W.to) { toast('받는 사람을 골라 주세요'); $('toBtn').click(); return; }   // 54-1번: 고르기 창(카톡·문자 포함)
-  const u = who();
-  const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to: W.to, toUid: uidOf(W.to), fromName: u.name, body: nameFill(W.body, W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.stp || W.tstGo || '', deliverAt: at || (slow ? nextMorning() : 0), card: W.env || null, atts: attsOf() } };
-  if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
-  saveSent(W.to, m.letter);   // 54-1번
-  closeWriter();
-  flyToMailbox(m, () => { render.jump = true; addMsg(m); toast(at ? `⏰ ${cardWhen(at)}에 도착해요` : slow ? '🌙 내일 아침 6시에 도착해요' : '📮 편지를 우체통에 넣었어요'); });
+  $('toBtn').onclick();   // 163번: 받는 사람은 보낼 때 친구 창에서
 }
 function flyToMailbox(m, done){
   const fly = $('fly');

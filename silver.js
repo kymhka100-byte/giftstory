@@ -292,7 +292,7 @@ $('svmOut').onclick = () => { click(); svOv('svMenu', false); svExit(); };   // 
 $('svSClose').onclick = () => { click(); svOv('svSetup', false); };
 $('svSOut').onclick = () => { click(); svOv('svSetup', false); svExit(); };
 /* 47번: 실버 편지 쓰기 · 편지함 = 일반 화면 편지 기능 그대로 (일반 화면을 바꾸면 같이 바뀌어요) */
-$('svWrite').onclick = () => { click(); svHush(); openWriter(S.view === 'chat' && S.fam ? { to: S.fam.name, body: '', paper: 'tulip', font: 'pen', stickers: [], voice: null, draftId: null, align: '' } : undefined); };
+$('svWrite').onclick = () => { click(); svHush(); openWriter(S.view === 'chat' && S.fam ? { to: S.fam.name, toIds: S.fam.room ? [S.fam.room] : null, body: '', paper: 'tulip', font: 'pen', stickers: [], voice: null, draftId: null, align: '' } : undefined); };
 /* 55번: 실버 모드에서도 편지가 오면 "편지가 왔어요" + 봉투 꿈틀 (일반 화면과 같게) */
 function svLetter(){
   const o = $('svArrive'); if (!o) return;

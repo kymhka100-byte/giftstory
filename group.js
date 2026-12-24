@@ -14,16 +14,18 @@
 #newOv .sharerow{margin-top:16px}
 #newPick{max-height:38vh;overflow-y:auto;margin:0 0 10px;border:1px solid #3a3a44;border-radius:14px}
 #newPick:empty{display:none}
-#newPick .gpr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #2c2c33;color:#fff;font-size:18px;cursor:pointer}
+#newPick .gpr,#newWhen .gpr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #2c2c33;color:#fff;font-size:18px;cursor:pointer}
 #newPick .gpr:last-child{border-bottom:none}
-#newPick .gpr i{flex:none;width:22px;height:22px;border:2px solid #aaa;border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:900;color:#111}
-#newPick .gpr.on i{background:#ffd76a;border-color:#ffd76a}
+#newPick .gpr i,#newWhen .gpr i{flex:none;width:22px;height:22px;border:2px solid #aaa;border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:900;color:#111}
+#newPick .gpr.on i,#newWhen .gpr.on i{background:#ffd76a;border-color:#ffd76a}
 #newPick .gpr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #newOv{z-index:51}
 #newOv h2{margin:0 0 10px;font-size:20px}
 #newPickGo{display:none}
 #newPickGo.show{display:block}
 body:not(.dark) #newPick{border-color:#ddd}
+#newWhen .gpr{border:none;font-size:17px;padding:4px 14px 10px}
+body:not(.dark) #newWhen .gpr{color:#222}
 body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   document.head.appendChild(css);
 
@@ -42,9 +44,15 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
     [...S].forEach(id => { if (id !== '__me' && !ids.includes(id)) S.delete(id); });
     box.innerHTML = (ids.length > 1 && !one ? row('__all', all, '모두 선택') : '') + ids.map(id => { const n = dupNo(id); return row(id, S.has(id), esc(roomName(id)) + (n ? ` <small class="dupt">${n}</small>` : '')); }).join('')
       + (pk ? '' : row('__me', toSel.has('__me'), '나에게 쓰기 (내 편지함으로)'));
-    go.textContent = pk ? `👥 고른 친구 ${S.size}명 ${pk.btn || '보내기'}` : (W && W.body.trim() ? '📮 보내기' : '✓ 받는 사람 정하기') + ` (${S.size}명)`;
-    go.classList.toggle('show', S.size > 0 && !one);
+    go.textContent = pk ? `👥 고른 친구 ${S.size}명 ${pk.btn || '보내기'}` : ('📮 보내기') + ` (${S.size}명)`;
+    go.classList.toggle('show', S.size > 0 && !one); whDraw();
   }
+  /* 163번: 편지·카드를 보낼 때만 나오는 체크 하나 - 편지는 내일 아침 6시, 카드는 그날 0시(봉투에서 정한 시간)에 도착하게 */
+  const wh = document.createElement('div'); wh.id = 'newWhen'; wh.hidden = true; go.before(wh);
+  let whT = 0, whOn = false;
+  function whDraw(){ wh.hidden = !toWin || !!pk || !whT; if (!wh.hidden) wh.innerHTML = `<div class="gpr ${whOn ? 'on' : ''}"><i>${whOn ? '✓' : ''}</i><b>${W.card ? cardWhen(whT) + '에 도착하게' : '내일 아침 6시에 도착하게'}</b></div>`; }
+  wh.onclick = () => { click(); whOn = !whOn; whDraw(); };
+  window.toWhen = () => whOn && whT > Date.now() ? whT : 0;
   /* 160번: 친구를 고르는 창은 어디서든 이 창 하나 (pickFriend도 여기로)
      w = false: 친구 추가 · true: 편지 받는 사람 · { title, cb, multi, btn, skip, share }: 고르면 cb (한 명이면 번호, 여러 명이면 목록) */
   let pk = null;
@@ -54,6 +62,8 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   window.frWin = w => {
     pk = w && w.cb ? w : null; if (pk && pk.all) pk.multi = true; toWin = w === true; toNew = []; sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = '';
     $('newHead').hidden = !toWin && !pk; $('newHead').textContent = pk ? pk.title : '📮 누구에게 보낼까요?'; go.classList.toggle('r', toWin);
+    whT = !toWin || !W ? 0 : W.card ? (W.at == null ? cardDay(W.card) : W.at) : nextMorning(); whOn = !!(toWin && W && W.card && whT);
+    if (!toWin) wh.hidden = true;
     draw(); showOv('newOv'); box.scrollTop = 0;
   };
   window.toAdd = id => { toNew.unshift(id); toSel.add(id); draw(); };
@@ -73,6 +83,7 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
     click(); const id = r.dataset.gp;
     if (toWin || pk) {
       const S = pk ? sel : toSel;
+      if (!pk) { if (toAuto && id !== toAuto && id !== '__all') S.delete(toAuto); toAuto = null; }   // 163번: To. 이름으로 미리 체크된 친구는 다른 친구를 고르면 풀려요
       if (id === '__all') { const ids = toRooms().filter(x => !(pk && pk.skip && pk.skip(x))), all = ids.every(x => S.has(x)); ids.forEach(x => all ? S.delete(x) : S.add(x)); }
       else if (pk && !pk.multi) { r.classList.add('on'); pkDone(id); return; }   // 한 명만 고르는 일(통화 등)은 누르면 바로
       else S.has(id) ? S.delete(id) : S.add(id);

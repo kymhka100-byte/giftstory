@@ -202,15 +202,23 @@ $('hGroup').addEventListener('click', e => {
   if (e.target.closest('[data-gsend]')) {
     const ppl = grpPeople(id); if (!ppl.length) { toast('아직 공동체에 들어온 사람이 없어요'); return; }
     click();
-    const t = prompt(`공동체 사람 ${ppl.length}명에게 각자 따로 보낼 말`, ''); if (!t || !t.trim()) return;
-    ppl.forEach(p => { const pid = pairId(p.uid); pairInfo[pid] = { gid: id, uid: p.uid, name: p.name, sent: false }; grpPing(pid); saveRoom(pid, p.name); pushTo(pid, { from: realMe.uid, name: me.name, type: 'text', text: nameFill(t.trim(), aliasOf(pid) || p.name), at: Date.now() }); });   // 52번: {이름} → 사람마다
-    sentFx(); toast(`📨 ${ppl.length}명에게 따로 보냈어요`); return;
+    gsId = id; $('gsHead').textContent = `${ppl.length}명에게 각자 따로 보내요`; $('gsTxt').value = ''; showOv('gsOv');   // 163번
+    return;
   }
   if (e.target.closest('[data-gdel],[data-gleave]')) { grpDelAsk(id); return; }   // 162번: 만든 사람 = 지우기 · 들어온 사람 = 나만 나가기
   const r = e.target.closest('[data-gmem]'); if (!r) return;
   const p = grpPeople(id).find(x => x.uid === r.dataset.gmem); if (!p) return;
   click(); grpOpenPerson(id, p);
 });
+/* 163번: 개별 통보 창 */
+let gsId = null;
+$('gsSend').onclick = () => {
+  const id = gsId, t = $('gsTxt').value.trim(), ppl = id ? grpPeople(id) : []; if (!t) { toast('보낼 말을 써 주세요'); $('gsTxt').focus(); return; }
+  if (!ppl.length) return;
+  click(); hideOv('gsOv');
+  ppl.forEach(p => { const pid = pairId(p.uid); pairInfo[pid] = { gid: id, uid: p.uid, name: p.name, sent: false }; grpPing(pid); saveRoom(pid, p.name); pushTo(pid, { from: realMe.uid, name: me.name, type: 'text', text: nameFill(t, aliasOf(pid) || p.name), at: Date.now() }); });   // 52번: {이름} → 사람마다
+  sentFx(); toast(`📨 ${ppl.length}명에게 따로 보냈어요`);
+};
 /* 41번: 공지 저장 (서버에 저장 → 공동체 사람 모두 같은 공지) */
 let gnId = null;
 function gnPut(v, img){   // 47번: 아래 대화 쪽에는 공지 말풍선을 안 보내요 (공지는 위에만)

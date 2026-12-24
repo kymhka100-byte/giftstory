@@ -1,5 +1,5 @@
 /* 빨간 우체통 stamp.js - 161번: 우표 · 우표첩 (index.html과 웹 편지 페이지 letter.html이 같이 써요)
-   · 편지 쓰는 화면 구석에 일반 우표가 붙어 있고, 누르면 특별 우표를 골라요 → 받는 사람 봉투에 붙어서 가요
+   · 편지 쓰는 화면 위쪽에 일반 우표가 붙어 있고, 누르면 특별 우표를 골라요 → 받는 사람 봉투에 붙어서 가요
    · 받은 편지에서 우표를 떼면 우표첩의 '받은 우표'에 모여요 · 고른 특별 우표는 '산 우표'에
    · 새 우표는 STP 목록에 한 줄만 더하면 돼요 · price = 0 은 무료 (플레이스토어 결제를 붙이면 값을 넣기)
    · 크리스마스 카드·연하장은 카드 봉투에 원래 있는 우표를 써요 */
@@ -35,8 +35,8 @@ window.stpEnv = (env, L) => { const o = env.querySelector('.tstp'); if (o) o.rem
 if (document.getElementById('writer')) (() => {
   const st = document.createElement('style');
   st.textContent = `
-#wStp{position:absolute;left:46px;bottom:108px;z-index:3;width:58px;padding:0;margin:0;border:0!important;background:none!important;box-shadow:none!important;min-height:0;line-height:1;color:var(--ink)}
-#wStp .stp{width:52px}#wStp small{display:block;margin-top:3px;font:700 12px/1.2 "Noto Sans KR",sans-serif;white-space:nowrap}
+#wStp{width:38px;padding:0;margin:0;border:0!important;background:none!important;box-shadow:none!important;min-height:0;line-height:1;color:var(--ink)}
+#wStp .stp{width:36px}#wStp>svg{width:36px;height:43px;display:block}
 #wPaper{position:relative}
 #stpOv .panel,#albumOv .panel{max-width:400px;text-align:center;background:#111217;position:relative}
 #stpOv h2,#albumOv h2{font-size:22px;margin:4px 0 12px}
@@ -84,13 +84,15 @@ if (document.getElementById('writer')) (() => {
   setInterval(() => { if (!document.hidden) sync(); }, 5000);
 
   /* ----- 편지 쓰기: 구석의 우표 ----- */
-  const wb = document.createElement('button'); wb.type = 'button'; wb.id = 'wStp'; wb.title = '우표 고르기'; $('wPaper').appendChild(wb);
-  const wDraw = () => { if (!W) return; wb.style.display = W.card ? 'none' : ''; const k = W.stp || ''; if (wb._k !== k) { wb._k = k; wb.innerHTML = stpHTML(k) + '<small>우표 바꾸기</small>'; } };
+  const wb = document.createElement('button'); wb.type = 'button'; wb.id = 'wStp'; wb.title = '우표 고르기'; $('wTools').appendChild(wb);
+  const wDraw = () => { if (!W) return; const c = W.card && STAMPS.find(x => x.id === (W.env || cardEnv() || {}).stamp), k = c ? 'c_' + c.id : W.stp || '';
+    if (wb._k !== k) { wb._k = k; wb.innerHTML = c ? `<svg viewBox="0 0 64 76"><path d="${STP_EDGE}" fill="#fffdf6"/><rect x="7" y="7" width="50" height="62" fill="#7b1e2b"/><g transform="translate(32 38) scale(1.3)">${c.s('#e8c35a')}</g></svg>` : stpHTML(k); } };
   const aw = applyW; window.applyW = function(){ aw(); wDraw(); }; applyW = window.applyW;
   document.body.insertAdjacentHTML('beforeend', `<div class="ov" id="stpOv"><div class="panel"><h2>우표 고르기</h2><div class="stpg" id="stpGrid"></div><button class="big" id="stpNo">닫기</button></div></div>
 <div class="ov" id="albumOv"><div class="panel"><h2>우표첩</h2><div id="albTabs"><button type="button" data-alb="buy">산 우표</button><button type="button" data-alb="got">받은 우표</button></div><div id="albBook"></div>
 <div id="albNav"><button type="button" id="albPrev" aria-label="앞 장"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="albNo"></span><button type="button" id="albNext" aria-label="다음 장"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="big" id="albNoBtn">닫기</button></div></div>`);
-  wb.onclick = e => { e.preventDefault(); e.stopPropagation(); click(); readW(); const b = buy();
+  wb.onclick = e => { e.preventDefault(); e.stopPropagation(); if (W.card) { $('wEnv').onclick(); return; }   // 카드는 봉투 꾸미기(우표·리본·날짜)
+    click(); readW(); const b = buy();
     $('stpGrid').innerHTML = STP.map(s => `<button type="button" data-stp="${s.id}" class="${(W.stp || '') === s.id ? 'sel' : ''}">${stpHTML(s.id)}<small>${s.n}</small><i>${!s.id ? '' : b[s.id] ? '내 우표' : s.price ? s.price + '원' : '무료'}</i></button>`).join('');
     showOv('stpOv'); };
   $('stpNo').onclick = () => { click(); hideOv('stpOv'); };

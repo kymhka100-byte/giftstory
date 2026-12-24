@@ -1655,6 +1655,16 @@ window.RP_EN = {
 "김영민 드림":"From Youngmin Kim",
 "새 메시지가 왔어요":"You have a new message",
 "초대 {0}":"Invite {0}",
-"{0}명":"{0} people"
+"{0}명":"{0} people",
+"이름을 쓰세요":"Write a name",
+"예시 글 · 편지지 바꾸기":"Change sample text \u00b7 paper",
+"글을 쓰거나 '이대로 쓰기'를 눌러 주세요":"Write something or tap 'Use this'",
+"쓰던 글을 저장했어요 · {0}번으로 돌아오면 그대로 있어요":"Your text is saved \u00b7 go back to no. {0} to see it",
+"내일 아침 6시에 도착하게":"Arrive tomorrow at 6 AM",
+"{0}에 도착하게":"Arrive on {0}",
+"✓ 이 봉투로 하기":"\u2713 Use this envelope",
+"{0}명에게 각자 따로 보내요":"Sent separately to {0} people",
+"여기에 보낼 말을 써 주세요":"Write your message here",
+"보낼 말을 써 주세요":"Write your message"
 };
 window.RP_EN_NAME = {"하늘":"Skye","나":"Me","테스트친구":"Test friend","홍길동":"John","엄마":"Mom","손주":"Grandchild","사위":"Son-in-law","아빠":"Dad","할머니":"Grandma","할아버지":"Grandpa","장모":"Mother-in-law","장인":"Father-in-law","민지":"Emma","철수":"Chris","영희":"Emily","민수":"Mike","지영":"Jenny","동현":"Dan","수진":"Susan","현우":"Kevin","미나":"Mina","준호":"Jason","은지":"Grace","태호":"Tom","소라":"Sarah","재민":"James","보람":"Hope","건우":"Ken","다은":"Diana","시우":"Sean","유나":"Yuna"};
