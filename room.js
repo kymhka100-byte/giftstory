@@ -195,6 +195,7 @@ function lhDraw(){
   const m = un[0], key = un.map(x => x.id).join(',');
   if (!a._on || a._k !== key) { a._on = true; a._k = key; letterArriveSnd(); }   // 51번: 봉투가 화면에 나올 때마다 (안 읽은 동안) "편지가 왔어요"
   if (env._k === key) return; env._k = key;
+  if (window.stpEnv) stpEnv(env, m.letter);   // 161번: 특별 우표
   const cd = m.letter && m.letter.card; env.classList.toggle('card', !!cd);   // 53번: 카드는 고른 봉투 그대로
   if (cd) { env._f = ''; env.style.backgroundImage = svgURI(envSVG({ ...cd, to: cd.to || me.name, from: cd.from || m.letter.fromName, at: whenOf(m) })); }
   env.style.animation = 'none'; void env.offsetWidth; env.style.animation = '';

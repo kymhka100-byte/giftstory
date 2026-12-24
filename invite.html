@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=160"></script>
+<script src="lang.js?v=161"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 147번: 친구 초대 안내 페이지 (카톡·문자 초대 링크가 여기로 와요 · 정식 출시하면 index.html 의 inviteURL 만 바꾸면 돼요) -->
 <title>빨간 우체통 비공개 초대</title>
@@ -35,7 +35,7 @@ ol a:active,.sub a:active{background:#1d4a63;border-color:#4fc3ff}
 a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
 .sign{font-family:"Nanum Pen Script",cursive;font-size:min(6.2vw,27px);text-align:right;margin:20px 6px 0;color:#f6ead6}
 .sub{border-top:1px solid #2a2b34;padding-top:18px;margin-top:18px}
-.sub p{margin-bottom:8px}
+.rv{margin:10px 6px 0;font-size:min(4.5vw,19px);text-align:right}
 .sub a{padding:10px 13px;font-size:min(4.25vw,18.5px)}
 </style>
 </head>
@@ -49,9 +49,9 @@ a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
 <li><a href="https://play.google.com/apps/testing/com.giftwav.twa" target="_blank" rel="noopener"><b>2</b><span>입장 확인<small>구글 페이지가 열리면 파란 버튼을 눌러 주세요.</small></span></a></li>
 <li><a id="play" href="https://play.google.com/store/apps/details?id=com.giftwav.twa" target="_blank" rel="noopener"><b>3</b>플레이스토어에서 설치</a></li>
 </ol>
-<div class="sub" id="have" hidden><p>이미 설치하셨으면</p><a id="open" href="/">대화방 열기</a></div>
-<div class="sub"><a id="apple" href="https://giftwav.com/"><span>애플 사용자는 앱에 직접 들어가서 사용하세요<small>giftwav.com</small></span></a></div>
+<div class="sub"><a id="open" href="https://giftwav.com/"><span>이미 설치한 분이나 아이폰 쓰시는 분은 여기를 누르세요</span></a></div>
 <div class="sign">김영민 드림</div>
+<p class="rv">한 달쯤 써 보시고 후기 한마디 남겨 주시면 큰 힘이 돼요.</p>
 </main>
 <script>
 (() => {
@@ -60,15 +60,14 @@ a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
   if (/^[\w-]{3,64}$/.test(q.get('room') || '')) ['room', 'f', 'iv', 'lt', 'gn', 'sv', 'g', 'r', 'n', 'p', 'k'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
   const gm = /^(gawibawibo|ppopgi|penalty)\.html$/.test(q.get('gi') || '') && q.get('gg');   // 149번: 게임 초대
   if (gm) ['gi', 'gg', 'gn'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
-  const qs = o.toString();
+  const qs = o.toString(); let home = location.origin + '/';
   if (qs) {
     const web = gm ? location.origin + '/' + q.get('gi') + '?g=' + encodeURIComponent(gm) + '&n=' + encodeURIComponent(q.get('gn') || '') : location.origin + '/?' + qs + (q.get('lt') ? '&go=1' : '');   // 158번: 편지를 이미 읽고 온 분은 바로 앱 화면으로
-    if (gm) $('open').textContent = '게임 열기';
-    $('apple').href = web;
+    home = web; if (/Android/i.test(ua)) home = web.replace(/&lt=[^&]*/, '');
     $('play').href += '&referrer=' + encodeURIComponent(qs);
-    if (/Android/i.test(ua)) { $('have').hidden = false;
-      $('open').href = 'intent://open?' + qs + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(web.replace(/&lt=[^&]*/, '')) + ';end'; }
   }
+  /* 161번: 상자 하나 - 안드로이드는 설치한 앱이 열리고(없으면 웹), 아이폰은 웹으로 */
+  $('open').href = /Android/i.test(ua) ? 'intent://open' + (qs ? '?' + qs : '') + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(home) + ';end' : home;
   /* 151번: 카톡 안 화면에서는 구글 로그인이 안 돼요 → 저절로 크롬으로 (크롬이 없으면 폰 기본 브라우저), 넘어가면 카톡 안 창은 닫아요
      폰이 막아서 저절로 안 넘어갔을 때는 1·2·3번 아무 데나 눌러도 크롬으로 넘어가요 */
   if (/KAKAOTALK/i.test(ua) && /Android/i.test(ua)) {

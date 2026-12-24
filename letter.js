@@ -63,7 +63,7 @@ async function sendLetterLink(kind, when){
   if (!W.to) W.to = '친구';   // 42번: 받는 사람은 카톡·문자에서 고르니까 이름 안 적어도 돼요
   const id = W.linkRoom || rid(), u = who(), again = !!W.linkRoom;
   const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to: W.to, toUid: null, fromName: u.name, body: nameFill(W.body, W.to === '친구' ? '' : W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when || 0, card: W.env || null, atts: attsOf() } };
+    letter: { to: W.to, toUid: null, fromName: u.name, body: nameFill(W.body, W.to === '친구' ? '' : W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.stp || W.tstGo || '', deliverAt: when || 0, card: W.env || null, atts: attsOf() } };
   const ck = (CARDS.find(c => c.id === W.paper) || {}).kind;   // 158번: 카톡에 크리스마스 카드 · 연하장 · 편지로 다르게 나오게
   const text = T(ck === 'xmas' ? `🎄 ${u.name}님이 보낸 크리스마스 카드가 왔어요. 눌러서 열어 보세요.` : ck === 'ny' ? `🌅 ${u.name}님이 보낸 연하장이 왔어요. 눌러서 열어 보세요.` : `💌 ${u.name}님이 보낸 편지가 왔어요. 눌러서 열어 보세요.`);
   const ru = roomURL(id), shared = shareTo(kind, location.origin + (ck === 'xmas' ? '/xmas.html' : ck === 'ny' ? '/newyear.html' : '/mail.html') + ru.slice(ru.indexOf('?')) + '&lt=1', text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
@@ -92,7 +92,7 @@ async function sendPicked(slow, at){
   if (rec) await stopRec();
   const u = who(), ids = W.toIds || [], when = at || (slow ? nextMorning() : 0);
   const mk = to => ({ from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to, toUid: null, fromName: u.name, body: nameFill(W.body, to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when, card: W.env || null, atts: attsOf() } });
+    letter: { to, toUid: null, fromName: u.name, body: nameFill(W.body, to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.stp || W.tstGo || '', deliverAt: when, card: W.env || null, atts: attsOf() } });
   ids.forEach(id => { const m = mk(roomName(id)); if (id === room && !homeOn) addMsg(m); else pushTo(id, m); });
   if (ids.length) saveSent(ids.map(roomName).join(', ').slice(0, 40), mk(ids.length > 1 ? '' : roomName(ids[0])).letter);   // 54-1번
   if (W.self) LS.set('rp_selfletters', [...selfL(), { ...mk(u.name), id: 'self_' + rid(), self: true }].slice(-60));
@@ -118,7 +118,7 @@ async function sendLetter(slow, at){
   if (!W.to) { toast('받는 사람을 골라 주세요'); $('toBtn').click(); return; }   // 54-1번: 고르기 창(카톡·문자 포함)
   const u = who();
   const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
-    letter: { to: W.to, toUid: uidOf(W.to), fromName: u.name, body: nameFill(W.body, W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: at || (slow ? nextMorning() : 0), card: W.env || null, atts: attsOf() } };
+    letter: { to: W.to, toUid: uidOf(W.to), fromName: u.name, body: nameFill(W.body, W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.stp || W.tstGo || '', deliverAt: at || (slow ? nextMorning() : 0), card: W.env || null, atts: attsOf() } };
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
   saveSent(W.to, m.letter);   // 54-1번
   closeWriter();

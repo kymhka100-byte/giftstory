@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=160"></script>
+<script src="lang.js?v=161"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 158번: 앱이 없는 분도 카톡·문자 편지 링크를 누르면 여기서 봉투를 열고 읽어요 → 다 읽으면 '답장하기' (설치 안내로)
      편지지·카드·봉투는 앱과 같은 파일(paper.js · card.js · style.css)을 써요 -->
@@ -16,7 +16,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=160">
+<link rel="stylesheet" href="style.css?v=161">
 <style>
 html,body{height:auto;min-height:100%;background:#111217}
 main{max-width:520px;margin:0 auto;padding:18px 12px calc(28px + env(safe-area-inset-bottom));word-break:keep-all}
@@ -33,7 +33,15 @@ main{max-width:520px;margin:0 auto;padding:18px 12px calc(28px + env(safe-area-i
 #ltFrom{margin:16px 0 0;text-align:center;font-size:18px;line-height:1.5;color:#e8c9b8}
 #ltBtns{margin-top:16px;text-align:center}
 #replyBar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#111217}   /* 159번: 작은 폰에서도 답장하기가 늘 다 보이게 */
-#replyBar .big{margin:0 auto}
+#replyBar{display:flex;gap:8px;justify-content:center}
+#replyBar .big{margin:0;max-width:260px;min-width:0;padding:8px;font-size:min(4.8vw,20px)}
+#replyBar #fwd{flex:1.5}#replyBar #reply{flex:1}
+#fwBox{padding-top:6px}#fwBox h1{font-size:25px;text-align:center;margin:0 0 16px}
+#fwBox label{display:block;font-size:18px;font-weight:700;margin:0 0 14px}
+#fwBox input,#fwBox textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1.5px solid #6a6b78;background:#1d1e25;color:#fff;font:400 20px/1.5 "Noto Sans KR",sans-serif}
+#fwBox input:focus,#fwBox textarea:focus{outline:3px solid #4fc3ff;outline-offset:1px}
+#fwBox p{font-size:18px;line-height:1.5;margin:0 0 12px}#fwMsg:empty{display:none}#fwMsg{color:#ffd76a}
+#fwKakao{background:#fee500;color:#191919;border-color:#fee500}#fwSms{background:#2e7d4f;border-color:#2e7d4f}#fwNo{background:none;border-color:#4a4b58}
 #replyBar a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
 #readBox{padding-bottom:64px}
 #ltBtns p{font-size:19px;line-height:1.5;margin:0 0 12px}
@@ -63,8 +71,19 @@ main{max-width:520px;margin:0 auto;padding:18px 12px calc(28px + env(safe-area-i
       <button type="button" class="big" id="voice" hidden>목소리 듣기</button>
       <p id="attTx" hidden></p>
     </div>
-    <div id="replyBar"><a class="big red" id="reply" href="/">답장하기</a></div>
+    <div id="replyBar"><a class="big red" id="reply" href="/">답장하기</a><button type="button" class="big" id="fwd">다른 친구한테 보내기</button></div>
   </section>
+  <form id="fwBox" hidden>
+    <h1>다른 친구한테 보내기</h1>
+    <label>받는 사람 (To)<input id="fwTo" maxlength="12" autocomplete="off" placeholder="예: 준규"></label>
+    <label>내용<textarea id="fwBody" rows="9" maxlength="3000"></textarea></label>
+    <label>보내는 사람 (From)<input id="fwFrom" maxlength="12" autocomplete="off" placeholder="내 이름"></label>
+    <p id="fwDate"></p>
+    <p id="fwMsg" role="status"></p>
+    <button type="submit" class="big" id="fwKakao">카톡으로 보내기</button>
+    <button type="button" class="big" id="fwSms">문자로 보내기</button>
+    <button type="button" class="big" id="fwNo">돌아가기</button>
+  </form>
 </main>
 <button type="button" id="snd" aria-label="음악 끄기·켜기" hidden><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <div id="ripOv"><div class="rpst"><div class="rpback"></div><div class="rppap"><div class="rpp1"></div><div class="rpp2"></div></div><div class="rpfront"><div><span class="f"></span><span class="t"></span></div></div><div class="rpstrip"></div></div><div class="rpskip">누르면 바로 열려요</div></div>
@@ -78,10 +97,11 @@ const rpLines = () => Math.max(7, Math.min(24, Math.floor((innerHeight - 246) / 
 const play = (f, v) => { const a = new Audio('sound/' + f); a.volume = v; a.play().catch(() => {}); return a; };
 const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .6);
 </script>
-<script src="card.js?v=160"></script>
-<script src="paper.js?v=160"></script>
-<script src="letter.js?v=160"></script>
-<script src="room.js?v=160"></script>
+<script src="card.js?v=161"></script>
+<script src="paper.js?v=161"></script>
+<script src="letter.js?v=161"></script>
+<script src="room.js?v=161"></script>
+<script src="stamp.js?v=161"></script>
 <script>
 (() => {
   const CFG = { apiKey: 'AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4', authDomain: 'giftwav-9ab6b.firebaseapp.com', databaseURL: 'https://giftwav-9ab6b-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'giftwav-9ab6b', appId: '1:790729206880:web:173a3a34e29e49a0b0a705' };
@@ -96,24 +116,28 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
 
   let msg = null, bgm = null, vo = null, mute = false, autoT = 0;
   const say = (t, again) => { $('envMsg').textContent = t; $('again').hidden = !again; };
+  /* 서버에 이어요 (161번: 읽기와 '다른 친구한테 보내기'가 같이 써요) */
+  async function conn(){
+    for (const v of VERS) {
+      let m; try { const b = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-'; m = await Promise.all([import(b + 'app.js'), import(b + 'database.js'), import(b + 'auth.js')]); } catch (e) { continue; }
+      const [A, D, U] = m, app = A.getApps().find(x => x.name === 'rpLetter') || A.initializeApp(CFG, 'rpLetter');   // 앱 로그인과 섞이지 않게 따로
+      const auth = U.getAuth(app), db = D.getDatabase(app);
+      if (auth.authStateReady) await auth.authStateReady();
+      if (!auth.currentUser) await U.signInAnonymously(auth);
+      return { D, db, uid: auth.currentUser.uid };
+    }
+    throw new Error('net');
+  }
+  async function keyOn(c, rm){ const key = c.D.ref(c.db, 'giftstory/rooms/' + rm + '/keys/' + c.uid); for (let i = 0; ; i++) { try { await c.D.set(key, true); return key; } catch (e) { if (i > 3) throw e; await new Promise(r => setTimeout(r, 600 * (i + 1))); } } }
   async function load(){
     say('💌 편지를 가져오는 중…');
     if (!/^[\w-]{3,64}$/.test(id)) { say('편지 주소가 잘못됐어요. 받은 링크를 다시 눌러 주세요.'); return; }
     let list = null;
-    for (const v of VERS) {
-      let m; try { const b = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-'; m = await Promise.all([import(b + 'app.js'), import(b + 'database.js'), import(b + 'auth.js')]); } catch (e) { continue; }
-      try {
-        const [A, D, U] = m, app = A.getApps().find(x => x.name === 'rpLetter') || A.initializeApp(CFG, 'rpLetter');   // 앱 로그인과 섞이지 않게 따로
-        const auth = U.getAuth(app), db = D.getDatabase(app);
-        if (auth.authStateReady) await auth.authStateReady();
-        if (!auth.currentUser) await U.signInAnonymously(auth);
-        const base = 'giftstory/rooms/' + id, key = D.ref(db, base + '/keys/' + auth.currentUser.uid);
-        for (let i = 0; ; i++) { try { await D.set(key, true); break; } catch (e) { if (i > 3) throw e; await new Promise(r => setTimeout(r, 600 * (i + 1))); } }
-        list = (await D.get(D.query(D.ref(db, base + '/msgs'), D.limitToFirst(20)))).val() || {};
-        D.remove(key).catch(() => {});   // 다 읽었으니 이 방 열쇠는 돌려줘요
-      } catch (e) {}
-      break;
-    }
+    try {
+      const c = await conn(), key = await keyOn(c, id);
+      list = (await c.D.get(c.D.query(c.D.ref(c.db, 'giftstory/rooms/' + id + '/msgs'), c.D.limitToFirst(20)))).val() || {};
+      c.D.remove(key).catch(() => {});   // 다 읽었으니 이 방 열쇠는 돌려줘요
+    } catch (e) {}
     if (!list) { say('편지를 못 가져왔어요. 인터넷을 확인하고 다시 눌러 주세요.', true); return; }
     msg = Object.keys(list).sort().map(k => list[k]).find(m => m && m.type === 'letter' && m.letter) || null;   // 링크로 보낸 편지 = 그 방 첫 편지
     if (!msg) { say('편지를 찾지 못했어요. 보낸 분께 다시 보내 달라고 해 주세요.'); return; }
@@ -126,7 +150,8 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
     e.style.backgroundImage = c ? svgURI(envSVG({ ...c, to: c.to || L.to, from: c.from || L.fromName, at: at || msg.at })) : 'url(letter_invite.jpg)';
     e.querySelector('.f').innerHTML = `${T('당신의 벗')}<br>${esc(L.fromName)}`;
     e.querySelector('.t').innerHTML = `${T('소중한 친구')}<br>${me.name ? esc(me.name) + (window.rpEn ? '' : '에게') : ''}`;
-    if (L.tst && !c && !e.querySelector('.tst')) e.insertAdjacentHTML('beforeend', tstHTML(L.tst));
+    if (L.tst && !c && !stpOf(L.tst) && !e.querySelector('.tst')) e.insertAdjacentHTML('beforeend', tstHTML(L.tst));
+    stpEnv(e, L);   // 161번: 특별 우표
     e.hidden = $('lhMsg').hidden = false;
     if (at > Date.now()) {   // 날짜를 정해 보낸 편지·카드는 그때까지 안 열려요
       const d = new Date(at), h = d.getHours();
@@ -164,6 +189,7 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
       rp.innerHTML = pg.map((t, i) => `<div class="paperbox ${pcls(p)} rpage" ${box}>${i ? '' : to}<div class="${bc}" style="font-size:${f.size}px">${esc(t)}</div>
         ${i === N - 1 ? end : ''}${N > 1 ? `<div class="pno">${i + 1} / ${N}${window.rpEn ? '' : '장'}</div>` : ''}</div>`).join('');
     };
+    $('reply').hidden = !!L.nr;   // 앱 없이 웹에서 보낸 편지는 답장 받을 곳이 없어요
     if (cf) { rp.innerHTML = cardFold(L, p, f, end); cardOpen(rp); }   // 카드는 위로 펼치는 접힌 카드로
     else draw();
     if (!cf && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(draw);   // 손글씨가 늦게 오면 장 나누기를 다시
@@ -171,6 +197,45 @@ const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .
     if (L.voice) { $('voice').hidden = false; $('voice').onclick = voice; setTimeout(voice, 1000); }
     if (L.atts && L.atts.length) { $('attTx').hidden = false; $('attTx').textContent = window.rpEn ? `${L.atts.length} attached file(s) · open them in the app` : `함께 온 파일 ${L.atts.length}개는 앱에서 볼 수 있어요`; }
   }
+  /* 161번: 다른 친구한테 보내기 - 앱이 없어도 이름·내용을 바꿔서 카톡·문자로 (받은 편지지·카드·봉투 그대로) */
+  const TAG = '{이름}'; let fwBase = '', fwId = '', fwSaved = '', fwBusy = false;
+  const fwSay = t => { $('fwMsg').textContent = t; };
+  $('fwd').onclick = () => {
+    const L = msg.letter, d = new Date(); fwBase = fwdBody(L, TAG); fwId = fwSaved = '';
+    if (bgm) bgm.pause(); if (vo) vo.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $('fwTo').value = ''; $('fwFrom').value = me.name || ''; $('fwBody').value = fwBase.split(TAG).join('○○'); $('fwBody')._auto = $('fwBody').value;
+    $('fwDate').textContent = '날짜: ' + (window.rpEn ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`);
+    fwSay(''); $('readBox').hidden = true; $('snd').hidden = true; $('fwBox').hidden = false; scrollTo(0, 0); conn().catch(() => {});
+  };
+  $('fwNo').onclick = () => { $('fwBox').hidden = true; $('readBox').hidden = false; scrollTo(0, 0); if (bgm) { $('snd').hidden = false; if (!mute) bgm.play().catch(() => {}); } };
+  $('fwTo').oninput = () => { const b = $('fwBody'); if (b.value === b._auto) b.value = b._auto = fwBase.split(TAG).join($('fwTo').value.trim() || '○○'); };
+  async function fwSend(kind){
+    if (fwBusy) return;
+    const L = msg.letter, to = $('fwTo').value.trim(), from = $('fwFrom').value.trim(), body = $('fwBody').value.trim();
+    if (!to) { fwSay('받는 사람 이름을 써 주세요'); $('fwTo').focus(); return; }
+    if (!body) { fwSay('내용을 써 주세요'); $('fwBody').focus(); return; }
+    if (!from) { fwSay('보내는 사람 이름을 써 주세요'); $('fwFrom').focus(); return; }
+    fwBusy = true; fwSay('편지를 봉투에 넣는 중…');
+    const sig = JSON.stringify([to, from, body]);
+    try {
+      if (fwSaved !== sig) {   // 고친 것이 있으면 새 편지로
+        fwId = [...crypto.getRandomValues(new Uint8Array(12))].map(x => (x % 36).toString(36)).join('');
+        const c = await conn(), key = await keyOn(c, fwId);
+        const nl = { to, toUid: null, fromName: from, body, paper: L.paper || 'tulip', paperData: L.paperData || null, font: L.font || 'pen', stickers: L.stickers || [], voice: null, align: L.align || '', tst: '', deliverAt: 0, card: L.card ? { ...L.card, to, from } : null, atts: null, nr: 1 };
+        await c.D.push(c.D.ref(c.db, 'giftstory/rooms/' + fwId + '/msgs'), { from: c.uid, name: from, type: 'letter', at: Date.now(), read: false, letter: nl });
+        c.D.remove(key).catch(() => {}); fwSaved = sig;
+      }
+    } catch (e) { fwBusy = false; fwSay('편지를 못 보냈어요. 인터넷을 확인하고 다시 눌러 주세요.'); return; }
+    fwBusy = false;
+    const k = (CARDS.find(x => x.id === L.paper) || {}).kind, url = location.origin + (k === 'xmas' ? '/xmas.html' : k === 'ny' ? '/newyear.html' : '/mail.html') + '?room=' + fwId + '&f=' + encodeURIComponent(from) + '&lt=1';
+    const text = T(k === 'xmas' ? `🎄 ${from}님이 보낸 크리스마스 카드가 왔어요. 눌러서 열어 보세요.` : k === 'ny' ? `🌅 ${from}님이 보낸 연하장이 왔어요. 눌러서 열어 보세요.` : `💌 ${from}님이 보낸 편지가 왔어요. 눌러서 열어 보세요.`);
+    if (kind === 'sms') { fwSay(''); location.href = 'sms:?body=' + encodeURIComponent(text + '\n' + url); return; }
+    if (navigator.share) { try { await navigator.share({ url }); fwSay('보낸 편지는 친구가 링크를 누르면 열려요'); return; } catch (e) { if (e.name === 'AbortError') { fwSay(''); return; } if (e.name === 'NotAllowedError') { fwSay('편지가 준비됐어요. 한 번 더 눌러 주세요.'); return; } } }
+    try { await navigator.clipboard.writeText(url); fwSay('편지 주소를 복사했어요. 보낼 친구 카톡 대화창에 붙여 넣어 주세요.'); }   // 카톡 안 창은 공유 창을 못 띄워요
+    catch (e) { fwSay('이 주소를 길게 눌러 복사해서 친구에게 보내 주세요: ' + url); }
+  }
+  $('fwBox').onsubmit = e => { e.preventDefault(); fwSend('kakao'); };
+  $('fwSms').onclick = () => fwSend('sms');
   function tts(){   // 앱의 스피커처럼: 누르면 읽고, 다시 누르면 멈춰요
     const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); if (bgm) bgm.volume = LBGM_VOL; return; }
     const L = msg.letter, ko = ss.getVoices().find(v => /^ko/i.test(v.lang)); if (vo) vo.pause(); if (bgm) bgm.volume = .08;

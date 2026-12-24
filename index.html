@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=160"></script>
+<script src="lang.js?v=161"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=160">
+<link rel="stylesheet" href="style.css?v=161">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -691,7 +691,7 @@
 </div></div>
 <div class="ov" id="admOv"><div class="panel">
   <h2>🛠 관리자</h2>
-  <div class="tvia"><button id="admRep">🚨 신고 목록</button><button id="admFb">💡 건의 목록</button></div>
+  <div class="tvia"><button id="admRep">🚨 신고 목록</button><button id="admFb">💡 건의 목록</button><button id="admRv">⭐ 후기 목록</button></div>
   <div id="admList" style="text-align:left;font-size:15px;line-height:1.6;max-height:60vh;overflow:auto"></div>
   <button class="big" data-close>닫기</button>
 </div></div>
@@ -750,18 +750,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=160"></script>
-<script src="invite.js?v=160"></script>
-<script src="native.js?v=160"></script>
+<script src="notice.js?v=161"></script>
+<script src="invite.js?v=161"></script>
+<script src="native.js?v=161"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=160"><\/script>')</script>
-<script src="login.js?v=160"></script>
-<script src="chat.js?v=160"></script>
-<script src="letter.js?v=160"></script>
-<script src="todo2.js?v=160"></script>
-<script src="room.js?v=160"></script>
-<script src="card.js?v=160"></script>
-<script src="paper.js?v=160"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=161"><\/script>')</script>
+<script src="login.js?v=161"></script>
+<script src="chat.js?v=161"></script>
+<script src="letter.js?v=161"></script>
+<script src="todo2.js?v=161"></script>
+<script src="room.js?v=161"></script>
+<script src="card.js?v=161"></script>
+<script src="paper.js?v=161"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -782,7 +782,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '160';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '161';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1983,6 +1983,7 @@ function backStep(){
   }
   if (whoF && !homeOn && !anyOv()) { whoF = null; render.jump = true; render(); syncLayer(); return; }   // 60번: '한 말만 보기'에서 뒤로 → 원래 대화로
   if ($('paOv') && $('paOv').classList.contains('show')) { hideOv('paOv'); syncLayer(); return; }   // 151번: 플레이스토어 설치 창만 닫기
+  if ($('stpOv') && $('stpOv').classList.contains('show')) { hideOv('stpOv'); syncLayer(); return; }   // 161번: 우표 고르기에서 뒤로 → 쓰던 편지로
   if ($('newOv').classList.contains('show')) { hideOv('newOv'); syncLayer(); return; }   // 42번 · 160번: 친구 창에서 뒤로 → 바로 전 화면으로 (쓰던 편지 · 할 일)
   if (lwFrom && $('writer').classList.contains('show')) { lwFrom = false; closeAll(); showOv('lwOv'); syncLayer(); return; }   // 79번: 카드·편지 쓰기에서 뒤로 → 아이콘 4개 고르는 화면으로
   const wl = $('readOv').classList.contains('show') && !!(curLetter && curLetter.welcome);   // 151번: 첫 편지는 뒤로 가기로 닫아도 '친구에게 편지를 쓸까요?' 창
@@ -2737,22 +2738,25 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=160"></script>
-<script src="together.js?v=160"></script>
-<script src="videocall.js?v=160"></script>
-<script src="silver.js?v=160"></script>
-<script src="todo.js?v=160"></script>
-<script src="storage.js?v=160"></script>
-<script src="diary.js?v=160"></script>
-<script src="community.js?v=160"></script>
-<script src="lock.js?v=160"></script>
-<script src="nick.js?v=160"></script>
-<script src="letter2.js?v=160"></script>
-<script src="nudge.js?v=160"></script>
-<script src="group.js?v=160"></script>
-<script src="spk.js?v=160"></script>
-<script src="appask.js?v=160"></script>
-<script src="jump.js?v=160"></script>
+<script src="shop.js?v=161"></script>
+<script src="together.js?v=161"></script>
+<script src="videocall.js?v=161"></script>
+<script src="silver.js?v=161"></script>
+<script src="todo.js?v=161"></script>
+<script src="storage.js?v=161"></script>
+<script src="diary.js?v=161"></script>
+<script src="community.js?v=161"></script>
+<script src="lock.js?v=161"></script>
+<script src="nick.js?v=161"></script>
+<script src="letter2.js?v=161"></script>
+<script src="nudge.js?v=161"></script>
+<script src="group.js?v=161"></script>
+<script src="stamp.js?v=161"></script>
+<script src="fwd.js?v=161"></script>
+<script src="review.js?v=161"></script>
+<script src="spk.js?v=161"></script>
+<script src="appask.js?v=161"></script>
+<script src="jump.js?v=161"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -2834,9 +2838,10 @@ document.addEventListener('click', e => {
   dictate($(b.dataset.tk), b);
 });
 /* 💡 건의하기 */
-let fbBug = false;
+const RV_TAG = '⭐ [후기] ';
+let fbBug = false, fbRv = false;   // fbRv = 161번: 후기 (review.js)
 function fbOpen(bug){   // 70번: 🐞 버그 신고도 같은 창 (보내면 건의 목록에 🐞 붙어서)
-  fbBug = !!bug; click(); $('fbTxt').value = '';
+  fbBug = !!bug; fbRv = false; click(); $('fbTxt').value = '';
   $('fbTitle').textContent = bug ? '🐞 버그 신고' : '💡 건의하기 · 제안하기';
   $('fbHint').textContent = bug ? '어느 화면에서 무엇을 눌렀더니 어떻게 됐는지 적어 주세요' : '불편한 점이나 바라는 점을 적어 주세요';
   $('fbSend').textContent = bug ? '🐞 보내기' : '💡 보내기';
@@ -2846,7 +2851,7 @@ $('fbBtn').onclick = () => fbOpen(false);
 $('fbSend').onclick = async () => {
   click(); const t = $('fbTxt').value.trim(); if (!t) { toast('내용을 적어 주세요'); return; }
   if (!fbOk()) return;
-  try { await FB.D.push(FB.D.ref(FB.db, 'giftstory/feedback'), { by: authUid, name: me.name, text: (fbBug ? '🐞 [버그] ' : '') + t.slice(0, 2000), bug: fbBug ? 1 : null, at: Date.now() }); hideOv('fbOv'); toast(fbBug ? '🐞 고마워요! 빨리 고칠게요' : '💡 고마워요! 잘 읽어 볼게요'); }
+  try { await FB.D.push(FB.D.ref(FB.db, 'giftstory/feedback'), { by: authUid, name: me.name, text: (fbBug ? '🐞 [버그] ' : fbRv ? RV_TAG : '') + t.slice(0, 2000), bug: fbBug ? 1 : null, at: Date.now() }); hideOv('fbOv'); toast(fbBug ? '🐞 고마워요! 빨리 고칠게요' : fbRv ? '소중한 후기 고마워요!' : '💡 고마워요! 잘 읽어 볼게요'); }
   catch (e) { toast('못 보냈어요 (서버 규칙 확인)'); }
 };
 /* 🚪 탈퇴하기 */
@@ -2871,19 +2876,20 @@ const ago = t => new Date(t).toLocaleString(RPL, { month: 'numeric', day: 'numer
 $('admBtn').onclick = () => { click(); if (!isAdm()) return; showOv('admOv'); admLoad('reports'); };
 $('admRep').onclick = () => { click(); admLoad('reports'); };
 $('admFb').onclick = () => { click(); admLoad('feedback'); };
-async function admLoad(kind){
+$('admRv').onclick = () => { click(); admLoad('feedback', true); };   // 161번: 후기만 "이름 - 내용 - 날짜"로 쭉
+async function admLoad(kind, rv){
   const box = $('admList'); box.innerHTML = '불러오는 중…';
   try {
-    const v = (await FB.D.get(FB.D.query(FB.D.ref(FB.db, 'giftstory/' + kind), FB.D.limitToLast(100)))).val() || {};
+    const v = (await FB.D.get(FB.D.query(FB.D.ref(FB.db, 'giftstory/' + kind), FB.D.limitToLast(kind === 'feedback' ? 500 : 100)))).val() || {};
     const ban = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/banned'))).val() || {};
-    const rows = Object.entries(v).sort((a, b) => b[1].at - a[1].at);
+    const isRv = r => String(r.text || '').startsWith(RV_TAG), rows = Object.entries(v).filter(([, r]) => kind !== 'feedback' || isRv(r) === !!rv).sort((a, b) => b[1].at - a[1].at);
+    box.dataset.kind = kind; box.dataset.rv = rv ? 1 : '';
     if (!rows.length) { box.innerHTML = '<div class="pin-empty">아직 없어요</div>'; return; }
-    box.innerHTML = rows.map(([k, r]) => kind === 'reports'
+    box.innerHTML = rv ? rows.map(([k, r]) => `<div style="border-bottom:1px solid #333;padding:8px 0;white-space:pre-wrap"><b>${esc(r.name || '')}</b> - ${esc(r.text.slice(RV_TAG.length))} - <span style="color:#aaa">${ago(r.at)}</span> <button data-del="${esc(k)}">지우기</button></div>`).join('') : rows.map(([k, r]) => kind === 'reports'
       ? `<div style="border-bottom:1px solid #333;padding:8px 0"><b>🚨 ${esc(r.name || '')}</b> · ${esc(r.why || '')} <span style="color:#888">${ago(r.at)} · 신고: ${esc(r.byName || '')}</span>
          ${r.text ? `<div>${esc(r.text)}</div>` : ''}${(r.last || []).map(t => `<div style="color:#aaa;font-size:13px">${esc(t)}</div>`).join('')}
          <div>${(r.uids || []).map(u => ban[u] ? `<button data-unban="${esc(u)}">✅ 정지 풀기</button>` : `<button data-ban="${esc(u)}" data-nm="${esc(r.name || '')}">🚫 강제 탈퇴</button>`).join(' ')} <button data-del="${esc(k)}">🗑 지우기</button></div></div>`
       : `<div style="border-bottom:1px solid #333;padding:8px 0"><b>💡 ${esc(r.name || '')}</b> <span style="color:#888">${ago(r.at)}</span><div style="white-space:pre-wrap">${esc(r.text || '')}</div><button data-del="${esc(k)}">🗑 지우기</button></div>`).join('');
-    box.dataset.kind = kind;
   } catch (e) { box.innerHTML = '못 불러왔어요 (서버 규칙 확인)'; }
 }
 $('admList').addEventListener('click', async e => {
@@ -2893,7 +2899,7 @@ $('admList').addEventListener('click', async e => {
     if (b.dataset.ban) { if (!confirm(`'${b.dataset.nm}'님을 강제 탈퇴시킬까요?\n이 사람은 앱을 더 쓸 수 없어요.`)) return; await FB.D.set(FB.D.ref(FB.db, 'giftstory/banned/' + b.dataset.ban), { at: Date.now(), by: authUid }); toast('🚫 강제 탈퇴시켰어요'); }
     else if (b.dataset.unban) { await FB.D.remove(FB.D.ref(FB.db, 'giftstory/banned/' + b.dataset.unban)); toast('✅ 정지를 풀었어요'); }
     else if (b.dataset.del) { await FB.D.remove(FB.D.ref(FB.db, 'giftstory/' + kind + '/' + b.dataset.del)); }
-    admLoad(kind);
+    admLoad(kind, !!$('admList').dataset.rv);
   } catch (err) { toast('안 됐어요 (서버 규칙 확인)'); }
 });
 /* 🍀 모르는 사람에게 편지 (giftstory/stranger/<번호> = { from, name, at, letter, to, got }) */
@@ -2905,7 +2911,7 @@ async function stSend(slow){
   if (rec) await stopRec();
   if (!fbOk()) return;
   const u = who(), to = W.stranger.uid || null;
-  const L = { to: to ? (W.stranger.name || '모르는 분') : '모르는 분', toUid: null, fromName: u.name, body: badClean(W.body), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: 0, card: W.env || null, atts: attsOf() };
+  const L = { to: to ? (W.stranger.name || '모르는 분') : '모르는 분', toUid: null, fromName: u.name, body: badClean(W.body), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.stp || W.tstGo || '', deliverAt: 0, card: W.env || null, atts: attsOf() };
   const draft = W.draftId;
   closeWriter(); W.stranger = null;   // 61번: 보내기를 누르면 창부터 닫아요 (서버 답을 기다리다 멈추지 않게)
   try { await Promise.race([FB.D.push(FB.D.ref(FB.db, 'giftstory/stranger'), { from: authUid, name: u.name, at: Date.now(), to, letter: L }), new Promise(ok => setTimeout(ok, 8000))]); }
