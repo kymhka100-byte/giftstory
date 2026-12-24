@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 화면 158번: 앱 없이도 편지·카드 읽기(letter.html) · 펼치는 카드 · 카드 예시 글 · 닉네임 고침 · 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
+<!-- 화면 159번: 편지·카드 받는 사람도 친구 창 하나로 · 카드 봉투 사선 리본과 꽃 · 답장하기 버튼 늘 보이게 · 158번: 앱 없이도 편지·카드 읽기(letter.html) · 펼치는 카드 · 카드 예시 글 · 닉네임 고침 · 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=158"></script>
+<script src="lang.js?v=159"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=158">
+<link rel="stylesheet" href="style.css?v=159">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -230,20 +230,6 @@
   </div>
 </div>
 
-<!-- 22번: 빨간 우체통 친구에게 한꺼번에 -->
-<div class="ov" id="toOv">
-  <div class="panel">
-    <h2>📮 누구에게 보낼까요?</h2>
-    <button class="big" id="toAll" style="margin-top:0">☑ 모두 선택</button>
-    <div class="mrow" data-to="__me" id="toMe"><span class="ck">☐</span><b>📝 나에게 쓰기 (내 편지함으로)</b></div>
-    <div id="toList"></div>
-    <div class="tvia"><button data-tvia="kakao">💬 카톡으로 보내기</button><button data-tvia="sms">✉ 문자로 보내기</button></div>
-    <button class="big" id="toStranger">🍀 모르는 사람에게 보내기</button>
-    <button class="big r" id="toSend">📮 보내기</button>
-    <button class="big" data-close>닫기</button>
-  </div>
-</div>
-
 <!-- 우체통 열기 (받은 편지) -->
 <div class="ov" id="boxOv">
   <div id="popInfo"></div>
@@ -363,6 +349,7 @@
 <!-- 153번: 친구 창 하나로 (친구 목록 체크 → 닉네임으로 찾기 → 카톡 · 문자) -->
 <div class="ov" id="newOv">
   <div class="panel">
+    <h2 id="newHead" hidden>📮 누구에게 보낼까요?</h2>
     <div id="newPick"></div>
     <button class="big" id="newPickGo"></button>
     <div class="nkBar"><input class="in" id="nickQ" maxlength="12" placeholder="닉네임으로 친구 찾기" enterkeyhint="search"><button class="big" id="nickGo">찾기</button></div>
@@ -778,18 +765,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=158"></script>
-<script src="invite.js?v=158"></script>
-<script src="native.js?v=158"></script>
+<script src="notice.js?v=159"></script>
+<script src="invite.js?v=159"></script>
+<script src="native.js?v=159"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=158"><\/script>')</script>
-<script src="login.js?v=158"></script>
-<script src="chat.js?v=158"></script>
-<script src="letter.js?v=158"></script>
-<script src="todo2.js?v=158"></script>
-<script src="room.js?v=158"></script>
-<script src="card.js?v=158"></script>
-<script src="paper.js?v=158"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=159"><\/script>')</script>
+<script src="login.js?v=159"></script>
+<script src="chat.js?v=159"></script>
+<script src="letter.js?v=159"></script>
+<script src="todo2.js?v=159"></script>
+<script src="room.js?v=159"></script>
+<script src="card.js?v=159"></script>
+<script src="paper.js?v=159"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -810,7 +797,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '158';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '159';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -970,7 +957,7 @@ let isDev = !!LS.get('rp_dev', false); document.body.classList.toggle('dev', isD
 let keyed = {};
 /* 방 열기 (방마다 따로 대화) - 방은 이름이 아니라 고유 번호(room)로 찾아요 */
 /* 48번: 사람 목록마다 맨 위에 🔍 찾기 (4명 넘으면 보여요) */
-[['hFriends', '.hrow'], ['hGroup', '.hrow[data-gmem]'], ['toList', '.mrow'], ['pickList', '.mrow[data-pick]:not(.inv)'], ['pinList', '.mrow[data-id]']].forEach(([i, r]) => srchSetup(i, r));
+[['hFriends', '.hrow'], ['hGroup', '.hrow[data-gmem]'], ['pickList', '.mrow[data-pick]:not(.inv)'], ['pinList', '.mrow[data-id]']].forEach(([i, r]) => srchSetup(i, r));
 /* 18번: 친구 목록 첫 화면 (뒤로 가기 하면 여기로) */
 /* 48번: 편지 쓰기 메인 화면 그리기 (편지가 와 있으면 봉투를 크게) */
 let lasT = 0;
@@ -1242,6 +1229,7 @@ document.querySelectorAll('[data-shares]').forEach(d => d.innerHTML =
   `<button class="shico" data-share="kakao" title="카카오톡">${ICON_KAKAO}</button><button class="shico" data-share="sms" title="문자">${ICON_SMS}</button>`);   // 129번: 아이콘 밑 글씨 없이
 /* 공유 창을 먼저 띄우고, 다 보내고 나서 초대 창을 닫아요 (먼저 닫으면 공유 창이 취소돼 친구 고르기가 안 나와요) */
 document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
+  if (toWin) { toVia(b.dataset.share); return; }   // 159번: 편지·카드 받는 사람을 고르는 중
   click();
   const here = !homeOn && room && !isSelf(room) && (nameMulti(room) || !othersIn(room).length) ? room : null;   // 단체방·아직 빈 방이면 이 방으로, 1:1 대화 중이면 새 방으로 (예전 대화에 안 섞이게)
   await shareTo(b.dataset.share, inviteURL(here || makeNewRoom()), inviteText(), { f: me.name, t: '' });
@@ -1669,10 +1657,10 @@ $('wSend').onclick = () => {   // 78번: 그냥 보내기 / 예쁘게 꾸며서 
   readW(); if (!W.body.trim()) { toast('✏ 편지 내용을 다 써 주세요'); $('wBody').focus(); return; }
   click(); showOv('scOv'); syncLayer();
 };
-$('scPlain').onclick = () => { click(); $('scOv').classList.remove('show'); W.env = null; sendLetter(false); };
+$('scPlain').onclick = () => { click(); $('scOv').classList.remove('show'); W.env = cardEnv(); sendLetter(false); };
 $('scDeco').onclick = () => {
   click(); rustle(.4); $('scOv').classList.remove('show');
-  EO = { env: 'wine', stamp: '', seal: 'gold', rib: '', ...(W.env || {}), when: 0 };
+  EO = { env: 'wine', stamp: '', seal: 'gold', rib: '', ...(cardEnv() || {}), ...(W.env || {}), when: 0 };
   $('envTo').value = (W.env && W.env.to) || (/모든 친구|All friends|,/.test(W.to || '') ? '' : (W.to || ''));
   $('envFrom').value = (W.env && W.env.from) || who().name;
   $('envWhen').value = ''; drawEnv(); showOv('envOv'); syncLayer();
@@ -1686,14 +1674,14 @@ $('wSlow').onclick = () => { click(); readW(); if (!W.body.trim()) { toast('✏ 
 $('tsList').addEventListener('click', e => { const b = e.target.closest('[data-ts]'); if (!b || !W) return;
   W.tstGo = b.dataset.ts; hideOv('tsOv'); dingdong(); toast('📮 톱니 우표를 붙였어요'); sendLetter(true); });
 /* 22번: 빨간 우체통 친구 고르기 (모두 선택 가능) → 친구마다 그 방 우체통으로 */
-const toSel = new Set();
+const toSel = new Set(); let toWin = false;   // toWin = 친구 창이 편지 받는 사람 고르기로 열렸어요
 $('toBtn').onclick = () => {   // 26번: 내용을 쓰기 전에도 받는 사람을 고를 수 있어요
   click(); readW();
   toSel.clear();
   if (W.toIds) W.toIds.forEach(id => toSel.add(id));
   else { const hit = visibleRooms().find(x => W.to && roomName(x.id) === W.to); if (hit) toSel.add(hit.id); }
   if (W.self) toSel.add('__me');
-  drawTo(); showOv('toOv');
+  frWin(true);   // 159번: 친구 찾기와 같은 창 (group.js)
 };
 /* 36번: 편지 '모든 친구에게' */
 $('wAllBtn').onclick = () => {
@@ -1705,25 +1693,20 @@ $('wAllBtn').onclick = () => {
   else { const p = W.allPrev || { to: '', toIds: null, self: false, via: null }; W.allPrev = null; W.to = p.to; W.toIds = p.toIds; W.self = p.self; W.via = p.via; }   // 70번: 체크 풀면 원래 받는 사람으로 (카톡·문자 창이 뜨던 것)
   $('wTo').value = W.to;
 };
-$('toMe').onclick = () => { click(); toSel.has('__me') ? toSel.delete('__me') : toSel.add('__me'); drawTo(); };
-$('toList').addEventListener('click', e => { const r = e.target.closest('[data-to]'); if (!r) return; click(); const id = r.dataset.to; toSel.has(id) ? toSel.delete(id) : toSel.add(id); drawTo(); });
-$('toAll').onclick = () => { click(); const list = visibleRooms(), all = list.every(x => toSel.has(x.id)); toSel.clear(); if (!all) list.forEach(x => toSel.add(x.id)); drawTo(); };
-$('toSend').onclick = async () => {
-  if (!toSel.size) { toast('보낼 친구를 골라 주세요'); return; }
+function toDone(){   // 고른 친구에게 보내기
   readW();
   W.stranger = null; W.self = toSel.has('__me'); W.toIds = [...toSel].filter(x => x !== '__me');
   W.to = [...(W.self ? ['나'] : []), ...W.toIds.map(roomName)].join(', ').slice(0, 40);
-  $('wTo').value = W.to; hideOv('toOv');
+  $('wTo').value = W.to; hideOv('newOv');
   if (!W.body.trim()) { click(); toast('받는 사람을 정했어요 · ✏ 편지 내용을 다 써 주세요'); return; }   // 아직 안 썼으면 고르기만
   sendLetter(false);
-};
+}
 /* 54-1번: '누구에게 보낼까요?' 창에서 카톡·문자 고르기 → 편지를 다 썼으면 바로 보내기 */
-$('toOv').addEventListener('click', e => {
-  const b = e.target.closest('[data-tvia]'); if (!b) return;
-  click(); readW(); W.stranger = null; W.via = b.dataset.tvia; W.toIds = null; W.self = false; hideOv('toOv');
-  if (!W.body.trim()) { toast(`${W.via === 'kakao' ? '카톡' : '문자'}으로 보내요 · 편지를 다 쓰고 보내기를 누르면 그때 보내져요`); return; }
+function toVia(kind){
+  click(); readW(); W.stranger = null; W.via = kind; W.toIds = null; W.self = false; hideOv('newOv');
+  if (!W.body.trim()) { toNameMode(); return; }   // 받는 분 이름부터 (letter2.js)
   sendLetter(false);
-});
+}
 /* 54-1번: 보낸 편지함 (이 폰에 저장) */
 const sentL = () => LS.get('rp_sentletters', []);
 const topName = () => { const m = ((W && W.body) || '').trim().split('\n')[0].match(/^\s*(?:사랑하는\s*|보고\s*싶은\s*|그리운\s*)?(.{1,12}?)\s*(?:에게|께)/); return m ? m[1].trim() : ''; };
@@ -2021,7 +2004,7 @@ function backStep(){
   }
   if (whoF && !homeOn && !anyOv()) { whoF = null; render.jump = true; render(); syncLayer(); return; }   // 60번: '한 말만 보기'에서 뒤로 → 원래 대화로
   if ($('paOv') && $('paOv').classList.contains('show')) { hideOv('paOv'); syncLayer(); return; }   // 151번: 플레이스토어 설치 창만 닫기
-  if ($('writer').classList.contains('show') && $('toOv').classList.contains('show')) { hideOv('toOv'); syncLayer(); return; }   // 42번: 받는 사람 고르기에서 뒤로 → 쓰던 편지로
+  if ($('writer').classList.contains('show') && $('newOv').classList.contains('show')) { hideOv('newOv'); syncLayer(); return; }   // 42번: 받는 사람 고르기에서 뒤로 → 쓰던 편지로
   if (lwFrom && $('writer').classList.contains('show')) { lwFrom = false; closeAll(); showOv('lwOv'); syncLayer(); return; }   // 79번: 카드·편지 쓰기에서 뒤로 → 아이콘 4개 고르는 화면으로
   const wl = $('readOv').classList.contains('show') && !!(curLetter && curLetter.welcome);   // 151번: 첫 편지는 뒤로 가기로 닫아도 '친구에게 편지를 쓸까요?' 창
   const vOn = $('videoPanel').classList.contains('show'), hadOv = anyOv() || vOn, wasRW = $('writer').classList.contains('show') || $('readOv').classList.contains('show') || $('lwOv').classList.contains('show');   // 78번 · 79번: 아이콘 4개 화면에서 뒤로 → 할 일·친구 목록
@@ -2395,7 +2378,7 @@ $('wEnv').onclick = () => {
   if (!W.body.trim()) { toast('✏ 카드 내용을 다 써 주세요'); $('wBody').focus(); return; }
   click(); rustle(.4);
   const when = cardDay(W.card);
-  EO = { env: 'wine', stamp: '', seal: 'gold', rib: '', ...(W.env || {}), when };
+  EO = { env: 'wine', stamp: '', seal: 'gold', rib: '#e8c35a', ...(W.env || {}), when };
   $('envTo').value = (W.env && W.env.to) || (W.via || /모든 친구|All friends|,/.test(W.to) ? '' : W.to);
   $('envFrom').value = (W.env && W.env.from) || who().name;
   $('envWhen').value = when ? toLocal(when) : '';
@@ -2775,22 +2758,22 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=158"></script>
-<script src="together.js?v=158"></script>
-<script src="videocall.js?v=158"></script>
-<script src="silver.js?v=158"></script>
-<script src="todo.js?v=158"></script>
-<script src="storage.js?v=158"></script>
-<script src="diary.js?v=158"></script>
-<script src="community.js?v=158"></script>
-<script src="lock.js?v=158"></script>
-<script src="nick.js?v=158"></script>
-<script src="letter2.js?v=158"></script>
-<script src="nudge.js?v=158"></script>
-<script src="group.js?v=158"></script>
-<script src="spk.js?v=158"></script>
-<script src="appask.js?v=158"></script>
-<script src="jump.js?v=158"></script>
+<script src="shop.js?v=159"></script>
+<script src="together.js?v=159"></script>
+<script src="videocall.js?v=159"></script>
+<script src="silver.js?v=159"></script>
+<script src="todo.js?v=159"></script>
+<script src="storage.js?v=159"></script>
+<script src="diary.js?v=159"></script>
+<script src="community.js?v=159"></script>
+<script src="lock.js?v=159"></script>
+<script src="nick.js?v=159"></script>
+<script src="letter2.js?v=159"></script>
+<script src="nudge.js?v=159"></script>
+<script src="group.js?v=159"></script>
+<script src="spk.js?v=159"></script>
+<script src="appask.js?v=159"></script>
+<script src="jump.js?v=159"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -2939,11 +2922,6 @@ const stIn = () => LS.get('rp_stIn', []);
 const stOffOn = () => !!LS.get('rp_noStranger', false);
 function stOffUi(){ $('stOff').textContent = stOffOn() ? '🍀 모르는 편지 받기: 꺼짐 (안 받아요)' : '🍀 모르는 편지 받기: 켜짐'; }
 $('stOff').onclick = () => { click(); LS.set('rp_noStranger', !stOffOn()); stOffUi(); toast(stOffOn() ? '이제 모르는 사람 편지는 안 받아요' : '모르는 사람 편지를 다시 받아요'); };
-$('toStranger').onclick = () => {
-  click(); readW(); W.stranger = { uid: null }; W.toIds = null; W.self = false; W.via = null; W.to = T('모르는 분'); $('wTo').value = W.to; hideOv('toOv');
-  if (!W.body.trim()) { toast('🍀 모르는 누군가에게 보내요 · 편지를 다 쓰고 보내기를 누르세요'); return; }
-  sendLetter(false);
-};
 async function stSend(slow){
   if (rec) await stopRec();
   if (!fbOk()) return;

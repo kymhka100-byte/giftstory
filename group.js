@@ -19,6 +19,7 @@
 #newPick .gpr i{flex:none;width:22px;height:22px;border:2px solid #aaa;border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:900;color:#111}
 #newPick .gpr.on i{background:#ffd76a;border-color:#ffd76a}
 #newPick .gpr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#newOv h2{margin:0 0 10px;font-size:20px}
 #newPickGo{display:none}
 #newPickGo.show{display:block}
 body:not(.dark) #newPick{border-color:#ddd}
@@ -31,21 +32,45 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   /* 지금 대화 중인 방 (나와의 대화 빼고) */
   const hereRoom = () => (!homeOn && room && !isSelf(room)) ? room : null;
 
+  /* 159번: 편지·크리스마스 카드·연하장 받는 사람도 이 창에서 (고른 친구 = toSel) */
+  const row = (id, on, nm) => `<div class="gpr${on ? ' on' : ''}" data-gp="${id}"><i>${on ? '✓' : ''}</i><b>${nm}</b></div>`;
+  let toNew = [];   // 이 창에서 방금 친구 신청한 사람 (아직 안 들어와서 목록에 없어요)
+  const toRooms = () => { const l = visibleRooms().sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0)).map(x => x.id); return [...toNew.filter(id => !l.includes(id)), ...l]; };
+  function drawTo(){
+    const ids = toRooms(), all = ids.length && ids.every(id => toSel.has(id));
+    [...toSel].forEach(id => { if (id !== '__me' && !ids.includes(id)) toSel.delete(id); });
+    box.innerHTML = (ids.length > 1 ? row('__all', all, '모두 선택') : '') + ids.map(id => { const n = dupNo(id); return row(id, toSel.has(id), esc(roomName(id)) + (n ? ` <small class="dupt">${n}</small>` : '')); }).join('')
+      + row('__me', toSel.has('__me'), '나에게 쓰기 (내 편지함으로)');
+    go.textContent = (W && W.body.trim() ? '📮 보내기' : '✓ 받는 사람 정하기') + ` (${toSel.size}명)`;
+    go.classList.toggle('show', toSel.size > 0);
+  }
+  window.frWin = to => {   // 친구 창 열기 (to = 편지 받는 사람 고르기)
+    toWin = !!to; toNew = []; sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = '';
+    $('newHead').hidden = !toWin; go.classList.toggle('r', toWin);
+    draw(); showOv('newOv'); box.scrollTop = 0;
+  };
+  window.toAdd = id => { toNew.unshift(id); toSel.add(id); draw(); };
+
   function draw(){
+    if (toWin) { drawTo(); return; }
     const here = hereRoom(), inHere = new Set(here ? roomPpl(here) : []);
     const list = visibleRooms().filter(x => x.id !== here && !nameMulti(x.id) && othersIn(x.id).length && !inHere.has(roomName(x.id)))
       .sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0));
     [...sel].forEach(id => { if (!list.some(x => x.id === id)) sel.delete(id); });
-    box.innerHTML = list.map(x => `<div class="gpr${sel.has(x.id) ? ' on' : ''}" data-gp="${x.id}"><i>${sel.has(x.id) ? '✓' : ''}</i><b>${esc(roomName(x.id))}</b></div>`).join('');
+    box.innerHTML = list.map(x => row(x.id, sel.has(x.id), esc(roomName(x.id)))).join('');
     go.textContent = `👥 고른 친구 ${sel.size}명 ${here ? (isGroup(here) ? '공동체에 초대하기' : '이 방에 초대하기') : (sel.size > 1 ? '단체방 만들기' : '대화하기')}`;
     go.classList.toggle('show', sel.size > 0);
   }
   box.addEventListener('click', e => {
     const r = e.target.closest('[data-gp]'); if (!r) return;
-    click(); const id = r.dataset.gp; sel.has(id) ? sel.delete(id) : sel.add(id); draw();
+    click(); const id = r.dataset.gp;
+    if (toWin && id === '__all') { const ids = toRooms(), all = ids.every(x => toSel.has(x)); ids.forEach(x => all ? toSel.delete(x) : toSel.add(x)); draw(); return; }
+    if (toWin) { toSel.has(id) ? toSel.delete(id) : toSel.add(id); draw(); return; }
+    sel.has(id) ? sel.delete(id) : sel.add(id); draw();
   });
-  $('addRoom').onclick = () => { click(); closeMenus(); sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = ''; draw(); showOv('newOv'); };
+  $('addRoom').onclick = () => { click(); closeMenus(); frWin(false); };
   go.onclick = () => {
+    if (toWin) { if (toSel.size) toDone(); return; }
     if (!sel.size) return;
     click(); const ids = [...sel]; sel.clear();
     pinWant = null; hideOv('newOv');

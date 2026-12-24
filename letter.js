@@ -77,15 +77,6 @@ async function sendLetterLink(kind, when){
   await shared;
 }
 function tstHTML(id, big){ const t = TSTAMPS.find(x => x.id === id) || TSTAMPS[0]; return `<span class="tst${big ? ' big' : ''}"><i style="background:linear-gradient(160deg,${t.c[0]},${t.c[1]})">${t.e}<b>${t.n}</b></i></span>`; }
-function drawTo(){
-  const list = visibleRooms();
-  $('toMe').querySelector('.ck').textContent = toSel.has('__me') ? '☑' : '☐';
-  $('toList').innerHTML = list.length ? list.map(x => `<div class="mrow" data-to="${x.id}"><span class="ck">${toSel.has(x.id) ? '☑' : '☐'}</span><b>${esc(roomName(x.id))}${dupNo(x.id) ? ` <small class="dupt">${dupNo(x.id)}</small>` : ''}</b></div>`).join('')
-    : '<div class="pin-empty">아직 친구가 없어요 · 카톡이나 문자로 보내 주세요</div>';
-  const all = list.length && list.every(x => toSel.has(x.id));
-  $('toAll').textContent = all ? '☐ 모두 빼기' : '☑ 모두 선택';
-  $('toSend').textContent = (W && W.body.trim() ? '📮 보내기' : '✓ 받는 사람 정하기') + (toSel.size ? ' (' + toSel.size + '명)' : '');
-}
 function saveSent(to, L){ LS.set('rp_sentletters', [...sentL(), { id: 'sent_' + rid(), from: who().uid, name: who().name, type: 'letter', at: Date.now(), read: true, sent: true, letter: { ...L, to } }].slice(-80)); }
 function whenBack(fn){   // 카톡·문자에 갔다가 앱으로 돌아오면
   let gone = false, done = false;

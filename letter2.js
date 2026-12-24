@@ -164,7 +164,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   function nameOff(){ const t = $('wTo'); t.readOnly = true; t.placeholder = '받는 사람'; t.classList.remove('l2name'); }
   $('wTo').addEventListener('blur', () => $('wTo').classList.remove('l2name'));
   document.addEventListener('click', e => { if (e.target && e.target.id === 'wTo' && W && W.via) e.stopPropagation(); }, true);   // 카톡·문자일 땐 이름 칸을 눌러도 고르기 창 대신 이름 쓰기
-  $('toOv').addEventListener('click', e => { const b = e.target.closest('[data-tvia]'); if (b && W && W.via && !(W.body || '').trim()) nameMode(); });
+  window.toNameMode = nameMode;   // 친구 창에서 카톡·문자를 고르면
 
   const ow = openWriter;
   window.openWriter = function(d){
@@ -194,32 +194,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
     if (typeof dictR !== 'undefined' && dictR) dictOff();
     $('rTTS').style.display = $('rReply').style.display = $('rClose').style.display = 'none'; };   // 145번: 받은 편지는 읽기만 (스피커 · 작은 답장 · 오른쪽 위 ✕)
   showReader = window.showReader;
-  /* ---------- 126번: '누구에게 보낼까요?' 창 - 예전처럼 친구 목록 + 그림 아이콘 3개 (글자 없이) ---------- */
-  const st2 = document.createElement('style');
-  st2.textContent = `
-#toOv .panel{background:#111114;border:1px solid #3a3a40}
-#toOv h2{font-size:19px;margin:2px 0 12px}
-#toOv #toAll,#toOv .mrow{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:11px 14px;min-height:0;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:#000;color:#fff;font-size:16px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
-#toOv .mrow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#toOv .mrow .ck{flex:none}
-#toOv #toList{max-height:38vh;overflow-y:auto}
-#toOv #toStranger,#toOv .tvia{display:none!important}
-#toIcons{display:flex;justify-content:center;gap:22px;margin:12px 0 14px}
-#toIcons button{width:56px;height:56px;padding:0;border:none;background:none;box-shadow:none}
-#toIcons svg{width:56px;height:56px;display:block}
-#toOv #toSend,#toOv [data-close]{width:100%;margin:0 0 8px;padding:12px;border-radius:10px;font-size:16px;white-space:nowrap;box-shadow:none}
-#toOv #toSend{background:#e0322f;border:1px solid #e0322f;color:#fff}
-#toOv [data-close]{background:#000;border:1px solid rgba(255,255,255,.55);color:#fff}
-#readOv .panel{padding-bottom:96px}
-`;
-  document.head.appendChild(st2);
-  const ti = document.createElement('div'); ti.id = 'toIcons';
-  ti.innerHTML = `<button type="button" data-toi="post" title="빨간 우체통 친구 찾기"><img src="icon-192.png" alt="빨간 우체통" style="width:56px;height:56px;border-radius:14px;background:#fff;display:block"></button><button type="button" data-tvia="kakao" title="카톡">${ICON_KAKAO}</button><button type="button" data-tvia="sms" title="문자">${ICON_SMS.replace(/smsG/g, 'smsG2')}</button>`;   // 그림 속 이름이 겹치면 문자 아이콘이 안 보여요
-  $('toSend').parentNode.insertBefore(ti, $('toSend'));
-  ti.querySelector('[data-toi]').onclick = e => { e.stopPropagation(); click(); hideOv('toOv'); $('addRoom').click(); };
-  const dt = drawTo;
-  window.drawTo = function(){ dt(); const list = visibleRooms(), all = list.length && list.every(x => toSel.has(x.id)); $('toAll').textContent = (all ? '☑' : '☐') + ' 모두 선택'; };   // 체크 안 된 상태로 보이게
-  drawTo = window.drawTo;
+  { const s = document.createElement('style'); s.textContent = '#readOv .panel{padding-bottom:96px}'; document.head.appendChild(s); }
 
   /* ---------- 128번: 편지 읽기 - 편지지 한 장이 화면에 꽉 차게 · 하단 한 줄(날짜·튤립·스피커·쓴 사람) · 첫 편지 아이콘 바로 밑 글 ---------- */
   const st3 = document.createElement('style');

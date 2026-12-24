@@ -498,8 +498,6 @@ a.mlink{color:#5ab0ff;text-decoration:underline;word-break:break-all}
 .sv-btn .rn{font-size:15px;color:#ffd76a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sv-btn.live .rn{color:#7a4a00}
 .chip.on{border-color:#ffe14d;background:#3a3410;color:#ffe14d}
-#toList .mrow b{flex:1}
-#toList .ck{font-size:22px;width:28px}
 #homeList .hrow{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #homeList .hrow.press{background:#2a2a32}
 /* 24번 */
@@ -900,9 +898,6 @@ body:not(.dark) #tgBtn b{text-shadow:none}
 .rooms .rb.gbtn.live{color:#222;background:#ffe14d;border:1.5px solid #ffe14d}
 .rooms .rb.gbtn.on{box-shadow:0 0 0 2px var(--pink)}
 #grpBtn{flex:none!important;max-width:none!important;min-width:max-content!important;overflow:visible!important;padding:0 8px!important}   /* 46번: '공동체 2' 글씨가 버튼 밖으로 안 나가게 */
-#toOv .panel{display:flex;flex-direction:column;max-height:88vh;overflow:hidden}
-#toOv #toList{flex:1 1 auto;min-height:0;overflow-y:auto}
-#toOv .panel>.big,#toOv #toMe,#toOv h2{flex:none}
 .stkn{position:absolute;top:-6px;right:-6px;font-style:normal;background:#ff3b36;color:#fff;border-radius:10px;padding:0 5px;font-size:11px;line-height:16px}
 #morePanel .mav{position:relative}
 #morePanel .mav .cnt{position:absolute;top:-7px;right:-8px;font-style:normal;background:#ff3b36;color:#fff;border-radius:9px;padding:0 4px;font-size:10px;line-height:15px;border:1.5px solid #1b1b20}
