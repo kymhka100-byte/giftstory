@@ -1151,6 +1151,8 @@ window.RP_EN = {
 "＋ 추가":"＋ Add",
 "✓ 저장":"✓ Save",
 "＋ 자주 하는 말 등록":"＋ Add a phrase I use often",
+"💡 이렇게 답할까요?":"💡 How about one of these?",
+"생각하는 중…":"Thinking…",
 "✏ 수정":"✏ Edit",
 "답장 문구를 저장했어요":"Reply phrase saved",
 "{0}에게 무슨 말을 보낼까요?":"What would you like to say to {0}?",

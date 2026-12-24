@@ -344,7 +344,7 @@ function svRepDraw(focusLast){
   const list = svReps(f);
   $('svList').innerHTML = svREdit
     ? list.map(t => `<div class="sv-erow"><textarea maxlength="60">${esc(t)}</textarea><button data-rdel>✕</button></div>`).join('') + `<div class="sv-rtools"><button data-radd>＋ 추가</button><button class="ok" data-rsave>✓ 저장</button></div>`
-    : `<div class="sv-rtools"><button data-radd>＋ 자주 하는 말 등록</button></div>` + list.map(t => `<button data-rep>${esc(t)}</button>`).join('') + `<div class="sv-rtools"><button data-radd>＋ 추가</button><button data-redit>✏ 수정</button></div>`;   // 70번: 맨 위에도 ＋ 등록
+    : svAiHTML() + `<div class="sv-rtools"><button data-radd>＋ 자주 하는 말 등록</button></div>` + list.map(t => `<button data-rep>${esc(t)}</button>`).join('') + `<div class="sv-rtools"><button data-radd>＋ 추가</button><button data-redit>✏ 수정</button></div>`;   // 70번: 맨 위에도 ＋ 등록
   if (focusLast) { const ts = $('svList').querySelectorAll('textarea'), t = ts[ts.length - 1]; if (t) { t.focus(); $('svList').scrollTop = $('svList').scrollHeight; } }
 }
 function svRepSave(){
@@ -353,10 +353,38 @@ function svRepSave(){
   const all = svRepAll(); if (list.length) all[f.id] = list; else delete all[f.id];
   LS.set('rp_sv_reps', all);
 }
+/* 157번: AI가 받은 말에 맞는 대답 3개를 먼저 생각해서 목록 맨 위에 보여 줘요 (서버 silverReply · 안 되면 원래 목록만) */
+const SV_AI_FN = 'https://asia-southeast1-giftwav-9ab6b.cloudfunctions.net/silverReply';
+const svAiMap = {};   // 글 번호 → 대답들
+let svAiId = '', svAiOff = 0, svAiAt = 0;   // 지금 글 · 서버가 안 될 때 쉬는 시각 · 목록이 바뀐 시각
+function svAiHTML(){
+  const a = svAiMap[svAiId]; if (!a) return '';
+  return '<div class="sv-aih">💡 이렇게 답할까요?</div>' + (a.length ? a.map(t => `<button class="sv-ai" data-rep data-nt>${esc(t)}</button>`).join('') : '<button class="sv-ai" disabled>생각하는 중…</button>'.repeat(3));
+}
+async function svAiAsk(m, f){
+  svAiId = '';
+  if (!m || !m.id || !f || !f.room || S.test || !FB || !authUid || svCont) return;
+  const id = m.id;
+  if (svAiMap[id]) { svAiId = id; return; }
+  if (Date.now() < svAiOff) return;
+  svAiMap[id] = []; svAiId = id;
+  let a = [];
+  const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 12000);
+  try {
+    const A = await authModule(), tk = await A.getAuth(FB.app).currentUser.getIdToken();
+    const r = await fetch(SV_AI_FN, { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+      body: JSON.stringify({ room: f.room, id, to: f.name, voc: svVoc(f.name), call: svCall(f.g), en: !!window.rpEn }) });
+    if (!r.ok) throw new Error('서버 ' + r.status);
+    a = ((await r.json()).list || []).filter(t => typeof t === 'string' && t.trim()).slice(0, 3);
+  } catch (e) { svAiOff = Date.now() + 600000; }   // 10분 동안은 다시 묻지 않아요
+  clearTimeout(tm);
+  if (a.length) svAiMap[id] = a; else delete svAiMap[id];
+  if (svAiId === id && !svREdit && svShown('svSheet')) { svAiAt = Date.now(); svRepDraw(); }
+}
 const svGotHTML = (name, text) => `<small>${esc(name)}</small><div class="sv-gb">${esc(text)}</div>`;
 function svShowMsg(m, f){
   $('svGot').innerHTML = svGotHTML(m.name || f.name, m.text);
-  svRepF = f; svREdit = false; svRepDraw();
+  svRepF = f; svREdit = false; svAiAsk(m, f); svRepDraw(); $('svList').scrollTop = 0;
   $('svList').classList.add('wait');
   svOv('svSheet', true);
   svSpeak(`${f.name}, ${m.text}`, () => { $('svList').classList.remove('wait'); if (svCont && svShown('svSheet')) svListen(); });
@@ -372,14 +400,14 @@ $('svList').addEventListener('click', e => {
     svREdit = true; svRepDraw(true); return;
   }
   const d = e.target.closest('[data-rdel]'); if (d) { click(); d.closest('.sv-erow').remove(); return; }
-  const b = e.target.closest('[data-rep]'); if (!b) return;
+  const b = e.target.closest('[data-rep]'); if (!b || Date.now() - svAiAt < 600) return;   // 157번: 목록이 막 바뀐 순간엔 잘못 눌리지 않게
   click(); svHush(); svSend(b.textContent); svOv('svSheet', false); S.test = false;
 });
 $('svReplyBtn').onclick = () => {
   click(); S.test = false; if (!S.fam) return;
   const last = sorted().filter(m => m.type === 'text' && !isMine(m)).pop();
   $('svGot').innerHTML = last ? svGotHTML(last.name, last.text) : `<div class="sv-gq">${esc(S.fam.name)}에게 무슨 말을 보낼까요?</div>`;
-  svRepF = S.fam; svREdit = false; svRepDraw();
+  svRepF = S.fam; svREdit = false; svAiAsk(last, S.fam); svRepDraw(); $('svList').scrollTop = 0;
   $('svList').classList.remove('wait'); svOv('svSheet', true);
 };
 /* 테스트: 실버 모드 제목을 길게 누르면 가족 메시지가 온 것처럼 (보내지 않음) */

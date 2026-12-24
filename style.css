@@ -1419,3 +1419,7 @@ body.bigz #lhMain{padding-bottom:84px}
 #lhMain #lhRow #lhBubs .gtag,#lhMain #lhRow #lhBubs .hbn{flex:none;white-space:nowrap}
 body.bigz #lhMain #lhRow #lhBubs .hb{height:58px;min-height:58px;font-size:27px}
 body.bigz #lhMain #lhRow{--c:calc((min(100vw/1.2 - 66px,340px) - 16px)/3)}
+/* 157번: 실버 AI 대답 */
+.sv-list .sv-aih{flex:none;font-size:22px;font-weight:700;color:#ffd76a}
+.sv-list button.sv-ai{border-color:#ffd76a}
+.sv-list button.sv-ai:disabled{opacity:.55}
