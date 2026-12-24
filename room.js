@@ -276,12 +276,30 @@ function joinRoom(id){
   const ph = me.phone || null;   // 52번: 전화번호도 (없으면 지움)
   const pic = me.pic || null;    // 60번: 프로필 사진도 (없으면 지움)
   needKey(id).then(() => D.get(r)).then(async s => {
-    if (!s.exists() && !nameMulti(id) && !(LS.get('rp_grpok', {})[id])) {   // 139번: 단체방 초대받은 방은 셋째 사람도 들어가요   // 83번: 1:1 방엔 두 사람만 - 이미 다른 두 사람이 있으면 안 들어가요
+    const lt1 = id === urlRoom && urlQ.get('lt') && !isGroup(id);   // 158번: 편지 링크 방은 늘 둘만의 방
+    if (!s.exists() && (lt1 || !nameMulti(id)) && !(LS.get('rp_grpok', {})[id])) {   // 139번: 단체방 초대받은 방은 셋째 사람도 들어가요   // 83번: 1:1 방엔 두 사람만 - 이미 다른 두 사람이 있으면 안 들어가요
       const mm = (await D.get(D.ref(db, 'giftstory/rooms/' + id + '/members'))).val() || {}, pp = new Set();
       Object.entries(mm).forEach(([u, v]) => { if (!realMe.ids.includes(u) && v && !(authUid && v.au === authUid)) pp.add(v.au || v.name || u); });
-      if (pp.size >= 2) { toast('이 방은 1:1 방이라 들어갈 수 없어요'); return; }
+      if (pp.size >= 2) { if (id === urlRoom && urlQ.get('iv') && urlQ.get('iv') !== authUid && LS.get('rp_auth', null)) { ltOwnRoom(id); return; } toast('이 방은 1:1 방이라 들어갈 수 없어요'); return; }
     }
     return s; }).then(s => s && D.update(r, s.exists() ? { name: me.name, at: now, lg, ph, pic, au: authUid || null } : { name: me.name, at: now, joined: now, lg, ph, pic, au: authUid || null })).catch(() => {});
+}
+/* 158번: 카톡으로 여러 명에게 한 번에 보낸 편지 → 두 번째 친구부터는 그 방에 섞이지 않게, 보낸 사람과 둘만의 새 방을 만들어요 (편지도 새 방에 넣어 줘요) */
+async function ltOwnRoom(old){
+  if (ltOwnRoom.on) return; ltOwnRoom.on = 1;
+  const { D, db } = FB, iv = urlQ.get('iv'), id = rid(), at = Date.now(), R = 'giftstory/rooms/';
+  let L = null;
+  try { const v = (await D.get(D.query(D.ref(db, R + old + '/msgs'), D.limitToFirst(20)))).val() || {}; L = Object.keys(v).sort().map(k => v[k]).find(m => m && m.type === 'letter') || null; } catch (e) {}
+  LS.set('rp_rooms', getRooms().filter(x => x.id !== old)); LS.set('rp_invbub', invBubs().filter(x => x !== old).concat(id).slice(-5));
+  stopWatch(old); delete unread[old]; delete lastMsg[old]; Object.keys(homeL).forEach(k => { if (homeL[k]._room === old) delete homeL[k]; });
+  leaveSrv(old, {});
+  saveRoom(id, urlFrom || '');
+  try {
+    await needKey(id); joinRoom(id);
+    if (L && L.from) { await D.set(D.ref(db, R + id + '/members/' + L.from), { name: L.name || urlFrom || '', at, au: iv }).catch(() => {}); await D.push(D.ref(db, R + id + '/msgs'), { ...L, read: false }).catch(() => {}); }
+    await D.set(D.ref(db, 'giftstory/nicks/' + iv + '/req/' + authUid), { room: id, n: me.name, at });   // 보낸 사람 폰에 '대화를 신청하셨어요'
+  } catch (e) {}
+  syncWatchers(); queueRender();
 }
 function writeSeen(){
   if (!FB || me !== realMe || document.hidden || !room) return;

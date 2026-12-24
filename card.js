@@ -35,7 +35,12 @@ function drawEnv(thump){
 function phoneClean(t){ const d = String(t || '').replace(/[^\d+]/g, ''); return d.length >= 8 ? d.slice(0, 16) : ''; }
 function phoneOf(id){ const v = othersIn(id).find(x => x.ph); return v ? v.ph : ''; }
 function telBtn(ph){ return ph ? `<button class="telb" data-tel="${esc(ph)}" title="전화 걸기">📞</button>` : ''; }
-function nameFill(t, n){ return String(t || '').split(/\{이름\}|\{name\}/).join(n || ''); }
+function nameFill(t, n){   // 158번: 이름을 안 적었으면 '님,' 줄은 빼고, '친구들'처럼 여럿이면 '님'을 안 붙여요
+  t = String(t || ''); n = n || '';
+  if (!n) t = t.replace(/^(\{이름\}님,|Dear \{name\},)\s*/, '').replace(/\{이름\}님/g, '당신').replace(/, \{name\},/g, ',');
+  else if (/(들|모두|여러분)$/.test(n)) t = t.replace(/\{이름\}님/g, '{이름}');
+  return t.split(/\{이름\}|\{name\}/).join(n);
+}
 function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; const sv = $('mePicBtn').querySelector('svg'); $('mePicBtn').innerHTML = (mePicD ? '' : (sv ? sv.outerHTML : '')) + (mePicD ? '사진 바꾸기' : '사진 넣기<small>안 넣어도 돼요</small>'); }
 function begin(){
   const newRoom = urlRoom && !getRooms().some(x => x.id === urlRoom);   // 링크로 처음 들어온 방
@@ -151,4 +156,31 @@ function nameFromLogin(){
   if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작하기를 눌러 주세요`); return; }   // 31번
   if (au && au.name && !$('nameIn').value.trim()) $('nameIn').value = au.name.slice(0, 12);
   if ($('nameOv').classList.contains('show')) toast('✓ 인증됐어요 · 시작하기를 눌러 주세요');
+}
+/* 158번: 받은 카드(크리스마스·연하장)는 진짜 접힌 카드처럼 - 봉투에서 나온 카드를 위로 들어 펼치면 위쪽은 그림, 아래쪽은 글, 가운데는 접힌 자국
+   · 앱(showReader)과 웹 편지 페이지(letter.html)가 같이 써요 · foot = 맨 아래 줄(날짜·스티커·보낸 사람) */
+const CF_HOLLY = '<svg class="cfd-or" viewBox="0 0 96 60"><path d="M6 14Q46 2 90 20" fill="none" stroke="#7a5a35" stroke-width="2"/><g fill="#2f6b3f"><path d="M44 18c-9 1-13 8-22 9 1-5 0-8-4-11 6 1 9-1 11-5 4 3 9 3 15 7z"/><path d="M52 18c2 9 9 13 10 22-5-1-8 0-11 4 1-6-1-9-5-11 3-4 3-9 6-15z"/><path d="M56 15c7-5 14-3 22-7 1 5 3 8 8 9-6 2-8 5-8 9-5-1-13-1-22-11z"/></g><g fill="#c62828"><circle cx="48" cy="17" r="5"/><circle cx="56" cy="22" r="4.6"/><circle cx="46" cy="26" r="4.4"/></g></svg>';
+const CF_PLUM = (() => { const f = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${[0, 72, 144, 216, 288].map(a => `<circle r="5" cy="-6" transform="rotate(${a})" fill="#d8455c"/>`).join('')}<circle r="3" fill="#ffd54f"/></g>`;
+  return `<svg class="cfd-or" viewBox="0 0 96 60"><path d="M94 6C70 12 52 26 14 28M58 20l-14 20" fill="none" stroke="#6b4a30" stroke-width="3" stroke-linecap="round"/>${f(30, 26, 1.1)}${f(56, 18, .9)}${f(43, 43, .8)}${f(78, 11, .7)}</svg>`; })();
+const CF_SUN = '<svg class="cfd-sun" viewBox="0 0 120 120"><circle cx="60" cy="58" r="26" fill="#d8392f"/><g stroke="#e8a33a" stroke-width="3" stroke-linecap="round"><path d="M60 14v9M29 27l6 7M91 27l-6 7M16 56h9M95 56h9"/></g><path d="M0 92Q24 58 44 82 62 54 84 80 100 64 120 90V120H0z" fill="#33507a"/><path d="M0 104Q30 84 60 100T120 98V120H0z" fill="#1f3556"/></svg>';
+function cardFold(L, p, f, foot){
+  const ny = p.kind === 'ny', m = SEALS[0].s('#e8c35a'), [x, y, z, r] = p.art || [.5, .5, 2, .66], pc = (c, k) => Math.abs(k - 1) < .03 ? 50 : Math.max(0, Math.min(100, (c * k - .5) / (k - 1) * 100)).toFixed(1);
+  const art = ny ? CF_SUN : `<i class="cfd-art" style="background-size:${z * 100}% auto;background-position:${pc(x, z)}% ${pc(y, z * r)}%"></i>`;
+  return `<div class="cfd shut" style="${paperVars(p)};--cv:${p.env}">
+    <div class="cfd-flap">
+      <div class="cfd-pic"></div>
+      <div class="cfd-cov"><svg viewBox="-20 -20 40 40">${m}</svg><b>${ny ? 'Happy New Year' : 'Merry Christmas'}</b></div>
+    </div>
+    <div class="cfd-in rpage" data-pg="0" style="font-family:${f.css}">
+      <div class="ptop">To. ${esc(L.to)}</div>
+      <div class="lined rbody" style="font-size:${f.size}px">${esc(L.body)}</div>
+      <div class="cfd-deco">${art}${ny ? CF_PLUM : CF_HOLLY}</div>
+      ${foot}
+    </div>
+  </div>`;
+}
+function cardOpen(box){   // 덮인 카드를 잠깐 보여 주고 위로 펼쳐요 (펼치는 중에 누르면 바로)
+  const c = box.querySelector('.cfd'); if (!c) return;
+  const up = () => { c.classList.remove('shut'); setTimeout(() => c.classList.add('done'), 1500); };
+  const t = setTimeout(up, 900); c.querySelector('.cfd-flap').onclick = () => { clearTimeout(t); up(); };
 }

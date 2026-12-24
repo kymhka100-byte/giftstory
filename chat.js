@@ -388,7 +388,7 @@ function render(){
   const box = $('msgs');
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   let html = '', lastDay = '';
-  const nmOf = x => (x.from && ((roomMembers[room] || {})[x.from] || {}).name) || x.name || '';   // 90번: 그 사람의 지금 이름
+  const nmC = {}, nmQ = x => { const k = x.from + '|' + x.name; return k in nmC ? nmC[k] : (nmC[k] = curNm(x)); };   // 158번: 이름 찾기는 curNm 한 곳에서 (같은 사람은 한 번만 계산)
   const alias1 = aliasOf(room) && new Set(others.map(v => v.name)).size <= 1 ? aliasOf(room) : '';   // 31번: 1:1 방은 내가 정한 이름으로
   if (whoF && whoF.room !== room) whoF = null;   // 45번: 다른 방으로 가면 '한 말 보기' 풀기
   const wf = whoF && whoF.name;
@@ -397,12 +397,12 @@ function render(){
     const mine = isMine(m);
     if (m.type === 'letter' && !mine) return;          // 받은 편지는 대화창에 안 보임 (우체통으로만)
     if (isGroup(room) && m.type === 'text' && String(m.text || '').startsWith('📢 공지: ')) return;   // 47번: 예전 공지 말풍선도 안 보이게 (공지는 위에만)
-    if (wf && (wf === ME_KEY ? !mine : (mine || nmOf(m) !== wf))) return;          // 45번: 그 사람이 한 말만 · 65번: 내 이름은 내 말만
+    if (wf && (wf === ME_KEY ? !mine : (mine || nmQ(m) !== wf))) return;          // 45번: 그 사람이 한 말만 · 65번: 내 이름은 내 말만
     if (m.wt != null && !mine && !forWsp(m)) return;   // 65번: 다른 사람 귓속말은 안 보여요
     if (m.del || (m.type === 'file' && fileHid().includes(m.id))) return;      // 60번: 지운 파일은 안 보이게
     const day = fmtDate(m.at);
     if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; }
-    const nm = nmOf(m);   // 90번: 이름을 바꾸면 예전 글도 새 이름으로
+    const nm = nmQ(m);   // 90번: 이름을 바꾸면 예전 글도 새 이름으로
     html += `<div class="row ${mine ? 'me' : 'them'}">${mine ? `<div class="whorow mine"><span class="spk" data-spk="${m.id}">🔈</span><div class="who mine" data-who="${ME_KEY}">${esc(me.name || m.name || '나')}</div></div>` : `<div class="whorow"><div class="who" data-who="${esc(nm)}">${esc(alias1 || nm)}</div><span class="spk${arOn(nm) ? ' on' : ''}" data-spk="${m.id}">🔈</span></div>`}`;   // 89번 · 90번: 이름 옆 스피커 (오토면 스피커 위 작은 A)
     if (m.type === 'letter') {
       const st = !arrived(m) ? '<span class="st wait">내일 아침 도착</span>' : m.read ? '<span class="st read">읽음</span>' : '<span class="st">안 읽음</span>';

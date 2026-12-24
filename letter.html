@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="lang.js?v=158"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 158번: 앱이 없는 분도 카톡·문자 편지 링크를 누르면 여기서 봉투를 열고 읽어요 → 다 읽으면 '답장하기' (설치 안내로)
+     편지지·카드·봉투는 앱과 같은 파일(paper.js · card.js · style.css)을 써요 -->
+<title>편지가 도착했어요 · 빨간 우체통</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="origin">
+<meta property="og:title" content="💌 편지가 도착했어요">
+<meta property="og:description" content="눌러서 편지를 열어 보세요">
+<meta property="og:image" content="https://giftwav.com/letter_card.jpg">
+<meta name="theme-color" content="#111217">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=158">
+<style>
+html,body{height:auto;min-height:100%;background:#111217}
+main{max-width:520px;margin:0 auto;padding:18px 12px calc(28px + env(safe-area-inset-bottom));word-break:keep-all}
+#envBox{min-height:88vh;min-height:88dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#lhEnv{border:0;padding:0;display:block}
+#lhEnv:focus-visible,#ltBtns a:focus-visible,#ltBtns button:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
+#lhEnv .tst{position:absolute;right:11%;top:11%;transform:scale(1.15)}
+#lhMsg{font-size:min(9.4vw,38px);text-align:center}
+#envGo{margin-top:26px}
+#envMsg{font-size:21px;line-height:1.5;margin-top:22px;min-height:1.5em}
+.big{display:flex;align-items:center;justify-content:center;width:100%;max-width:440px;min-height:60px;margin:0 auto 12px;padding:10px 14px;border-radius:14px;border:1.5px solid #c9a99a;background:#26262c;color:#fff;font:700 22px/1.35 "Noto Sans KR",sans-serif;text-decoration:none}
+.big:active{background:#1d4a63;border-color:#4fc3ff}
+.big.red{background:#c62828;border-color:#c62828}
+#ltFrom{margin:16px 0 0;text-align:center;font-size:18px;line-height:1.5;color:#e8c9b8}
+#ltBtns{margin-top:16px;text-align:center}
+#ltBtns p{font-size:19px;line-height:1.5;margin:0 0 12px}
+#snd{position:fixed;right:10px;top:10px;z-index:20;width:44px;height:44px;border:0;background:none;padding:6px;color:#fff;filter:drop-shadow(0 1px 3px #000)}
+#snd svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd.off .w{display:none}#snd:not(.off) .x{display:none}
+.rpend{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.rpend .rd{font-size:16px}.rpend .rt{flex:1;font-size:22px}.rpend .pfrom{margin:0}
+#ripOv.card .f,#ripOv.card .t{display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="envBox">
+    <div id="lhMsg" hidden>편지가 도착했어요!</div>
+    <button type="button" class="lhenv" id="lhEnv" aria-label="편지 열기" hidden><div class="f"></div><div class="t"></div></button>
+    <div id="envMsg" role="status">💌 편지를 가져오는 중…</div>
+    <button type="button" class="big red" id="envGo" hidden>편지 열기</button>
+    <button type="button" class="big" id="again" hidden>다시 해 보기</button>
+  </section>
+  <section id="readBox" hidden>
+    <div id="readPaper"></div>
+    <p id="ltFrom">이 편지는 빨간 우체통에서 보냈어요</p>
+    <div id="ltBtns">
+      <button type="button" class="big" id="tts" hidden>읽어 주기</button>
+      <button type="button" class="big" id="voice" hidden>목소리 듣기</button>
+      <p id="attTx" hidden></p>
+      <a class="big red" id="reply" href="/">답장하기</a>
+    </div>
+  </section>
+</main>
+<button type="button" id="snd" aria-label="음악 끄기·켜기" hidden><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<div id="ripOv"><div class="rpst"><div class="rpback"></div><div class="rppap"><div class="rpp1"></div><div class="rpp2"></div></div><div class="rpfront"><div><span class="f"></span><span class="t"></span></div></div><div class="rpstrip"></div></div><div class="rpskip">누르면 바로 열려요</div></div>
+<script>
+/* paper.js·card.js·letter.js·room.js가 쓰는 것들 (index.html과 같은 이름) */
+const $ = id => document.getElementById(id);
+const LS = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(){} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const me = { name: '' }; let ripT = [];
+const rpLines = () => Math.max(7, Math.min(24, Math.floor((innerHeight - 246) / 34)));
+const play = (f, v) => { const a = new Audio('sound/' + f); a.volume = v; a.play().catch(() => {}); return a; };
+const rustle = (v = 1) => play('rustle.mp3', v), tear = () => play('tear.mp3', .6);
+</script>
+<script src="card.js?v=158"></script>
+<script src="paper.js?v=158"></script>
+<script src="letter.js?v=158"></script>
+<script src="room.js?v=158"></script>
+<script>
+(() => {
+  const CFG = { apiKey: 'AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4', authDomain: 'giftwav-9ab6b.firebaseapp.com', databaseURL: 'https://giftwav-9ab6b-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'giftwav-9ab6b', appId: '1:790729206880:web:173a3a34e29e49a0b0a705' };
+  const VERS = ['13.1.0', '11.0.2'];   // index.html의 FB_VERSIONS와 같게
+  const q = new URLSearchParams(location.search), id = q.get('room') || '', ua = navigator.userAgent;
+  const qs = new URLSearchParams(); ['room', 'f', 'iv', 'lt'].forEach(k => { if (q.get(k)) qs.set(k, q.get(k)); });
+  /* 답장하기: 이미 웹으로 가입한 분·아이폰·컴퓨터 = 웹 앱에서 바로 · 안드로이드 = 설치 안내 (설치하면 이 편지가 먼저 나와요) */
+  const joined = (LS.get('rp_me', null) || {}).name && LS.get('rp_auth', null);
+  const inv = 'invite.html?' + qs, and = /Android/i.test(ua);
+  $('reply').href = !and || (joined && !/KAKAOTALK/i.test(ua)) ? '/?' + qs + '&go=1' : /KAKAOTALK/i.test(ua) ? inv   // 카톡 안: 안내 페이지가 크롬으로 넘겨 줘요 (구글 로그인 때문)
+    : 'intent://open?' + qs + '#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/' + inv) + ';end';   // 앱이 있으면 앱으로, 없으면 설치 안내
+
+  let msg = null, bgm = null, vo = null, mute = false;
+  const say = (t, again) => { $('envMsg').textContent = t; $('again').hidden = !again; };
+  async function load(){
+    say('💌 편지를 가져오는 중…');
+    if (!/^[\w-]{3,64}$/.test(id)) { say('편지 주소가 잘못됐어요. 받은 링크를 다시 눌러 주세요.'); return; }
+    let list = null;
+    for (const v of VERS) {
+      let m; try { const b = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-'; m = await Promise.all([import(b + 'app.js'), import(b + 'database.js'), import(b + 'auth.js')]); } catch (e) { continue; }
+      try {
+        const [A, D, U] = m, app = A.getApps().find(x => x.name === 'rpLetter') || A.initializeApp(CFG, 'rpLetter');   // 앱 로그인과 섞이지 않게 따로
+        const auth = U.getAuth(app), db = D.getDatabase(app);
+        if (auth.authStateReady) await auth.authStateReady();
+        if (!auth.currentUser) await U.signInAnonymously(auth);
+        const base = 'giftstory/rooms/' + id, key = D.ref(db, base + '/keys/' + auth.currentUser.uid);
+        for (let i = 0; ; i++) { try { await D.set(key, true); break; } catch (e) { if (i > 3) throw e; await new Promise(r => setTimeout(r, 600 * (i + 1))); } }
+        list = (await D.get(D.query(D.ref(db, base + '/msgs'), D.limitToFirst(20)))).val() || {};
+        D.remove(key).catch(() => {});   // 다 읽었으니 이 방 열쇠는 돌려줘요
+      } catch (e) {}
+      break;
+    }
+    if (!list) { say('편지를 못 가져왔어요. 인터넷을 확인하고 다시 눌러 주세요.', true); return; }
+    msg = Object.keys(list).sort().map(k => list[k]).find(m => m && m.type === 'letter' && m.letter) || null;   // 링크로 보낸 편지 = 그 방 첫 편지
+    if (!msg) { say('편지를 찾지 못했어요. 보낸 분께 다시 보내 달라고 해 주세요.'); return; }
+    env();
+  }
+  function env(){
+    const L = msg.letter, e = $('lhEnv'), c = L.card, at = L.deliverAt || 0;
+    me.name = L.to === '친구' ? '' : L.to || '';
+    e.classList.toggle('card', !!c); $('ripOv')._card = !!c;
+    e.style.backgroundImage = c ? svgURI(envSVG({ ...c, to: c.to || L.to, from: c.from || L.fromName, at: at || msg.at })) : 'url(letter_invite.jpg)';
+    e.querySelector('.f').innerHTML = `${T('당신의 벗')}<br>${esc(L.fromName)}`;
+    e.querySelector('.t').innerHTML = `${T('소중한 친구')}<br>${me.name ? esc(me.name) + (window.rpEn ? '' : '에게') : ''}`;
+    if (L.tst && !c && !e.querySelector('.tst')) e.insertAdjacentHTML('beforeend', tstHTML(L.tst));
+    e.hidden = $('lhMsg').hidden = false;
+    if (at > Date.now()) {   // 날짜를 정해 보낸 편지·카드는 그때까지 안 열려요
+      const d = new Date(at), h = d.getHours();
+      $('lhMsg').textContent = '편지가 오고 있어요';
+      $('envGo').hidden = true; e.onclick = null;
+      say(window.rpEn ? 'You can open it on ' + d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : `${d.getMonth() + 1}월 ${d.getDate()}일 ${h ? (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (d.getMinutes() ? ' ' + d.getMinutes() + '분' : '') : '0시'}에 열 수 있어요`);
+      setTimeout(env, Math.min(at - Date.now() + 500, 6e5)); return;
+    }
+    const k = (CARDS.find(x => x.id === L.paper) || {}).kind;
+    $('lhMsg').textContent = k === 'xmas' ? '크리스마스 카드가 왔어요!' : k === 'ny' ? '연하장이 왔어요!' : '편지가 왔어요!';
+    $('envGo').textContent = k ? '카드 열기' : '편지 열기'; if (k) $('ltFrom').textContent = '이 카드는 빨간 우체통에서 보냈어요';
+    say(''); $('envMsg').hidden = true; $('envGo').hidden = false;
+    e.onclick = $('envGo').onclick = open;
+  }
+  function open(){
+    $('lhEnv').onclick = $('envGo').onclick = null;
+    const L = msg.letter;
+    if (!(L.paper === 'plain' && L.font === 'gothic')) {   // 일반 편지는 배경음악 없이 (앱과 같게)
+      bgm = new Audio(LETTER_BGM[Math.floor(Math.random() * LETTER_BGM.length)]); bgm.loop = true; bgm.volume = LBGM_VOL; bgm.play().catch(() => {}); $('snd').hidden = false; }
+    ripShow(msg, read);
+    $('ripOv').classList.toggle('card', !!L.card);
+  }
+  function read(){
+    const L = msg.letter, p = lp(L), f = fontOf(L.font), rp = $('readPaper');
+    $('envBox').hidden = true; $('readBox').hidden = false; scrollTo(0, 0);
+    const box = `style="${paperVars(p)};font-family:${f.css}"`, bc = `lined rbody ${L.align === 'center' ? 'center' : ''}`;
+    const d = new Date(L.deliverAt || msg.at), day = window.rpEn ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+    const to = `<div class="ptop">To. ${esc(L.to)}</div>`;
+    const end = `<div class="rpend"><span class="rd">${day}</span><span class="rt">${esc([].concat(L.stickers && L.stickers.length ? L.stickers : '🌷').join(''))}</span><span class="pfrom">${esc(L.fromName)}</span></div>`;
+    const cf = pcls(p) === 'card'; rp.classList.toggle('cardin', cf);
+    const draw = () => {
+      rp.innerHTML = `<div class="paperbox ${pcls(p)}" ${box}>${to}<div class="${bc}" style="font-size:${f.size}px"></div></div>`;
+      const pg = letterPages(rp.querySelector('.rbody'), L.body || ''), N = pg.length;
+      rp.innerHTML = pg.map((t, i) => `<div class="paperbox ${pcls(p)} rpage" ${box}>${i ? '' : to}<div class="${bc}" style="font-size:${f.size}px">${esc(t)}</div>
+        ${i === N - 1 ? end : ''}${N > 1 ? `<div class="pno">${i + 1} / ${N}${window.rpEn ? '' : '장'}</div>` : ''}</div>`).join('');
+    };
+    if (cf) { rp.innerHTML = cardFold(L, p, f, end); cardOpen(rp); }   // 카드는 위로 펼치는 접힌 카드로
+    else draw();
+    if (!cf && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(draw);   // 손글씨가 늦게 오면 장 나누기를 다시
+    if ('speechSynthesis' in window) { $('tts').hidden = false; $('tts').onclick = tts; }
+    if (L.voice) { $('voice').hidden = false; $('voice').onclick = voice; setTimeout(voice, 1000); }
+    if (L.atts && L.atts.length) { $('attTx').hidden = false; $('attTx').textContent = window.rpEn ? `${L.atts.length} attached file(s) · open them in the app` : `함께 온 파일 ${L.atts.length}개는 앱에서 볼 수 있어요`; }
+  }
+  function tts(){   // 앱의 스피커처럼: 누르면 읽고, 다시 누르면 멈춰요
+    const ss = speechSynthesis; if (ss.speaking) { ss.cancel(); if (bgm) bgm.volume = LBGM_VOL; return; }
+    const L = msg.letter, ko = ss.getVoices().find(v => /^ko/i.test(v.lang)); if (vo) vo.pause(); if (bgm) bgm.volume = .08;
+    const a = [...String(L.body || '').split(/\n+/).map(t => t.trim()).filter(Boolean), String(L.fromName || '')];
+    a.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = RPL; u.rate = 1.4; if (ko && !window.rpEn) u.voice = ko; if (i === a.length - 1) u.onend = () => { if (bgm) bgm.volume = LBGM_VOL; }; ss.speak(u); });
+  }
+  function voice(){
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (!vo) { vo = new Audio(msg.letter.voice); vo.onplay = () => { if (bgm) bgm.volume = .08; }; vo.onended = vo.onpause = () => { if (bgm) bgm.volume = LBGM_VOL; }; }
+    if (!vo.paused) { vo.pause(); return; }
+    vo.currentTime = 0; vo.play().catch(() => {});
+  }
+  $('snd').onclick = () => { mute = !mute; $('snd').classList.toggle('off', mute); if (bgm) mute ? bgm.pause() : bgm.play().catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (bgm) bgm.pause(); if (vo) vo.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } else if (bgm && !mute) bgm.play().catch(() => {}); });
+  $('again').onclick = load;
+  load();
+})();
+</script>
+</body>
+</html>

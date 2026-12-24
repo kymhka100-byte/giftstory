@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=157"></script>
+<script src="lang.js?v=158"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 147번: 친구 초대 안내 페이지 (카톡·문자 초대 링크가 여기로 와요 · 정식 출시하면 index.html 의 inviteURL 만 바꾸면 돼요) -->
 <title>빨간 우체통 비공개 초대</title>
@@ -62,7 +62,7 @@ a:focus-visible{outline:3px solid #4fc3ff;outline-offset:3px}
   if (gm) ['gi', 'gg', 'gn'].forEach(k => { if (q.get(k)) o.set(k, q.get(k)); });
   const qs = o.toString();
   if (qs) {
-    const web = gm ? location.origin + '/' + q.get('gi') + '?g=' + encodeURIComponent(gm) + '&n=' + encodeURIComponent(q.get('gn') || '') : location.origin + '/?' + qs;
+    const web = gm ? location.origin + '/' + q.get('gi') + '?g=' + encodeURIComponent(gm) + '&n=' + encodeURIComponent(q.get('gn') || '') : location.origin + '/?' + qs + (q.get('lt') ? '&go=1' : '');   // 158번: 편지를 이미 읽고 온 분은 바로 앱 화면으로
     if (gm) $('open').textContent = '게임 열기';
     $('apple').href = web;
     $('play').href += '&referrer=' + encodeURIComponent(qs);

@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (/^\/invite(\.html)?$/.test(url.pathname)) { e.respondWith(fetch(req, { cache: 'no-cache' })); return; }   // 초대 안내 페이지는 저장해 두지 않고 늘 새것으로
+  if (/^\/(invite|letter|mail|xmas|newyear)(\.html)?$/.test(url.pathname)) { e.respondWith(fetch(req, { cache: 'no-cache' })); return; }   // 초대 안내·웹 편지 페이지는 저장해 두지 않고 늘 새것으로
   const isPage = req.mode === 'navigate';
   if (!isPage && !/\.(html|json|png|webmanifest)$/.test(url.pathname)) return;
   const key = isPage ? new Request(url.origin + url.pathname) : req;

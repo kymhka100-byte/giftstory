@@ -118,8 +118,16 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
   const bar = document.createElement('span'); bar.id = 'wKinds';   // 127번: To. 줄 오른쪽에 가지런히 (글씨 없이 아이콘)
   bar.innerHTML = KINDS.map(x => `<button type="button" data-wk="${x.k}" title="${x.t}" aria-label="${x.t}">${KICO[x.k]}</button>`).join('');
   paper.querySelector('.ptop.wto').appendChild(bar);
+  /* 158번: 카드에서는 이 그림 네 개가 카드 예시 글을 바꿔요 (같은 그림을 또 누르면 다음 글 · 직접 쓴 글은 안 지워요) */
+  let cxN = 0;
+  function cardEx(same){
+    const b = $('wBody'), now = b.value.trim(), list = CARD_EX[W.card === 'ny' ? 'ny' : 'xmas'][kind], to = W.via ? '' : (W.to || '').trim();
+    if (now && now !== String(W._ex || '').trim()) { toast('직접 쓴 글이 있어서 그대로 뒀어요 · 글을 지우고 누르면 예시 글이 나와요'); return; }
+    cxN = same ? (cxN + 1) % list.length : 0;
+    const t = T(list[cxN]); W.body = W._ex = to && !/모든 친구|All friends|,/.test(to) ? nameFill(t, to) : t; b.value = W.body; wExDraw();
+  }
   function kindDraw(){ bar.querySelectorAll('[data-wk]').forEach(b => b.classList.toggle('sel', b.dataset.wk === kind)); }
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; e.stopPropagation(); click(); kind = b.dataset.wk; exSet(); toast((KINDS.find(x => x.k === kind) || {}).t + ' 예시'); });
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (!b) return; e.stopPropagation(); click(); const same = kind === b.dataset.wk; kind = b.dataset.wk; exSet(); if (W && W.card) { cardEx(same); return; } toast((KINDS.find(x => x.k === kind) || {}).t + ' 예시'); });
   $('wTo').addEventListener('input', () => { if (W) W.to = $('wTo').value.trim(); exSet(); });
   $('wExGo').onclick = e => { e.preventDefault(); click(); if (!wHasTo()) { wAskTo(); return; } const t = exNow(); $('wBody').value = t; W.body = t; wExDraw(); };
 

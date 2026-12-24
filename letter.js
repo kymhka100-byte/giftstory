@@ -64,8 +64,9 @@ async function sendLetterLink(kind, when){
   const id = W.linkRoom || rid(), u = who(), again = !!W.linkRoom;
   const m = { from: u.uid, name: u.name, type: 'letter', at: Date.now(), read: false,
     letter: { to: W.to, toUid: null, fromName: u.name, body: nameFill(W.body, W.to === '친구' ? '' : W.to), paper: W.paper, paperData: paperDataFor(W.paper), font: W.font, stickers: W.stickers, voice: W.voice, align: W.align || '', tst: W.tstGo || '', deliverAt: when || 0, card: W.env || null, atts: attsOf() } };
-  const text = T(`💌 ${u.name}님이 ${W.to}님께 손편지를 보냈어요. 빨간 우체통에서 열어 보세요.`);
-  const shared = shareTo(kind, roomURL(id) + '&lt=1', text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
+  const ck = (CARDS.find(c => c.id === W.paper) || {}).kind;   // 158번: 카톡에 크리스마스 카드 · 연하장 · 편지로 다르게 나오게
+  const text = T(ck === 'xmas' ? `🎄 ${u.name}님이 보낸 크리스마스 카드가 왔어요. 눌러서 열어 보세요.` : ck === 'ny' ? `🌅 ${u.name}님이 보낸 연하장이 왔어요. 눌러서 열어 보세요.` : `💌 ${u.name}님이 보낸 편지가 왔어요. 눌러서 열어 보세요.`);
+  const ru = roomURL(id), shared = shareTo(kind, location.origin + (ck === 'xmas' ? '/xmas.html' : ck === 'ny' ? '/newyear.html' : '/mail.html') + ru.slice(ru.indexOf('?')) + '&lt=1', text, { f: u.name, t: W.to === '친구' ? '' : W.to });   // 공유 창 먼저
   if (!again) { pushTo(id, m); saveRoom(id, W.to); W.linkRoom = id; }   // 같은 편지를 다시 보내면 같은 링크
   if (W.draftId) setDrafts(getDrafts().filter(x => x.draftId !== W.draftId));
   const sentTo = W.to, sentLetterData = m.letter;
@@ -198,20 +199,23 @@ function showReader(){
   $('rReply').style.display = isMine(m) || m.sample || m.welcome ? 'none' : '';
   $('rInvite').style.display = 'none';   // 75번: 친구 초대는 편지 맨 끝 (카톡 · 문자)
   showOv('readOv'); $('readOv').scrollTop = 0;
-  const pg = letterPages(rp.querySelector('.rbody'), L.body || ''), N = pg.length; showReader.pages = pg;   // 42번: 길면 한 장, 두 장… 나눠서
+  const cf = pcls(p) === 'card' && !m.welcome; rp.classList.toggle('cardin', cf);   // 158번: 카드는 장을 나누지 않고 접힌 카드로
+  const pg = cf ? [L.body || ''] : letterPages(rp.querySelector('.rbody'), L.body || ''), N = pg.length; showReader.pages = pg;   // 42번: 길면 한 장, 두 장… 나눠서
   const spkSvg = $('wSpk') ? $('wSpk').innerHTML : '🔊';   // 128번: 하단 한 줄 = 날짜 · 튤립 · 스피커 · 쓴 사람
-  rp.innerHTML = pg.map((t, i) => `<div class="paperbox ${pcls(p)} rpage" data-pg="${i}" style="${paperVars(p)};font-family:${f.css}">
-    ${i === 0 ? `<div class="ptop">To. ${esc(L.to)}</div>` : ''}
-    <div class="${bc}" style="font-size:${f.size}px">${esc(t)}</div>
-    ${i === N - 1 && m.welcome ? `<div class="wlinv wl2"><div class="wlb"><button data-wl2="rp" title="빨간 우체통 친구"><img src="icon-192.png" alt="빨간 우체통"></button><button data-wl2="kakao" title="카톡 친구">${ICON_KAKAO}</button><button data-wl2="sms" title="문자 친구">${ICON_SMS}</button></div><div class="wlt">누구에게 편지 쓸까요?</div></div>` : ''}
-    <div class="rpgap"></div>
-    <div class="rpft">
+  const ftH = i => `<div class="rpft">
       <span class="rpd">${i === N - 1 ? dayKo(m.at || L.at) : ''}</span>
       <span class="rpt">${i === N - 1 ? ((L.stickers && L.stickers.length ? esc([].concat(L.stickers).join('')) : '🌷')) : ''}</span>
       <button type="button" class="rpspk2" data-rpg="${i}" title="${i === 0 ? '처음부터 끝까지 읽어 주기' : '이 장 읽어 주기'}">${spkSvg}</button>
       <span class="rpf">${i === N - 1 ? `<span class="pfrom">${esc(L.fromName)}</span>` : ''}${N > 1 ? `<span class="pno">${i + 1} / ${N}장</span>` : ''}</span>
-    </div>
+    </div>`;
+  rp.innerHTML = cf ? cardFold(L, p, f, ftH(0)) : pg.map((t, i) => `<div class="paperbox ${pcls(p)} rpage" data-pg="${i}" style="${paperVars(p)};font-family:${f.css}">
+    ${i === 0 ? `<div class="ptop">To. ${esc(L.to)}</div>` : ''}
+    <div class="${bc}" style="font-size:${f.size}px">${esc(t)}</div>
+    ${i === N - 1 && m.welcome ? `<div class="wlinv wl2"><div class="wlb"><button data-wl2="rp" title="빨간 우체통 친구"><img src="icon-192.png" alt="빨간 우체통"></button><button data-wl2="kakao" title="카톡 친구">${ICON_KAKAO}</button><button data-wl2="sms" title="문자 친구">${ICON_SMS}</button></div><div class="wlt">누구에게 편지 쓸까요?</div></div>` : ''}
+    <div class="rpgap"></div>
+    ${ftH(i)}
   </div>`).join('');
+  if (cf) cardOpen(rp);
   if (L.atts && L.atts.length) rp.insertAdjacentHTML('beforeend', `<div class="latts"><div class="lab2">📎 함께 온 파일 ${L.atts.length}개</div>${L.atts.map((x, i) => `<div class="latt">${x.kind === 'image' && x.thumb ? `<img src="${esc(x.thumb)}" alt="" data-laopen="${i}">` : `<span class="bic" style="font-size:24px" data-laopen="${i}">${x.kind === 'audio' ? '♪' : x.kind === 'video' ? '🎬' : '📄'}</span>`}<span class="bn" data-laopen="${i}">${esc(x.fname || '파일')}<small>${fmtSize(x.size || 0)}</small></span><button class="fsv" data-lasave="${i}" title="내 폰에 저장">${IC_DN}</button><button class="fsv" data-lashare="${i}" title="공유">${IC_UP}</button></div>`).join('')}</div>`);   // 65번
   if (!(L.paper === 'plain' && L.font === 'gothic')) letterBgmOn();   // 78번: 일반 편지는 배경음악 없이
   if (L.voice) setTimeout(playVoice, 1000);
