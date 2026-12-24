@@ -48,6 +48,8 @@ body:not(.dark) #spkBtn{color:#0b6ea8;filter:drop-shadow(0 0 3px #fff) drop-shad
   document.body.appendChild(ro);
 
   function draw(){
+    { const b = $('spkBtn'), lb = $('leaveBar'), to = lb.classList.contains('show') && !T.on ? lb : bar;   // 162번: 나가기가 있는 방은 나가기 바로 왼쪽에 (겹쳐서 가리지 않게)
+      if (b.parentNode !== to) to === lb ? lb.insertBefore(b, $('leaveBtn')) : bar.prepend(b); }
     bar.classList.toggle('on', T.on); bar.classList.toggle('sv', T.on && S.on);
     if (T.on) {
       const o = others(T.room);

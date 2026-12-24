@@ -140,7 +140,7 @@ async function syncAccount(){
       LS.set('rp_mynames', nm.slice(-30));
     } catch (e) {}
     try {   // 132번: 서버에서 지운 예전 방(사람도 글도 없음)은 폰 목록에서도 빼요 - 서버를 비웠는데 예전 방 이름이 그대로 나오던 것
-      const old = getRooms().filter(x => x.id !== room && Date.now() - (x.at || 0) > 864e5);
+      const old = getRooms().filter(x => x.id !== room && !(window.grpPal || {})[x.id] && Date.now() - (x.at || 0) > 864e5);
       const gone = (await Promise.all(old.map(async x => {
         try {
           if ((await D.get(D.ref(db, 'giftstory/rooms/' + x.id + '/members'))).exists()) return null;
@@ -172,11 +172,12 @@ async function syncAccount(){
   } catch (e) {}
 }
 /* 76번: 이 폰에 남은 예전 계정 대화 정보를 지우고 새 번호로 (일기·할 일·편지지는 그대로) */
-const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grp_new', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked', 'rp_olduids'];
+const ACC_KEYS = ['rp_rooms', 'rp_removed', 'rp_removed_k', 'rp_seen', 'rp_pins', 'rp_pinseen', 'rp_pinno', 'rp_pinreset', 'rp_mynames', 'rp_groups', 'rp_grppal', 'rp_room', 'rp_last', 'rp_alias', 'rp_opencnt', 'rp_pairgid', 'rp_req', 'rp_ginv_asked', 'rp_olduids'];
 function accReset(){
   const tk = LS.get('rp_tk', '');   // 82번: 이 폰 알림 주소를 예전 계정 번호들에서 떼요 (예전 계정 알림이 이 폰으로 오지 않게)
   const jobs = FB && tk ? realMe.ids.map(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/tokens/' + u + '/' + tk)).catch(() => {})) : [];
   ACC_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  window.grpPal = {};
   try { if ('caches' in window) caches.delete('rp-inbox'); } catch (e) {}   // 106번: 예전 계정 때 온 알림 방 목록도 버려요
   Object.keys(lastMsg).forEach(k => delete lastMsg[k]); Object.keys(unread).forEach(k => delete unread[k]);
   realMe.uid = rid(); realMe.ids = [realMe.uid]; LS.set('rp_me', realMe);

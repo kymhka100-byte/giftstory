@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=161"></script>
+<script src="lang.js?v=162"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=161">
+<link rel="stylesheet" href="style.css?v=162">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -35,7 +35,6 @@
   </div>
   <!-- 145번: MP3 플레이어 (말풍선 바로 밑 · S/T · 가수·제목 창 · 이전 · 재생 · 다음 · 목록) -->
   <div id="mbar"><button id="mbST" title="S 혼자 듣기 · T 같이 듣기">S</button><div id="mYTbox"><div id="mYT"></div></div><div id="mbTitle"><span></span></div><button id="mbPrev" title="이전 곡"></button><button id="mbPlay" title="재생"></button><button id="mbNext" title="다음 곡"></button><button id="mbList" title="노래 목록"></button></div>
-  <div id="gTopic"></div>
   <div id="gNote"></div>
   <div id="leaveBar"><span id="leaveNm"></span><button id="leaveBtn" title="단체방에서 나가기">🚪 나가기</button></div>
   <div id="selfBar"><button id="sbTodo"><i>✅</i>할 일</button><button id="sbDiary"><i>📒</i>일기장</button><button id="sbBox"><i>🖼</i>사진</button><button id="sbDoc"><i>📄</i>문서</button></div>
@@ -750,18 +749,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=161"></script>
-<script src="invite.js?v=161"></script>
-<script src="native.js?v=161"></script>
+<script src="notice.js?v=162"></script>
+<script src="invite.js?v=162"></script>
+<script src="native.js?v=162"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=161"><\/script>')</script>
-<script src="login.js?v=161"></script>
-<script src="chat.js?v=161"></script>
-<script src="letter.js?v=161"></script>
-<script src="todo2.js?v=161"></script>
-<script src="room.js?v=161"></script>
-<script src="card.js?v=161"></script>
-<script src="paper.js?v=161"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=162"><\/script>')</script>
+<script src="login.js?v=162"></script>
+<script src="chat.js?v=162"></script>
+<script src="letter.js?v=162"></script>
+<script src="todo2.js?v=162"></script>
+<script src="room.js?v=162"></script>
+<script src="card.js?v=162"></script>
+<script src="paper.js?v=162"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -782,7 +781,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '161';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '162';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -891,7 +890,7 @@ function addMsg(m){
 function pushTo(id, m){
   badFix(m);   // 58번
   if (FB) {
-    needKey(id);
+    needKey(id); if (pairInfo[id]) grpPing(id);   // 162번: 공동체 친구에게 편지·초대 등을 보낼 때도 상대 폰에 알림이 가게
     const { D, db } = FB, base = 'giftstory/rooms/' + id;
     D.push(D.ref(db, base + '/msgs'), m).catch(() => toast('보내기 실패 - 인터넷을 확인해 주세요'));
     if (me === realMe) D.update(D.ref(db, base + '/members/' + me.uid), { name: me.name, at: Date.now(), joined: Date.now(), lg: LS.get('rp_auth', null) ? 1 : 0, au: authUid || null }).catch(() => {});
@@ -974,6 +973,7 @@ $('homeList').addEventListener('click', e => {
 /* 86번: 단체방 나가기 - 방에 '나갔어요'를 남기고, 방 사람 목록에서 내 이름을 빼요 (다시 안 나타나요) */
 $('leaveBtn').onclick = () => {
   const id = room; if (homeOn || !id || !nameMulti(id)) return;
+  if (isGroup(id)) { grpDelAsk(id); return; }   // 162번: 공동체 나가기
   if (!confirm('🚪 이 단체방에서 나갈까요?\n나가면 방 사람들 목록에서 내 이름이 빠져요')) return;
   click();
   try { addMsg({ from: who().uid, name: who().name, type: 'text', text: `🚪 ${me.name || '친구'}님이 나갔어요`, left: 1, at: Date.now() }); } catch (e) {}
@@ -1010,7 +1010,8 @@ const othersIn = id => {   // 115번: 같은 계정(au)이 예전 닉네임으�
     if (!o || (v.at || 0) > (o.at || 0)) per[k] = Object.assign({}, v, { seen: Math.max(v.seen || 0, (o && o.seen) || 0) });
     else o.seen = Math.max(o.seen || 0, v.seen || 0);
   });
-  return Object.values(per);
+  const r = Object.values(per), p = !r.length && window.grpPal && grpPal[id];   // 162번: 공동체에서 저절로 생긴 친구 (아직 대화 전)
+  return p ? [p] : r;
 };
 /* 내가 이 방을 어디까지 읽었는지 서버에 남겨요 → 친구 화면의 숫자 1이 사라짐 */
 let seenT = 0, seenLast = 0;
@@ -2202,7 +2203,7 @@ svH1.addEventListener('click', () => { if (svOpenDone) { svOpenDone = false; ret
 function grpNewOpen(){ if (!FB) { toast('공동체는 서버 연결이 필요해요'); return; } click(); closeMenus(); $('grpName').value = ''; showOv('grpNewOv'); setTimeout(() => $('grpName').focus(), 300); }
 $('grpBtn').onclick = e => {
   const l = grpList(); if (!l.length) { grpNewOpen(); return; }
-  $('grpMenu').innerHTML = l.map(g => { const n = unreadN(g.id); return `<button data-gtab="${g.id}">👥 ${esc(grpName(g.id))}${n ? ` (${n > 99 ? '99+' : n})` : ''}</button>`; }).join('') + '<button data-gnew>＋ 새 공동체 만들기</button><div class="gmhint">공동체 이름을 꾹 누르면 지워요</div>';   // 86번
+  $('grpMenu').innerHTML = l.map(g => { const n = unreadN(g.id); return `<button data-gtab="${g.id}">👥 ${esc(grpName(g.id))}${n ? ` (${n > 99 ? '99+' : n})` : ''}</button>`; }).join('') + '<button data-gnew>＋ 새 공동체 만들기</button><div class="gmhint">공동체 이름을 꾹 누르면 지우거나 나가요</div>';   // 86번
   toggleMenu('grpMenu', e);
 };
 $('grpMenu').addEventListener('click', e => {
@@ -2738,25 +2739,25 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=161"></script>
-<script src="together.js?v=161"></script>
-<script src="videocall.js?v=161"></script>
-<script src="silver.js?v=161"></script>
-<script src="todo.js?v=161"></script>
-<script src="storage.js?v=161"></script>
-<script src="diary.js?v=161"></script>
-<script src="community.js?v=161"></script>
-<script src="lock.js?v=161"></script>
-<script src="nick.js?v=161"></script>
-<script src="letter2.js?v=161"></script>
-<script src="nudge.js?v=161"></script>
-<script src="group.js?v=161"></script>
-<script src="stamp.js?v=161"></script>
-<script src="fwd.js?v=161"></script>
-<script src="review.js?v=161"></script>
-<script src="spk.js?v=161"></script>
-<script src="appask.js?v=161"></script>
-<script src="jump.js?v=161"></script>
+<script src="shop.js?v=162"></script>
+<script src="together.js?v=162"></script>
+<script src="videocall.js?v=162"></script>
+<script src="silver.js?v=162"></script>
+<script src="todo.js?v=162"></script>
+<script src="storage.js?v=162"></script>
+<script src="diary.js?v=162"></script>
+<script src="community.js?v=162"></script>
+<script src="lock.js?v=162"></script>
+<script src="nick.js?v=162"></script>
+<script src="letter2.js?v=162"></script>
+<script src="nudge.js?v=162"></script>
+<script src="group.js?v=162"></script>
+<script src="stamp.js?v=162"></script>
+<script src="fwd.js?v=162"></script>
+<script src="review.js?v=162"></script>
+<script src="spk.js?v=162"></script>
+<script src="appask.js?v=162"></script>
+<script src="jump.js?v=162"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -2850,10 +2851,28 @@ function fbOpen(bug){   // 70번: 🐞 버그 신고도 같은 창 (보내면 �
 $('fbBtn').onclick = () => fbOpen(false);
 $('fbSend').onclick = async () => {
   click(); const t = $('fbTxt').value.trim(); if (!t) { toast('내용을 적어 주세요'); return; }
-  if (!fbOk()) return;
-  try { await FB.D.push(FB.D.ref(FB.db, 'giftstory/feedback'), { by: authUid, name: me.name, text: (fbBug ? '🐞 [버그] ' : fbRv ? RV_TAG : '') + t.slice(0, 2000), bug: fbBug ? 1 : null, at: Date.now() }); hideOv('fbOv'); toast(fbBug ? '🐞 고마워요! 빨리 고칠게요' : fbRv ? '소중한 후기 고마워요!' : '💡 고마워요! 잘 읽어 볼게요'); }
-  catch (e) { toast('못 보냈어요 (서버 규칙 확인)'); }
+  /* 162번: 누르면 창부터 닫고 뒤에서 보내요 (서버를 기다리느라 창이 안 닫히던 것) · 못 보낸 글은 폰에 두었다가 다시 보내요 */
+  LS.set('rp_fbq', [...LS.get('rp_fbq', []), { k: rid(), name: me.name, text: (fbBug ? '🐞 [버그] ' : fbRv ? RV_TAG : '') + t.slice(0, 2000), bug: fbBug ? 1 : null, at: Date.now() }].slice(-20));
+  const ok = fbBug ? '🐞 고마워요! 빨리 고칠게요' : fbRv ? '소중한 후기 고마워요!' : '💡 고마워요! 잘 읽어 볼게요';
+  hideOv('fbOv'); toast('보내는 중이에요');
+  toast(await fbFlush() ? ok : '아직 못 보냈어요 · 폰에 두었다가 다시 보낼게요');
 };
+let fbBusy = false;
+async function fbFlush(){
+  if (fbBusy) { await new Promise(r => setTimeout(r, 1500)); return !LS.get('rp_fbq', []).length; }
+  if (!FB || !authUid) return false;
+  fbBusy = true;
+  LS.set('rp_fbq', LS.get('rp_fbq', []).filter(x => Date.now() - x.at < 7 * 864e5));   // 일주일 동안만 다시 보내 봐요
+  try {
+    for (const x of LS.get('rp_fbq', [])) {
+      const { k, ...m } = x;   // 같은 번호 자리에 넣어서 두 번 보내도 하나만 남아요
+      await Promise.race([FB.D.set(FB.D.ref(FB.db, 'giftstory/feedback/fb' + k), { by: authUid, ...m }), new Promise((r, no) => setTimeout(() => no(new Error('slow')), 8000))]);
+      LS.set('rp_fbq', LS.get('rp_fbq', []).filter(y => y.k !== k));
+    }
+    return true;
+  } catch (e) { return false; } finally { fbBusy = false; }
+}
+setInterval(() => { if (!document.hidden && LS.get('rp_fbq', []).length) fbFlush(); }, 60000);
 /* 🚪 탈퇴하기 */
 $('quitBtn').onclick = async () => {
   click();

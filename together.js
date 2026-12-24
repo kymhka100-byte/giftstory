@@ -195,7 +195,7 @@ function mbHome(sv){
   const to = $(sv ? 'silver' : 'app'), b = $('mbar'), p = $('musicPanel'); if (b.parentNode === to) return;
   showPanel('musicPanel', false);
   if (mPlayer) { const c = curItem(); if (mOn() && c && c.type === 'yt') M = { ...M, pos: mCurPos(), at: mNow() }; try { mPlayer.destroy(); } catch (e) {} mPlayer = null; $('mYTbox').innerHTML = '<div id="mYT"></div>'; }   // 유튜브 창은 옮기면 끊겨서 새로 만들어요
-  to.insertBefore(b, $(sv ? 'svHome' : 'gTopic')); to.insertBefore(p, sv ? null : $('videoPanel'));
+  to.insertBefore(b, $(sv ? 'svHome' : 'gNote')); to.insertBefore(p, sv ? null : $('videoPanel'));
   if (mOn() && curItem() && curItem().type === 'yt') syncMusic(); drawMusic();
 }
 /* S ↔ T */

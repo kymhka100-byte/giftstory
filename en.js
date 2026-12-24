@@ -1,5 +1,13 @@
 /* 빨간 우체통 en.js - 154번: 영어 글 모음. 영어를 고른 사람만 불러와요 (lang.js가 부름). 왼쪽 한글 = 화면 글, 오른쪽 = 영어, {0} = 이름·숫자 자리 */
 window.RP_EN = {
+"우리 가족":"Family",
+"답장은 카톡으로 보내요":"Your reply goes by KakaoTalk",
+"아직 못 보냈어요 · 폰에 두었다가 다시 보낼게요":"Not sent yet \u00b7 We will try again",
+"보내는 중이에요":"Sending",
+"공동체 이름을 꾹 누르면 지우거나 나가요":"Press and hold a group name to delete or leave it",
+"아직 아무도 안 들어왔어요 · 아래 친구 추가로 불러 주세요":"No one here yet \u00b7 Tap Add friends below",
+"＋ 친구 추가":"\uff0b Add friends",
+"공동체 대화방":"Group chat",
 "지금은 웹 화면이에요.":"You are using the web version.",
 "앱으로 쓰면 메시지 알림이 바로 와요.":"Use the app to get message alerts right away.",
 "앱으로 쓰기":"Use the app",

@@ -150,8 +150,9 @@ function isHere(id){
   return !!liveAt[u] && Date.now() - liveAt[u] < 150e3;
 }
 function drawBar(){
-  { const lv = !homeOn && room && nameMulti(room) && !isGroup(room) && !isSelf(room), lb = $('leaveBar');   // 86번: 단체방 맨 위 오른쪽 나가기
-    lb.classList.toggle('show', !!lv); if (lv) { const t = '👥 ' + roomPpl(room).join(', '); if ($('leaveNm').textContent !== t) $('leaveNm').textContent = t; } }
+  { const gr = isGroup(room), lv = !homeOn && room && !isSelf(room) && (gr ? !!(grpMeta[room] || {}).owner && !grpIsOwner(room) : nameMulti(room)), lb = $('leaveBar');   // 162번: 공동체 대화방에도 (만든 사람은 공동체 화면에서 지우기)
+      // 86번: 단체방 맨 위 오른쪽 나가기
+    lb.classList.toggle('show', !!lv); if (lv) { const t = '👥 ' + (gr ? grpName(room) : roomPpl(room).join(', ')); if ($('leaveNm').textContent !== t) $('leaveNm').textContent = t; } }
   const p = getPins();
   const fill = p.filter(Boolean).length, shown = Math.max(3, fill + 1);   // 61번
   const isHot = id => (homeOn || id !== room) && !isSelf(id) && (unreadN(id) || gmPend[id] || reqHas(id));

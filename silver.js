@@ -117,12 +117,14 @@ let svHomeHTML = '';
 function svHome(force){
   const fam = svData().fam;
   const btn = f => `<button class="sv-btn ${svIsLive(f) ? 'live' : ''}" data-fam="${f.id}"><span class="top">${f.photo ? `<img src="${esc(f.photo)}" alt="">` : ''}<span class="nm">${esc(f.name)}</span></span>${f.rn ? `<span class="rn">${esc(f.rn)}</span>` : ''}${f.phone ? `<span class="ph">${f.phone.replace(/\D/g, '') ? `<i class="tel" data-tel="${esc(f.phone)}">📞</i>` : ''}${esc(f.phone)}</span>` : ''}<span class="nk">${f.room ? '💬 ' + esc(f.nick || '대화방') : '닉네임을 골라 주세요'}</span></button>`;
-  const html = SV_GROUPS.map(([g, label]) => {
-    const list = fam.filter(f => f.g === g);
+  const all = fam.some(f => f.gid);   // 162번: 공동체로 묶인 가족이 있으면 자식·손주를 나누지 않고 한 줄로 다 (자리는 꾹 눌러 끌어서)
+  const html = (all ? [['kids', '우리 가족']] : SV_GROUPS).map(([g, label]) => {
+    const list = all ? fam : fam.filter(f => f.g === g);
     return `<div class="sv-grp"><h3>${label}</h3><div class="sv-row">${list.map(btn).join('')}<button class="sv-btn addb" data-new="${g}" aria-label="${label} 더하기"><span class="plus">＋</span>${list.length ? '' : '<span class="nk">눌러서 이름 적기</span>'}</button></div></div>`;   // 48번: ＋는 빈칸 가운데
   }).join('') + `<div class="sv-foot"><button id="svElder">👵 어르신 정보</button></div>`;
   if (S.view !== 'chat') $('svOutTop').classList.add('show');   // 48번: 일반 화면 버튼은 왼쪽 아래 작게
   if (S.view === 'home') svHeadHome();
+  if (svDrag) return;
   if (!force && html === svHomeHTML) return;
   svHomeHTML = html; $('svHome').innerHTML = (fam.length ? '' : `<button class="sv-back" id="svFirst">◀ 처음 화면으로</button>`) + html;   // 24번: 잘못 들어온 사람용 (가족이 없을 때만)
   if (!fam.length) $('svFirst').onclick = () => { click(); svExit(); nameScreen(); };
@@ -138,15 +140,36 @@ function svFit(){
     while (n.clientWidth && n.scrollWidth > n.clientWidth && z > 14) { z -= 2; n.style.fontSize = z + 'px'; }
   });
 }
-/* 가족 버튼: 누르면 대화방, 길게 누르면 고치기 */
-let svLpT = 0, svLpDone = false;
+const svHide = (d, f) => { if (f && f.gid && f.room) d.hid = [...new Set([...(d.hid || []), f.room])]; };   // 162번: 지운 공동체 가족
+/* 가족 버튼: 누르면 대화방 · 꾹 눌렀다 떼면 지우기·고치기 · 꾹 누른 채 다른 사람 위로 끌어다 놓으면 둘이 자리 바꾸기 (162번) */
+let svLpT = 0, svLpDone = false, svDrag = null, svXY = [0, 0];
 $('svHome').addEventListener('pointerdown', e => {
   if (e.target.closest('[data-tel]')) return;   // 47번: 📞 는 길게 누르기 없음
-  const b = e.target.closest('[data-fam]'); if (!b) return;
-  svLpDone = false; clearTimeout(svLpT);
-  svLpT = setTimeout(() => { svLpDone = true; if (navigator.vibrate) navigator.vibrate(30); svLpShow(svData().fam.find(f => f.id === b.dataset.fam)); }, 700);   // 97번: 꾹 누르면 지우기·고치기
+  const b = e.target.closest('[data-fam]'); if (!b || svDrag) return;
+  svLpDone = false; clearTimeout(svLpT); svXY = [e.clientX, e.clientY];
+  svLpT = setTimeout(() => { svLpDone = true; if (navigator.vibrate) navigator.vibrate(30); svDrag = { b, id: e.pointerId, x: svXY[0], y: svXY[1], mv: false, to: null }; b.classList.add('svlift'); }, 600);
 });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('svHome').addEventListener(t, () => clearTimeout(svLpT)));
+document.addEventListener('pointermove', e => {
+  if (!svDrag) { if (Math.hypot(e.clientX - svXY[0], e.clientY - svXY[1]) > 12) clearTimeout(svLpT); return; }
+  if (e.pointerId !== svDrag.id) return;
+  const g = svDrag, dx = e.clientX - g.x, dy = e.clientY - g.y;
+  if (!g.mv && Math.hypot(dx, dy) < 12) return;
+  g.mv = true; g.b.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
+  const t = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#svHome [data-fam]')).find(x => x && x !== g.b && x.parentNode === g.b.parentNode) || null;
+  if (t !== g.to) { if (g.to) g.to.classList.remove('svto'); if (t) t.classList.add('svto'); g.to = t; }
+});
+$('svHome').addEventListener('touchmove', e => { if (svDrag && e.cancelable) e.preventDefault(); }, { passive: false });   // 끄는 동안은 화면이 안 밀리게
+function svDrop(e){
+  clearTimeout(svLpT); const g = svDrag; if (!g || (e.pointerId !== undefined && e.pointerId !== g.id)) return;
+  svDrag = null; g.b.classList.remove('svlift'); g.b.style.transform = ''; if (g.to) g.to.classList.remove('svto');
+  setTimeout(() => { svLpDone = false; }, 300);
+  if (e.type === 'pointercancel') return;
+  const d = svData(), i = d.fam.findIndex(f => f.id === g.b.dataset.fam);
+  if (!g.mv) { svLpShow(d.fam[i]); return; }   // 97번: 꾹 누르면 지우기·고치기
+  const j = g.to ? d.fam.findIndex(f => f.id === g.to.dataset.fam) : -1; if (i < 0 || j < 0) return;
+  [d.fam[i], d.fam[j]] = [d.fam[j], d.fam[i]]; svSave(d); click(); svHome(true);
+}
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, svDrop));
 $('svHome').addEventListener('contextmenu', e => e.preventDefault());
 $('svHome').addEventListener('click', e => {
   const tl = e.target.closest('[data-tel]');   // 47번: 📞 누르면 전화 (전화 화면에서 통화 버튼 한 번 더)
@@ -164,7 +187,7 @@ $('svHome').addEventListener('click', e => {
 /* 97번: 꾹 누르면 나오는 창 (지우기 · 고치기) */
 let svLpF = null;
 function svLpShow(f){ if (!f) return; svLpF = f; $('svLpT').textContent = `'${f.name}'`; svOv('svLp', true); }
-$('svLpDel').onclick = () => { const f = svLpF; if (!f) return; if (!confirm(`'${f.name}' 버튼을 지울까요?`)) return; const d = svData(); d.fam = d.fam.filter(x => x.id !== f.id); svSave(d); click(); svOv('svLp', false); svHome(true); toast('지웠어요'); };
+$('svLpDel').onclick = () => { const f = svLpF; if (!f) return; if (!confirm(`'${f.name}' 버튼을 지울까요?`)) return; const d = svData(); svHide(d, f); d.fam = d.fam.filter(x => x.id !== f.id); svSave(d); click(); svOv('svLp', false); svHome(true); toast('지웠어요'); };
 $('svLpEdit').onclick = () => { click(); svOv('svLp', false); svEditShow(svLpF); };
 /* 고치기: 이름(크게) · 전화번호 · 닉네임(내 대화방 목록에서 고르기) */
 function svEditShow(f){
@@ -202,7 +225,7 @@ $('svNicks').addEventListener('click', e => {
 $('svESave').onclick = () => {
   const name = $('svEName').value.trim(); if (!name) { toast('이름을 적어 주세요'); return; }
   const d = svData(), f = { id: S.edit.id, g: S.edit.g, name, phone: $('svEPhone').value.trim(), room: S.edit.room || null, nick: S.edit.nick || '', photo: S.edit.photo || '', rn: S.edit.rn || '' };
-  const i = d.fam.findIndex(x => x.id === f.id);
+  const i = d.fam.findIndex(x => x.id === f.id); if (i >= 0) ['gid', 'grp'].forEach(k => { if (d.fam[i][k]) f[k] = d.fam[i][k]; });
   if (i >= 0) d.fam[i] = f; else d.fam.push(f);
   svSave(d); click(); svOv('svEdit', false); svHome(true); render();
 };
@@ -223,7 +246,7 @@ $('svEPicFile').onchange = () => {
   img.src = url;
 };
 $('svEDel').onclick = () => {
-  const d = svData(); d.fam = d.fam.filter(x => x.id !== S.edit.id); svSave(d);
+  const d = svData(); svHide(d, d.fam.find(x => x.id === S.edit.id)); d.fam = d.fam.filter(x => x.id !== S.edit.id); svSave(d);
   click(); svOv('svEdit', false); svHome(true); toast('버튼을 지웠어요');
 };
 document.querySelectorAll('[data-svclose]').forEach(b => b.onclick = () => { click(); svHush(); S.test = false; svOv(b.closest('.sv-ov').id, false); });

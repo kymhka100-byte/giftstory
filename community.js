@@ -14,8 +14,8 @@ const grpIsOwner = id => { const o = (grpMeta[id] || {}).owner; return !!o && re
 function grpPeople(id){
   const out = (grpMeta[id] || {}).out || {}, by = {};
   Object.entries(roomMembers[id] || {}).forEach(([u, v]) => {
-    if (!v || !v.name || me.ids.includes(u) || out[u]) return;   // 82번: 고유 번호로만
-    if (!by[v.name] || (v.at || 0) > (by[v.name].at || 0)) by[v.name] = { uid: u, name: v.name, at: v.at || 0, ph: v.ph || '' };
+    if (!v || !v.name || me.ids.includes(u) || out[u] || (authUid && v.au === authUid)) return;   // 82번: 고유 번호로만
+    if (!by[v.name] || (v.at || 0) > (by[v.name].at || 0)) by[v.name] = { uid: u, name: v.name, at: v.at || 0, ph: v.ph || '', au: v.au || '' };
   });
   return Object.values(by).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 }
@@ -42,7 +42,7 @@ function grpWatch(id){
     if (v.gone) { grpDrop(id); if (!grpIsOwner(id)) toast(`'${v.name || '공동체'}' 공동체가 없어졌어요`); return; }   // 76번: 방장이 지운 공동체
     if (v.name) grpAdd(id, v.name);
     if (v.out && realMe.ids.some(u => v.out[u])) { grpDrop(id); toast(`'${v.name || '공동체'}' 공동체에서 빠졌어요`); return; }
-    grpSilver(id); queueRender();
+    grpSilver(id); grpPals(id); queueRender();
   }));
   un.push(FB.D.onChildAdded(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/pings/' + realMe.uid), s => {
     const v = s.val() || {}, pid = s.key;
@@ -51,9 +51,10 @@ function grpWatch(id){
     reqAdd(pid, v.n || '', v.at || 0);   // 52번: 대화 신청 알림 창 · 말풍선 꿈틀
   }));
   un.push(FB.D.onValue(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members'), s => {   // 51번: 사람이 들어오면 실버 화면에 바로
-    const rm = roomMembers[id] || (roomMembers[id] = {});
-    Object.entries(s.val() || {}).forEach(([u, v]) => { if (v) rm[u] = v; });
-    grpSilver(id);
+    const rm = roomMembers[id] || (roomMembers[id] = {}), v = s.val() || {};
+    Object.keys(rm).forEach(u => { if (!v[u]) delete rm[u]; });   // 162번: 나간 사람은 바로 목록에서 빠져요
+    Object.entries(v).forEach(([u, x]) => { if (x) rm[u] = x; });
+    grpSilver(id); grpPals(id); queueRender();
   }));
 }
 function grpDrop(id){
@@ -77,12 +78,30 @@ function grpPing(pid){
   FB.D.get(mr).then(s => { if (!s.exists()) return FB.D.set(mr, { name: pi.name, at: Date.now() }); }).catch(() => {});
   FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + pi.gid + '/pings/' + pi.uid + '/' + pid), { n: me.name, at: Date.now() }).catch(() => {});
 }
+/* 162번: 공동체에 같이 있는 사람은 친구 맺기를 안 해도 서로 친구 (친구 목록·친구 창·더보기 어디서나 보여요)
+   · 이미 1:1로 대화하던 친구면 그 방 하나만 보이고, 내가 지운 친구는 다시 안 생겨요 */
+window.grpPal = LS.get('rp_grppal', {});   // 1:1 방 → { name, au, at } (아직 대화를 안 나눈 공동체 친구)
+function grpPals(gid){
+  if (me !== realMe || !grpMeta[gid] || grpMeta[gid].gone) return;
+  const rooms = LS.get('rp_rooms', []), seen = LS.get('rp_pinseen', null), rmv = LS.get('rp_removed', {}); let add = false, ch = false;
+  grpPeople(gid).forEach(p => {
+    const pid = pairId(p.uid); if (!okId(pid)) return;
+    if (!pairInfo[pid]) pairInfo[pid] = { gid, uid: p.uid, name: p.name, sent: false };
+    const o = grpPal[pid]; if (!o || o.name !== p.name || o.au !== p.au) { grpPal[pid] = { name: p.name, au: p.au, at: 0 }; ch = true; }
+    if (rmv[pid] || rooms.some(x => x && x.id === pid)) return;
+    const n = { id: pid, title: p.name, at: 1 };   // at 1 = 대화가 생기기 전에는 목록 맨 뒤 · 원래 있던 친구 방을 밀어내지 않게
+    rooms.push(n); add = true; if (Array.isArray(seen) && !seen.includes(pid)) seen.push(pid);   // 위쪽 고정 칸에는 저절로 안 들어가요
+    pushRoomUp(n);
+  });
+  if (ch) LS.set('rp_grppal', grpPal);
+  if (add) { LS.set('rp_rooms', rooms); if (Array.isArray(seen)) LS.set('rp_pinseen', seen); syncWatchers(); }
+}
 /* 실버 모드 어르신: 공동체 사람이 가족 버튼으로 저절로 */
 function grpSilver(gid){
   const d = svData(); if (!LS.get('rp_silver_on', 0)) return;   // 97번: 어르신 정보를 안 적었어도 공동체 사람은 저절로 저장
   let ch = false;
   grpPeople(gid).forEach(p => {
-    const pid = pairId(p.uid);
+    const pid = pairId(p.uid); if ((d.hid || []).includes(pid)) return;   // 162번: 어르신 폰에서 지운 버튼은 다시 안 생겨요
     const old = d.fam.find(f => f.room === pid || (f.nick === p.name && f.gid === gid));
     if (old) { if (!old.phone && p.ph) { old.phone = p.ph; ch = true; } return; }   // 97번: 전화번호가 나중에 들어와도 채워요
     d.fam.push({ id: rid(), g: 'kids', name: p.name, rn: '', phone: p.ph || '', room: pid, nick: p.name, photo: '', gid });   // 97번: 전화번호도 같이
@@ -90,8 +109,8 @@ function grpSilver(gid){
     saveRoom(pid, p.name); ch = true;
   });
   { const gf = d.fam.find(f => f.room === gid), gn = grpName(gid);   // 97번: 공동체 단체 대화방도 할머니 폰에 (소리만 나고 못 보던 것)
-    if (!gf) { d.fam.push({ id: rid(), g: 'friend', name: gn, rn: '', phone: '', room: gid, nick: gn, photo: '', gid, grp: 1 }); ch = true; }
-    else if (gf.grp && gf.name !== gn) { gf.name = gf.nick = gn; ch = true; } }
+    if (!gf && !(d.hid || []).includes(gid)) { d.fam.push({ id: rid(), g: 'friend', name: gn, rn: '', phone: '', room: gid, nick: gn, photo: '', gid, grp: 1 }); ch = true; }
+    else if (gf && gf.grp && gf.name !== gn) { gf.name = gf.nick = gn; ch = true; } }
   if (ch) { svSave(d); if (S.on && S.view === 'home') svHome(true); }
 }
 /* 위쪽 공동체 탭 줄 */
@@ -104,32 +123,24 @@ function grpDrawBar(){   // 40번: 공동체 줄 대신 맨 위 ＋공동체 버
 }
 function grpDrawPanel(){
   if (!grpSel) return;
-  const id = grpSel, own = grpIsOwner(id), meta = grpMeta[id] || {}, ppl = grpPeople(id), n = unreadN(id), L = lastMsg[id];
+  const id = grpSel, own = grpIsOwner(id), meta = grpMeta[id] || {}, ppl = grpPeople(id), n = unreadN(id);
   const ini = t => esc([...String(t).replace(/\s+/g, '')].slice(0, 2).join(''));
+  /* 162번: 사람 목록은 남는 자리만큼 보이고 밀어서 봐요 · 버튼은 늘 다 보이고 · 맨 밑은 공동체 대화방 */
+  const old = $('hGroup').querySelector('.gppl'), top = old && old.dataset.g === id ? old.scrollTop : 0;
   setHTML('hGroup', `<div class="ghead">👥 ${esc(grpName(id))} <small>${ppl.length + 1}명${own ? ' · 내가 방장' : ''}</small></div>`
     + (gnHas(meta.notice) ? `<div class="gnote" data-gview>📢 ${esc(gnLine(meta.notice))}</div>` : '')
-    + (gtOf(id) ? `<div class="gtopic" data-gtopic>💬 오늘의 주제: ${esc(gtOf(id))}</div>` : '')
-    + `<div class="hrow gall" data-gall><div class="hav">전체</div><div class="htx"><b>💬 ${esc(grpName(id))} 다 같이 대화하기</b><small>${esc(L ? L.t : '눌러서 공동체 사람 모두와 대화해요')}</small></div><div class="hside">${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</div></div>`
+    + `<div class="gppl" data-g="${esc(id)}">`
     + (ppl.length ? ppl.map(p => { const pid = pairId(p.uid), m = unreadN(pid), pl = lastMsg[pid];
         return `<div class="hrow" data-gmem="${esc(p.uid)}"><div class="hav">${ini(p.name)}</div><div class="htx"><b>${esc(p.name)}</b><small>${esc(pl ? pl.t : '눌러서 바로 대화')}</small></div>${telBtn(p.ph || phoneOf(pid))}<div class="hside">${m ? `<i>${m > 99 ? '99+' : m}</i>` : ''}</div></div>`; }).join('')
-      : '<div class="tdempty">아직 아무도 안 들어왔어요 · 아래 초대하기로 링크를 보내 주세요</div>')
-    + `<div class="gtools"><button class="y" data-ginv>＋ 사람 초대하기</button><button data-gpick>📮 우체통 친구 초대</button>`
-    + (own ? `<button data-gnote>📢 공지 쓰기</button><button data-gtopic>💬 오늘의 주제</button><button data-gsend>📨 개별 통보</button><button data-gdel>🗑 공동체 지우기</button>` : `<button data-gleave>공동체 나가기</button>`)
-    + `<button data-gsave>💾 저장하고 나가기</button></div>` + (own && ppl.length ? '<div class="tdempty" style="font-size:12px">사람을 길게 누르면 공동체에서 뺄 수 있어요</div>' : ''));
+      : '<div class="tdempty">아직 아무도 안 들어왔어요 · 아래 친구 추가로 불러 주세요</div>')
+    + (own && ppl.length ? '<div class="tdempty" style="font-size:12px">사람을 길게 누르면 공동체에서 뺄 수 있어요</div>' : '') + '</div>'
+    + `<div class="gtools"><button data-ginv>＋ 친구 추가</button>`
+    + (own ? `<button data-gnote>📢 공지 쓰기</button><button data-gsend>📨 개별 통보</button><button data-gdel>🗑 공동체 지우기</button>` : meta.owner ? `<button data-gleave>공동체 나가기</button>` : '')
+    + `</div><button class="gallb" data-gall><span><b>공동체 대화방</b><small data-nt>${esc(grpName(id))}</small></span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`);
+  const now = $('hGroup').querySelector('.gppl'); if (now && now !== old) now.scrollTop = top;
 }
-/* 대화방 위 공지 (공동체 전체방) */
-/* 60번: 공동체 '오늘의 주제' - 공지와 따로, 방 맨 위에 늘 보여요 (방장이 정해요) */
-const gtOf = id => (((grpMeta[id] || {}).notice || {}).topic || '');
-function gtAsk(id){
-  if (!grpIsOwner(id)) return;
-  const v = prompt('💬 오늘의 주제 (예: 마케팅 전략)\n비우고 확인하면 주제를 내려요', gtOf(id));
-  if (v === null || !FB) return;
-  const t = v.trim().slice(0, 60);
-  FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group/notice'), { topic: t || null, tat: Date.now() })
-    .then(() => toast(t ? '💬 오늘의 주제를 정했어요' : '주제를 내렸어요')).catch(() => toast('주제를 못 저장했어요 · 인터넷을 확인해 주세요'));
-}
+/* 대화방 위 공지 (공동체 전체방) · 162번: '오늘의 주제'는 공지와 같아서 뺐어요 */
 function grpRoomNote(){
-  { const t = !homeOn && isGroup(room) ? gtOf(room) : ''; document.body.classList.toggle('gtopicon', !!t); const s0 = '💬 오늘의 주제: ' + t; if (t && $('gTopic').textContent !== s0) $('gTopic').textContent = s0; }   // 60번
   const on = !homeOn && !isSelf(room) && grpMeta[room] && gnHas(grpMeta[room].notice);   // 76번: 일반 단체방 공지도
   document.body.classList.toggle('gnoteon', !!on);   // 46번: .gnote(공지 칸) 모양이 화면 전체에 씌워져 아래 입력 줄이 잘리던 것 고침
   if (on) { const t = '📢 ' + gnLine(grpMeta[room].notice); if ($('gNote').textContent !== t) $('gNote').textContent = t; }
@@ -155,7 +166,6 @@ function gnOpen(id){
   showOv('gnViewOv');
 }
 $('gNote').onclick = () => { if (!homeOn && room) gnOpen(room); };
-$('gTopic').onclick = () => { if (!homeOn && isGroup(room) && grpIsOwner(room)) { click(); gtAsk(room); } };   // 60번: 방장은 눌러서 주제 바꾸기
 function gnPicDraw(){ $('gnPic').innerHTML = gnImg ? `<img src="${esc(gnImg)}" alt="">` : ''; $('gnPicDel').style.display = gnImg ? '' : 'none'; }
 $('gnPicBtn').onclick = () => { click(); $('gnPicFile').click(); };
 $('gnPicDel').onclick = () => { click(); gnImg = ''; gnPicDraw(); };
@@ -178,7 +188,7 @@ $('grpMake').onclick = () => {
   const id = 'grp' + rid();
   needKey(id);
   FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group'), { name: n, owner: realMe.uid, at: Date.now() })
-    .then(() => { grpJoin(id, n); grpSel = id; LS.set('rp_grp_new', id); hideOv('grpNewOv'); drawHome(); grpPick(id); toast(`👥 '${n}' 공동체를 만들었어요 · 초대 링크를 보내 주세요`); })
+    .then(() => { grpJoin(id, n); grpSel = id; hideOv('grpNewOv'); drawHome(); grpPick(id); toast(`👥 '${n}' 공동체를 만들었어요 · 초대 링크를 보내 주세요`); })
     .catch(() => toast('공동체를 못 만들었어요 · 데이터베이스 규칙을 확인해 주세요'));
 };
 $('grpName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('grpMake').click(); } });
@@ -188,12 +198,7 @@ $('hGroup').addEventListener('click', e => {
   if (e.target.closest('[data-gall]')) { click(); openRoom(id); return; }
   if (e.target.closest('[data-ginv]')) { click(); grpPick(id); return; }
   if (e.target.closest('[data-gview]')) { gnOpen(id); return; }   // 47번: 위 공지 누르기
-  if (e.target.closest('[data-gtopic]')) { if (!grpIsOwner(id)) return; click(); gtAsk(id); return; }   // 60번: 오늘의 주제
-  if (e.target.closest('[data-gnote]')) { if (!grpIsOwner(id)) return; gnOpen(id); setTimeout(() => $('gnTxt').focus(), 300); return; }   // 41번: 공지 쓰기 창
-  if (e.target.closest('[data-gsave]')) { click(); if (LS.get('rp_grp_new', null) === id) LS.set('rp_grp_new', null); grpSel = null; drawHome(); syncLayer(); toast('💾 저장했어요'); return; }   // 41번: 저장하고 나가기
-  if (e.target.closest('[data-gpick]')) {   // 41번: 빨간 우체통 친구 골라 초대
-    click(); grpPick(id); return;
-  }
+  if (e.target.closest('[data-gnote]')) { if (!grpIsOwner(id)) return; gnOpen(id); return; }   // 41번: 공지 쓰기 창 · 162번: 자판이 저절로 올라와 위쪽 마이크를 가리던 것 → 저절로 안 올라와요
   if (e.target.closest('[data-gsend]')) {
     const ppl = grpPeople(id); if (!ppl.length) { toast('아직 공동체에 들어온 사람이 없어요'); return; }
     click();
@@ -201,17 +206,7 @@ $('hGroup').addEventListener('click', e => {
     ppl.forEach(p => { const pid = pairId(p.uid); pairInfo[pid] = { gid: id, uid: p.uid, name: p.name, sent: false }; grpPing(pid); saveRoom(pid, p.name); pushTo(pid, { from: realMe.uid, name: me.name, type: 'text', text: nameFill(t.trim(), aliasOf(pid) || p.name), at: Date.now() }); });   // 52번: {이름} → 사람마다
     sentFx(); toast(`📨 ${ppl.length}명에게 따로 보냈어요`); return;
   }
-  if (e.target.closest('[data-gdel]')) {   // 76번: 방장이 공동체 지우기 → 모든 사람 목록에서 없어져요
-    if (!grpIsOwner(id) || !confirm(`'${grpName(id)}' 공동체를 지울까요?\n공동체 사람 모두의 목록에서 없어져요.`)) return;
-    click(); const nm = grpName(id);
-    if (FB) FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group'), { gone: Date.now() }).catch(() => {});
-    grpDrop(id); drawHome(); syncLayer(); toast(`🗑 '${nm}' 공동체를 지웠어요`); return;
-  }
-  if (e.target.closest('[data-gleave]')) {
-    if (!confirm(`'${grpName(id)}' 공동체에서 나갈까요?`)) return;
-    click(); FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + realMe.uid)).catch(() => {});
-    grpDrop(id); toast('공동체에서 나왔어요'); return;
-  }
+  if (e.target.closest('[data-gdel],[data-gleave]')) { grpDelAsk(id); return; }   // 162번: 만든 사람 = 지우기 · 들어온 사람 = 나만 나가기
   const r = e.target.closest('[data-gmem]'); if (!r) return;
   const p = grpPeople(id).find(x => x.uid === r.dataset.gmem); if (!p) return;
   click(); grpOpenPerson(id, p);
@@ -221,8 +216,7 @@ let gnId = null;
 function gnPut(v, img){   // 47번: 아래 대화 쪽에는 공지 말풍선을 안 보내요 (공지는 위에만)
   const id = gnId; if (!id || !FB) return;
   const on = !!(v || img), n = { text: v || '', by: me.name, at: Date.now() }; if (img) n.img = img;
-  const tp = gtOf(id); if (tp) n.topic = tp;   // 60번: 공지를 고쳐도 오늘의 주제는 그대로
-  FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group/notice'), on || tp ? n : null)
+  FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group/notice'), on ? n : null)
     .then(() => { hideOv('gnOv'); toast(on ? '📢 공지를 저장했어요' : '공지를 내렸어요'); })
     .catch(() => toast('공지를 못 저장했어요 · 인터넷을 확인해 주세요'));
 }
@@ -259,19 +253,8 @@ function ginvNext(){
   }
   if (ginvQ.length) setTimeout(ginvNext, 1500);
 }
-/* 70번: 공동체 화면 나가기 - '저장하고 나가기'를 안 누른 새 공동체(아무도 안 들어옴)는 지워요 */
-function grpLeavePanel(keepSel){
-  const id = grpSel, nw = LS.get('rp_grp_new', null);
-  if (!keepSel) grpSel = null;
-  if (id && nw === id) {
-    LS.set('rp_grp_new', null);
-    if (!grpPeople(id).length && grpIsOwner(id)) {
-      if (FB) FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group')).catch(() => {});
-      grpDrop(id); toast('저장하지 않아서 공동체를 만들지 않았어요');
-    }
-  }
-  if (homeOn) render(); else queueRender();
-}
+/* 공동체 화면 나가기 (162번: 만들면 바로 저장돼요 - '저장하고 나가기' 버튼 없앰) */
+function grpLeavePanel(keepSel){ if (!keepSel) grpSel = null; if (homeOn) render(); else queueRender(); }
 /* 방장: 사람을 길게 누르면 빼기 */
 let glpT = 0, glpDone = false, glpY = 0;
 $('hGroup').addEventListener('pointerdown', e => {
@@ -294,13 +277,15 @@ $('hGroup').addEventListener('contextmenu', e => e.preventDefault());
 /* 86번: ＋공동체 메뉴에서 공동체 이름을 꾹 누르면 지우기 (방장은 모두에게서 · 아니면 나가기) */
 function grpDelAsk(id){
   const nm = grpName(id), own = grpIsOwner(id);
-  if (!confirm(own ? `🗑 '${nm}' 공동체를 지울까요?\n공동체 사람 모두의 목록에서 없어져요.` : `🗑 '${nm}' 공동체를 지울까요?\n공동체에서 나가고 내 목록에서 없어져요.`)) return;
+  if (!own && !(grpMeta[id] || {}).owner && FB) { toast('공동체 정보를 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요'); return; }
+  if (!confirm(own ? `🗑 '${nm}' 공동체를 지울까요?\n공동체 사람 모두의 목록에서 없어져요.` : `'${nm}' 공동체에서 나갈까요?\n나만 나가고 공동체는 그대로 있어요.`)) return;
   click(); closeMenus();
   if (FB) {
     if (own) FB.D.update(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/group'), { gone: Date.now() }).catch(() => {});
-    else FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + realMe.uid)).catch(() => {});
+    else Object.entries(roomMembers[id] || {}).filter(([u, v]) => realMe.ids.includes(u) || (authUid && v && v.au === authUid)).map(x => x[0]).concat(realMe.uid)
+      .forEach(u => FB.D.remove(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + u)).catch(() => {}));
   }
-  grpDrop(id); if (homeOn) drawHome(); syncLayer(); toast(`🗑 '${nm}' 공동체를 지웠어요`);
+  grpDrop(id); if (homeOn) drawHome(); syncLayer(); toast(own ? `🗑 '${nm}' 공동체를 지웠어요` : '공동체에서 나왔어요');
 }
 let gmlT = 0, gmlDone = false, gmlXY = null;
 $('grpMenu').addEventListener('pointerdown', e => {

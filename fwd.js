@@ -9,8 +9,15 @@
   $('rMic').after(b);
   const ok = m => m && m.letter && !isMine(m) && !m.sample && !m.welcome && !m.stranger && !m.self;
   const sr = showReader;
-  window.showReader = function(){ sr(); b.style.display = ok(curLetter) ? '' : 'none'; if (curLetter && curLetter.letter && curLetter.letter.nr) $('rMic').style.display = 'none'; };   // nr = 앱 없이 웹에서 보낸 편지 (답장 받을 곳이 없어요)
+  window.showReader = function(){ sr(); b.style.display = ok(curLetter) ? '' : 'none'; };
   showReader = window.showReader;
+  /* 162번: 앱 없는 분이 웹에서 보낸 편지(nr)에 답장 → 그분은 우체통이 없으니 카톡으로 보내요 */
+  const rp = $('rReply').onclick;
+  $('rReply').onclick = () => {
+    const L = curLetter && curLetter.letter; if (!L || !L.nr) { rp(); return; }
+    closeReader(); openWriter({ to: L.fromName || '', toIds: null, via: 'kakao', body: '', paper: 'tulip', font: 'pen', stickers: ['🌷'], voice: null, draftId: null, align: '' });
+    toast('답장은 카톡으로 보내요');
+  };
   b.onclick = () => {
     const m = curLetter; if (!ok(m)) return; click();
     const L = m.letter, c = CARDS.find(x => x.id === L.paper), body = fwdBody(L, NAME_TAG);
