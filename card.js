@@ -10,7 +10,7 @@ function openCards(kind){
 function envSVG(o){
   const E = ENVS.find(x => x.id === o.env) || ENVS[0], st = STAMPS.find(x => x.id === o.stamp), se = SEALS.find(x => x.id === o.seal) || SEALS[0];
   const ink = E.id === 'cream' ? '#5a3a22' : '#fff8e7', d = new Date(o.at || Date.now());
-  const rib = o.rib ? `<rect x="0" y="176" width="400" height="16" fill="${o.rib}" opacity=".95"/><g transform="translate(330 184)" fill="${o.rib}"><path d="M0 0c-26-24-40-6-26 4zM0 0c26-24 40-6 26 4z"/><path d="M-4 2l-12 28 10-4 6 10zM4 2l12 28-10-4-6 10z"/><circle r="7"/></g>` : '';
+  const rib = o.rib ? `<rect x="0" y="176" width="400" height="16" fill="${esc(o.rib)}" opacity=".95"/><g transform="translate(330 184)" fill="${esc(o.rib)}"><path d="M0 0c-26-24-40-6-26 4zM0 0c26-24 40-6 26 4z"/><path d="M-4 2l-12 28 10-4 6 10zM4 2l12 28-10-4-6 10z"/><circle r="7"/></g>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><rect width="400" height="250" rx="10" fill="${E.b}"/>${rib}<path d="M0 0L200 128 400 0z" fill="${E.f}"/><path d="M0 250L150 120M400 250L250 120" stroke="${E.f}" stroke-width="2"/>`
     + (st ? `<g transform="translate(348 46)">${st.s(E.g)}</g><g transform="translate(300 62) rotate(-14)" opacity=".85"><circle r="30" fill="none" stroke="${E.g}" stroke-width="2.5"/><text y="-3" text-anchor="middle" font-size="11" fill="${E.g}" font-family="sans-serif">${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</text><text y="12" text-anchor="middle" font-size="10" fill="${E.g}" font-family="sans-serif">빨간우체통</text></g>` : '')
     + `<g transform="translate(200 128) scale(1.7)">${se.s(E.g)}</g>`

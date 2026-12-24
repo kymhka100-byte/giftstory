@@ -70,7 +70,7 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
 
   /* 초대장을 받으면 (내 폰) → 그 방에 저절로 들어가요 */
   window.rinvGot = (m, key) => {
-    if (!m || !m.room || isMine(m) || me !== realMe) return;
+    if (!m || !okId(m.room) || isMine(m) || me !== realMe) return;
     const done = LS.get('rp_rinv_done', {}); if (done[key]) return;
     done[key] = Date.now(); LS.set('rp_rinv_done', done);
     if (Date.now() - (m.at || 0) > 3 * 864e5) return;   // 사흘 지난 초대는 그대로

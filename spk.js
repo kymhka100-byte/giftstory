@@ -51,7 +51,7 @@ body:not(.dark) #spkBtn{color:#0b6ea8;filter:drop-shadow(0 0 3px #fff) drop-shad
     bar.classList.toggle('on', T.on); bar.classList.toggle('sv', T.on && S.on);
     if (T.on) {
       const o = others(T.room);
-      const h = `<span${muted ? ' class="wait"' : ''}>나</span>` + (o.length ? o.map(([k, m]) => { const p = peers[k]; return `<span data-k="${k}" class="${p && p.ok ? (p.talk ? 'talk' : '') : 'wait'}">${nm(m)}${p && p.ok ? '' : p && p.bad ? ' (연결 안 됨)' : ' (연결 중)'}</span>`; }).join('') : '<span class="wait">기다리는 중…</span>');
+      const h = `<span${muted ? ' class="wait"' : ''}>나</span>` + (o.length ? o.map(([k, m]) => { const p = peers[k]; return `<span data-k="${esc(k)}" class="${p && p.ok ? (p.talk ? 'talk' : '') : 'wait'}">${nm(m)}${p && p.ok ? '' : p && p.bad ? ' (연결 안 됨)' : ' (연결 중)'}</span>`; }).join('') : '<span class="wait">기다리는 중…</span>');
       if (bar._h !== h) { bar._h = h; $('spkWho').innerHTML = h; }
       $('spkMic').classList.toggle('off', muted);
       return;

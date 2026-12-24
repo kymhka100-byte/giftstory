@@ -15,7 +15,7 @@ function nkListen(){
   nkUid = authUid;
   nkUn = FB.D.onChildAdded(FB.D.ref(FB.db, 'giftstory/nicks/' + authUid + '/req'), s => {
     const v = s.val() || {}; FB.D.remove(s.ref).catch(() => {});
-    if (!v.room || getRooms().some(x => x.id === v.room)) return;
+    if (!okId(v.room) || getRooms().some(x => x.id === v.room)) return;
     unRemove(v.room); saveRoom(v.room, v.n || ''); syncWatchers(); queueRender();
     reqAdd(v.room, v.n || '', v.at || 0);   // 52번 창: '○○님이 대화를 신청하셨어요' → 대화하기
   }, () => {});

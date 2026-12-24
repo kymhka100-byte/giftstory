@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=155"></script>
+<script src="lang.js?v=156"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=155">
+<link rel="stylesheet" href="style.css?v=156">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -778,17 +778,17 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=155"></script>
-<script src="invite.js?v=155"></script>
-<script src="native.js?v=155"></script>
+<script src="notice.js?v=156"></script>
+<script src="invite.js?v=156"></script>
+<script src="native.js?v=156"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=155"><\/script>')</script>
-<script src="login.js?v=155"></script>
-<script src="chat.js?v=155"></script>
-<script src="letter.js?v=155"></script>
-<script src="todo2.js?v=155"></script>
-<script src="room.js?v=155"></script>
-<script src="card.js?v=155"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=156"><\/script>')</script>
+<script src="login.js?v=156"></script>
+<script src="chat.js?v=156"></script>
+<script src="letter.js?v=156"></script>
+<script src="todo2.js?v=156"></script>
+<script src="room.js?v=156"></script>
+<script src="card.js?v=156"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -809,7 +809,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '155';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '156';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -820,6 +820,7 @@ const LS = {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 50번: 글 속 인터넷 주소는 눌러서 바로 가는 링크로 */
 const linky = t => esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,!?)\]'"])|(www\.[^\s<]+[^\s<.,!?)\]'"])/g, u => `<a class="mlink" href="${/^www\./.test(u) ? 'https://' + u : u}" target="_blank" rel="noopener">${u}</a>`);
+const okId = id => typeof id === 'string' && id.length < 200 && !/["'<>&`\s\/.#$\[\]]/.test(id);   // 156번: 이상한 글자가 든 방·글 번호는 받지 않아요 (나쁜 링크 막기)
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 /* ----- 편지지 · 글씨체 · 스티커 ----- */
@@ -840,7 +841,8 @@ const gotIds = () => LS.get('rp_got', []);
 const EXTRA = {};   // 친구가 보낸 나만의 편지지
 const paperOf = id => PAPERS.find(p => p.id === id) || CARDS.find(p => p.id === id) || SHOP.find(p => p.id === id) || myPapers().find(p => p.id === id) || EXTRA[id] || PAPERS[0];
 /* 편지에 붙어 온 나만의 편지지도 쓸 수 있게 */
-const lp = L => { if (L.paperData && L.paper && !EXTRA[L.paper]) EXTRA[L.paper] = L.paperData; return paperOf(L.paper); };
+const cleanPaper = d => Object.fromEntries(Object.entries(d).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)).map(([k, v]) => [k, typeof v === 'string' && k !== 'svg' && k !== 'decor' ? v.replace(/["<>]/g, '') : v]));   // 156번: 편지지에 숨긴 코드 빼기
+const lp = L => { if (L.paperData && L.paper && !EXTRA[L.paper]) EXTRA[L.paper] = cleanPaper(L.paperData); return paperOf(L.paper); };
 const paperDataFor = id => id && id.startsWith('my_') ? myPapers().find(p => p.id === id) || null : null;
 const fontOf = id => FONTS.find(f => f.id === id) || FONTS[0];
 const paperVars = p => `--pbg:${p.bg};--lc:${p.line};--ink:${p.ink};--ec:${p.env};--decor:${p.decor ? svgURI(p.decor) : 'none'}`
@@ -885,10 +887,10 @@ if (urlQ.get('lt') && urlQ.get('room') && /Android/i.test(navigator.userAgent) &
   if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
   setTimeout(go, 300);
 }
-const urlRoom = urlQ.get('room');
+const urlRoom = okId(urlQ.get('room')) ? urlQ.get('room') : null;
 const urlFrom = (urlQ.get('f') || '').slice(0, 12);
 { const gi = urlQ.get('gi'), gg = urlQ.get('gg');   // 79번: 가입 안 한 친구가 게임 링크를 누르면 여기(설치·로그인)로 먼저 → 홈에 게임 바로 가기 말풍선
-  if (gi && gg && /^(gawibawibo|ppopgi|penalty)\.html$/.test(gi)) LS.set('rp_gmlink', { game: gi, g: gg.slice(0, 64), n: (urlQ.get('gn') || '').slice(0, 12), at: Date.now() }); }
+  if (gi && okId(gg) && /^(gawibawibo|ppopgi|penalty)\.html$/.test(gi)) LS.set('rp_gmlink', { game: gi, g: gg.slice(0, 64), n: (urlQ.get('gn') || '').slice(0, 12), at: Date.now() }); }
 if (urlQ.get('iv') && !LS.get('rp_inviter', '')) LS.set('rp_inviter', urlQ.get('iv').slice(0, 64));   // 66번   // 32번: 초대한 친구 이름 (새 방 대신 바로 보이게)
 /* 22번: 가족이 보낸 실버 모드 초대 (호칭 · 이름 · 전화번호 · 닉네임) */
 const svInv = urlRoom && urlQ.get('sv') ? { g: urlQ.get('g') === 'm' ? 'm' : 'f', r: (urlQ.get('r') || '').slice(0, 8), n: (urlQ.get('n') || '').slice(0, 8), p: (urlQ.get('p') || '').slice(0, 15), k: (urlQ.get('k') || '').slice(0, 12) } : null;
@@ -1063,7 +1065,7 @@ let seenT = 0, seenLast = 0;
 document.addEventListener('visibilitychange', () => { livePing(); if (!document.hidden) { writeSeen(); readInbox(); checkRemoved(); queueRender(); } });
 /* 지금 앱을 보고 있는지 (1분마다 · 실버 모드에서 가족 버튼이 노랗게) */
 /* 방 목록 (내 휴대폰에 저장) */
-const getRooms = () => LS.get('rp_rooms', []);
+const getRooms = () => LS.get('rp_rooms', []).filter(x => x && okId(x.id));
 /* 22번: 같은 친구(같은 사람들)와의 방이 여러 개면 가장 최근 방 하나만 보여요 (방 이름이 아니라 들어온 사람으로 구분) */
 const famKey = id => [...new Set(othersIn(id).map(v => v.name))].sort().join('|');
 /* 91번: 초대하려고 만든 방은 친구가 들어오거나 대화가 생겨야 목록에 보여요 (카톡에서 친구를 안 고르고 돌아와도 빈 방이 안 생겨요) */
@@ -2719,8 +2721,6 @@ var hvAuto = false, hvAct = Date.now(), hvSw = Date.now();   // var: 먼저 불�
 function homeBusy(){ return !!(unreadIn().length || bubRooms().length); }
 function homePeek(){   // 대화하고 나오면 (남은 편지·말풍선이 없을 때) 할 일이나 친구 목록을 한 번 → 뒤로 가기 한 번 더 → 홈
   return;   // 86번: 홈에서 친구 목록·할 일 버튼을 없앴어요 → 친구는 가운데 말풍선 줄로 (저절로 바뀌는 화면도 그만)
-  if (!homeOn || S.on || grpSel || homeView() !== 'letter' || homeBusy()) return;
-  hvSw = Date.now(); hvAuto = true; LS.set('rp_homeview', Math.random() < .5 ? 'todo' : 'friends'); drawHome();
 }
 document.addEventListener('pointerdown', () => { hvAct = Date.now(); }, true);
 setInterval(() => {   // 10분에 한 번쯤, 가만히 홈을 보고 있을 때
@@ -2815,22 +2815,22 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=155"></script>
-<script src="together.js?v=155"></script>
-<script src="videocall.js?v=155"></script>
-<script src="silver.js?v=155"></script>
-<script src="todo.js?v=155"></script>
-<script src="storage.js?v=155"></script>
-<script src="diary.js?v=155"></script>
-<script src="community.js?v=155"></script>
-<script src="lock.js?v=155"></script>
-<script src="nick.js?v=155"></script>
-<script src="letter2.js?v=155"></script>
-<script src="nudge.js?v=155"></script>
-<script src="group.js?v=155"></script>
-<script src="spk.js?v=155"></script>
-<script src="appask.js?v=155"></script>
-<script src="jump.js?v=155"></script>
+<script src="shop.js?v=156"></script>
+<script src="together.js?v=156"></script>
+<script src="videocall.js?v=156"></script>
+<script src="silver.js?v=156"></script>
+<script src="todo.js?v=156"></script>
+<script src="storage.js?v=156"></script>
+<script src="diary.js?v=156"></script>
+<script src="community.js?v=156"></script>
+<script src="lock.js?v=156"></script>
+<script src="nick.js?v=156"></script>
+<script src="letter2.js?v=156"></script>
+<script src="nudge.js?v=156"></script>
+<script src="group.js?v=156"></script>
+<script src="spk.js?v=156"></script>
+<script src="appask.js?v=156"></script>
+<script src="jump.js?v=156"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -2958,8 +2958,8 @@ async function admLoad(kind){
     box.innerHTML = rows.map(([k, r]) => kind === 'reports'
       ? `<div style="border-bottom:1px solid #333;padding:8px 0"><b>🚨 ${esc(r.name || '')}</b> · ${esc(r.why || '')} <span style="color:#888">${ago(r.at)} · 신고: ${esc(r.byName || '')}</span>
          ${r.text ? `<div>${esc(r.text)}</div>` : ''}${(r.last || []).map(t => `<div style="color:#aaa;font-size:13px">${esc(t)}</div>`).join('')}
-         <div>${(r.uids || []).map(u => ban[u] ? `<button data-unban="${u}">✅ 정지 풀기</button>` : `<button data-ban="${u}" data-nm="${esc(r.name || '')}">🚫 강제 탈퇴</button>`).join(' ')} <button data-del="${k}">🗑 지우기</button></div></div>`
-      : `<div style="border-bottom:1px solid #333;padding:8px 0"><b>💡 ${esc(r.name || '')}</b> <span style="color:#888">${ago(r.at)}</span><div style="white-space:pre-wrap">${esc(r.text || '')}</div><button data-del="${k}">🗑 지우기</button></div>`).join('');
+         <div>${(r.uids || []).map(u => ban[u] ? `<button data-unban="${esc(u)}">✅ 정지 풀기</button>` : `<button data-ban="${esc(u)}" data-nm="${esc(r.name || '')}">🚫 강제 탈퇴</button>`).join(' ')} <button data-del="${esc(k)}">🗑 지우기</button></div></div>`
+      : `<div style="border-bottom:1px solid #333;padding:8px 0"><b>💡 ${esc(r.name || '')}</b> <span style="color:#888">${ago(r.at)}</span><div style="white-space:pre-wrap">${esc(r.text || '')}</div><button data-del="${esc(k)}">🗑 지우기</button></div>`).join('');
     box.dataset.kind = kind;
   } catch (e) { box.innerHTML = '못 불러왔어요 (서버 규칙 확인)'; }
 }
@@ -3022,7 +3022,7 @@ $('stLater').onclick = () => { click(); hideOv('stOv'); };
 function stMark(m){ m.read = true; LS.set('rp_stIn', stIn().map(x => x.sid === m.sid ? { ...x, read: true } : x)); }
 $('stBox').onclick = () => {
   click(); const l = stIn().slice().reverse();
-  $('stList').innerHTML = l.length ? l.map(x => `<div class="mrow" data-sid="${x.sid}"><b>${x.read ? '✉' : '💌'} ${esc(x.letter.fromName)}</b><span style="color:#888;margin-left:auto;font-size:13px">${ago(x.at)}</span></div>`).join('') : '<div class="pin-empty">아직 모르는 편지가 없어요</div>';
+  $('stList').innerHTML = l.length ? l.map(x => `<div class="mrow" data-sid="${esc(x.sid)}"><b>${x.read ? '✉' : '💌'} ${esc(x.letter.fromName)}</b><span style="color:#888;margin-left:auto;font-size:13px">${ago(x.at)}</span></div>`).join('') : '<div class="pin-empty">아직 모르는 편지가 없어요</div>';
   showOv('stListOv');
 };
 $('stList').addEventListener('click', e => { const r = e.target.closest('[data-sid]'); if (!r) return; click(); const x = stIn().find(y => y.sid === r.dataset.sid); if (x) { hideOv('stListOv'); openLetter(stMsg(x)); } });

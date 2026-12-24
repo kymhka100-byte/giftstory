@@ -7,7 +7,7 @@ if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.h
 </script>
 
 <meta charset="UTF-8">
-<script src="lang.js?v=155"></script>
+<script src="lang.js?v=156"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>뽑기 - 빨간 우체통</title>
 <!-- 88번: 다 신청하면 5초 없이 바로 카드 · 당첨된 사람만 축하 음악 · 결과에 ✔확인·👀보기(누가 돼지·기부천사·몇 등·낙첨) · 꽝 적립 확인 · 아래 버튼이 안 잘리게 · 판돈 합계 크게 · 맨 위 랭킹 1·2·3위 흘러가요 · 안 고르면 30초에 저절로 · 점수 부족하면 신청 못 해요 -->
@@ -217,8 +217,8 @@ h1{font-size:28px;margin:14px 0 6px;text-align:center}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>window.GC_OWN_HISTORY = true;</script>
-<script src="invite.js?v=155"></script>
-<script src="game_common.js?v=155"></script>
+<script src="invite.js?v=156"></script>
+<script src="game_common.js?v=156"></script>
 <script>
 // ===== 설정 =====
 const MEDIA = 'sound/';   // 소리 파일은 sound 폴더
@@ -503,7 +503,7 @@ function payOnce(kind,n){ const k='pigpay_'+gameId+'_'+G.created+'_'+G.round+'_'
 let pracCarry=0, pracDec=null, myVote=null;
 function pigSummary(){   // 누가 돼지 · 기부천사 · 몇 등 · 낙첨인지
   const nm=u=>u===myId?'나':nameOf(u), wu=pigWin(G), du=pigDon(G);
-  const ranks=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>x.u!=null&&x.c.rk).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${x.c.rk}등 ${esc(nm(x.u))}`);
+  const ranks=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>x.u!=null&&x.c.rk).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${esc(x.c.rk)}등 ${esc(nm(x.u))}`);
   return `🐗 돼지 당첨: <b style="color:#ffd54a">${wu?esc(nm(wu)):'없음 (꽝)'}</b><br>😇 기부천사: <b style="color:#ffb3c6">${du?esc(nm(du)):'없음'}</b>`+(ranks.length?`<br>낙첨: ${ranks.join(' · ')}`:'');
 }
 function pigResult(){
@@ -627,10 +627,10 @@ const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',
 function owner(i){ const u=G.picks[pk(i)]; return u!=null?{name:nameOf(u)}:null; }
 
 function faceHtml(c){ const W=x=>`<div class="w">${x}</div>`;
-  if(G.type==='partner'){ if(c.s<0) return W(`<div style="font-size:1.2em">🙋</div><div style="font-size:.6em">혼자</div>`); return W(`<div style="font-size:1.4em;color:${SCOL[c.s]}">${SHAPES[c.s]}</div>${c.no?`<div class="rk">${c.no}</div>`:''}`); }
+  if(G.type==='partner'){ if(c.s<0) return W(`<div style="font-size:1.2em">🙋</div><div style="font-size:.6em">혼자</div>`); return W(`<div style="font-size:1.4em;color:${SCOL[c.s]}">${SHAPES[c.s]}</div>${c.no?`<div class="rk">${esc(c.no)}</div>`:''}`); }
   if(c.don) return W(`<div style="font-size:1.3em">😇</div><div style="color:#d63050;font-size:.5em">기부천사</div>`);
   if(c.win) return G.type==='pig' ? `<img src="${PIG_IMG}" onerror="this.outerHTML='<div style=font-size:44px>🐗</div>'" style="width:100%;height:100%;object-fit:cover">` : W(`<div style="font-size:1.4em">🐦</div><div style="color:#d63050;font-size:.7em">제비!</div>`);
-  return W(`<div class="rk">${c.rk}등</div>`);
+  return W(`<div class="rk">${esc(c.rk)}등</div>`);
 }
 function myIdx(){ return G.cards.findIndex((_,i)=>G.picks[pk(i)]===myId); }
 function faceCls(c){ return 'b'+(c.win?' win':'')+(c.win&&G.type==='pig'?' pigf':''); }
@@ -693,7 +693,7 @@ function showResult(){
     confetti();
   } else {
     const wi=G.cards.findIndex(c=>c.win), wu=G.picks[pk(wi)]; iWin=wu===myId;
-    lst=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>!x.c.win).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${x.c.rk}등 ${esc(name(x.u))}`).join(' · ');
+    lst=G.cards.map((c,i)=>({c,u:G.picks[pk(i)]})).filter(x=>!x.c.win).sort((a,b)=>a.c.rk-b.c.rk).map(x=>`${esc(x.c.rk)}등 ${esc(name(x.u))}`).join(' · ');
     big=`🐦 제비 당첨!<br>${esc(G.players[wu]?.name||'?')} 님`;
     meTxt=iWin?'<span style="color:#ff4d4d;font-size:34px">당신이 당첨!<br>오늘은 당신이 쏘세요!</span>':'<span style="color:#7fd0ff">휴~ 살았다!</span>';
     confetti();

@@ -207,7 +207,7 @@ function showReader(){
     <div class="rpgap"></div>
     <div class="rpft">
       <span class="rpd">${i === N - 1 ? dayKo(m.at || L.at) : ''}</span>
-      <span class="rpt">${i === N - 1 ? ((L.stickers && L.stickers.length ? L.stickers.join('') : '🌷')) : ''}</span>
+      <span class="rpt">${i === N - 1 ? ((L.stickers && L.stickers.length ? esc([].concat(L.stickers).join('')) : '🌷')) : ''}</span>
       <button type="button" class="rpspk2" data-rpg="${i}" title="${i === 0 ? '처음부터 끝까지 읽어 주기' : '이 장 읽어 주기'}">${spkSvg}</button>
       <span class="rpf">${i === N - 1 ? `<span class="pfrom">${esc(L.fromName)}</span>` : ''}${N > 1 ? `<span class="pno">${i + 1} / ${N}장</span>` : ''}</span>
     </div>

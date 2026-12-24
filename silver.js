@@ -116,7 +116,7 @@ $('svSOk').onclick = () => {
 let svHomeHTML = '';
 function svHome(force){
   const fam = svData().fam;
-  const btn = f => `<button class="sv-btn ${svIsLive(f) ? 'live' : ''}" data-fam="${f.id}"><span class="top">${f.photo ? `<img src="${f.photo}" alt="">` : ''}<span class="nm">${esc(f.name)}</span></span>${f.rn ? `<span class="rn">${esc(f.rn)}</span>` : ''}${f.phone ? `<span class="ph">${f.phone.replace(/\D/g, '') ? `<i class="tel" data-tel="${esc(f.phone)}">📞</i>` : ''}${esc(f.phone)}</span>` : ''}<span class="nk">${f.room ? '💬 ' + esc(f.nick || '대화방') : '닉네임을 골라 주세요'}</span></button>`;
+  const btn = f => `<button class="sv-btn ${svIsLive(f) ? 'live' : ''}" data-fam="${f.id}"><span class="top">${f.photo ? `<img src="${esc(f.photo)}" alt="">` : ''}<span class="nm">${esc(f.name)}</span></span>${f.rn ? `<span class="rn">${esc(f.rn)}</span>` : ''}${f.phone ? `<span class="ph">${f.phone.replace(/\D/g, '') ? `<i class="tel" data-tel="${esc(f.phone)}">📞</i>` : ''}${esc(f.phone)}</span>` : ''}<span class="nk">${f.room ? '💬 ' + esc(f.nick || '대화방') : '닉네임을 골라 주세요'}</span></button>`;
   const html = SV_GROUPS.map(([g, label]) => {
     const list = fam.filter(f => f.g === g);
     return `<div class="sv-grp"><h3>${label}</h3><div class="sv-row">${list.map(btn).join('')}<button class="sv-btn addb" data-new="${g}" aria-label="${label} 더하기"><span class="plus">＋</span>${list.length ? '' : '<span class="nk">눌러서 이름 적기</span>'}</button></div></div>`;   // 48번: ＋는 빈칸 가운데
@@ -207,7 +207,7 @@ $('svESave').onclick = () => {
   svSave(d); click(); svOv('svEdit', false); svHome(true); render();
 };
 /* 가족 사진: 작게 줄여서 이 휴대폰에만 저장 */
-function svPicDraw(){ const p = S.edit && S.edit.photo; $('svEPic').innerHTML = p ? `<img src="${p}" alt="">` : ''; $('svEPicDel').style.display = p ? '' : 'none'; }
+function svPicDraw(){ const p = S.edit && S.edit.photo; $('svEPic').innerHTML = p ? `<img src="${esc(p)}" alt="">` : ''; $('svEPicDel').style.display = p ? '' : 'none'; }
 $('svEPicBtn').onclick = () => { click(); $('svEPicFile').click(); };
 $('svEPicDel').onclick = () => { click(); S.edit.photo = ''; svPicDraw(); };
 $('svEPicFile').onchange = () => {
@@ -301,7 +301,7 @@ function svChat(){
     const mine = isMine(m);
     if (!mine && m.name !== last) html += `<div class="sv-who">${esc(m.name)}</div>`;
     last = mine ? '' : m.name;
-    if (m.type === 'file') { const u = fileUrls[m.fid] || m.thumb || ''; html += `<div class="sv-m ${mine ? 'me' : 'them'}" data-svfile="${m.id}" style="cursor:pointer">${m.kind === 'image' && u ? `<img src="${u}" alt="" style="max-width:100%;max-height:240px;border-radius:12px;display:block">` : fileLabel(m) + ' · 눌러서 보기'}</div>`; return; }
+    if (m.type === 'file') { const u = fileUrls[m.fid] || m.thumb || ''; html += `<div class="sv-m ${mine ? 'me' : 'them'}" data-svfile="${m.id}" style="cursor:pointer">${m.kind === 'image' && u ? `<img src="${esc(u)}" alt="" style="max-width:100%;max-height:240px;border-radius:12px;display:block">` : esc(fileLabel(m)) + ' · 눌러서 보기'}</div>`; return; }
     html += m.type === 'voice' ? `<div class="sv-m voice ${mine ? 'me' : 'them'}" data-vid="${m.id}">🔊 목소리 듣기</div>` : `<div class="sv-m ${mine ? 'me' : 'them'}">${linky(m.text)}</div>`;
   });
   html = `<div class="sv-wrap">${html || '<div class="sv-empty">아직 대화가 없어요</div>'}</div>`;

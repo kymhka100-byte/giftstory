@@ -114,7 +114,7 @@ footer #camBtn:active,footer #camBtn.on{background:#e0322f!important;border-radi
 `;
   document.head.appendChild(st);
 
-  const step2 = $('step2'), paper = $('wPaper');
+  const paper = $('wPaper');
   const bar = document.createElement('span'); bar.id = 'wKinds';   // 127번: To. 줄 오른쪽에 가지런히 (글씨 없이 아이콘)
   bar.innerHTML = KINDS.map(x => `<button type="button" data-wk="${x.k}" title="${x.t}" aria-label="${x.t}">${KICO[x.k]}</button>`).join('');
   paper.querySelector('.ptop.wto').appendChild(bar);

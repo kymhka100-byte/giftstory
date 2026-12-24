@@ -55,6 +55,7 @@ function watchRoom(id){
   const un = watch[id] = [];
   needKey(id).then(() => { if (watch[id] !== un) return;   // 48번: 열쇠를 만든 뒤에 듣기
   un.push(D.onChildAdded(D.query(D.ref(db, path + '/msgs'), D.limitToLast(50)), snap => {
+    if (!okId(snap.key)) return;   // 156번
     const m = snap.val();
     if (m && isBlocked(m.from)) return;   // 51번: 차단한 사람 글은 안 받아요
     if (m) noteLast(id, m);
@@ -407,7 +408,7 @@ function render(){
       const st = !arrived(m) ? '<span class="st wait">내일 아침 도착</span>' : m.read ? '<span class="st read">읽음</span>' : '<span class="st">안 읽음</span>';
       html += `<div class="mini" data-id="${m.id}">${st}<div class="ico ${pcls(lp(m.letter))}" style="${paperVars(lp(m.letter))}"></div></div>`;
     } else if (m.type === 'voice') {
-      html += `<div class="bubble voice" data-id="${m.id}" data-mid="${m.id}"><b>▶</b>🎤 목소리 ${m.sec ? m.sec + '초' : ''}</div>`;
+      html += `<div class="bubble voice" data-id="${m.id}" data-mid="${m.id}"><b>▶</b>🎤 목소리 ${+m.sec ? +m.sec + '초' : ''}</div>`;
     } else if (m.type === 'file') {
       html += fileHTML(m, mine);
     } else if (m.type === 'gm') {   // 46번: 같이 하는 게임 초대
@@ -575,7 +576,7 @@ function fileHTML(m, mine){
   const u = fileUrls[m.fid], st = u || mine ? '' : fileFail[m.fid] ? '받을 수 없어요' : '받는 중…';
   /* 60번: 모든 파일(사진·노래·문서·html)에 ⬇ 다운로드 · ⬆ 공유 버튼 (누르지 않아도 바로 보여요) · 꾹 누르면 지우기 */
   const fb2 = `<span class="fbtns"><button class="fsv" data-fsave="${m.id}" title="내 폰에 저장"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10.5M8.5 11.5l3.5 3.5 3.5-3.5M6.5 19.5h11"/></svg></button><button class="fsv" data-fshare="${m.id}" title="공유"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5M8.5 8l3.5-3.5L15.5 8M6 13.5v5.5h12v-5.5"/></svg></button></span>`;
-  if (m.kind === 'image') return `<div class="fwrap" data-fmsg="${m.id}"><img class="fimg" data-file="${m.id}" src="${u || m.thumb || ''}" alt="사진">${fb2}</div>${st ? `<div class="fst">${st}</div>` : ''}`;
+  if (m.kind === 'image') return `<div class="fwrap" data-fmsg="${m.id}"><img class="fimg" data-file="${m.id}" src="${esc(u || m.thumb || '')}" alt="사진">${fb2}</div>${st ? `<div class="fst">${st}</div>` : ''}`;
   const ico = m.kind === 'audio' ? '♪' : m.kind === 'video' ? '🎬' : '📄';
   return `<div class="bubble file ${m.kind === 'audio' ? 'song' : ''}" data-file="${m.id}" data-fmsg="${m.id}"><span class="fi">${ico}</span><span class="fn">${esc(m.fname)}<small>${fmtSize(m.size || 0)} · ${m.kind === 'audio' ? '눌러서 듣기' : '눌러서 열기'}${st ? ' · ' + st : ''}</small></span>${fb2}</div>`;
 }
@@ -711,7 +712,7 @@ function fileBtns(m, u){   // 52번: 크게 보기 화면 - 저장(⬇) · 공�
 function fileOpen(m, u){
   if (m.kind === 'audio') { songFromFile(m); return; }
   if (m.kind === 'image' || m.kind === 'video') {
-    $('imgBox').innerHTML = m.kind === 'image' ? `<img src="${u}" alt="">` : `<video src="${u}" controls playsinline style="width:100%;max-height:70vh;border-radius:10px"></video>`;
+    $('imgBox').innerHTML = m.kind === 'image' ? `<img src="${esc(u)}" alt="">` : `<video src="${esc(u)}" controls playsinline style="width:100%;max-height:70vh;border-radius:10px"></video>`;
     imgZoomReset();
     fileBtns(m, u); showOv('imgOv'); return;
   }

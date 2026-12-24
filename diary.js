@@ -37,7 +37,7 @@ function dyView(v){
 const DY_PAPER = { '😄': ['#2a2616', '#fff6cc'], '🙂': ['#2a1c24', '#ffe8ef'], '😐': ['#18241c', '#e9f6e4'], '😢': ['#141f2c', '#e3f1fc'], '😠': ['#2c1e14', '#ffead8'] };
 function dyFoldSet(f){ $('diary').classList.toggle('fold', f); dySumBar(); }
 function dySumBar(){
-  const [y, m, d] = (dyKey || dKey(new Date())).split('-').map(Number);
+  const [, m, d] = (dyKey || dKey(new Date())).split('-').map(Number);
   $('dySum').innerHTML = `<span class="dsw">${dyW}${dyM}</span> ${m}.${d} ${$('diary').classList.contains('fold') ? '▾' : '▴'}`;
   const c = DY_PAPER[dyM], pp = $('dyPaper');
   if (c) pp.style.setProperty('--dyp', document.body.classList.contains('dark') ? c[0] : c[1]); else pp.style.removeProperty('--dyp');

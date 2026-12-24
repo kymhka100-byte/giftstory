@@ -80,7 +80,7 @@ async function initStore(){
   if (LS.get('rp_silver_on', 0) && (LS.get('rp_sv_fixed', 0) || !LS.get('rp_auth', null)) && !S.on) svOpen();   // 100번: 어르신 폰만 실버로 · 나머지는 기본 화면으로 시작
 }
 function openRoom(id){
-  if (typeof scGate === 'function' && scGate(id, () => openRoom(id))) { if (!homeOn && room === id) goHome(); return; }   // 106번: 비밀 대화방은 비밀번호부터
+  if (!okId(id)) return;   // 156번: 이상한 방 번호는 열지 않아요
   if (typeof dictR !== 'undefined' && dictR && room !== id) dictOff();   // 97번: 다른 방으로 가면 마이크 끄기
   if (wsp && wsp.room !== id) wspSet(null);   // 65번
   reqDone(id);   // 52번
@@ -91,7 +91,7 @@ function openRoom(id){
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
-  if (1) setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 139번: 대화방에 들어가면 마이크 저절로 켜짐   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
+  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 139번: 대화방에 들어가면 마이크 저절로 켜짐   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
@@ -107,6 +107,7 @@ function openRoom(id){
       read: id => D.update(D.ref(db, path + '/msgs/' + id), { read: true })
     };
     const put = snap => {
+      if (!okId(snap.key)) return;   // 156번
       { const J = (LS.get('rp_joinat', {}) || {})[rid0], v = snap.val() || {};   // 83번: 들어오기 전 다른 사람 대화는 안 보이게
         if (J && (v.at || 0) < J.t - 60000 && !(v.from && realMe.ids.includes(v.from)) && v.name !== J.f && !(J.iv && v.au === J.iv)) return; }
       const isNew = !msgs[snap.key];
@@ -328,7 +329,7 @@ function dedupRooms(list){
 }   // 31번: 저절로 생긴 빈 새방은 안 보여요
 function removeFriend(id){ const m = twinMap(), k = m[id] || id; getRooms().filter(x => (m[x.id] || x.id) === k).forEach(x => removeRoom(x.id)); }
 function saveRoom(id, title){
-  if (isSelf(id) || isGroup(id)) return;   // 37번: 공동체 전체방은 공동체 탭에서   // 32번: 나와의 대화방은 친구 목록에 안 넣어요
+  if (!okId(id) || isSelf(id) || isGroup(id)) return;   // 37번: 공동체 전체방은 공동체 탭에서   // 32번: 나와의 대화방은 친구 목록에 안 넣어요
   const rooms = getRooms(), r = rooms.find(x => x.id === id);
   if (r) { if (title && r.title !== title) { r.title = title; LS.set('rp_rooms', rooms); pushRoomUp(r); } return; }
   const n = { id, title: title || '', at: Date.now() };

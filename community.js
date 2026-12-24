@@ -21,11 +21,13 @@ function grpPeople(id){
 }
 function grpSaveList(l){ LS.set('rp_groups', l); }
 function grpAdd(id, name){
+  if (!okId(id)) return;   // 156번
   const l = grpList(); const g = l.find(x => x.id === id);
   if (g) { if (name && g.name !== name) { g.name = name; grpSaveList(l); } } else { l.push({ id, name: name || '우리 공동체', at: Date.now() }); grpSaveList(l); }
   grpWatch(id);
 }
 function grpJoin(id, name){
+  if (!okId(id)) return;   // 156번
   grpAdd(id, name);
   if (FB) { needKey(id); joinRoom(id); }
 }
@@ -109,7 +111,7 @@ function grpDrawPanel(){
     + (gtOf(id) ? `<div class="gtopic" data-gtopic>💬 오늘의 주제: ${esc(gtOf(id))}</div>` : '')
     + `<div class="hrow gall" data-gall><div class="hav">전체</div><div class="htx"><b>💬 ${esc(grpName(id))} 다 같이 대화하기</b><small>${esc(L ? L.t : '눌러서 공동체 사람 모두와 대화해요')}</small></div><div class="hside">${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</div></div>`
     + (ppl.length ? ppl.map(p => { const pid = pairId(p.uid), m = unreadN(pid), pl = lastMsg[pid];
-        return `<div class="hrow" data-gmem="${p.uid}"><div class="hav">${ini(p.name)}</div><div class="htx"><b>${esc(p.name)}</b><small>${esc(pl ? pl.t : '눌러서 바로 대화')}</small></div>${telBtn(p.ph || phoneOf(pid))}<div class="hside">${m ? `<i>${m > 99 ? '99+' : m}</i>` : ''}</div></div>`; }).join('')
+        return `<div class="hrow" data-gmem="${esc(p.uid)}"><div class="hav">${ini(p.name)}</div><div class="htx"><b>${esc(p.name)}</b><small>${esc(pl ? pl.t : '눌러서 바로 대화')}</small></div>${telBtn(p.ph || phoneOf(pid))}<div class="hside">${m ? `<i>${m > 99 ? '99+' : m}</i>` : ''}</div></div>`; }).join('')
       : '<div class="tdempty">아직 아무도 안 들어왔어요 · 아래 초대하기로 링크를 보내 주세요</div>')
     + `<div class="gtools"><button class="y" data-ginv>＋ 사람 초대하기</button><button data-gpick>📮 우체통 친구 초대</button>`
     + (own ? `<button data-gnote>📢 공지 쓰기</button><button data-gtopic>💬 오늘의 주제</button><button data-gsend>📨 개별 통보</button><button data-gdel>🗑 공동체 지우기</button>` : `<button data-gleave>공동체 나가기</button>`)
@@ -149,12 +151,12 @@ function gnOpen(id){
   }
   if (!gnHas(n)) return;
   const tel = t => t.replace(/(0\d{1,2}[- .]?\d{3,4}[- .]?\d{4})/g, m => `<a href="tel:${m.replace(/\D/g, '')}">📞 ${m}</a>`);
-  $('gnView').innerHTML = tel(esc(n.text || '')) + (n.img ? `<img src="${n.img}" alt="약도">` : '');
+  $('gnView').innerHTML = tel(esc(n.text || '')) + (n.img ? `<img src="${esc(n.img)}" alt="약도">` : '');
   showOv('gnViewOv');
 }
 $('gNote').onclick = () => { if (!homeOn && room) gnOpen(room); };
 $('gTopic').onclick = () => { if (!homeOn && isGroup(room) && grpIsOwner(room)) { click(); gtAsk(room); } };   // 60번: 방장은 눌러서 주제 바꾸기
-function gnPicDraw(){ $('gnPic').innerHTML = gnImg ? `<img src="${gnImg}" alt="">` : ''; $('gnPicDel').style.display = gnImg ? '' : 'none'; }
+function gnPicDraw(){ $('gnPic').innerHTML = gnImg ? `<img src="${esc(gnImg)}" alt="">` : ''; $('gnPicDel').style.display = gnImg ? '' : 'none'; }
 $('gnPicBtn').onclick = () => { click(); $('gnPicFile').click(); };
 $('gnPicDel').onclick = () => { click(); gnImg = ''; gnPicDraw(); };
 $('gnPicFile').onchange = () => {   // 약도 사진: 작게 줄여서 공지에 같이 저장
