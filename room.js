@@ -186,7 +186,7 @@ function xmasLeft(){   // 55번: 크리스마스까지 남은 날 (11월·12월 
 function lhDraw(){
   lhImg($('letterHome'), 'letter_bg.jpg');
   { const d = xmasLeft(), x = $('lhXmas'); x.style.display = d < 0 ? 'none' : ''; x.innerHTML = d < 0 ? '' : `<i>${d ? 'D-' + d : '오늘'}</i>`; }
-  const un = unreadIn(), a = $('lhArrive'), env = $('lhEnv');
+  const un = started ? unreadIn() : [], a = $('lhArrive'), env = $('lhEnv');
   setHTML('lwBox', `<b>${LW_MAIL}${un.length ? `<i>${un.length}</i>` : ''}</b><small>편지함</small>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
   a.classList.toggle('show', !!un.length);
   homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선

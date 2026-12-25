@@ -189,7 +189,7 @@ function mPlace(){   // 플레이어 바로 밑, 오른쪽 반
 }
 function openMusicPanel(){ mFrView = phView = false; mSel = null; showPanel('musicPanel', true); mPlace(); drawMusic(); ghLoad(); const on = $('mList').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 addEventListener('resize', () => { if ($('musicPanel').classList.contains('show')) mPlace(); });
-document.addEventListener('click', e => { if ($('musicPanel').classList.contains('show') && e.target.isConnected && !e.target.closest('#musicPanel,#mbar,#mFiles')) showPanel('musicPanel', false); });   // 바깥을 누르면 닫혀요
+document.addEventListener('click', e => { if ($('musicPanel').classList.contains('show') && e.target.isConnected && !e.target.closest('#musicPanel,#mbar,#mFiles,.pmenu')) showPanel('musicPanel', false); });   // 바깥을 누르면 닫혀요 (164번: 대화방 ＋ 메뉴에서 연 바로 그 누름에 닫혀서 창이 안 뜨던 것)
 /* 실버 모드에서도 같은 플레이어 (윗줄과 큰 버튼 사이) */
 function mbHome(sv){
   const to = $(sv ? 'silver' : 'app'), b = $('mbar'), p = $('musicPanel'); if (b.parentNode === to) return;

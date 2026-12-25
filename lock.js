@@ -87,9 +87,13 @@ function lkSetting(){
 }
 $('tmLock').onclick = lkSetting;
 /* 처음 한 번 묻기 (새로 설치한 사람 · 이미 쓰던 사람 모두) - 실버톡은 묻지 않아요 */
+let lkCalm = 0;
 function lkAsk(){
   if (LS.get('rp_lock_ask', 0) || lkGet()) return;
-  if (!started || !me.name || document.querySelector('.ov.show') || $('appLockOv').classList.contains('show') || (typeof S !== 'undefined' && S.on)) { setTimeout(lkAsk, 5000); return; }
+  /* 164번: 첫 편지를 읽고 '편지 쓰기 / 그냥 채팅하기' 창까지 다 끝난 다음에 (홈에서 3초 쉬고 있을 때) */
+  const busy = !started || !me.name || document.hidden || !homeOn || anyOv() || document.querySelector('.ov.show') || $('appLockOv').classList.contains('show') || (typeof S !== 'undefined' && S.on) || selfL().some(x => x.welcome && !x.read);
+  if (busy) { lkCalm = 0; setTimeout(lkAsk, 2000); return; }
+  if (!lkCalm) { lkCalm = 1; setTimeout(lkAsk, 3000); return; }
   LS.set('rp_lock_ask', 1);
   if (confirm('🔒 앱을 열 때 지문이나 핀 번호로 잠글까요?\n(안 써도 돼요 · 나중에 ＋ → ⚙ 설정 → 🔒 잠금에서 바꿀 수 있어요)')) lkShow('set1', '🔒 새 핀 번호 4자리를 눌러 주세요');
 }

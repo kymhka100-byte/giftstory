@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 화면 160번: 친구 고르는 창을 전부 하나로 (문자·통화·파일·같이 듣기·공동체·게임) · 159번: 편지·카드 받는 사람도 친구 창 하나로 · 카드 봉투 사선 리본과 꽃 · 답장하기 버튼 늘 보이게 · 158번: 앱 없이도 편지·카드 읽기(letter.html) · 펼치는 카드 · 카드 예시 글 · 닉네임 고침 · 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
+<!-- 화면 164번: 글·링크 꾹 누르면 복사(copy.js) · 모드 고르는 화면 없앰, 알림→배터리→첫 편지→지문 순서 · 두 번째 방문 밝은 화면 안내(bright.js) · 실버톡 전화번호 인증(phone.js) · 말풍선 군청색 · 160번: 친구 고르는 창을 전부 하나로 (문자·통화·파일·같이 듣기·공동체·게임) · 159번: 편지·카드 받는 사람도 친구 창 하나로 · 카드 봉투 사선 리본과 꽃 · 답장하기 버튼 늘 보이게 · 158번: 앱 없이도 편지·카드 읽기(letter.html) · 펼치는 카드 · 카드 예시 글 · 닉네임 고침 · 155번: 가운데 말풍선 세 개로 크게 · 밀면 칸에 딱 맞춰 섬 · 154번: 영어 버전 (lang.js·en.js) (예전 기록은 GitHub 기록과 노트에 있어요) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=163"></script>
+<script src="lang.js?v=164"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=163">
+<link rel="stylesheet" href="style.css?v=164">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -414,12 +414,24 @@
       <p class="nsT r">받은 메시지는<br><span class="nsI">소리로 들어요</span></p>
       <p class="nsD">안녕하세요, 빨간 우체통입니다.<br>눈이 불편하신 분들도 편하게 대화하시도록 만들었어요. 작은 글씨를 보며 치지 않아도, 말하면 글이 되어 보내지고 받은 글은 또박또박 읽어 드려요. <span style="color:#ffe14d">누구나 쓰는 안전한 무료 메신저</span>예요.</p>
       <p class="nsS">개인 정보를 따로 모으지 않아요 · 카카오톡·Google 계정으로 간편하게 시작해요</p>
-      <div class="nsRow" id="nameBtns" style="margin-top:14px"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>인증 필요 없음</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
+      <div class="nsRow" id="nameBtns" style="margin-top:14px"><button class="nsb" id="nameSilver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡<small>전화번호 인증</small></button><button class="nsb" id="nameKakao" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fee500" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4C6.8 4 3 7.2 3 11.1c0 2.5 1.6 4.6 4 5.9l-.8 3.2 3.6-2.3c.7.1 1.4.2 2.2.2 5.2 0 9-3.2 9-7S17.2 4 12 4z"/></svg>카카오 인증</button><button class="nsb" id="nameLogin" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#8ab4f8" stroke-width="1.8" stroke-linecap="round"><path d="M19.5 12.2H12.4M19.5 12.2a7.5 7.5 0 1 1-2.2-5.4"/></svg>구글 인증</button></div>
     </div>
     <div class="nsBot">
       <button class="nsGo off" id="nsGo" type="button">시작하기</button>
       <p class="nsCap">시작 버튼을 누르면 설치를 합니다</p>
     </div>
+  </div>
+  <!-- 164번: 실버톡 전화번호 인증 (phone.js) -->
+  <div class="ns" id="nsP" style="display:none">
+    <button id="spBack" type="button">◀ 처음으로</button>
+    <h2 id="spTitle"></h2>
+    <div class="nsF spF"><span>이름</span><div class="spRow"><input id="spName" maxlength="12" placeholder="예: 순자" autocomplete="off"><button class="mic" type="button" id="spMic" data-dict="spName" title="말로 쓰기">🎤</button></div></div>
+    <label class="nsF spF"><span>전화번호</span><input id="spTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="010-1234-5678"></label>
+    <label class="nsF spF" id="spCodeBox"><span>문자로 온 숫자 6자리</span><input id="spCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+    <p id="spMsg"></p>
+    <button class="nsGo" id="spOk" type="button">확인</button>
+    <button id="spSkip" type="button">인증 없이 시작하기</button>
+    <div id="spCap"></div>
   </div>
   <div class="ns" id="nsB" style="display:none">
     <div class="nsBg" aria-hidden="true"><p class="nsT">말로 문자하고<br>말로 편지 쓰고</p><p class="nsT r">받은 메시지는<br>소리로 들어요</p></div>
@@ -673,16 +685,6 @@
   <div id="bubGrid"></div>
   <button class="big" data-close>닫기</button>
 </div></div>
-<!-- 39번: 처음 한 번 화면 고르기 · 94번: 누르면 바로 끝 (완료를 눌러도 다크 모드로 끝) -->
-<div class="ov" id="modeOv"><div class="ns">
-  <div class="nsBg" aria-hidden="true"><p class="nsT">말로 문자하고<br>말로 편지 쓰고</p><p class="nsT r">받은 메시지는<br>소리로 들어요</p></div>
-  <div class="nsBot">
-    <div class="mdtip">눈이 편한 다크 모드 추천</div>
-    <div class="nsRow"><button class="nsb" data-mode="silver" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#5dcaa5" stroke-width="1.6" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="11.4" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>실버톡</button><button class="nsb on" data-mode="dark" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#6ea8ff" stroke-width="1.6" stroke-linejoin="round"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></svg>다크 모드</button><button class="nsb" data-mode="light" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fac775" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>일반 모드</button></div>
-    <button class="nsGo" id="modeDone" type="button">완료</button>
-    <p class="nsCap">&nbsp;</p>
-  </div>
-</div></div>
 <div id="fly"></div>
 <!-- 58번: 신고 · 건의 · 관리자 · 정지 · 모르는 편지 -->
 <div class="ov" id="repOv"><div class="panel mid">
@@ -757,18 +759,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=163"></script>
-<script src="invite.js?v=163"></script>
-<script src="native.js?v=163"></script>
+<script src="notice.js?v=164"></script>
+<script src="invite.js?v=164"></script>
+<script src="native.js?v=164"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=163"><\/script>')</script>
-<script src="login.js?v=163"></script>
-<script src="chat.js?v=163"></script>
-<script src="letter.js?v=163"></script>
-<script src="todo2.js?v=163"></script>
-<script src="room.js?v=163"></script>
-<script src="card.js?v=163"></script>
-<script src="paper.js?v=163"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=164"><\/script>')</script>
+<script src="login.js?v=164"></script>
+<script src="chat.js?v=164"></script>
+<script src="letter.js?v=164"></script>
+<script src="todo2.js?v=164"></script>
+<script src="room.js?v=164"></script>
+<script src="card.js?v=164"></script>
+<script src="paper.js?v=164"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -789,7 +791,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '163';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '164';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -865,7 +867,9 @@ let homeOn = false;   // 18번: 친구 목록 첫 화면이 열려 있는지
 const selfId = () => 'self_' + ((LS.get('rp_auth', null) || {}).uid || realMe.uid);
 const isSelf = id => typeof id === 'string' && id.startsWith('self_');
 /* 91번: 말풍선 이름은 6글자까지 - 4글자부터는 글씨가 저절로 작아져 말풍선 안에 꽉 차요 */
-const nm6 = n => { const c = [...String(n || '').replace(/\s+/g, '')].slice(0, 6), t = esc(c.join('')); return c.length <= 3 ? t : `<span class="nm${c.length}">${t}</span>`; };
+/* 164번: 영어 이름은 글자 폭이 좁아서 글자 수가 아니라 폭으로 줄여요 (한글 이름 크기는 그대로) */
+const chW = c => c.charCodeAt(0) > 0x2e7f ? 1 : /[MWmw@]/.test(c) ? .9 : /[A-Z]/.test(c) ? .7 : /[iljtfrI1.\-']/.test(c) ? .38 : .58;
+const nm6 = n => { const c = [...String(n || '').replace(/\s+/g, '')].slice(0, 6), t = esc(c.join('')), w = c.reduce((a, x) => a + chW(x), 0); return c.length <= 3 || w <= 3 ? t : `<span class="nm${c.length}"${w < c.length ? ` style="font-size:${(3 / w).toFixed(2)}em"` : ''}>${t}</span>`; };
 /* 방마다 마지막 메시지 (친구 목록에 보여 주기) */
 const lastMsg = LS.get('rp_last', {});
 let lastT = 0;
@@ -1463,7 +1467,6 @@ $('msgs').addEventListener('click', e => {
 /* 60번: 파일 꾹 누르면 지우기 - 내가 보낸 건 모두에게서, 받은 건 내 화면에서 */
 /* 65번: 🤫 귓속말 */
 $('wspX').onclick = () => { click(); wspSet(null); };
-/* 65번: 내 말풍선 꾹 누르면 지우기 */
 let lpFileT = 0, lpFileDone = false, lpFileXY = null;
 let spkLP = false, spkT = 0;   // 90번: 스피커 꾹 누르면 오토 켜기/끄기
 $('msgs').addEventListener('pointerdown', e => {
@@ -1473,14 +1476,14 @@ $('msgs').addEventListener('pointerdown', e => {
     const n = curNm(m0), a = arWho().filter(x => x !== n), on = !arWho().includes(n); if (on) a.push(n); LS.set('rp_arWho', a);
     toast(on ? `🔊 오토 켜짐 - ${n}님 글이 올 때마다 읽어 줘요` : `🔇 ${n}님 오토를 껐어요`); $('msgs')._h = ''; render(); }, 600); return; }
   lpFileDone = false;
-  const f = e.target.closest('[data-fmsg]'), t = f ? null : e.target.closest('.row.me [data-mid]');   // 65번: 내 말풍선도 꾹
-  if ((!f && !t) || e.target.closest('.fsv') || e.target.closest('a.mlink')) return;
+  const f = e.target.closest('[data-fmsg]');   // 글 말풍선 꾹 = 복사·지우기 (164번: copy.js)
+  if (!f || e.target.closest('.fsv')) return;
   lpFileXY = [e.clientX, e.clientY]; clearTimeout(lpFileT);
-  lpFileT = setTimeout(() => { lpFileDone = true; if (navigator.vibrate) navigator.vibrate(30); f ? fileDelAsk(f.dataset.fmsg) : msgDelAsk(t.dataset.mid); }, 700);
+  lpFileT = setTimeout(() => { lpFileDone = true; if (navigator.vibrate) navigator.vibrate(30); fileDelAsk(f.dataset.fmsg); }, 700);
 });
 $('msgs').addEventListener('pointermove', e => { if (lpFileXY && Math.hypot(e.clientX - lpFileXY[0], e.clientY - lpFileXY[1]) > 12) clearTimeout(lpFileT); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('msgs').addEventListener(t, () => { clearTimeout(lpFileT); clearTimeout(spkT); }));
-$('msgs').addEventListener('contextmenu', e => { if (e.target.closest('[data-spk]') || e.target.closest('[data-fmsg]') || e.target.closest('.row.me [data-mid]')) e.preventDefault(); });
+$('msgs').addEventListener('contextmenu', e => { if (e.target.closest('[data-spk]') || e.target.closest('[data-fmsg]')) e.preventDefault(); });
 /* 52번: 받은 사진·문서도 눌러서 크게 보기 - 서버에서 못 받아도 화면에 보이는 사진으로 열기 */
 /* 50번: 사진 두 손가락으로 벌려 확대 · 확대한 채로 끌어서 보기 · 두 번 톡 누르면 2.5배/원래대로 */
 const IZ = { s: 1, x: 0, y: 0, pts: new Map(), d0: 0, s0: 1, lx: 0, ly: 0, tap: 0 };
@@ -2256,7 +2259,7 @@ function start(){
   setTimeout(checkUpdate, 3000);
   started = true; setTimeout(syncLayer, 500);   // 81번: 처음부터 뒤로 가기 받을 준비
   tdInit();   // 32번: 처음엔 할 일 예시 3줄
-  setTimeout(askMode, 700);   // 39번
+  if (homeOn) drawHome();   // 164번: 첫 편지는 알림·배터리 창이 끝나고 시작한 다음에
   setTimeout(battAsk, 6000);   // 52번: 배터리 제한 없음 안내 (처음 1번 · 업데이트한 사람도)
   setTimeout(reqShowNext, 2500);   // 52번: 앱을 닫아 둔 사이에 온 대화 신청
   initStore();
@@ -2425,7 +2428,7 @@ $('mePicFile').onchange = () => {
   img.src = url;
 };
 /* 처음 화면 (이름 · 로그인 · 실버 모드) - 실버 모드에서 '처음 화면으로'를 눌러도 여기로
-   94번: ① 실버톡·카카오 인증·구글 인증 → 시작하기가 밝아짐 → 누르면 설치 · 종소리 · 알림 허용 ② 닉네임·전화번호·사진 → 다음 → 화면 고르기 */
+   94번: ① 실버톡·카카오 인증·구글 인증 → 시작하기가 밝아짐 → 누르면 설치 · 종소리 · 알림 허용 → 배터리 허용 ② 바로 홈 화면 (164번: 화면 고르기 없앰 · 실버톡은 전화번호 인증 phone.js) */
 let nsSilver = false, nsT = 0;
 const nsAuthOk = () => nsSilver || !!LS.get('rp_auth', null) || (svInv && !started);
 /* 95번: 설치가 끝나야 다음으로 (기다려도 저절로 안 넘어가요) · 크롬 설치 준비가 늦으면 '설치 준비 중' */
@@ -2472,11 +2475,12 @@ async function kakaoBack(){
   const q = new URLSearchParams(location.search); if (q.get('state') !== 'rpk') return;
   const code = q.get('code');
   try { history.replaceState(null, '', location.pathname + kPendQ); } catch (e) {}   // 96번: 초대 주소를 되살려 둬요 (다시 열려도 그 방으로)
-  if (!code) { toast('카카오 로그인을 취소했어요'); return; }
+  if (!code) { if (q.get('error') && q.get('error') !== 'access_denied') kakaoErr(q.get('error') + ' ' + (q.get('error_description') || '')); else toast('카카오 로그인을 취소했어요'); return; }
   toast('💬 카카오 로그인 중…');
   try {
     await fbInit();
-    const r = await fetch(KAKAO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, redirect: KAKAO_BACK }) });
+    let r = null;   // 164번: 아이폰은 카톡에서 막 돌아온 순간 연결이 끊길 때가 있어서 세 번까지 다시 해 봐요
+    for (let i = 0; !r; i++) { try { r = await fetch(KAKAO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, redirect: KAKAO_BACK }) }); } catch (e) { if (i >= 2) throw e; await new Promise(ok => setTimeout(ok, 800 * (i + 1))); } }
     const j = await r.json().catch(() => ({}));
     if (!j.token) throw new Error(j.error || ('서버 ' + r.status));
     const A = await authModule(), res = await A.signInWithCustomToken(A.getAuth(FB.app), j.token);
@@ -2489,7 +2493,12 @@ async function kakaoBack(){
       return;
     }
     toast('✓ 카카오로 로그인했어요');
-  } catch (e) { toast('카카오 로그인이 안 됐어요 (' + ((e && e.message) || e) + ')'); }
+  } catch (e) { kakaoErr((e && (e.code || e.message)) || e); }
+}
+/* 164번: 안 된 까닭이 금방 사라지지 않고 화면에 남아 있게 (사진 찍어 보낼 수 있게) */
+function kakaoErr(m){
+  const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:2147483647;background:#1c0f0f;border:2px solid #ff6b5b;border-radius:14px;padding:14px 16px;color:#fff;font:18px/1.5 sans-serif;white-space:pre-wrap;word-break:break-all';
+  b.textContent = '⚠ 카카오 로그인이 안 됐어요\n' + String(m).slice(0, 200) + '\n\n이 화면을 사진 찍어 보내 주세요 · 누르면 닫혀요'; b.onclick = () => b.remove(); document.body.appendChild(b);
 }
 /* 38번 '큰' 버튼: 한 번 누르면 큰 글씨, 다시 누르면 보통 */
 const BIG_Z = 120;   // 38번: 화면이 깨지지 않는 가장 큰 글씨
@@ -2508,23 +2517,6 @@ function zoomApply(){
 }
 zoomApply();
 addEventListener('resize', zoomApply);
-/* 40번: 처음 한 번 화면 고르기 (일반 · 다크 · 실버) */
-function askMode(){
-  if (LS.get('rp_mode_asked', 0) || S.on || LS.get('rp_silver_on', 0) || svInv) return;
-  showOv('modeOv');
-}
-function zzook(){ if (!ac()) return; const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'triangle'; o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(1400, t + .28); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .32); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .34); }   // 40번: '쭉'
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
-  const k = b.dataset.mode; zzook();
-  document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('pick', x === b));
-  setTimeout(() => {
-    LS.set('rp_mode_asked', 1); hideOv('modeOv');
-    LS.set('rp_light', k === 'light'); applyDark();
-    LS.set('rp_zoom', 100); zoomApply();
-    if (k === 'silver') svOpen();   // 94번: 설치·알림은 처음 화면 시작하기에서 끝 (다른 창 안 띄워요)
-  }, 380);
-});
-$('modeDone').onclick = () => { const b = document.querySelector('#modeOv [data-mode].on') || document.querySelector('#modeOv [data-mode="dark"]'); b.click(); };   // 94번: 완료 = 지금 고른 것(다크 모드)
 /* 편지 쓰기 위 버튼 */
 $('wPick').onclick = () => { click(); step(1); };
 $('wDrafts').onclick = () => $('draftBtn').click();
@@ -2557,6 +2549,7 @@ function gmGone(id){ if (!id) return; const m = LS.get('rp_gmSeen', {}); m[id] =
 { const L = LS.get('rp_gmlink', null);   // 79번: 게임 링크로 들어온 친구 → 홈에 🎮 말풍선 (하루 동안)
   if (L && L.g && Date.now() - (L.at || 0) < 864e5 && (L.at || 0) > (LS.get('rp_gmSeen', {})[L.g] || 0)) gmPend[L.g] = { game: L.game, key: 'link_' + L.g, at: L.at, link: 1, who: L.n };
   else if (L) LS.set('rp_gmlink', null); }
+const onlyInv = id => !isGroup(id) && !unreadN(id) && !gmPend[id] && (!lastMsg[id] || (!!FB && !othersIn(id).length));   // 164번: 초대만 되고 아직 대화를 안 한 방 (점선·흐리게)
 const invBubs = () => LS.get('rp_invbub', []);   // 78번: 링크로 받은 새 방 (대화 전까지 홈 말풍선)
 function invBubDel(id){ const a = invBubs(); if (a.includes(id)) LS.set('rp_invbub', a.filter(x => x !== id)); }
 const bubAt = id => (lastMsg[id] || {}).at || (unread[id] || {}).first || (gmPend[id] || {}).at || 0;
@@ -2589,7 +2582,7 @@ function homeBubDraw(letters){
   box.style.setProperty('--n', Math.min(3, ids.length)); $('lhRow').style.display = letters ? 'none' : '';
   setHTML('lhBubs', ids.map(id => {
     const n = unreadN(id), g = gmPend[id], nm = g && g.link ? (g.who || '친구') : roomName(id);
-    return `<button class="hb ${gtag(id) ? 'gr' : ''} ${n || g || rq[id] ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gtag(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+    return `<button class="hb ${gtag(id) ? 'gr' : ''} ${n || g || rq[id] ? 'new' : ''} ${isHere(id) ? 'here' : ''} ${g ? 'gm' : ''} ${onlyInv(id) ? 'iv' : ''}" data-bub="${esc(id)}" title="${esc(nm)}">${g ? '<b class="hbg">🎮</b>' : ''}${gtag(id) || sh(nm)}${n ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('')); hbFit();   // 117번: ＋는 맨 왼쪽 하나만 (155번: 줄 밖에 두어 늘 보여요) · 말풍선은 오른쪽부터, 맨 오른쪽이 가장 최근
   hbAuto(ids.some(id => hot(id)));   // 100번: 안 읽은 게 있으면 말풍선이 내려와 있고, 다 읽으면 15초 뒤 올라가요
   const last = ids[ids.length - 1] || '', sig = last + ':' + bubAt(last) + ':' + ids.reduce((t, id) => t + unreadN(id), 0);
@@ -2721,25 +2714,28 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=163"></script>
-<script src="together.js?v=163"></script>
-<script src="videocall.js?v=163"></script>
-<script src="silver.js?v=163"></script>
-<script src="todo.js?v=163"></script>
-<script src="storage.js?v=163"></script>
-<script src="diary.js?v=163"></script>
-<script src="community.js?v=163"></script>
-<script src="lock.js?v=163"></script>
-<script src="nick.js?v=163"></script>
-<script src="letter2.js?v=163"></script>
-<script src="nudge.js?v=163"></script>
-<script src="group.js?v=163"></script>
-<script src="stamp.js?v=163"></script>
-<script src="fwd.js?v=163"></script>
-<script src="review.js?v=163"></script>
-<script src="spk.js?v=163"></script>
-<script src="appask.js?v=163"></script>
-<script src="jump.js?v=163"></script>
+<script src="shop.js?v=164"></script>
+<script src="together.js?v=164"></script>
+<script src="videocall.js?v=164"></script>
+<script src="silver.js?v=164"></script>
+<script src="todo.js?v=164"></script>
+<script src="storage.js?v=164"></script>
+<script src="diary.js?v=164"></script>
+<script src="community.js?v=164"></script>
+<script src="lock.js?v=164"></script>
+<script src="nick.js?v=164"></script>
+<script src="letter2.js?v=164"></script>
+<script src="nudge.js?v=164"></script>
+<script src="group.js?v=164"></script>
+<script src="stamp.js?v=164"></script>
+<script src="fwd.js?v=164"></script>
+<script src="review.js?v=164"></script>
+<script src="spk.js?v=164"></script>
+<script src="appask.js?v=164"></script>
+<script src="copy.js?v=164"></script>
+<script src="bright.js?v=164"></script>
+<script src="phone.js?v=164"></script>
+<script src="jump.js?v=164"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

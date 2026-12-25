@@ -76,7 +76,7 @@ function nsSync(){
   const au = !!LS.get('rp_auth', null), k = au && ((LS.get('rp_auth', null) || {}).k || '') === 'kakao';
   $('nameKakao').classList.toggle('pick', au && k); $('nameLogin').classList.toggle('pick', au && !k && !nsSilver);
 }
-function nsPage(b){ $('nsA').style.display = b ? 'none' : ''; $('nsB').style.display = b ? '' : 'none'; }
+function nsPage(b){ $('nsP').style.display = 'none'; $('nsA').style.display = b ? 'none' : ''; $('nsB').style.display = b ? '' : 'none'; }
 function nsGoLabel(){ const b = $('nsGo'); if (!b) return; const w = nsCanInst() && !installEv; b.textContent = w && nsWait0 ? '설치 준비 중…' : '시작하기'; }
 async function nsInstall(){   // true = 설치됐거나 설치가 필요 없음 → 다음으로
   if (!nsCanInst()) return true;
@@ -92,9 +92,27 @@ async function nsInstall(){   // true = 설치됐거나 설치가 필요 없음 
   if (ch && ch.outcome === 'accepted') { LS.set('rp_installed', 1); return true; }
   toast('📲 설치를 눌러야 시작할 수 있어요 · 시작하기를 다시 눌러 주세요'); nsWait0 = Date.now(); nsGoLabel(); return false;
 }
+/* 164번: 설치형 - 알림 허용 → (끝나면) 배터리 제한 없음 → (끝나면) 홈 화면과 첫 편지 */
+async function nsNative(){
+  rpNativePerms._on = 1; LS.set('rp_batt107', 1);   // 같은 창이 홈에서 또 뜨지 않게
+  try { if (await Notification.requestPermission() === 'granted') setupPush(true); } catch (e) {}
+  try { if (!(await rpNativeBatteryOk())) await nsBatt(); if (await rpNativeBatteryOk()) LS.set('rp_batt52', 1); } catch (e) {}
+}
+function nsBatt(){   // 배터리 창을 띄우고, 누르고 돌아올 때까지 기다려요
+  return new Promise(ok => {
+    let left = !document.hasFocus(), t0 = Date.now();
+    rpNativeBattery();
+    const iv = setInterval(async () => {
+      const f = document.hasFocus() && !document.hidden, dt = Date.now() - t0;
+      if (!f) left = true;
+      if ((f && left && dt > 900) || (!left && dt > 5000) || dt > 90000 || await rpNativeBatteryOk()) { clearInterval(iv); ok(); }
+    }, 300);
+  });
+}
 async function nsSetup(){   // 94번: 시작하기 → 설치(안 돼 있으면) → 종소리 → 알림 허용 (다른 버튼 없이)
   try { dingdong(); } catch (e) {}
-  try { if ('Notification' in window && Notification.permission === 'default') await setupPush(true); else if (sgDone2()) setupPush(false); } catch (e) {}
+  if (window.RP_NATIVE) await nsNative();
+  else try { if ('Notification' in window && Notification.permission === 'default') await setupPush(true); else if (sgDone2()) setupPush(false); } catch (e) {}
   LS.set('rp_noti_asked', 1); LS.set('rp_inst_ask', 0);
   if (sgDone2() && !sgInstNeed()) LS.set('rp_setup_done', 1);
 }
@@ -122,6 +140,7 @@ function nameScreen(){
       let ok = false; try { ok = await nsInstall(); } catch (e) { ok = true; }
       if (!ok) { setting = false; return; }   // 95번: 설치가 안 되면 이 화면에 그대로
       await nsSetup(); setting = false;
+      if (nsSilver && !LS.get('rp_auth', null)) { spOpen(); return; }   // 164번: 실버톡 = 전화번호 인증 (phone.js)
       // 138번: 닉네임 쓰는 페이지 없앰 → 카카오·구글 이름 그대로 바로 시작 (이름을 못 받았을 때만 닉네임 칸)
       if (!$('nameIn').value.trim()) { const au = LS.get('rp_auth', null), an = au && (au.main || au.name); if (an) $('nameIn').value = String(an).slice(0, 12); }
       if (!$('nameIn').value.trim() && me.name) $('nameIn').value = me.name.slice(0, 12);

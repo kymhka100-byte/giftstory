@@ -91,7 +91,7 @@ function drawRooms(){
   notiState();
   const au = LS.get('rp_auth', null);
   const kk = !!au && (au.k === 'kakao' || /kakao/i.test(au.uid));   // 48번: 카카오로 로그인했으면 카카오로 표시
-  $('loginBtn').textContent = au ? `✓ ${kk ? '카카오' : '구글'} 로그인됨 ${au.name ? '(' + au.name + ')' : ''}` : 'G 구글로 로그인 (다른 기기에서도 방 목록 보기)';
+  $('loginBtn').textContent = au ? `✓ ${kk ? '카카오' : au.k === 'phone' ? '전화번호' : '구글'} 로그인됨 ${au.name ? '(' + au.name + ')' : ''}` : 'G 구글로 로그인 (다른 기기에서도 방 목록 보기)';
   $('kakaoBtn').style.display = au ? 'none' : '';
 }
 function getPins(){
@@ -160,7 +160,7 @@ function drawBar(){
   const html = p.slice(0, shown).map((id, i) => {
     if (!id) return `<button class="rb empty" data-pin="${i}">＋친구</button>`;   // 31번: 빈칸은 모두 ＋친구
     const name = roomName(id), cur = !homeOn && id === room, n = unreadN(id);
-    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''} ${gmPend[id] && !cur ? 'unread' : ''} ${gtag(id) ? 'gr' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gtag(id) || nm6(name)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+    return `<button class="rb pin ${reqHas(id) && !cur ? 'wig' : ''} ${cur ? 'cur' : ''} ${n && !cur ? 'unread' : ''} ${flashing[id] ? 'flash' : ''} ${FB && !othersIn(id).length ? 'wait' : ''} ${isHere(id) ? 'here' : ''} ${gmPend[id] && !cur ? 'unread' : ''} ${gtag(id) ? 'gr' : ''} ${onlyInv(id) ? 'iv' : ''}" data-go="${id}" data-slot="${i}" title="${esc(name)}">${gtag(id) || nm6(name)}${n && !cur ? `<i class="cnt">${n > 99 ? '99+' : n}</i>` : ''}</button>`;
   }).join('') + (() => {   // 24번: 고정 안 된 방에 들어가 있으면 더보기 바로 옆에 잠깐 보여요
     const tw = twinMap(), cr = tw[room] || room;
     if (!homeOn && room && !p.includes(cr) && getRooms().some(x => x.id === room)) {
@@ -556,11 +556,11 @@ function playVoiceMsg(m, el){
 }
 function txtFit(){ const t = $('txt'); t.style.height = '36px'; if (document.activeElement === t && t.value) t.style.height = Math.min(96, t.scrollHeight + 2) + 'px'; }
 async function stg(){ if (!STG) { const SM = await import(FB.base + 'firebase-storage.js'); STG = { SM, st: SM.getStorage(FB.app) }; } return STG; }
-function stgUpload(path, blob, mime){
+function stgUpload(path, blob, mime, dl){   // dl: 주소를 열면 바로 다운로드되게 할 파일 이름 (164번)
   return stg().then(({ SM, st }) => new Promise((ok, no) => {
-    const task = SM.uploadBytesResumable(SM.ref(st, path), blob, { contentType: mime || 'application/octet-stream' });
+    const task = SM.uploadBytesResumable(SM.ref(st, path), blob, { contentType: mime || 'application/octet-stream', ...(dl ? { contentDisposition: "attachment; filename*=UTF-8''" + encodeURIComponent(dl) } : {}) });
     let lastP = -1;
-    task.on('state_changed', x => { const p = Math.floor(x.bytesTransferred / Math.max(1, x.totalBytes) * 10) * 10; if (p !== lastP) { lastP = p; toast(`📤 보내는 중… ${p}%`); } }, no, ok);
+    task.on('state_changed', x => { const p = Math.floor(x.bytesTransferred / Math.max(1, x.totalBytes) * 10) * 10; if (p !== lastP && !dl) { lastP = p; toast(`📤 보내는 중… ${p}%`); } }, no, ok);
   }));
 }
 function fileLabel(m){ return { image: '🖼 사진', audio: '♪ 노래', video: '🎬 동영상' }[m.kind] || '📎 ' + (m.fname || '파일'); }
@@ -721,23 +721,59 @@ async function fileBlob(u, m){
   if (!b && u) b = await fetch(u).then(r => r.ok ? r.blob() : null).catch(() => null);
   return b;
 }
-async function fileSave(u, name, m){   // 32번: 내 폰에 받아 둔 파일로 저장 (주소로만 열리면 새 창)
-  toast('⬇ 저장하는 중…');   // 129번: 누르자마자 알려 줘요
-  const C = window.Capacitor;
-  if (C && C.isNativePlatform && C.isNativePlatform() && /^https?:/.test(u || '')) { window.open(u, '_system'); toast('⬇ 열린 화면에서 사진을 꾹 눌러 저장해 주세요'); return; }   // 129번: 설치형 앱은 브라우저로 열어 저장
+/* 164번: 파일을 잠깐 서버에 올려 '누르면 바로 다운로드'되는 주소를 만들어요 (사흘 뒤 저절로 지워지는 자리) */
+async function fileLink(b, name){
+  const path = stgPath(room || realMe.uid, 'dl_' + rid());
+  await stgUpload(path, b, b.type, name || 'file');
+  const { SM, st } = await stg(); return SM.getDownloadURL(SM.ref(st, path));
+}
+async function fileSave(u, name, m){   // 32번: 내 폰에 받아 둔 파일로 저장
+  const done = () => toast('⬇ 다운로드되었습니다');
   const b = await fileBlob(u, m);
+  if (window.RP_NATIVE) {   // 164번: 설치형 앱은 스스로 저장을 못 해서 폰 브라우저가 다운로드 폴더에 받아요
+    toast('⬇ 다운로드하는 중…');
+    try {
+      const url = b ? await fileLink(b, name) : /^https?:/.test(u || '') ? u : '';
+      if (!url) throw 0;
+      const back = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', back); done(); };
+      document.addEventListener('visibilitychange', back);
+      window.open(url, '_system');
+    } catch (e) { toast('다운로드가 안 됐어요 · 인터넷을 확인해 주세요'); }
+    return;
+  }
   if (!b) { window.open(u, '_blank'); toast('⬇ 열린 화면에서 저장(다운로드)을 눌러 주세요'); return; }
   const url = URL.createObjectURL(new Blob([b], { type: 'application/octet-stream' })), a = document.createElement('a');   // 60번: html도 열리지 않고 저장되게
   a.href = url; a.download = name || 'file'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  toast('⬇ 내 폰(다운로드 폴더)에 저장했어요');
+  done();
 }
-async function fileShare(u, m){
-  const b = await fileBlob(u, m);
-  if (!b) { window.open(u, '_blank'); return; }
-  const f = new File([b], m.fname || 'file', { type: b.type || m.mime || 'application/octet-stream' });
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: m.fname }); } catch (e) {} return; }
-  window.open(URL.createObjectURL(b), '_blank');
+/* 164번: 공유 = 친구 창 (빨간 우체통 친구 여러 명 · 카톡 · 문자) */
+function fileShare(u, m){
+  pickFriend('누구에게 보낼까요?', async r => {
+    const b = await fileBlob(u, m), ids = Array.isArray(r) ? r : [r];
+    if (!b) { toast('이 파일은 받을 수 없어요 (서버에서 지워졌어요)'); return; }
+    let n = 0; toast('📤 보내는 중…');
+    for (const id of ids) try { await fileTo(id, b, m); n++; } catch (e) {}
+    toast(n === ids.length ? '✓ 보냈어요' : '보내기 실패 - 인터넷을 확인해 주세요');
+  }, { multi: true, share: kind => fileOut(kind, u, m) });
+}
+async function fileTo(id, b, m){   // 다른 친구 방으로 파일 보내기
+  if (!FB) throw 0;
+  if (fqUsed() + b.size > await fqLimit()) { fqFull(); throw 0; }
+  const fid = rid(), path = stgPath(id, fid);
+  await needKey(id); await stgUpload(path, b, m.mime || b.type);
+  FB.D.set(fileRef(id, fid), { sp: path, from: realMe.uid, at: Date.now() }).catch(() => {});
+  fileUrls[fid] = URL.createObjectURL(b); idbPut('f_' + fid, b).catch(() => {}); fqAdd(b.size);
+  const x = { from: me.uid, name: me.name, type: 'file', kind: m.kind, fid, fname: m.fname, size: b.size, mime: m.mime || b.type || '', thumb: m.thumb || '', text: fileLabel(m), at: Date.now(), sp: path };
+  if (id === room && !homeOn) { addMsg(x); render.jump = true; } else pushTo(id, x);
+}
+async function fileOut(kind, u, m){   // 카톡·문자로 보내기
+  const b = await fileBlob(u, m); if (!b) { toast('이 파일은 받을 수 없어요 (서버에서 지워졌어요)'); return; }
+  const f = new File([b], m.fname || 'file', { type: m.mime || b.type || 'application/octet-stream' });
+  if (kind === 'kakao' && !window.RP_NATIVE && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  toast('📤 준비하는 중…');
+  try { await shareTo(kind, await fileLink(b, m.fname), `${me.name}님이 파일을 보냈어요 · ${m.fname || ''}\n사흘 안에 눌러서 받아 주세요`); }
+  catch (e) { toast('보내기 실패 - 인터넷을 확인해 주세요'); }
 }
 async function songFromFile(m){
   const key = 'f_' + m.fid;

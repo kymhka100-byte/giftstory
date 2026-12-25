@@ -25,7 +25,7 @@
     location.href = /KAKAOTALK/i.test(ua) ? inv : 'intent://open#Intent;scheme=redpost;package=com.giftwav.twa;S.browser_fallback_url=' + encodeURIComponent(inv) + ';end'; };
   $('paNo').onclick = () => { click(); hideOv('paOv'); };
   /* 가입·허용·통화 창이 떠 있으면 그 창이 닫힐 때까지 기다렸다가 */
-  const HOLD = ['nameOv', 'modeOv', 'battOv', 'setupOv', 'ringOv', 'gmOv', 'reqOv', 'ntOv', 'banOv', 'kakaoOv', 'notiAskOv', 'instOv', 'fbOv'];
+  const HOLD = ['nameOv', 'brightOv', 'battOv', 'setupOv', 'ringOv', 'gmOv', 'reqOv', 'ntOv', 'banOv', 'kakaoOv', 'notiAskOv', 'instOv', 'fbOv'];
   const hold = () => !started || document.hidden || S.on || call || (window.RPSPK && RPSPK.hold) || HOLD.some(i => $(i) && $(i).classList.contains('show')) || getComputedStyle($('appLockOv')).display !== 'none';
   let t = 0;
   const ask = () => { clearTimeout(t); const end = Date.now() + 120000;

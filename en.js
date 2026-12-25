@@ -1,5 +1,15 @@
 /* 빨간 우체통 en.js - 154번: 영어 글 모음. 영어를 고른 사람만 불러와요 (lang.js가 부름). 왼쪽 한글 = 화면 글, 오른쪽 = 영어, {0} = 이름·숫자 자리 */
 window.RP_EN = {
+"복사":"Copy","링크 복사":"Copy link","글 전체 복사":"Copy all",
+"⬇ 다운로드되었습니다":"⬇ Downloaded","⬇ 다운로드하는 중…":"⬇ Downloading…","다운로드가 안 됐어요 · 인터넷을 확인해 주세요":"Download failed · Check your internet",
+"누구에게 보낼까요?":"Who should get it?","📤 준비하는 중…":"📤 Getting ready…",
+"노래를 듣는 동안은 마이크가 쉬어요 · 노래가 끝나면 다시 켜져요":"The mic rests while music plays · It turns back on after the song",
+"밝은 화면이 편하세요?":"Prefer a light screen?","흰 바탕 화면으로 바꿀 수 있어요.":"You can switch to a white background.","밝은 화면으로 바꾸기":"Switch to light","지금 이대로":"Keep as is","설정에서도 바꿀 수 있어요":"You can also change this in Settings",
+"전화번호 인증":"Phone sign-in","◀ 처음으로":"◀ Back","문자로 온 숫자 6자리":"6-digit code from the text","인증 없이 시작하기":"Start without verifying",
+"이름을 알려 주세요":"What is your name?","마이크를 누르고 말씀하셔도 돼요":"You can also tap the mic and say it","이름을 먼저 알려 주세요":"Please enter your name first",
+"이 번호로 인증할까요?":"Verify this number?","전화번호를 눌러 주세요":"Enter your phone number","전화번호를 다시 봐 주세요":"Please check the phone number",
+"문자로 온 숫자를 확인해 주세요":"Check the code in your text","문자를 보내는 중이에요…":"Sending the text…","문자가 오면 숫자를 넣고 확인을 눌러 주세요":"Enter the code and tap OK","문자로 온 숫자 6자리를 눌러 주세요":"Enter the 6-digit code","확인하는 중이에요…":"Checking…",
+"숫자가 달라요 · 문자를 다시 봐 주세요":"Wrong code · Check the text again","시간이 지났어요 · 확인을 누르면 문자를 다시 보내요":"Expired · Tap OK to send a new text","문자를 너무 많이 보냈어요 · 나중에 다시 해 주세요":"Too many texts · Try again later",
 "우리 가족":"Family",
 "답장은 카톡으로 보내요":"Your reply goes by KakaoTalk",
 "아직 못 보냈어요 · 폰에 두었다가 다시 보낼게요":"Not sent yet \u00b7 We will try again",

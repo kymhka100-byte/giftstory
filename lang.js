@@ -13,7 +13,7 @@
   window.T = window.TN = s => s;
   if (!EN) return;
   document.documentElement.lang = 'en';
-  document.write('<script src="en.js?v=163"><\/script>');
+  document.write('<script src="en.js?v=164"><\/script>');
 
   const KO = /[가-힣]/, norm = s => s.replace(/\s+/g, ' ').trim(), LEAD = /^[^가-힣A-Za-z0-9{'"(]+/;
   let D = null, P = [], F = []; const memo = new Map();

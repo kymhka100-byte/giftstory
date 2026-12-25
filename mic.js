@@ -116,11 +116,16 @@ function micTip(){
   document.body.appendChild(d); setTimeout(() => { if (micTipEl === d) micTipOff(); }, MIC_TIP_MS);
 }
 
+/* 164번: 대화방에서 노래를 듣는 동안은 마이크가 쉬고(노래가 끊기지 않게), 노래를 멈추거나 끝나면 저절로 다시 켜져요 */
+const MIC_MUSIC_MSG = '노래를 듣는 동안은 마이크가 쉬어요 · 노래가 끝나면 다시 켜져요';
+const micMusic = () => typeof mOn === 'function' && mOn() && !mBlocked;
+
 /* 말로 쓰기 켜기 - 같은 버튼을 다시 누르면 꺼져요
    opt: send(보내기·저장) · idle(조용할 때, 없으면 send) · line(글을 줄로 이어 쓰는 곳: "취소"는 마지막 한 줄만)
         pick(지금 쓰는 칸) · host(창) · ms(조용한 시간) · plain(말 명령 안 씀) · hint(안내 글) */
 function dictate(el, btn, opt){
   if (!el || !btn) return;
+  if (dictR && dictR._btn === btn && dictR.chat && micMusic()) { toast(MIC_MUSIC_MSG); return; }   // 164번
   if (dictR) { const same = dictR._btn === btn; dictOff(); if (same) return; }
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { toast('이 화면에서는 말로 쓰기가 안 돼요 (크롬으로 열어 주세요)'); return; }
   const chat = btn === $('micBtn'), now = Date.now(), tap = micTapped(btn, opt);
@@ -140,7 +145,7 @@ function dictate(el, btn, opt){
   btn.classList.add('on');
   try { musicDuck(true); wakePoke(); } catch (e) {}
   const hint = opt.hint !== undefined ? opt.hint : opt.line ? '🎤 말씀하세요 · 3초 쉬면 다음 줄 · "취소" 한 줄 지우기 · "종료" 끄기' : '🎤 말씀하세요 · "전송" 보내기 · "취소" 지우기 · "종료" 끄기';
-  if (hint && !s.tip) toast(hint);
+  if (chat && micMusic()) { if (tap) toast(MIC_MUSIC_MSG); } else if (hint && !s.tip) toast(hint);
   s.tick = setInterval(() => micTick(s), 100);
 }
 
@@ -183,6 +188,13 @@ function micTick(s){
   if (s.pick && s.pick() !== s.el) { s.el = s.pick(); dictKick(); return; }   // 일기장: 제목 ↔ 내용
 
   const el = s.el;
+
+  if (s.chat && micMusic()) {   // 164번
+    if (!s.song) { s.song = true; s.base = s.shown = el.value; s.cmd = ''; s.talk = false; s.at = 0; micDrop(); micTipOff(); s._btn.classList.remove('on'); musicDuck(false); }
+    s.next = now + 600; s.oldAt = 0; if (s.tip) s.tip = now + 1000;
+    return;
+  }
+  if (s.song) { s.song = false; s._btn.classList.add('on'); musicDuck(true); s.base = s.shown = el.value; }
 
   /* 스피커가 읽는 중(또는 다른 창이 위에 떠 있음) → 쉬었다가, 끝나면 다시 듣기 */
   if (micSpeaking() || micCovered(s)) {
