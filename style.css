@@ -1366,11 +1366,13 @@ footer #tgBtn.on,body:not(.dark) footer #tgBtn.on{color:#ffd84a}
 footer.typing #tgBtn{display:none}
 footer #txt::placeholder{white-space:nowrap;font-size:14px}
 /* 145번: 말풍선 색 (평소 = 녹색 바탕에 흐린 글씨 · 새 글 = 조금 밝은 녹색에 하얀 글씨) · 크기는 그대로 · 모서리만 살짝 둥글게 */
-#app .rooms .rb.mebtn,#app .rooms .rb.gbtn.has,#app .rooms .rb.gbtn.live,#app .rooms #roomBar .rb.pin:not(.wait),#app .rooms #roomBar .rb.tmp{background:#1f6b45!important;border-color:#1f6b45!important;color:#b9cfc2!important;font-weight:700!important;box-shadow:none!important}
+#app .rooms .rb.mebtn.mebtn{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;font-weight:700!important;box-shadow:none!important}   /* 165번: 내 닉네임 = 찾기·들어가기 버튼과 같은 빨강 */
+#app .rooms .rb.gbtn.has,#app .rooms .rb.gbtn.live,#app .rooms #roomBar .rb.pin:not(.wait),#app .rooms #roomBar .rb.tmp{background:#1f6b45!important;border-color:#1f6b45!important;color:#b9cfc2!important;font-weight:700!important;box-shadow:none!important}
 #app .rooms #hotBar .rb,#app .rooms #roomBar .rb.unread,#app .rooms #roomBar .rb.pin.unread:not(.wait),#app .rooms #roomBar .rb.pin.wait.unread{background:#2a8a5a!important;border-color:#2a8a5a!important;color:#fff!important;font-weight:800!important}
 #app .rooms .rb.cur:not(.mebtn),#app .rooms #roomBar .rb.cur{box-shadow:0 0 0 2px var(--pink)!important}
 #app .rooms .rb.mebtn.cur{color:#fff!important}
-body:not(.dark) #app .rooms .rb.mebtn,body:not(.dark) #app .rooms .rb.gbtn.has,body:not(.dark) #app .rooms .rb.gbtn.live,body:not(.dark) #app .rooms #roomBar .rb.pin:not(.wait),body:not(.dark) #app .rooms #roomBar .rb.tmp{background:#cfe6d9!important;border-color:#a9cdb9!important;color:#4b6b5a!important}
+body:not(.dark) #app .rooms .rb.mebtn.mebtn{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+body:not(.dark) #app .rooms .rb.gbtn.has,body:not(.dark) #app .rooms .rb.gbtn.live,body:not(.dark) #app .rooms #roomBar .rb.pin:not(.wait),body:not(.dark) #app .rooms #roomBar .rb.tmp{background:#cfe6d9!important;border-color:#a9cdb9!important;color:#4b6b5a!important}
 body:not(.dark) #app .rooms #hotBar .rb,#app .rooms #roomBar .rb.unread,body:not(.dark) #app .rooms #roomBar .rb.pin.unread:not(.wait),body:not(.dark) #app .rooms #roomBar .rb.pin.wait.unread{background:#2a8a5a!important;border-color:#2a8a5a!important;color:#fff!important}
 #hotBar{flex:none;display:flex;padding:0 4px}
 #hotBar:empty{display:none}

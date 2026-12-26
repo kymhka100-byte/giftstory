@@ -1,4 +1,4 @@
-// 빨간 우체통 알림 서버 (157번: 실버 AI 대답 silverReply 추가 / 153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
+// 빨간 우체통 알림 서버 (165번: 방장 신청을 수락한 새 친구 알림 / 157번: 실버 AI 대답 silverReply 추가 / 153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
 //  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
@@ -96,7 +96,7 @@ exports.redpostNickReq = onValueCreated(
     const v = event.data.val() || {};
     const to = (await getDatabase().ref(`giftstory/nicks/${event.params.uid}/u`).get()).val();
     if (!to) return;
-    await sendTo([to], { title: '빨간 우체통', body: `💌 ${v.n || '누군가'}님이 친구 신청을 했어요`, room: v.room || '', at: String(v.at || Date.now()), url: `${SITE}?room=${v.room || ''}` }, '친구 신청');
+    await sendTo([to], { title: '빨간 우체통', body: v.h ? `🔔 새 친구 ${v.n || ''}님이 들어왔어요` : `💌 ${v.n || '누군가'}님이 친구 신청을 했어요`, room: v.room || '', at: String(v.at || Date.now()), url: `${SITE}?room=${v.room || ''}` }, '친구 신청');
   }
 );
 exports.redpostJoin = onValueWritten(

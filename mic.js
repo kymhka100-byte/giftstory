@@ -9,6 +9,7 @@
    · 폰 음성 인식은 말 한 번마다 스스로 꺼져요 → 완전히 꺼진 걸 확인하고 다시 켜요 (한 번에 하나만) */
 const MIC_QUIET = 2000;  // 글씨가 끝나고 이만큼 조용하면 보내기
 const MIC_LINE = 3000;   // 편지·일기: 다음 줄
+const MIC_OFF = 20000;   // 165번: 대화창에서 이만큼 말이 없으면 마이크가 꺼져요
 const MIC_CMD = 700;     // "취소"인지 "취소했어"인지 잠깐 기다려 보기
 
 let dictR = null;                     // 지금 켜져 있는 마이크 (버튼 _btn)
@@ -139,7 +140,7 @@ function dictate(el, btn, opt){
     base: el.value, shown: el.value,   // 말하기 전 글 · 마이크가 마지막으로 써 놓은 글
     at: 0,                             // 글씨가 마지막으로 바뀐 때
     tip: chat && !(S && S.on) && LS.get('rp_mic_tip', 0) < MIC_TIP_N ? now + 1000 : 0,
-    cmd: '', cmdAt: 0, talk: false, next: now + 100, fail: 0, paused: false, hid: 0,
+    last: now, cmd: '', cmdAt: 0, talk: false, next: now + 100, fail: 0, paused: false, hid: 0,
     old: micOld(), tap, got: false, oldAt: 0, miss: 0   // 옛날 폰만 씀
   };
   btn.classList.add('on');
@@ -191,7 +192,7 @@ function micTick(s){
 
   if (s.chat && micMusic()) {   // 164번
     if (!s.song) { s.song = true; s.base = s.shown = el.value; s.cmd = ''; s.talk = false; s.at = 0; micDrop(); micTipOff(); s._btn.classList.remove('on'); musicDuck(false); }
-    s.next = now + 600; s.oldAt = 0; if (s.tip) s.tip = now + 1000;
+    s.next = now + 600; s.oldAt = 0; s.last = now; if (s.tip) s.tip = now + 1000;
     return;
   }
   if (s.song) { s.song = false; s._btn.classList.add('on'); musicDuck(true); s.base = s.shown = el.value; }
@@ -199,13 +200,15 @@ function micTick(s){
   /* 스피커가 읽는 중(또는 다른 창이 위에 떠 있음) → 쉬었다가, 끝나면 다시 듣기 */
   if (micSpeaking() || micCovered(s)) {
     if (!s.paused) { s.paused = true; s.base = s.shown = el.value; s.cmd = ''; s.talk = false; micDrop(); }
-    s.next = now + 400; s.oldAt = 0; if (s.at) s.at = now;
+    s.next = now + 400; s.oldAt = 0; s.last = now; if (s.at) s.at = now;
     return;
   }
   if (s.paused) { s.paused = false; try { musicDuck(true); } catch (e) {} }
 
   /* 손으로 고친 글은 그대로 두고, 저절로 보내지도 않아요 */
-  if (el.value !== s.shown) dictKick();
+  if (el.value !== s.shown) { s.last = now; dictKick(); }
+  if (s.at || s.cmd) s.last = now;
+  if (s.chat && now - s.last >= MIC_OFF) { dictOff(); toast('🎤 말이 없어서 마이크를 껐어요'); return; }   // 165번: 말하거나 글을 쓰는 동안, 읽어 주는 동안은 시간을 안 세요
 
   if (s.tip && now >= s.tip) { s.tip = 0; micTip(); }
   if (micOldTick(s, now)) return;

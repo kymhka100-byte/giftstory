@@ -108,7 +108,7 @@ body:not(.dark) #spkBtn{color:#0b6ea8;filter:drop-shadow(0 0 3px #fff) drop-shad
     if (vm) { toast('목소리 녹음을 끝낸 다음에 눌러 주세요'); return; }
     if (!window.RTCPeerConnection || !navigator.mediaDevices) { toast('이 화면에서는 안 돼요 (크롬으로 열어 주세요)'); return; }
     if (live(list[id]).length >= MAX) { toast('지금 네 명이 대화 중이에요'); return; }
-    busy = true; hadMic = !!(dictR && dictR._btn === $('micBtn')) || !!(called && LS.get('rp_automic', 1));
+    busy = true; hadMic = !!(dictR && dictR._btn === $('micBtn'));   // 165번: 켜져 있던 마이크만 되돌려요
     if (dictR) dictOff();
     try { speechSynthesis.cancel(); } catch (e) {}
     stopAllMusic();

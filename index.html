@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=164"></script>
+<script src="lang.js?v=165"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=164">
+<link rel="stylesheet" href="style.css?v=165">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -348,13 +348,16 @@
 <!-- 153번: 친구 창 하나로 (친구 목록 체크 → 닉네임으로 찾기 → 카톡 · 문자) -->
 <div class="ov" id="newOv">
   <div class="panel">
-    <h2 id="newHead" hidden>📮 누구에게 보낼까요?</h2>
-    <div id="newPick"></div>
-    <button class="big" id="newPickGo"></button>
-    <div class="nkBar"><input class="in" id="nickQ" maxlength="12" placeholder="닉네임으로 친구 찾기" enterkeyhint="search"><button class="big" id="nickGo">찾기</button></div>
+    <button id="newX" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="newHead">친구 찾기</h2>
+    <p id="newSub">누구랑 대화할까요?</p>
+    <div class="nkBar"><input class="in" id="nickQ" maxlength="12" placeholder="예) 영민" enterkeyhint="search"><button id="nickMic" type="button" aria-label="말로 찾기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="8.6" y="2.6" width="6.8" height="11.6" rx="3.4"/><path d="M5.4 11.4a6.6 6.6 0 0 0 13.2 0M12 18v3.4M8.6 21.4h6.8"/></svg></button></div>
+    <button class="big r" id="nickGo">찾기</button>
     <div id="nickRes"></div>
-    <div class="sharerow" data-shares></div>
-    <button class="big" data-close>닫기</button>
+    <div id="newMine">내 친구</div>
+    <div id="newPick"></div>
+    <div class="callrow"><button type="button" data-share="sms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3.2 6.6L12 13.4l8.8-6.8"/></svg>문자로 부르기</button><button type="button" data-share="kakao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c-5.5 0-9.5 3.2-9.5 7.3 0 2.7 1.7 5 4.3 6.3L6 21.2l4.3-2.7c.6.1 1.1.1 1.7.1 5.5 0 9.5-3.2 9.5-7.3S17.5 4 12 4z"/><path d="M8 11.3h.01M12 11.3h.01M16 11.3h.01" stroke-width="2.6"/></svg>카톡으로 부르기</button></div>
+    <button class="big r" id="newPickGo"></button>
   </div>
 </div>
 
@@ -759,18 +762,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=164"></script>
-<script src="invite.js?v=164"></script>
-<script src="native.js?v=164"></script>
+<script src="notice.js?v=165"></script>
+<script src="invite.js?v=165"></script>
+<script src="native.js?v=165"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=164"><\/script>')</script>
-<script src="login.js?v=164"></script>
-<script src="chat.js?v=164"></script>
-<script src="letter.js?v=164"></script>
-<script src="todo2.js?v=164"></script>
-<script src="room.js?v=164"></script>
-<script src="card.js?v=164"></script>
-<script src="paper.js?v=164"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=165"><\/script>')</script>
+<script src="login.js?v=165"></script>
+<script src="chat.js?v=165"></script>
+<script src="letter.js?v=165"></script>
+<script src="todo2.js?v=165"></script>
+<script src="room.js?v=165"></script>
+<script src="card.js?v=165"></script>
+<script src="paper.js?v=165"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -791,7 +794,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '164';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '165';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -1231,8 +1234,8 @@ document.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
   if (await nwShare(b.dataset.share)) return;   // 160번: 공동체 초대
   click();
   const here = !homeOn && room && !isSelf(room) && (nameMulti(room) || !othersIn(room).length) ? room : null;   // 단체방·아직 빈 방이면 이 방으로, 1:1 대화 중이면 새 방으로 (예전 대화에 안 섞이게)
-  await shareTo(b.dataset.share, inviteURL(here || makeNewRoom()), inviteText(), { f: me.name, t: '' });
-  hideOv('newOv');
+  frTried();
+  await shareTo(b.dataset.share, inviteURL(here || makeNewRoom()), inviteText(), { f: me.name, t: '' });   // 165번: 부르고 돌아오면 친구 창 그대로 (이어서 다른 친구도 부르게)
 });
 const roomURL = id => location.origin + location.pathname + '?room=' + id + (me.name ? '&f=' + encodeURIComponent(me.name) : '') + (LS.get('rp_auth', null) && authUid ? '&iv=' + authUid : '');   // 66번: 초대한 사람 (친구가 가입하면 +500점)   // 32번: 받은 사람 화면에 '새 방' 대신 내 이름
 const inviteURL = id => RPINV.url(roomURL(id));   // 149번: 초대 글·주소는 invite.js 한 곳에서
@@ -1364,6 +1367,11 @@ $('micBtn').onclick = () => {
   const go = () => { if (!(window.rpNoMicKb && rpNoMicKb())) $('txt').focus(); dictate($('txt'), $('micBtn')); };   // 136번: S26은 마이크만 켜고 키보드는 안 올려요
   if (homeOn) pickFriend('📝 누구에게 말로 문자를 보낼까요?', id => { openRoom(id); setTimeout(go, 300); }); else go();
 };
+/* 165번: 대화방에 들어가면 마이크는 꺼져 있고, 글 쓰는 칸을 누르면 키보드와 같이 켜져요 (꺼지는 건 mic.js) */
+$('txt').addEventListener('click', () => {
+  const id = room;
+  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || S.on || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 300);
+});
 $('micMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-mic]'); if (!b) return;
   click(); closeMenus();
@@ -2226,8 +2234,8 @@ $('tmHome').onclick = () => { click(); closeAll(); if (!homeOn) goHome(); syncLa
 $('tmMicW').onclick = () => { click(); micWaitToggle(); }; micWaitLbl();
 $('tmMicSys').onclick = () => { click(); micSysReset(); }; micSysLbl();   // 142번: 옛날 폰만 보여요
 /* 103번: 대화방에 들어가면 마이크가 저절로 켜지는 것 끄고 켜기 (노트 8 시험용) */
-function micAutoLbl(){ const b = document.getElementById('tmMicA'); if (b) b.textContent = '🎤 대화방 마이크 저절로 켜기: ' + (LS.get('rp_automic', 1) ? '켬' : '끔'); }
-$('tmMicA').onclick = () => { click(); const on = !LS.get('rp_automic', 1); LS.set('rp_automic', on ? 1 : 0); micAutoLbl(); toast(on ? '🎤 대화방에 들어가면 마이크가 저절로 켜져요' : '🎤 대화방 마이크는 눌러야 켜져요'); }; micAutoLbl();
+function micAutoLbl(){ const b = document.getElementById('tmMicA'); if (b) b.textContent = '🎤 글 쓰는 칸 누르면 마이크 켜기: ' + (LS.get('rp_automic', 1) ? '켬' : '끔'); }
+$('tmMicA').onclick = () => { click(); const on = !LS.get('rp_automic', 1); LS.set('rp_automic', on ? 1 : 0); micAutoLbl(); toast(on ? '🎤 글 쓰는 칸을 누르면 마이크도 같이 켜져요' : '🎤 대화방 마이크는 눌러야 켜져요'); }; micAutoLbl();
 if (window.rpEn) $('tmEng').textContent = '🌐 한국어';
 $('tmEng').onclick = () => { click(); rpSetLang(window.rpEn ? 'ko' : 'en'); };   // 154번: 언어 바꾸기
 $('topMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(closeMenus, 0); });
@@ -2714,28 +2722,29 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=164"></script>
-<script src="together.js?v=164"></script>
-<script src="videocall.js?v=164"></script>
-<script src="silver.js?v=164"></script>
-<script src="todo.js?v=164"></script>
-<script src="storage.js?v=164"></script>
-<script src="diary.js?v=164"></script>
-<script src="community.js?v=164"></script>
-<script src="lock.js?v=164"></script>
-<script src="nick.js?v=164"></script>
-<script src="letter2.js?v=164"></script>
-<script src="nudge.js?v=164"></script>
-<script src="group.js?v=164"></script>
-<script src="stamp.js?v=164"></script>
-<script src="fwd.js?v=164"></script>
-<script src="review.js?v=164"></script>
-<script src="spk.js?v=164"></script>
-<script src="appask.js?v=164"></script>
-<script src="copy.js?v=164"></script>
-<script src="bright.js?v=164"></script>
-<script src="phone.js?v=164"></script>
-<script src="jump.js?v=164"></script>
+<script src="shop.js?v=165"></script>
+<script src="together.js?v=165"></script>
+<script src="videocall.js?v=165"></script>
+<script src="silver.js?v=165"></script>
+<script src="todo.js?v=165"></script>
+<script src="storage.js?v=165"></script>
+<script src="diary.js?v=165"></script>
+<script src="community.js?v=165"></script>
+<script src="lock.js?v=165"></script>
+<script src="nick.js?v=165"></script>
+<script src="letter2.js?v=165"></script>
+<script src="nudge.js?v=165"></script>
+<script src="group.js?v=165"></script>
+<script src="host.js?v=165"></script>
+<script src="stamp.js?v=165"></script>
+<script src="fwd.js?v=165"></script>
+<script src="review.js?v=165"></script>
+<script src="spk.js?v=165"></script>
+<script src="appask.js?v=165"></script>
+<script src="copy.js?v=165"></script>
+<script src="bright.js?v=165"></script>
+<script src="phone.js?v=165"></script>
+<script src="jump.js?v=165"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 
@@ -2767,7 +2776,7 @@ async function ntSave(on){
   const text = $('ntEdText').value.trim();
   if (on && !text) { toast('공지 글을 써 주세요'); return; }
   try {
-    await FB.D.set(FB.D.ref(FB.db, 'giftstory/notice'), { id: Date.now(), title: $('ntEdTitle').value.trim() || '알려 드려요', text, on, by: authUid });
+    await FB.D.set(FB.D.ref(FB.db, 'giftstory/notice'), { id: Date.now(), title: $('ntEdTitle').value.trim() || '알려 드려요', text, on, by: authUid, host: authUid });
     hideOv('ntEdOv'); toast(on ? '📢 모든 사용자에게 공지를 띄웠어요' : '공지를 내렸어요');
   } catch (e) { toast('공지를 못 올렸어요 (서버 규칙 확인)'); }
 }

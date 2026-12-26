@@ -1,18 +1,37 @@
 /* 빨간 우체통 group.js - 139번: 친구 추가 창 친구 체크 목록 · 단체 대화방
    · 153번: 친구 찾기·초대·추가 창을 하나로 (친구 목록 → 닉네임 찾기 → 카톡·문자) · 어디서 눌러도 이 창
-   · 친구 추가 창 맨 위에 빨간 우체통 친구 목록 (작은 체크 박스로 여러 명 고르기)
+   · 165번: 맨 위 닉네임 찾기(말로도) → 찾기 → 내 친구 목록 → 문자·카톡으로 부르기 · 친구를 고르면 맨 아래에서 확인 버튼이 올라와요 · X로 닫기
+   · 친구 추가 창 빨간 우체통 친구 목록 (작은 체크 박스로 여러 명 고르기)
    · 대화 중에 고르면 → 그 친구들이 지금 대화방으로 저절로 들어와요 (3명부터 단체방, 이름·네 칸 아이콘)
    · 홈에서 여러 명 고르면 → 새 단체 대화방 · 한 명이면 그 친구 방으로
    · "○○님을 초대했어요" 2초 → 친구가 들어오면 "○○님이 들어왔어요" + 딩동 2초 (room.js) */
 
 (function(){
   const css = document.createElement('style');
-  css.textContent = `#newOv .nkBar{display:flex;gap:8px;align-items:stretch;margin:10px 0 0}
-#newOv .nkBar .in{flex:1;min-width:0;margin:0}
-#newOv .nkBar .big{flex:none;width:auto;margin:0;padding:0 18px;white-space:nowrap}
-#nickRes{max-height:30vh;overflow-y:auto}
-#newOv .sharerow{margin-top:16px}
-#newPick{max-height:38vh;overflow-y:auto;margin:0 0 10px;border:1px solid #3a3a44;border-radius:14px}
+  css.textContent = `#newOv .panel{position:relative;max-width:420px;padding:20px 20px 0;overflow-x:hidden}
+#newOv .panel:after{content:'';display:block;height:20px}
+#newX{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:10px;border:none;background:none;color:inherit;z-index:1}
+#newSub{margin:0 0 14px;text-align:center;font-size:17px;color:#c7c7cc}
+#newOv .nkBar{position:relative}
+#newOv .nkBar .in{display:block;width:100%;height:56px;margin:0;padding:0 60px 0 18px;box-sizing:border-box;font-size:20px;border:2px solid #fff;border-radius:14px;background:#000;color:#fff}
+#newOv .nkBar .in::placeholder{color:#8e8e93}
+#nickMic{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:8px;border:none;border-radius:50%;background:none;color:#fff}
+#nickMic.on{background:var(--red);color:#fff!important;animation:svpulse 1.4s infinite}
+#nickGo,#newPickGo{height:56px;padding:0;font-size:20px;color:#fff}
+#nickGo{margin-top:12px}
+#nickRes{max-height:42vh;overflow-y:auto}
+.nkHost{text-align:center;padding:14px 0 2px;font-size:19px}
+.nkHost p{margin:0 0 4px}
+.nkHost img,.nkHost .nkAv,.hoAv img,.hoAv .nkAv{width:64px;height:64px;margin:12px auto 6px;border-radius:50%;object-fit:cover;background:#3a3a3c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.nkHost b{display:block;font-size:24px}
+.nkHost small{display:block;font-size:15px;opacity:.7}
+.nkHost .big{height:56px;padding:0;font-size:20px;color:#fff}
+#newMine{margin:18px 4px 8px;padding-top:14px;border-top:1px solid #3a3a44;font-size:17px;color:#c7c7cc}
+#newMine.no{display:none}
+.callrow{display:flex;gap:12px;margin-top:16px}
+.callrow button{flex:1;min-width:0;height:80px;padding:0 4px;border:2px solid #fff;border-radius:14px;background:none;color:#fff;font-size:17px;font-weight:700;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.callrow svg{width:34px;height:34px}
+#newPick{max-height:34vh;overflow-y:auto;margin:0;border:1px solid #3a3a44;border-radius:14px}
 #newPick:empty{display:none}
 #newPick .gpr,#newWhen .gpr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #2c2c33;color:#fff;font-size:18px;cursor:pointer}
 #newPick .gpr:last-child{border-bottom:none}
@@ -20,13 +39,11 @@
 #newPick .gpr.on i,#newWhen .gpr.on i{background:#ffd76a;border-color:#ffd76a}
 #newPick .gpr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #newOv{z-index:51}
-#newOv h2{margin:0 0 10px;font-size:20px}
-#newPickGo{display:none}
-#newPickGo.show{display:block}
-body:not(.dark) #newPick{border-color:#ddd}
+#newOv h2{margin:0 36px 6px;font-size:24px;text-align:center}
+#newPickGo{position:sticky;bottom:14px;margin:0;height:0;opacity:0;overflow:hidden;visibility:hidden;transform:translateY(70px);transition:height .25s,margin .25s,transform .25s,opacity .25s,visibility .25s}
+#newPickGo.show{height:56px;margin-top:16px;opacity:1;visibility:visible;transform:none}
 #newWhen .gpr{border:none;font-size:17px;padding:4px 14px 10px}
-body:not(.dark) #newWhen .gpr{color:#222}
-body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
+`;
   document.head.appendChild(css);
 
   const box = $('newPick'), go = $('newPickGo');
@@ -58,24 +75,26 @@ body:not(.dark) #newPick .gpr{color:#222;border-color:#eee}`;
   let pk = null;
   const pkDone = r => { const cb = pk.cb; pk = null; sel.clear(); hideOv('newOv'); cb(r); };
   window.nwAdd = id => { if (!pk) return false; if (pk.multi) { toNew.unshift(id); sel.add(id); draw(); } else pkDone(id); return true; };   // 닉네임으로 찾아 신청한 친구
-  window.nwShare = async kind => { if (!pk || !pk.share) return false; click(); const f = pk.share; await f(kind); hideOv('newOv'); return true; };
+  window.nwShare = async kind => { if (!pk || !pk.share) return false; click(); const f = pk.share; await f(kind); return true; };
   window.frWin = w => {
     pk = w && w.cb ? w : null; if (pk && pk.all) pk.multi = true; toWin = w === true; toNew = []; sel.clear(); $('nickQ').value = ''; $('nickRes').innerHTML = '';
-    $('newHead').hidden = !toWin && !pk; $('newHead').textContent = pk ? pk.title : '📮 누구에게 보낼까요?'; go.classList.toggle('r', toWin);
+    $('newHead').textContent = pk ? pk.title : toWin ? '📮 누구에게 보낼까요?' : '친구 찾기'; $('newSub').hidden = !!(toWin || pk); frOpened(!toWin && !pk);
     whT = !toWin || !W ? 0 : W.card ? (W.at == null ? cardDay(W.card) : W.at) : nextMorning(); whOn = !!(toWin && W && W.card && whT);
     if (!toWin) wh.hidden = true;
     draw(); showOv('newOv'); box.scrollTop = 0;
   };
   window.toAdd = id => { toNew.unshift(id); toSel.add(id); draw(); };
 
-  function draw(){
+  window.nwMode = () => !!(toWin || pk);   // 편지 받는 사람·통화 등 고르는 중
+  function draw(){ draw1(); $('newMine').classList.toggle('no', !box.innerHTML); }
+  function draw1(){
     if (toWin || pk) { drawTo(); return; }
     const here = hereRoom(), inHere = new Set(here ? roomPpl(here) : []);
     const list = visibleRooms().filter(x => x.id !== here && !nameMulti(x.id) && othersIn(x.id).length && !inHere.has(roomName(x.id)))
       .sort((a, b) => ((lastMsg[b.id] || {}).at || b.at || 0) - ((lastMsg[a.id] || {}).at || a.at || 0));
     [...sel].forEach(id => { if (!list.some(x => x.id === id)) sel.delete(id); });
     box.innerHTML = list.map(x => row(x.id, sel.has(x.id), esc(roomName(x.id)))).join('');
-    go.textContent = `👥 고른 친구 ${sel.size}명 ${here ? (isGroup(here) ? '공동체에 초대하기' : '이 방에 초대하기') : (sel.size > 1 ? '단체방 만들기' : '대화하기')}`;
+    go.textContent = '확인';
     go.classList.toggle('show', sel.size > 0);
   }
   box.addEventListener('click', e => {

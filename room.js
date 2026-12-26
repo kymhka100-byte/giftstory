@@ -4,7 +4,7 @@ async function devCheck(){
   if (!FB || !authUid) return;
   try { isDev = (await FB.D.get(FB.D.ref(FB.db, 'giftstory/admin/' + authUid))).val() === true; } catch (e) { isDev = false; }
   LS.set('rp_dev', isDev); document.body.classList.toggle('dev', isDev);
-  if (isDev) devFill();
+  if (isDev) { devFill(); hostMe(); }
 }
 function devFill(){
   if (!FB || !authUid || devFill.on === authUid) return; devFill.on = authUid;
@@ -91,7 +91,6 @@ function openRoom(id){
   if (isSelf(id)) { LS.set('rp_td_seen', todayKey()); const mb = $('meBtn'); if (mb) mb.classList.remove('today', 'flash'); }   // 41번: 들어가면 오늘은 그만 흔들
   room = id; LS.set('rp_room', room); SS.set('rp_room', room);
   wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
-  setTimeout(() => { if (room !== id || homeOn || dictR || vm || call || isSelf(id) || (typeof S !== 'undefined' && S.on) || !LS.get('rp_automic', 1) || document.hidden) return; try { dictate($('txt'), $('micBtn')); } catch (e) {} }, 1200);   // 139번: 대화방에 들어가면 마이크 저절로 켜짐   // 117번: 1.2초 뒤에 (너무 빨리 켜면 노트 8에서 막혀요)   // 97번: 대화방에 들어가면 마이크가 켜진 채로 (한 번 누르면 꺼짐 · 키보드도 같이 써요)
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번

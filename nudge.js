@@ -54,7 +54,7 @@ body:not(.home) footer .sign{display:none!important}
   let vT = 0;
   document.addEventListener('click', e => {
     if (!e.target.closest('#lhVoice')) return;
-    clearTimeout(vT);
+    clearTimeout(vT); if (noFriend()) return;   // 165번: 친구가 하나도 없으면 친구 창이 바로 떠요 (host.js)
     const n = document.querySelectorAll('#lhBubs [data-bub]').length;
     if (n > 3) return;
     if (Date.now() - LS.get('rp_kf_at', 0) < 30 * 60e3) return;   // 30분 안에 이미 물어봤으면 또 안 물어요

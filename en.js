@@ -1,5 +1,9 @@
 /* 빨간 우체통 en.js - 154번: 영어 글 모음. 영어를 고른 사람만 불러와요 (lang.js가 부름). 왼쪽 한글 = 화면 글, 오른쪽 = 영어, {0} = 이름·숫자 자리 */
 window.RP_EN = {
+"친구 찾기":"Find a friend","누구랑 대화할까요?":"Who would you like to talk to?","예) 영민":"e.g. Youngmin","말로 찾기":"Search by voice","내 친구":"My friends","문자로 부르기":"Invite by text","카톡으로 부르기":"Invite by Kakao",
+"친구가 아직 안 들어왔네요":"Your friend hasn't joined yet","방장이랑 대화할까요?":"Chat with the host instead?","방장":"Host","방장님한테 친구 신청이 들어왔어요":"The host sent you a friend request","수락":"Accept","반가워요, 궁금한 거 편하게 물어보세요":"Nice to meet you! Feel free to ask me anything",
+"친구가 아직 안 들어왔네요 · 닉네임을 다시 확인해 주세요":"Your friend hasn't joined yet · Please check the nickname","🔔 새 친구 {0}님이 들어왔어요":"🔔 New friend {0} joined","🎤 찾을 친구 닉네임을 말씀하세요":"🎤 Say your friend's nickname","🎤 말이 없어서 마이크를 껐어요":"🎤 Mic turned off (no speech)",
+"🎤 글 쓰는 칸 누르면 마이크 켜기: 켬":"🎤 Mic on when tapping the text box: On","🎤 글 쓰는 칸 누르면 마이크 켜기: 끔":"🎤 Mic on when tapping the text box: Off","🎤 글 쓰는 칸을 누르면 마이크도 같이 켜져요":"🎤 The mic turns on when you tap the text box",
 "복사":"Copy","링크 복사":"Copy link","글 전체 복사":"Copy all",
 "⬇ 다운로드되었습니다":"⬇ Downloaded","⬇ 다운로드하는 중…":"⬇ Downloading…","다운로드가 안 됐어요 · 인터넷을 확인해 주세요":"Download failed · Check your internet",
 "누구에게 보낼까요?":"Who should get it?","📤 준비하는 중…":"📤 Getting ready…",
