@@ -297,7 +297,7 @@ async function ltOwnRoom(old){
   try {
     await needKey(id); joinRoom(id);
     if (L && L.from) { await D.set(D.ref(db, R + id + '/members/' + L.from), { name: L.name || urlFrom || '', at, au: iv }).catch(() => {}); await D.push(D.ref(db, R + id + '/msgs'), { ...L, read: false }).catch(() => {}); }
-    await D.set(D.ref(db, 'giftstory/nicks/' + iv + '/req/' + authUid), { room: id, n: me.name, at });   // 보낸 사람 폰에 '대화를 신청하셨어요'
+    await nkSend(iv, { room: id, n: me.name, at });   // 보낸 사람 폰에 '대화를 신청하셨어요'
   } catch (e) {}
   syncWatchers(); queueRender();
 }

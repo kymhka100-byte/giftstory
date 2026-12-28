@@ -57,8 +57,7 @@ const HOST_HI = '반가워요, 궁금한 거 편하게 물어보세요';
     try {
       await needKey(id); joinRoom(id);
       await D.set(R('rooms/' + id + '/members/' + h.u), { name: h.n, at: Date.now() });
-      const rq = { room: id, n: me.name, at: Date.now() }, to = R('nicks/' + h.uid + '/req/' + authUid);
-      await D.set(to, { ...rq, h: 1 }).catch(() => D.set(to, rq));   // h = 이미 수락했어요 → 방장 폰에는 '새 친구가 들어왔어요'
+      await nkSend(h.uid, { room: id, n: me.name, at: Date.now(), h: 1 });   // h = 이미 수락했어요 → 방장 폰에는 '새 친구가 들어왔어요'
       D.push(R('rooms/' + id + '/msgs'), { from: h.u, name: h.n, type: 'text', text: T_(HOST_HI), at: Date.now() }).catch(() => {});   // 방장 인사말
       openRoom(id);
     } catch (e) { toast('친구 신청이 안 됐어요 · 잠시 뒤 다시 해 주세요'); }

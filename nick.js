@@ -1,6 +1,6 @@
 /* 빨간 우체통 nick.js - 97번: 🔍 닉네임으로 친구 찾기
    · giftstory/nicks/<로그인 번호> = { n: 닉네임, k: 찾기용(띄어쓰기 없이 소문자), p: 작은 사진, u: 방 사람 번호, at }
-   · 친구 신청 = 새 방을 만들고 nicks/<상대>/req/<나> = { room, n, at } → 상대 폰에 '대화를 신청하셨어요' 창 */
+   · 친구 신청 = 새 방을 만들고 nickreq/<상대>/<나> = { room, n, at } → 상대 폰에 '대화를 신청하셨어요' 창 */
 const nkKey = s => String(s || '').toLowerCase().replace(/\s+/g, '');
 let nkLast = '', nkUn = null, nkUid = null;
 function nkPut(){
@@ -13,13 +13,21 @@ function nkListen(){
   if (!FB || !authUid || nkUid === authUid) return;
   if (nkUn) try { nkUn(); } catch (e) {}
   nkUid = authUid;
-  nkUn = FB.D.onChildAdded(FB.D.ref(FB.db, 'giftstory/nicks/' + authUid + '/req'), s => {
+  const got = s => {
     const v = s.val() || {}; FB.D.remove(s.ref).catch(() => {});
     if (!okId(v.room) || getRooms().some(x => x.id === v.room)) return;
     unRemove(v.room); saveRoom(v.room, v.n || ''); syncWatchers(); queueRender();
     if (v.h) { showBanner(`🔔 새 친구 ${v.n || ''}님이 들어왔어요`); try { dingdong(); } catch (e) {} return; }   // 165번: 방장 신청을 수락한 사람 (host.js)
     reqAdd(v.room, v.n || '', v.at || 0);   // 52번 창: '○○님이 대화를 신청하셨어요' → 대화하기
-  }, () => {});
+  };
+  const un = ['nickreq/' + authUid, 'nicks/' + authUid + '/req'].map(p => FB.D.onChildAdded(FB.D.ref(FB.db, 'giftstory/' + p), got, () => {}));   // 뒤쪽은 아직 예전 화면을 쓰는 폰이 보낸 신청
+  nkUn = () => un.forEach(f => f());
+}
+/* 166번: 친구 신청 보내기 - 방 번호는 받는 사람만 읽는 자리(nickreq)에 · nicks 쪽에는 방 번호 없이 알림용으로만 (nicks는 찾기 때문에 누구나 읽어요) */
+async function nkSend(uid, v){
+  const R = p => FB.D.ref(FB.db, 'giftstory/' + p + authUid);
+  await FB.D.set(R('nickreq/' + uid + '/'), v);
+  const { room: _, ...t } = v; FB.D.set(R('nicks/' + uid + '/req/'), t).catch(() => {});
 }
 setInterval(() => { nkPut(); nkListen(); }, 20000);
 setTimeout(() => { nkPut(); nkListen(); }, 6000);
@@ -52,7 +60,7 @@ async function nkAsk(t){
   try {
     await needKey(id); joinRoom(id);
     if (t.u) FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + t.u), { name: t.n, at: Date.now() }).catch(() => {});   // 알림이 가게
-    await FB.D.set(FB.D.ref(FB.db, 'giftstory/nicks/' + t.uid + '/req/' + authUid), { room: id, n: me.name, at: Date.now() });
+    await nkSend(t.uid, { room: id, n: me.name, at: Date.now() });
     if (toWin) { toAdd(id); $('nickRes').innerHTML = ''; toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받는 사람에 넣었어요`); return; }   // 159번: 편지 쓰던 중이면 방으로 안 가요
     if (nwAdd(id)) { $('nickRes').innerHTML = ''; toast(`💌 ${t.n}님께 친구 신청을 보냈어요`); return; }
     hideOv('newOv'); openRoom(id); toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받으면 여기서 대화해요`);
