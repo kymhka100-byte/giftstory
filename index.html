@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=166"></script>
+<script src="lang.js?v=167"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>빨간 우체통 (못다한 그 말)</title>
 <meta name="description" content="🎙 말로 문자하고 말로 편지 쓰고 소리로 듣는 정말 편리한 무료 메신저 · 가족·친구 말풍선 고정 · 예쁜 종이 편지 · 말하면 문자로 전송 · 나만의 할 일·일기장 · 큰 글씨·실버 모드 · 제비뽑기·가위바위보">
@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=166">
+<link rel="stylesheet" href="style.css?v=167">
 </head>
 <body>
 <script>try{if(JSON.parse(localStorage.getItem('rp_lock')||'null'))document.documentElement.classList.add('locked')}catch(e){}</script>
@@ -762,18 +762,18 @@ body.lview #hListBtn{display:none!important}
 body:not(.dark) .nsb{background:#e5e5ea;border-color:#3a3a3c;color:#000}
 </style>
 <script src="capacitor.js"></script>
-<script src="notice.js?v=166"></script>
-<script src="invite.js?v=166"></script>
-<script src="native.js?v=166"></script>
+<script src="notice.js?v=167"></script>
+<script src="invite.js?v=167"></script>
+<script src="native.js?v=167"></script>
 <script>document.write('<script src="mic.js?t=' + Date.now() + '"><\/script>')</script><!-- 143번: 마이크는 열 때마다 새로 받아요 (mic.js만 고쳐 올리면 돼요) -->
-<script>if (!window.dictate) document.write('<script src="mic.js?v=166"><\/script>')</script>
-<script src="login.js?v=166"></script>
-<script src="chat.js?v=166"></script>
-<script src="letter.js?v=166"></script>
-<script src="todo2.js?v=166"></script>
-<script src="room.js?v=166"></script>
-<script src="card.js?v=166"></script>
-<script src="paper.js?v=166"></script>
+<script>if (!window.dictate) document.write('<script src="mic.js?v=167"><\/script>')</script>
+<script src="login.js?v=167"></script>
+<script src="chat.js?v=167"></script>
+<script src="letter.js?v=167"></script>
+<script src="todo2.js?v=167"></script>
+<script src="room.js?v=167"></script>
+<script src="card.js?v=167"></script>
+<script src="paper.js?v=167"></script>
 <script>
 /* ===== 설정 ===== */
 const LW_MAIL = '<svg viewBox="0 0 44 40" width="52" height="48"><g stroke="#2a3a7a" stroke-width="2" stroke-linejoin="round"><rect x="8" y="4" width="30" height="19" rx="2" fill="#e6ecff" transform="rotate(-6 23 13)"/><rect x="5" y="11" width="30" height="19" rx="2" fill="#f4f6ff" transform="rotate(4 20 20)"/><rect x="6" y="18" width="32" height="20" rx="2" fill="#fff"/><path d="M6 18l16 11 16-11" fill="none"/></g><circle cx="35" cy="21" r="3" fill="#e0322f"/></svg>';   // 130번: 편지함 그림
@@ -794,7 +794,7 @@ const MEDIA_HOME = 'https://kymhka100-byte.github.io/giftstory/';   // 음악·�
 const BGM_FILE = 'sound/bgm.mp3';     // 빨간 우체통 테마곡 (노래 목록 첫 곡)
 const SFX_FILES = { drop: 'sound/drop.mp3', rustle: 'sound/rustle.mp3', tear: 'sound/tear.mp3' };   // 34번: sound 폴더  // 효과음 (없으면 기본 소리)
 const TTS_RATE = 1.4;   // 86번: 읽어 주는 속도 (편지·글·일기장·실버 모두 1.4배)
-const APP_VER = '166';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
+const APP_VER = '167';   // 32번: 새 버전을 올리면 이 숫자를 바꿔요 → 사용자 폰이 저절로 새 버전으로
 /* ================ */
 
 const $ = id => document.getElementById(id);
@@ -2472,7 +2472,24 @@ loginPrep().catch(() => {});
 /* 카카오 로그인: 카카오 화면 → giftwav.com 으로 돌아오면 서버(kakaoLogin)가 파이어베이스 로그인 열쇠를 만들어 줘요 */
 const KAKAO_REST = 'bccde8316aaa759eeec3370b1277ae46';
 const KAKAO_BACK = 'https://giftwav.com/';
-const KAKAO_FN = 'https://asia-southeast1-giftwav-9ab6b.cloudfunctions.net/kakaoLogin';
+const KAKAO_FNS = ['https://asia-northeast3-giftwav-9ab6b.cloudfunctions.net/kakaoLoginSeoul', 'https://asia-southeast1-giftwav-9ab6b.cloudfunctions.net/kakaoLogin'];
+/* 167번: 서울 서버로 먼저, 안 되면 싱가포르 서버로 (앱 로그인 native.js도 같이 써요) · 돌아온 순간 끊길 수 있어서 세 번까지 */
+async function kakaoServer(body){
+  let err = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(ok => setTimeout(ok, 800 * i));
+    for (const u of KAKAO_FNS) {
+      let r;
+      try { r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { err = err || e; continue; }
+      const j = await r.json().catch(() => ({}));
+      if (j.token) return j;
+      err = new Error(j.error || ('서버 ' + r.status));
+      if (r.status < 500 && r.status !== 404) throw err;   // 카카오가 아니라고 답한 것은 다시 해도 같아요
+    }
+    if (err && !(err instanceof TypeError)) break;   // 서버 두 곳이 이미 여러 번 해 봤어요
+  }
+  throw err;
+}
 function kakaoLogin(){
   click(); toast('카카오 로그인 화면으로 가요…');
   leaving = true;
@@ -2487,10 +2504,7 @@ async function kakaoBack(){
   toast('💬 카카오 로그인 중…');
   try {
     await fbInit();
-    let r = null;   // 164번: 아이폰은 카톡에서 막 돌아온 순간 연결이 끊길 때가 있어서 세 번까지 다시 해 봐요
-    for (let i = 0; !r; i++) { try { r = await fetch(KAKAO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, redirect: KAKAO_BACK }) }); } catch (e) { if (i >= 2) throw e; await new Promise(ok => setTimeout(ok, 800 * (i + 1))); } }
-    const j = await r.json().catch(() => ({}));
-    if (!j.token) throw new Error(j.error || ('서버 ' + r.status));
+    const j = await kakaoServer({ code, redirect: KAKAO_BACK });
     const A = await authModule(), res = await A.signInWithCustomToken(A.getAuth(FB.app), j.token);
     await afterLogin({ uid: res.user.uid, displayName: j.name || '' }, 'kakao');
     const pr = LS.get('rp_pinreset', '');
@@ -2722,29 +2736,29 @@ document.addEventListener('click', e => { if (!e.target.closest('#wPmenu,#wPost'
 
 </script>
 <!-- 67번: 기능 파일 (순서 그대로 · 버전 숫자는 APP_VER와 같이 바꿔요) -->
-<script src="shop.js?v=166"></script>
-<script src="together.js?v=166"></script>
-<script src="videocall.js?v=166"></script>
-<script src="silver.js?v=166"></script>
-<script src="todo.js?v=166"></script>
-<script src="storage.js?v=166"></script>
-<script src="diary.js?v=166"></script>
-<script src="community.js?v=166"></script>
-<script src="lock.js?v=166"></script>
-<script src="nick.js?v=166"></script>
-<script src="letter2.js?v=166"></script>
-<script src="nudge.js?v=166"></script>
-<script src="group.js?v=166"></script>
-<script src="host.js?v=166"></script>
-<script src="stamp.js?v=166"></script>
-<script src="fwd.js?v=166"></script>
-<script src="review.js?v=166"></script>
-<script src="spk.js?v=166"></script>
-<script src="appask.js?v=166"></script>
-<script src="copy.js?v=166"></script>
-<script src="bright.js?v=166"></script>
-<script src="phone.js?v=166"></script>
-<script src="jump.js?v=166"></script>
+<script src="shop.js?v=167"></script>
+<script src="together.js?v=167"></script>
+<script src="videocall.js?v=167"></script>
+<script src="silver.js?v=167"></script>
+<script src="todo.js?v=167"></script>
+<script src="storage.js?v=167"></script>
+<script src="diary.js?v=167"></script>
+<script src="community.js?v=167"></script>
+<script src="lock.js?v=167"></script>
+<script src="nick.js?v=167"></script>
+<script src="letter2.js?v=167"></script>
+<script src="nudge.js?v=167"></script>
+<script src="group.js?v=167"></script>
+<script src="host.js?v=167"></script>
+<script src="stamp.js?v=167"></script>
+<script src="fwd.js?v=167"></script>
+<script src="review.js?v=167"></script>
+<script src="spk.js?v=167"></script>
+<script src="appask.js?v=167"></script>
+<script src="copy.js?v=167"></script>
+<script src="bright.js?v=167"></script>
+<script src="phone.js?v=167"></script>
+<script src="jump.js?v=167"></script>
 <script>
 /* 67번: 기능 파일을 다 읽은 다음에 시작 */
 

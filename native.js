@@ -120,9 +120,7 @@
     toast('💬 카카오 로그인 중…');
     try {
       await fbInit();
-      const r = await fetch(KAKAO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: at }) });
-      const j = await r.json().catch(() => ({}));
-      if (!j.token) throw new Error(j.error || ('서버 ' + r.status));
+      const j = await kakaoServer({ access_token: at });   // 167번: 서울 서버 먼저
       trace('카카오: 서버 열쇠 받음 → 파이어베이스');
       const A = await authModule(), res = await A.signInWithCustomToken(A.getAuth(FB.app), j.token);
       trace('카카오: 파이어베이스 로그인 됨'); loginOk();

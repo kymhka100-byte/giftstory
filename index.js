@@ -1,4 +1,4 @@
-// 빨간 우체통 알림 서버 (165번: 방장 신청을 수락한 새 친구 알림 / 157번: 실버 AI 대답 silverReply 추가 / 153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
+// 빨간 우체통 알림 서버 (167번: 카카오 로그인 서울 서버 kakaoLoginSeoul 추가 + 끊기면 다시 시도 / 165번: 방장 신청을 수락한 새 친구 알림 / 157번: 실버 AI 대답 silverReply 추가 / 153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
 //  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
@@ -144,18 +144,25 @@ exports.pingTest = onValueWritten(
 );
 
 /* 34번: 카카오 로그인 - 카카오가 준 번호(code)로 카카오 회원을 확인하고, 파이어베이스 로그인 열쇠를 만들어 줘요 */
-exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, async (req, res) => {
+/* 167번: 싱가포르 서버에서 카카오로 가는 길이 자주 막혀서(연결 시간 초과) 서울 서버를 새로 두고, 5초 안에 안 되면 세 번까지 다시 해 봐요 */
+async function kakaoFetch(url, opt){
+  for (let i = 0; ; i++) {
+    try { return await fetch(url, { ...opt, signal: AbortSignal.timeout(5000) }); }
+    catch (e) { console.log('[카카오] 연결 끊김', i + 1, url, String((e && e.cause && (e.cause.code || e.cause.message)) || e)); if (i >= 2) throw new Error('카카오 서버에 연결이 안 돼요 (' + ((e && e.cause && e.cause.code) || (e && e.name) || '') + ')'); }
+  }
+}
+const kakaoHandler = async (req, res) => {
   try {
     const { code, redirect, access_token } = req.body || {};
     if (!code && !access_token) { res.status(400).json({ error: '카카오 번호가 없어요' }); return; }
     let t;
     if (access_token) {   // 109번: 설치형 앱 - 카카오톡 앱으로 로그인하고 받은 열쇠 (우리 카카오 앱 것인지 확인)
-      const ir = await fetch('https://kapi.kakao.com/v1/user/access_token_info', { headers: { Authorization: 'Bearer ' + access_token } });
+      const ir = await kakaoFetch('https://kapi.kakao.com/v1/user/access_token_info', { headers: { Authorization: 'Bearer ' + access_token } });
       const info = await ir.json().catch(() => ({}));
       if (String(info.app_id) !== KAKAO_APP_ID) { console.log('[카카오] 다른 앱 열쇠', JSON.stringify(info)); res.status(401).json({ error: '카카오 확인 실패' }); return; }
       t = { access_token };
     } else {
-      const tr = await fetch('https://kauth.kakao.com/oauth/token', {
+      const tr = await kakaoFetch('https://kauth.kakao.com/oauth/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
         body: new URLSearchParams({ grant_type: 'authorization_code', client_id: KAKAO_REST, redirect_uri: redirect || SITE, code })
@@ -163,7 +170,7 @@ exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, async 
       t = await tr.json();
     }
     if (!t.access_token) { console.log('[카카오] 토큰 실패', JSON.stringify(t)); res.status(401).json({ error: '카카오 확인 실패 ' + (t.error_code || t.error || '') }); return; }
-    const ur = await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + t.access_token } });
+    const ur = await kakaoFetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + t.access_token } });
     const u = await ur.json();
     if (!u.id) { res.status(401).json({ error: '카카오 회원 정보 없음' }); return; }
     const name = (u.kakao_account && u.kakao_account.profile && u.kakao_account.profile.nickname) || (u.properties && u.properties.nickname) || '';
@@ -174,7 +181,9 @@ exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, async 
     console.error('[카카오] 오류', e);
     res.status(500).json({ error: String((e && e.message) || e).slice(0, 120) });
   }
-});
+};
+exports.kakaoLoginSeoul = onRequest({ region: 'asia-northeast3', cors: true }, kakaoHandler);   // 서울 (먼저 써요)
+exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, kakaoHandler);   // 싱가포르 (서울이 안 될 때만)
 
 /* 157번: 실버 AI 대답 - 가족이 보낸 글을 보고, 어르신이 고를 만한 대답 3개를 만들어 줘요
    · AI 열쇠는 코드에 적지 않고 파이어베이스 비밀 보관함(ANTHROPIC_KEY)에 넣어요
