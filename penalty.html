@@ -5,7 +5,7 @@
 if(g&&(!m||!m.name||!localStorage.getItem('rp_auth'))){location.replace('index.html?gi='+encodeURIComponent(location.pathname.split('/').pop()||'')+'&gg='+encodeURIComponent(g)+(q.get('n')?'&gn='+encodeURIComponent(q.get('n')):''));}}catch(e){}})();
 </script>
 <meta charset="utf-8">
-<script src="lang.js?v=167"></script>
+<script src="lang.js?v=168"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>승부차기 게임</title>
 <!-- 141번: 확인·시작 눌러도 안 되던 것 고침(친구 ⭐을 늦게 읽던 것) · 뒤로 가기·나가기 = 게임 목록으로 · 나간 사람은 ⭐ 잃음 · 화면 안 꺼짐 -->
@@ -64,8 +64,8 @@ body{padding-top:18px;box-sizing:border-box}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="invite.js?v=167"></script>
-<script src="game_common.js?v=167"></script>
+<script src="invite.js?v=168"></script>
+<script src="game_common.js?v=168"></script>
 <script>
 function fitH(){const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--vh',h+'px');setTimeout(sizeCv,50)}
 addEventListener('resize',fitH);if(window.visualViewport)visualViewport.addEventListener('resize',fitH);
@@ -340,7 +340,7 @@ try{firebase.initializeApp(CFG);db=firebase.database();firebase.auth().onAuthSta
 /* ===== 66번: 게임 점수 (빨간 우체통과 같은 점수 · 서버 giftstory/points) ===== */
 let ptRef=null;
 function ptWhy(t){const e=document.querySelector('.me span');if(e)e.textContent=t||'내 ⭐'}
-function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 연결 안 됨');if(!FU)return ptWhy('로그인 필요');if(FU.isAnonymous)ptWhy('구글·카톡 로그인 필요');else ptWhy('');ptRef=db.ref('giftstory/points/'+FU.uid+'/p');ptRef.on('value',s=>{if(s.val()==null)ptGift();pt=+(s.val()||0);gcLow(s.val());ptLoaded=true;save();ptMine();if(R)onPk(R)},()=>{ptWhy('⭐ 서버 막힘');info('⭐을 못 불러왔어요 (서버 규칙 확인)','#ff6b6b')})}
+function ptWatch(){if(ptRef){ptRef.off();ptRef=null}if(!db)return ptWhy('서버 연결 안 됨');if(!FU)return ptWhy('로그인 필요');if(FU.isAnonymous)ptWhy('로그인 필요');else ptWhy('');ptRef=db.ref('giftstory/points/'+FU.uid+'/p');ptRef.on('value',s=>{if(s.val()==null)ptGift();pt=+(s.val()||0);gcLow(s.val());ptLoaded=true;save();ptMine();if(R)onPk(R)},()=>{ptWhy('⭐ 서버 막힘');info('⭐을 못 불러왔어요 (서버 규칙 확인)','#ff6b6b')})}
 /* 68번: 구글·카카오로 로그인했는데 가입 500점이 없으면 여기서 넣어요 (한 번만) */
 function ptGift(){if(!db||!FU||FU.isAnonymous||ptGift.d)return;ptGift.d=1;db.ref('giftstory/points/'+FU.uid).transaction(v=>{if(v&&v.p!=null)return;return Object.assign(v||{},{p:500,name:myName,at:Date.now()})}).catch(()=>{})}
 function ptAdd(n){if(!db||!FU)return Promise.resolve(false);return db.ref('giftstory/points/'+FU.uid+'/p').transaction(v=>{v=+(v||0);if(v+n<0)return;return v+n}).then(r=>r.committed).catch(()=>false)}

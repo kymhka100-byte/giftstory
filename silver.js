@@ -70,7 +70,7 @@ function svOpen(){
 function svExit(){
   svStopListen(); svHush();
   ['svSheet', 'svVoice', 'svEdit', 'svSetup', 'svLp', 'svMenu'].forEach(o => $(o).classList.remove('show'));
-  S.on = false; S.view = 'home'; LS.set('rp_silver_on', 0);
+  S.on = false; S.view = 'home'; LS.set('rp_silver_on', 0); if (LS.get('rp_sv_mine', 0)) { LS.set('rp_sv_mine', 0); LS.set('rp_sv_fixed', 0); }   // 168번: 설정에서 바꾼 사람은 일반 화면으로 나오면 그대로
   $('silver').classList.remove('show'); mbHome(false); syncLayer(); render();
   toast('일반 화면으로 돌아왔어요');
 }
@@ -127,7 +127,7 @@ function svHome(force){
   if (svDrag) return;
   if (!force && html === svHomeHTML) return;
   svHomeHTML = html; $('svHome').innerHTML = (fam.length ? '' : `<button class="sv-back" id="svFirst">◀ 처음 화면으로</button>`) + html;   // 24번: 잘못 들어온 사람용 (가족이 없을 때만)
-  if (!fam.length) $('svFirst').onclick = () => { click(); svExit(); nameScreen(); };
+  if (!fam.length) $('svFirst').onclick = () => { click(); svExit(); if (!LS.get('rp_auth', null)) nameScreen(); };
   $('svElder').onclick = () => { click(); svSetupShow(); };
   requestAnimationFrame(svFit);
 }

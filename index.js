@@ -1,4 +1,4 @@
-// 빨간 우체통 알림 서버 (167번: 카카오 로그인 서울 서버 kakaoLoginSeoul 추가 + 끊기면 다시 시도 / 165번: 방장 신청을 수락한 새 친구 알림 / 157번: 실버 AI 대답 silverReply 추가 / 153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
+// 빨간 우체통 알림 서버 (168번: 아이디·비밀번호 가입 idAccount 추가 / 167번: 카카오 로그인 서울 서버 kakaoLoginSeoul 추가 + 끊기면 다시 시도 / 165번: 방장 신청을 수락한 새 친구 알림 / 157번: 실버 AI 대답 silverReply 추가 / 153번: 앱에 들어옴 알림 없앰 · 대화하던 방에 다시 들어와도 안 알림 / 141번: 30분 뒤 다시 알림 없앰 / 133번: 친구 신청·친구 들어옴·같이 듣기/보기 알림 추가 / 112번)
 //  - 112번: 읽어 주기 되는 설치형(8번부터)은 알림을 앱이 직접 띄우고 문자 내용을 소리로 읽어요
 //  - 107번: 설치형 앱(플레이스토어 4번부터)은 앱 자체 알림으로 보내요 (msg_notify 소리 · rp_msg 통로)
 //  - 82번: 알림은 한 번만 보내요 (깨우기 + 보내기 두 번 → 한 번)
@@ -14,6 +14,7 @@ const { getMessaging } = require('firebase-admin/messaging');
 const { getAuth } = require('firebase-admin/auth');
 const { onTaskDispatched } = require('firebase-functions/v2/tasks');
 const { defineSecret } = require('firebase-functions/params');
+const { createHash } = require('crypto');
 initializeApp();
 
 const SITE = 'https://giftwav.com/';
@@ -184,6 +185,65 @@ const kakaoHandler = async (req, res) => {
 };
 exports.kakaoLoginSeoul = onRequest({ region: 'asia-northeast3', cors: true }, kakaoHandler);   // 서울 (먼저 써요)
 exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, kakaoHandler);   // 싱가포르 (서울이 안 될 때만)
+
+/* 168번: 아이디·비밀번호 가입 (카카오는 나중에 고정 주소를 받으면 다시)
+   · 파이어베이스 이메일/비밀번호 로그인을 쓰고, 아이디는 회원 번호(uid)로 바꿔서 써요 → 같은 아이디는 두 번 못 만들어요
+   · 아이디로 들어올 때 이메일이 다른 사람에게 보이지 않게 비밀번호 확인은 서버가 해요 · 비밀번호는 파이어베이스가 보관해요 (여기에는 안 남겨요)
+   · 파이어베이스 콘솔 → 인증 → 로그인 방법에서 '이메일/비밀번호'를 켜 둬야 해요 */
+const WEB_KEY = 'AIzaSyDnsj9dxYrPow82Wd6kUnqVJvfACTqMWf4';   // 화면(index.html)에도 있는 공개 값
+const idOk = s => typeof s === 'string' && /^[a-z0-9_]{4,20}$/.test(s);
+const idUid = id => 'id_' + createHash('sha256').update('redpost:' + id).digest('hex').slice(0, 28);
+const mailOk = s => typeof s === 'string' && s.length < 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+async function idRest(what, body){   // 파이어베이스 로그인 서버
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + what + '?key=' + WEB_KEY, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Referer: SITE, 'X-Firebase-Locale': 'ko' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || 'HTTP ' + r.status), { rest: 1 });
+  return j;
+}
+const idFind = async id => { try { return await getAuth().getUser(idUid(id)); } catch (e) { if (e.code === 'auth/user-not-found') return null; throw e; } };
+exports.idAccount = onRequest({ region: 'asia-northeast3', cors: true, maxInstances: 5 }, async (req, res) => {
+  const b = req.body || {}, no = c => { res.json({ error: c }); }, id = String(b.id || '').trim().toLowerCase(), pw = String(b.pw || '');
+  try {
+    if (b.do === 'check') { if (!idOk(id)) return no('id'); res.json({ free: !(await idFind(id)) }); return; }
+    if (b.do === 'join') {
+      const mail = String(b.mail || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 12);
+      if (!idOk(id)) return no('id'); if (pw.length < 8 || pw.length > 100) return no('pw'); if (!mailOk(mail)) return no('mail'); if (!name) return no('name');
+      try { await getAuth().createUser({ uid: idUid(id), email: mail, password: pw, displayName: name }); }
+      catch (e) {
+        if (e.code === 'auth/uid-already-exists') return no('dup'); if (e.code === 'auth/email-already-exists') return no('mailDup'); if (e.code === 'auth/invalid-email') return no('mail');
+        throw e;
+      }
+      console.log('[아이디] 가입', idUid(id));
+      res.json({ token: await getAuth().createCustomToken(idUid(id), { provider: 'id' }), name }); return;
+    }
+    if (b.do === 'login') {
+      if (!idOk(id) || !pw) return no('wrong');
+      const u = await idFind(id); if (!u || !u.email) return no('wrong');
+      const r = await idRest('signInWithPassword', { email: u.email, password: pw, returnSecureToken: true });   // 여러 번 틀리면 파이어베이스가 잠깐 막아요
+      if (r.localId !== u.uid) return no('wrong');
+      res.json({ token: await getAuth().createCustomToken(u.uid, { provider: 'id' }), name: u.displayName || '' }); return;
+    }
+    if (b.do === 'reset') {   // 비밀번호 바꾸는 메일 (가입할 때 적은 이메일로)
+      const q = String(b.id || '').trim().toLowerCase(); let mail = '';
+      if (mailOk(q)) mail = q; else if (idOk(q)) { const u = await idFind(q); mail = (u && u.email) || ''; }
+      if (mail) try { await idRest('sendOobCode', { requestType: 'PASSWORD_RESET', email: mail }); } catch (e) { if (!/EMAIL_NOT_FOUND/.test(e.message)) throw e; }
+      res.json({ ok: 1 }); return;   // 가입한 사람인지 아닌지는 알려 주지 않아요
+    }
+    if (b.do === 'quit') {   // 탈퇴 → 로그인 정보(아이디·이메일·비밀번호)도 지워요
+      const t = await getAuth().verifyIdToken(String(b.token || '')); if (!/^id_/.test(t.uid)) return no('do');
+      await getAuth().deleteUser(t.uid); res.json({ ok: 1 }); return;
+    }
+    no('do');
+  } catch (e) {
+    const m = String((e && (e.code || e.message)) || e);
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/.test(m)) return no('wrong');
+    if (/TOO_MANY_ATTEMPTS|RESET_PASSWORD_EXCEED_LIMIT|QUOTA/.test(m)) return no('many');
+    console.error('[아이디] 오류', m, e && e.message);
+    if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|operation-not-allowed|configuration-not-found|CONFIGURATION_NOT_FOUND/.test(m)) return no('off');
+    res.status(500).json({ error: 'server' });
+  }
+});
 
 /* 157번: 실버 AI 대답 - 가족이 보낸 글을 보고, 어르신이 고를 만한 대답 3개를 만들어 줘요
    · AI 열쇠는 코드에 적지 않고 파이어베이스 비밀 보관함(ANTHROPIC_KEY)에 넣어요

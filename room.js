@@ -93,6 +93,7 @@ function openRoom(id){
   wakeTop = 0; wakePoke();   // 97번 · 106번: 1분 동안 대화가 없으면 화면 꺼짐 허락
   try { history.replaceState(history.state, '', location.pathname + '?room=' + room); } catch (e) {}
   msgs = {}; loadedAt = Date.now(); render.jump = true;
+  const seen0 = getSeen()[room] || 0, late = []; let lateT = 0;   // 168번: 들어오기 전에 와 있던 안 읽은 글
   delete unread[room]; setSeen(room); invBubDel(room); delete gmPend[room]; promoPlace();   // 78번
   try { autoPin(id); } catch (e) {}   // 60번
   stopWatch(room);
@@ -115,7 +116,13 @@ function openRoom(id){
         const nm = msgs[snap.key]; noteLast(room, nm); notifyNew(nm);
         if (nm.at >= t0 - 3000) { svIncoming(room, nm); if (!isMine(nm)) { hereNote(room, nm.from); if (nm.type === 'gm') gmAsk(nm, room, nm.id); } }   // 76번
         if (nm.at >= t0 - 3000) { if (!isMine(nm)) { const b = $('msgs'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 160) render.jump = true; else toast('💬 새 메시지가 왔어요 · 맨 아래에 있어요'); } }   // 새 메시지는 키보드 위로 보이게
-        if (nm.at >= t0 - 3000 && !isMine(nm) && nm.type === 'text' && !S.on && arOn(curNm(nm)) && !(nm.wt != null && !forWsp(nm))) sayTxt([String(nm.text || '')]);   // 139번: 이름 빼고 내용만 · 78번: 친구 글 바로 읽어 주기
+        if (!isMine(nm) && nm.type === 'text' && !S.on && !nm.del && (nm.at >= t0 - 3000 || nm.at > seen0) && arOn(curNm(nm)) && !(nm.wt != null && !forWsp(nm))) {
+          if (nm.at >= t0 - 3000 && !late.length) sayTxt([String(nm.text || '')]);
+          else {   // 168번: 쌓인 글은 온 순서대로 이어서 (많으면 마지막 20개)
+            late.push(nm); clearTimeout(lateT);
+            lateT = setTimeout(() => { const a = late.splice(0).sort((x, y) => x.at - y.at).slice(-20); if (room === rid0 && !homeOn && !document.hidden) sayTxt(a.map(x => String(x.text || ''))); }, 700);
+          }
+        }   // 139번: 이름 빼고 내용만 · 78번: 친구 글 바로 읽어 주기
         if (nm.type === 'rinv' && typeof rinvGot === 'function') rinvGot(nm, nm.id);   // 139번: 단체방 초대
         if (nm.type === 'file' && !isMine(nm)) fileFetch(room, nm).then(queueRender).catch(() => {});   // 사진·파일은 내 폰에 받아 두기
       }
@@ -182,11 +189,13 @@ function xmasLeft(){   // 55번: 크리스마스까지 남은 날 (11월·12월 
   if (mo < 10 || (mo === 11 && n.getDate() > 25)) return -1;
   return Math.round((new Date(y, 11, 25) - new Date(y, mo, n.getDate())) / 864e5);
 }
+/* 168번: 첫 편지는 처음부터 '편지가 도착했어요'로 뜨지 않고 하루 뒤부터 (편지함에는 바로 있어요) */
+const lhUn = () => unreadIn().filter(m => !m.welcome || Date.now() - (m.at || 0) > 864e5);
 function lhDraw(){
   lhImg($('letterHome'), 'letter_bg.jpg');
   { const d = xmasLeft(), x = $('lhXmas'); x.style.display = d < 0 ? 'none' : ''; x.innerHTML = d < 0 ? '' : `<i>${d ? 'D-' + d : '오늘'}</i>`; }
-  const un = started ? unreadIn() : [], a = $('lhArrive'), env = $('lhEnv');
-  setHTML('lwBox', `<b>${LW_MAIL}${un.length ? `<i>${un.length}</i>` : ''}</b><small>편지함</small>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
+  const un = started ? lhUn() : [], nb = started ? unreadIn().length : 0, a = $('lhArrive'), env = $('lhEnv');
+  setHTML('lwBox', `<b>${LW_MAIL}${nb ? `<i>${nb}</i>` : ''}</b><small>편지함</small>`);   // 130번: 편지함처럼 보이는 그림 · 글씨 없이   // 86번: 편지함은 편지 쓰기 고르기 창 안으로
   a.classList.toggle('show', !!un.length);
   homeBubDraw(un.length); promoPlace();   // 76번: 편지가 먼저 · 편지를 다 읽으면 말풍선
   if (!un.length) { a._on = false; return; }

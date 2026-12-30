@@ -148,7 +148,7 @@
       const webAfter = afterLogin;   // 113번: 로그인 뒤 처리 단계도 글씨로
       afterLogin = async (u, k) => {
         trace('로그인 뒤 처리 시작 (' + (k || 'google') + ')');
-        try { await webAfter(u, k); trace('로그인 뒤 처리 끝 · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음') + ' · 시작하기 ' + (typeof nsAuthOk === 'function' && nsAuthOk() ? '켜짐' : '꺼짐')); }
+        try { await webAfter(u, k); trace('로그인 뒤 처리 끝 · 인증 기억 ' + (LS.get('rp_auth', null) ? '있음' : '없음')); }
         catch (e) { loginErr('로그인 뒤 처리', e); throw e; }
       };
     } catch (e) { trace('앱 로그인 준비 오류 ' + ((e && e.message) || e)); }
@@ -167,9 +167,8 @@
       const st = !u ? '없음' : u.isAnonymous ? '익명' : ((u.providerData || []).map(p => p.providerId).join(',') || '맞춤 열쇠');
       if (st !== rpRecoverAuth._st) { rpRecoverAuth._st = st; trace('되돌아옴 확인: 파이어베이스 로그인 ' + st); }
       if (!u || u.isAnonymous) return;   // 익명 로그인(처음 열 때 자동)은 제외
-      const google = (u.providerData || []).some(p => p.providerId === 'google.com');
-      await afterLogin(u, google ? 'google' : 'kakao');
-      if (typeof nsSync === 'function') nsSync();
+      const has = k => (u.providerData || []).some(p => p.providerId === k);
+      await afterLogin(u, /^id_/.test(u.uid) ? 'id' : has('google.com') ? 'google' : has('phone') ? 'phone' : 'kakao');   // 168번: 아이디 가입도
     } catch (e) { trace('되돌아옴 확인 오류 ' + ((e && (e.code || e.message)) || e)); }
   }
   rpRecoverAuth();

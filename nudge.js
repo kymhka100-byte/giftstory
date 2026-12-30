@@ -1,10 +1,10 @@
-/* 빨간 우체통 nudge.js - 132번
-   · "카톡 친구 불러볼까요?" 창: 설치하고 처음 한 번, 그 뒤 5일마다 한 번 (첫 화면 뜨고 5초 뒤) → 불러보기 = 카톡 친구 고르기
-     음성 문자를 눌렀는데 친구 말풍선이 0~3개면 5초 뒤 → 불러보기 = 친구 부르기 창 (빨간 우체통·카톡·문자)
-     오른쪽 위 작은 X로 닫기
-   · 홍보 글: 저절로 계속 나오던 것 없앰 → 들어간 곳에 맞는 글만 1분 뒤 한 번 (＋ 메뉴 · 빨간 우체통 · 나와의 대화 · 공동체)
+/* 빨간 우체통 nudge.js - 168번
+   · "카톡 친구 불러볼까요?" 창: 새로 가입하고 처음 홈에 왔을 때 딱 한 번 → 불러보기 = 바로 카톡 친구 고르기 (친구 창은 안 떠요)
+     카톡에서 돌아오면 기다림 안내(waOv): 첫 편지 읽어 보기 · 빨간 우체통과 대화하기
+     rp_first: 1 = 새로 가입 · 2 = 창을 띄움 · 3 = 불렀음(안내 남음) · 0 = 끝
+   · 홍보 글: 들어간 곳에 맞는 글만 한 번 (＋ 메뉴 · 빨간 우체통 · 나와의 대화 · 공동체)
      한 번 본 글은 다시 안 나오고, 하루 2개까지
-   · 큰 글씨: 홈 말풍선이 화면에 맞게 줄어요(맨 왼쪽 잘림 없음) · 대화방에선 YMwav 글씨 안 보이게(보내기 버튼과 겹침) */
+   · 큰 글씨: 대화방에선 YMwav 글씨 안 보이게(보내기 버튼과 겹침) */
 (function(){
   const $ = id => document.getElementById(id);
   const DAY = 864e5;
@@ -13,7 +13,8 @@
 body:not(.home) footer .sign{display:none!important}
 #kfOv .panel{position:relative;max-width:320px;width:86%;text-align:center;border-radius:22px;padding:30px 18px 20px}
 #kfOv h2{font-size:22px;margin:4px 0 18px;line-height:1.4}
-#kfX{position:absolute;top:8px;right:10px;width:30px;height:30px;border:none;background:none;color:#aaa;font-size:22px;line-height:30px;padding:0}
+#waOv .panel{position:relative}#waOv .big{height:54px;padding:0;font-size:18px;font-weight:700}
+#kfX,#waX{position:absolute;top:8px;right:10px;width:30px;height:30px;border:none;background:none;color:#aaa;font-size:22px;line-height:30px;padding:0}
 #kfGo{width:100%;font-size:20px;font-weight:800;padding:14px;border:none;border-radius:14px;background:#fee500;color:#191919}
 `;
   document.head.appendChild(st);
@@ -23,43 +24,46 @@ body:not(.home) footer .sign{display:none!important}
   ov.className = 'ov'; ov.id = 'kfOv';
   ov.innerHTML = '<div class="panel"><button id="kfX" title="닫기">✕</button><h2>💬 카톡 친구 불러볼까요?</h2><button id="kfGo">불러보기</button></div>';
   document.body.appendChild(ov);
-  let kfMode = 'kakao';
-  const busy = () => typeof anyOv === 'function' && anyOv() || $('nameOv') && $('nameOv').classList.contains('show') || document.hidden;
-  const atHome = () => typeof homeOn !== 'undefined' && homeOn && !(typeof S !== 'undefined' && S.on);
-  const isNew = () => Date.now() - LS.get('rp_since', 0) < 3600e3;   // 145번: 처음 가입한 사람은 1시간 뒤부터
-  function kfShow(mode){
-    if (busy() || !atHome() || isNew()) return false;
-    kfMode = mode; LS.set('rp_kf_at', Date.now());
-    showOv('kfOv'); return true;
-  }
-  $('kfX').onclick = () => { click(); hideOv('kfOv'); };
-  ov.addEventListener('click', e => { if (e.target === ov) hideOv('kfOv'); });
-  $('kfGo').onclick = () => {
-    click(); hideOv('kfOv');
-    $('addRoom').click();   // 친구 부르기 창 (빨간 우체통 · 카톡 · 문자)
-    if (kfMode === 'kakao') setTimeout(() => { const b = document.querySelector('#newOv [data-share="kakao"]'); if (b) b.click(); }, 250);   // 바로 카톡 친구 고르기
+  const wa = document.createElement('div');
+  wa.className = 'ov'; wa.id = 'waOv';
+  wa.innerHTML = '<div class="panel mid"><button id="waX" title="닫기">✕</button><h2>친구를 불렀어요</h2><div class="mtx">기다리셔도 되고, 볼일 보셔도 돼요.<br>친구가 오면 알려 드릴게요.</div><button class="big" id="waLet">첫 편지 읽어 보기</button><button class="big r" id="waHost">빨간 우체통과 대화하기</button></div>';
+  document.body.appendChild(wa);
+  const busy = () => typeof anyOv === 'function' && anyOv() || $('nameOv').classList.contains('show') || document.hidden;
+  const atHome = () => homeOn && !S.on;
+  const st1 = v => LS.set('rp_first', v), hostLater = () => { if (!LS.get('rp_host_ask', 0)) LS.set('rp_host_due', Date.now() + DAY); };   // 친구가 하루 지나도 안 오면 빨간 우체통이 신청 (host.js)
+  if (LS.get('rp_first', 0) === 2) { st1(0); hostLater(); }   // 창을 띄운 채 앱을 닫았어요
+  window.firstRest = () => !!LS.get('rp_first', 0);   // 처음 흐름이 끝나기 전에는 친구 창이 저절로 안 떠요
+  const kfEnd = () => { hideOv('kfOv'); st1(0); hostLater(); };
+  $('kfX').onclick = () => { click(); kfEnd(); };
+  ov.addEventListener('click', e => { if (e.target === ov) kfEnd(); });
+  $('kfGo').onclick = async () => {
+    click(); hideOv('kfOv'); st1(3);
+    await shareTo('kakao', inviteURL(makeNewRoom()), inviteText(), { f: me.name, t: '' });   // 누른 순간 바로 카톡 친구 고르기
+    setTimeout(waShow, 1500);
   };
-  /* 첫 화면: 설치하고 처음 한 번 + 5일마다 (첫 화면이 뜨고 5초 뒤) */
-  let homeSince = 0, kfDone = false;
-  setInterval(() => {
-    if (kfDone) return;
-    const last = LS.get('rp_kf_home', 0);
-    if (last && Date.now() - last < 5 * DAY) { kfDone = true; return; }
-    const ok = atHome() && typeof lhShown === 'function' && lhShown() && !busy();
-    if (!ok) { homeSince = 0; return; }
-    if (!homeSince) { homeSince = Date.now(); return; }
-    if (Date.now() - homeSince >= 5000 && kfShow('kakao')) { kfDone = true; LS.set('rp_kf_home', Date.now()); }
-  }, 1000);
-  /* 음성 문자: 친구 말풍선이 0~3개면 5초 뒤 */
-  let vT = 0;
-  document.addEventListener('click', e => {
-    if (!e.target.closest('#lhVoice')) return;
-    clearTimeout(vT); if (noFriend()) return;   // 165번: 친구가 하나도 없으면 친구 창이 바로 떠요 (host.js)
-    const n = document.querySelectorAll('#lhBubs [data-bub]').length;
-    if (n > 3) return;
-    if (Date.now() - LS.get('rp_kf_at', 0) < 30 * 60e3) return;   // 30분 안에 이미 물어봤으면 또 안 물어요
-    vT = setTimeout(() => kfShow('pick'), 5000);
-  }, true);
+  let waHostOk = false;
+  async function waShow(){   // 카톡에서 돌아오면
+    if (LS.get('rp_first', 0) !== 3) return;
+    if (busy() || !atHome()) { setTimeout(waShow, 1000); return; }
+    if (!noFriend()) { if (visibleRooms().length || grpList().length) st1(0); else setTimeout(waShow, 1000); return; }   // 친구가 있으면 안 띄워요 · 아직 못 읽었으면 조금 뒤
+    waHostOk = !!(await hostGet()); if (busy() || LS.get('rp_first', 0) !== 3) { setTimeout(waShow, 1000); return; }
+    $('waLet').style.display = waLetter() ? '' : 'none'; $('waHost').style.display = waHostOk ? '' : 'none';
+    st1(0); hostLater(); showOv('waOv'); syncLayer();
+  }
+  const waLetter = () => selfL().find(m => m.welcome);
+  $('waX').onclick = () => { click(); hideOv('waOv'); };
+  $('waLet').onclick = () => { click(); hideOv('waOv'); const m = waLetter(); if (m) openLetter(m); };
+  $('waHost').onclick = () => { click(); hideOv('waOv'); hostTalk(); };
+  setInterval(() => { if (wa.classList.contains('show') && visibleRooms().length) hideOv('waOv'); }, 1500);   // 그 사이에 친구가 왔어요
+  /* 새로 가입하고 처음 홈에 왔을 때 딱 한 번 */
+  const kfT = setInterval(() => {
+    if (!started) return;
+    const f = LS.get('rp_first', 0);
+    if (f !== 1) { clearInterval(kfT); if (f === 3) waShow(); return; }
+    if (S.on) { st1(0); return; }   // 실버톡으로 가입한 분
+    if (busy() || !atHome() || !lhShown()) return;
+    st1(2); showOv('kfOv'); syncLayer();
+  }, 700);
 
   /* ---------- 들어간 곳에 맞는 홍보 글 (5초 뒤 한 번 · 136번) ----------
      PROMOS 번호: 0 말로 문자 · 1 일기장 · 2 할 일 · 3 같이 듣기 · 4 가위바위보 · 5 모르는 사람 편지 · 6 공동체 · 7 크리스마스 · 8 연말연시

@@ -62,9 +62,9 @@ function loginPrep(){
 }
 function googleLogin(){
   if (!LG) { toast('로그인 준비 중이에요 · 잠깐 뒤 한 번 더 눌러 주세요'); loginPrep().catch(() => toast('인터넷 연결을 확인해 주세요')); return; }
-  const { A, auth, prov } = LG;
+  const { A, auth, prov } = LG; lgShow(true);   // 168번: "로그인 중입니다"
   A.signInWithPopup(auth, prov).then(res => afterLogin(res.user)).catch(e => {
-    const code = (e && e.code) || '';
+    const code = (e && e.code) || ''; lgShow(false);
     if (/popup-blocked/.test(code)) toast('로그인 창이 막혔어요 · 한 번 더 눌러 주세요');
     else if (!/popup-closed|cancelled-popup/.test(code)) toast('로그인이 안 됐어요 ' + (code ? '(' + code + ')' : ''));
   });
@@ -72,13 +72,14 @@ function googleLogin(){
 async function afterLogin(user, kind){
   if (!user) return;
   LS.set('rp_auth', { uid: user.uid, name: user.displayName || '', k: kind || 'google' });   // 48번: 카카오인지 구글인지
-  if ($('nameOv').classList.contains('show')) {
-    { const o = kind === 'kakao' ? $('nameLogin') : $('nameKakao'), os = o.querySelector('svg'); o.innerHTML = (os ? os.outerHTML : '') + (kind === 'kakao' ? '구글' : '카카오') + ' 인증'; }   // 151번: 다른 쪽 '인증됨' 글씨는 되돌려요
-    { const b = kind === 'kakao' ? $('nameKakao') : $('nameLogin'), sv = b.querySelector('svg'); b.innerHTML = (sv ? sv.outerHTML : '') + '✓ ' + (kind === 'kakao' ? '카카오' : '구글') + ' 인증됨'; } nsSilver = false; nsSync(); toast('예전 대화를 찾는 중…');   // 94번
-    await syncAccount();   // 31번: 예전 번호·방·이름을 먼저 불러와요 → 원래 이름 그대로
-    nameFromLogin(); ptInit(user.uid); welcomeLetter(); return;
+  if ($('nameOv').classList.contains('show')) {   // 168번: 처음 화면 (join.js)
+    if (afterLogin.on) return; afterLogin.on = 1; lgShow(true); LS.set('rp_first', 1);   // 새로 가입 = 1 (예전 계정이면 syncAccount가 풀어요)
+    try { await Promise.race([syncAccount(), new Promise(r => setTimeout(r, 20000))]); await frLogged(); }   // 31번: 예전 번호·방·이름을 먼저 불러와요 (가입 선물은 홈에서)
+    finally { afterLogin.on = 0; lgShow(false); }
+    return;
   }
-  await syncAccount(); toast('✓ 로그인했어요'); drawRooms(); ptInit(user.uid); welcomeLetter();
+  lgShow(true); try { await syncAccount(); } finally { lgShow(false); }
+  toast('✓ 로그인했어요'); drawRooms(); ptInit(user.uid); welcomeLetter();
   const rl = () => { if (document.querySelector('.ov.show:not(#nameOv)')) { setTimeout(rl, 1500); return; } location.reload(); };   // 85번: 안내 창은 확인 누른 뒤에
   if (started) setTimeout(rl, 1200);   // 22번: 새 로그인 번호로 방을 다시 열기
 }
@@ -106,6 +107,7 @@ async function syncAccount(){
     try {
       const mr = D.ref(db, base + '/main'), main = (await D.get(mr)).val();
       if (main && main.uid) {
+        if (afterLogin.on) LS.set('rp_first', 0);   // 168번: 예전에 가입한 계정
         let mu = main.uid;
         try {   // 84번: 이 대표 번호를 다른 계정이 이미 쓰고 있으면(예전 테스트 때 섞임) 이 계정은 새 번호로
           const ow = (await D.get(D.ref(db, 'giftstory/owners/' + mu))).val();
@@ -123,7 +125,7 @@ async function syncAccount(){
         }
         if (au.name && main.pn !== au.name) D.update(mr, { pn: au.name }).catch(() => {});
       } else {
-        const nk = (await D.get(D.ref(db, base + '/nick'))).val() || ''; if (nk) au.main = nk;   // 153번: 로그아웃했다 다시 로그인해도 내가 정한 닉네임 그대로
+        const nk = (await D.get(D.ref(db, base + '/nick'))).val() || ''; if (nk) { au.main = nk; if (afterLogin.on) LS.set('rp_first', 0); }   // 153번: 로그아웃했다 다시 로그인해도 내가 정한 닉네임 그대로
         await D.set(mr, { uid: realMe.uid, name: realMe.name || nk || au.name || '', pn: au.name || '', at: Date.now() }); D.set(D.ref(db, 'giftstory/owners/' + realMe.uid), au.uid).catch(() => {}); }
       if (realMe.name && (!main || main.name !== realMe.name)) D.update(mr, { name: realMe.name, at: Date.now() }).catch(() => {});
       LS.set('rp_auth', au);

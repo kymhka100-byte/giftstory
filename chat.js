@@ -91,8 +91,7 @@ function drawRooms(){
   notiState();
   const au = LS.get('rp_auth', null);
   const kk = !!au && (au.k === 'kakao' || /kakao/i.test(au.uid));   // 48번: 카카오로 로그인했으면 카카오로 표시
-  $('loginBtn').textContent = au ? `✓ ${kk ? '카카오' : au.k === 'phone' ? '전화번호' : '구글'} 로그인됨 ${au.name ? '(' + au.name + ')' : ''}` : 'G 구글로 로그인 (다른 기기에서도 방 목록 보기)';
-  $('kakaoBtn').style.display = au ? 'none' : '';
+  $('loginBtn').textContent = au ? `✓ ${kk ? '카카오' : au.k === 'phone' ? '전화번호' : au.k === 'id' ? '아이디' : '구글'} 로그인됨 ${au.name ? '(' + au.name + ')' : ''}` : 'G 구글로 로그인 (다른 기기에서도 방 목록 보기)';
 }
 function getPins(){
   const tw = twinMap(), ids = getRooms().map(x => x.id).filter(id => tw[id] === id);
@@ -361,6 +360,7 @@ function envHTML(m){
     <div class="eto"><b>${esc(L.to)}</b> 님께</div>
   </div>`;
 }
+const SPK_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.2v5.6h3.6l4.9 4V5.2l-4.9 4z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.6a8 8 0 0 1 0 10.8"/></svg>';   // 168번: 그림 글자 대신 선 그림 (잘리지 않게)
 function render(){
   if (homeOn) {
     $('subTitle').textContent = `나: ${me.name} · 친구 목록`;
@@ -395,7 +395,7 @@ function render(){
     const day = fmtDate(m.at);
     if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; }
     const nm = nmQ(m);   // 90번: 이름을 바꾸면 예전 글도 새 이름으로
-    html += `<div class="row ${mine ? 'me' : 'them'}">${mine ? `<div class="whorow mine"><span class="spk" data-spk="${m.id}">🔈</span><div class="who mine" data-who="${ME_KEY}">${esc(me.name || m.name || '나')}</div></div>` : `<div class="whorow"><div class="who" data-who="${esc(nm)}">${esc(alias1 || nm)}</div><span class="spk${arOn(nm) ? ' on' : ''}" data-spk="${m.id}">🔈</span></div>`}`;   // 89번 · 90번: 이름 옆 스피커 (오토면 스피커 위 작은 A)
+    html += `<div class="row ${mine ? 'me' : 'them'}">${mine ? `<div class="whorow mine"><span class="spk" data-spk="${m.id}">${SPK_IC}</span><div class="who mine" data-who="${ME_KEY}">${esc(me.name || m.name || '나')}</div></div>` : `<div class="whorow"><div class="who" data-who="${esc(nm)}">${esc(alias1 || nm)}</div><span class="spk${arOn(nm) ? ' on' : ''}" data-spk="${m.id}">${SPK_IC}</span></div>`}`;   // 89번 · 90번: 이름 옆 스피커 (오토면 스피커 위 작은 A)
     if (m.type === 'letter') {
       const st = !arrived(m) ? '<span class="st wait">내일 아침 도착</span>' : m.read ? '<span class="st read">읽음</span>' : '<span class="st">안 읽음</span>';
       html += `<div class="mini" data-id="${m.id}">${st}<div class="ico ${pcls(lp(m.letter))}" style="${paperVars(lp(m.letter))}"></div></div>`;
@@ -456,7 +456,7 @@ function remindBox(){   // 30초마다, 띵동
 }
 function checkArrivals(){
   const seen = notified[room] || (notified[room] = new Set());
-  const fresh = unreadIn().filter(m => !seen.has(m.id));
+  const fresh = lhUn().filter(m => !seen.has(m.id));   // 168번: 첫 편지는 하루 뒤부터
   if (!fresh.length) return;
   fresh.forEach(m => seen.add(m.id));
   const lf = fresh[fresh.length - 1];

@@ -218,6 +218,15 @@ $('lockForgot').onclick = () => {
     if (!confirm('카카오로 다시 로그인하면 암호를 새로 정할 수 있어요.\n로그인할까요?')) return;
     LS.set('rp_pinreset', au0.uid); kakaoLogin(); return;
   }
+  if (au0 && au0.k === 'id' && au0.lid) {   // 168번: 아이디로 가입한 사람은 아이디 비밀번호로
+    const pw = prompt('로그인할 때 쓰는 비밀번호를 적으면\n일기장 암호를 새로 정할 수 있어요'); if (!pw) return;
+    idCall({ do: 'login', id: au0.lid, pw }).then(j => {
+      if (!j.token) { toast(j.error === 'wrong' ? '비밀번호가 달라요' : idErr(j.error)); return; }
+      LS.set('rp_dpin', ''); FB.D.set(FB.D.ref(FB.db, 'giftstory/users/' + au0.uid + '/my/pin'), null).catch(() => {});
+      lockMode = 'new'; lockBuf = ''; lockFirst = ''; lockDraw(); toast('✓ 확인됐어요 · 새 암호를 정해 주세요');
+    });
+    return;
+  }
   if (!confirm('구글로 다시 로그인하면 암호를 새로 정할 수 있어요.\n로그인할까요?')) return;
   if (!LG) { loginPrep().catch(() => {}); toast('로그인 준비 중이에요 · 잠깐 뒤 한 번 더 눌러 주세요'); return; }
   const { A, auth, prov } = LG;

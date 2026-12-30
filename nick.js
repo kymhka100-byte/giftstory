@@ -48,18 +48,20 @@ async function nkSearch(){
       const sig = v.n + '|' + (v.p || '').length; if (seen.has(sig)) return; seen.add(sig);   // 같은 사람이 로그인을 바꾼 것 = 하나만
       nkFound.push({ uid, n: v.n, p: v.p || '', u: v.u || '' });
     });
-    const h = nkFound.length || nwMode() ? null : await hostGet(); if (h) nkFound = [h];   // 165번: 찾는 친구가 없으면 방장
-    $('nickRes').innerHTML = h ? `<div class="nkHost"><p>친구가 아직 안 들어왔네요</p><p>방장이랑 대화할까요?</p>${nkFace(h)}<b>${esc(h.n)}</b><small>방장</small><button class="big r" data-nk="0">친구 신청</button></div>` : nkFound.length ? nkFound.map((x, i) => `<div class="nkRow">${nkFace(x)}<b>${esc(x.n)}</b><button data-nk="${i}">친구 신청</button></div>`).join('')
+    const hh = nwMode() ? null : await hostGet(), al = hh && nkKey(HOST_ALIAS).startsWith(q);   // 168번: '영민'으로 찾아도 방장이 나와요
+    if (al && !nkFound.some(x => x.uid === hh.uid)) nkFound.unshift({ ...hh, n: hh.n0 });
+    const h = nkFound.length ? null : hh; if (h) nkFound = [h];   // 165번: 찾는 친구가 없으면 방장
+    $('nickRes').innerHTML = h ? `<div class="nkHost"><p>친구가 아직 안 들어왔네요</p><p>빨간 우체통이랑 대화할까요?</p>${nkFace(h)}<b>${esc(h.n)}</b><button class="big r" data-nk="0">친구 신청</button></div>` : nkFound.length ? nkFound.map((x, i) => `<div class="nkRow">${nkFace(x)}<b>${esc(x.n)}</b><button data-nk="${i}">친구 신청</button></div>`).join('')
       : '<div class="nkMsg">친구가 아직 안 들어왔네요 · 닉네임을 다시 확인해 주세요</div>';
   } catch (e) { $('nickRes').innerHTML = '<div class="nkMsg">찾기가 막혔어요 · 서버 규칙(nicks)을 확인해 주세요</div>'; }
 }
 async function nkAsk(t){
   if (!t || !FB || !authUid) return;
   try { click(); } catch (e) {}
-  const id = rid(); saveRoom(id, t.n);
+  const id = rid(); saveRoom(id, t.n); if (t.host && t.n !== t.n0) hostNick(id);
   try {
     await needKey(id); joinRoom(id);
-    if (t.u) FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + t.u), { name: t.n, at: Date.now() }).catch(() => {});   // 알림이 가게
+    if (t.u) FB.D.set(FB.D.ref(FB.db, 'giftstory/rooms/' + id + '/members/' + t.u), { name: t.n0 || t.n, at: Date.now() }).catch(() => {});   // 알림이 가게
     await nkSend(t.uid, { room: id, n: me.name, at: Date.now() });
     if (toWin) { toAdd(id); $('nickRes').innerHTML = ''; toast(`💌 ${t.n}님께 친구 신청을 보냈어요 · 받는 사람에 넣었어요`); return; }   // 159번: 편지 쓰던 중이면 방으로 안 가요
     if (nwAdd(id)) { $('nickRes').innerHTML = ''; toast(`💌 ${t.n}님께 친구 신청을 보냈어요`); return; }

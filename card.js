@@ -48,118 +48,13 @@ function nameFill(t, n){   // 158번: 이름을 안 적었으면 '님,' 줄은 �
   else if (/(들|모두|여러분)$/.test(n)) t = t.replace(/\{이름\}님/g, '{이름}');
   return t.split(/\{이름\}|\{name\}/).join(n);
 }
-function mePicDraw(){ $('mePic').innerHTML = mePicD ? `<img src="${mePicD}" alt="">` : ''; $('mePicDel').style.display = mePicD ? '' : 'none'; const sv = $('mePicBtn').querySelector('svg'); $('mePicBtn').innerHTML = (mePicD ? '' : (sv ? sv.outerHTML : '')) + (mePicD ? '사진 바꾸기' : '사진 넣기<small>안 넣어도 돼요</small>'); }
-function begin(){
+function begin(){   // 처음 화면(동의·로그인·가입·허용 안내)은 join.js
   const newRoom = urlRoom && !getRooms().some(x => x.id === urlRoom);   // 링크로 처음 들어온 방
   if (!me.name && urlRoom) LS.set('rp_rooms', getRooms().filter(x => x.id === urlRoom));   // 처음 온 사람은 받은 방 하나만
   if (!me.name && !svInv && LS.get('rp_auth', null)) nsReset();   // 151번: 가입을 안 끝내고 나갔다 오면 처음부터
   const mustLogin = !LS.get('rp_auth', null) && !svInv && !LS.get('rp_silver_on', 0);   // 60번: 로그인 필수 (어르신 실버 모드는 빼고)
-  if (!me.name || (svInv && newRoom) || mustLogin) {   // 28번: 이름이 있으면 이름 화면 없이 바로 그 방으로
-    nameScreen();
-  } else start();
-}
-/* 151번: 카톡 인증만 하고 나갔다 다시 들어오면 카톡으로만 묶여 있던 것 → 인증을 풀고 카카오·구글을 다시 고를 수 있게 */
-async function nsReset(){
-  window.rpFresh = 1;   // 푸는 동안 설치형 앱이 예전 인증을 되살리지 않게
-  LS.set('rp_auth', null); LS.set('rp_owner', null); accReset();
-  try {
-    if (urlQ.get('state') === 'rpk') return;   // 지금 카카오에서 막 돌아온 길이면 새 인증이 덮어써요
-    if (window.rpNativeKakaoLogout) rpNativeKakaoLogout();
-    const { A, auth } = await loginPrep();
-    if (auth.authStateReady) await auth.authStateReady();
-    if (auth.currentUser && !auth.currentUser.isAnonymous && !LS.get('rp_auth', null)) await A.signOut(auth);
-  } catch (e) {} finally { window.rpFresh = 0; }
-}
-function nsSync(){
-  $('nsGo').classList.toggle('off', !nsAuthOk());
-  $('nameSilver').classList.toggle('pick', nsSilver);
-  const au = !!LS.get('rp_auth', null), k = au && ((LS.get('rp_auth', null) || {}).k || '') === 'kakao';
-  $('nameKakao').classList.toggle('pick', au && k); $('nameLogin').classList.toggle('pick', au && !k && !nsSilver);
-}
-function nsPage(b){ $('nsP').style.display = 'none'; $('nsA').style.display = b ? 'none' : ''; $('nsB').style.display = b ? '' : 'none'; }
-function nsGoLabel(){ const b = $('nsGo'); if (!b) return; const w = nsCanInst() && !installEv; b.textContent = w && nsWait0 ? '설치 준비 중…' : '시작하기'; }
-async function nsInstall(){   // true = 설치됐거나 설치가 필요 없음 → 다음으로
-  if (!nsCanInst()) return true;
-  if (!installEv) {
-    if (!nsWait0) nsWait0 = Date.now();
-    nsGoLabel();
-    if (Date.now() - nsWait0 < 20000) { toast('📲 설치 준비 중이에요 · 잠시 뒤 시작하기를 다시 눌러 주세요'); return false; }
-    toast('크롬 메뉴(⋮) → "앱 설치"를 눌러 설치해 주세요 · 설치하면 아이콘이 생겨요'); return true;   // 20초가 지나도 크롬이 준비를 안 하면 막혀 있지 않게
-  }
-  const ev = installEv; ev.prompt();
-  let ch = null; try { ch = await ev.userChoice; } catch (e) {}
-  installEv = null;
-  if (ch && ch.outcome === 'accepted') { LS.set('rp_installed', 1); return true; }
-  toast('📲 설치를 눌러야 시작할 수 있어요 · 시작하기를 다시 눌러 주세요'); nsWait0 = Date.now(); nsGoLabel(); return false;
-}
-/* 164번: 설치형 - 알림 허용 → (끝나면) 배터리 제한 없음 → (끝나면) 홈 화면과 첫 편지 */
-async function nsNative(){
-  rpNativePerms._on = 1; LS.set('rp_batt107', 1);   // 같은 창이 홈에서 또 뜨지 않게
-  try { if (await Notification.requestPermission() === 'granted') setupPush(true); } catch (e) {}
-  try { if (!(await rpNativeBatteryOk())) await nsBatt(); if (await rpNativeBatteryOk()) LS.set('rp_batt52', 1); } catch (e) {}
-}
-function nsBatt(){   // 배터리 창을 띄우고, 누르고 돌아올 때까지 기다려요
-  return new Promise(ok => {
-    let left = !document.hasFocus(), t0 = Date.now();
-    rpNativeBattery();
-    const iv = setInterval(async () => {
-      const f = document.hasFocus() && !document.hidden, dt = Date.now() - t0;
-      if (!f) left = true;
-      if ((f && left && dt > 900) || (!left && dt > 5000) || dt > 90000 || await rpNativeBatteryOk()) { clearInterval(iv); ok(); }
-    }, 300);
-  });
-}
-async function nsSetup(){   // 94번: 시작하기 → 설치(안 돼 있으면) → 종소리 → 알림 허용 (다른 버튼 없이)
-  try { dingdong(); } catch (e) {}
-  if (window.RP_NATIVE) await nsNative();
-  else try { if ('Notification' in window && Notification.permission === 'default') await setupPush(true); else if (sgDone2()) setupPush(false); } catch (e) {}
-  LS.set('rp_noti_asked', 1); LS.set('rp_inst_ask', 0);
-  if (sgDone2() && !sgInstNeed()) LS.set('rp_setup_done', 1);
-}
-function nameScreen(){
-    $('nameIn').value = me.name || ''; $('phoneIn').value = me.phone || ''; mePicD = me.pic || ''; mePicDraw();
-    if (svInv && !started) { $('nameIn').placeholder = '어르신 이름 (예: 순자)'; $('nameSilver').style.display = 'none'; }
-    else { $('nameIn').placeholder = '예: 영민'; $('nameSilver').style.display = ''; }
-    nsPage(false); nsSync(); showOv('nameOv');
-    clearInterval(nsT); nsT = setInterval(() => { if (!$('nameOv').classList.contains('show')) { clearInterval(nsT); return; } nsSync(); }, 700);   // 구글·카카오 로그인이 끝나면 시작하기가 밝아져요
-    let going = false, setting = false;
-    const go = async () => {
-      const silver = nsSilver;
-      if (!silver && !(svInv && !started) && !LS.get('rp_auth', null)) { nsPage(false); toast('🔐 먼저 카카오나 구글로 인증해 주세요'); return; }   // 60번: 로그인 필수
-      const n = $('nameIn').value.trim(); if (!n) { toast('닉네임을 적어 주세요'); $('nameIn').focus(); return; }
-      if (going) return; going = true;
-      $('nameIn').blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 키보드 내리기
-      me.name = n; me.phone = phoneClean($('phoneIn').value); me.pic = mePicD || ''; saveMe(); clearInterval(nsT); hideOv('nameOv');   // 60번: 프로필 사진(없어도 돼요)   // 52번: 전화번호는 안 써도 돼요   // 48번: 같은 이름이 있어도 돼요
-      if (silver || (svInv && !started)) LS.set('rp_silver_on', 1);
-      click();
-      if (!started) start(); else if (silver) svOpen();
-    };
-    $('nsGo').onclick = async () => {
-      if (!nsAuthOk()) { click(); toast('🔐 실버톡을 고르거나 카카오·구글로 인증해 주세요'); const nb = $('nameBtns'); nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'nswig .4s 2'; return; }
-      if (setting) return; setting = true; click();
-      let ok = false; try { ok = await nsInstall(); } catch (e) { ok = true; }
-      if (!ok) { setting = false; return; }   // 95번: 설치가 안 되면 이 화면에 그대로
-      await nsSetup(); setting = false;
-      if (nsSilver && !LS.get('rp_auth', null)) { spOpen(); return; }   // 164번: 실버톡 = 전화번호 인증 (phone.js)
-      // 138번: 닉네임 쓰는 페이지 없앰 → 카카오·구글 이름 그대로 바로 시작 (이름을 못 받았을 때만 닉네임 칸)
-      if (!$('nameIn').value.trim()) { const au = LS.get('rp_auth', null), an = au && (au.main || au.name); if (an) $('nameIn').value = String(an).slice(0, 12); }
-      if (!$('nameIn').value.trim() && me.name) $('nameIn').value = me.name.slice(0, 12);
-      if ($('nameIn').value.trim()) { go(); return; }
-      nsPage(true); setTimeout(() => $('nameIn').focus(), 300);
-    };
-    $('nameOk').onclick = () => go();
-    $('nameSilver').onclick = () => { click(); nsSilver = !nsSilver; nsSync(); };
-    $('nameIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('phoneIn').focus(); } };
-    /* 구글 간편 로그인: 구글 이름이 닉네임 칸에 들어가요 (고쳐 쓸 수 있음) */
-    $('nameLogin').onclick = () => {   // 29번: 기다리지 않고 바로 로그인 창
-      click(); nsSilver = false;
-      const au = LS.get('rp_auth', null);
-      if (au && au.k !== 'kakao') { nameFromLogin(); nsSync(); return; }
-      if (au) $('nameIn').value = me.name || '';   // 151번: 카카오로 인증한 뒤에도 구글로 바꿀 수 있어요
-      googleLogin();
-    };
-    $('nameIn').readOnly = false; $('nameIn').disabled = false;
-    loginPrep().then(() => { if (LS.get('rp_login_wait', 0)) loginReturn(); }).catch(() => {});   // 처음 화면이 뜨면 로그인 미리 준비
+  if (!me.name || (svInv && newRoom) || mustLogin || LS.get('rp_allow', 0)) nameScreen();   // 28번: 이름이 있으면 이름 화면 없이 바로 그 방으로 · 168번: 허용 안내에서 나갔다 오면 그 화면부터
+  else start();
 }
 function sgDraw(){
   const ni = sgInstNeed();
@@ -175,13 +70,6 @@ function setupAsk(){
   if ($('setupOv').classList.contains('show')) { sgDraw(); return; }
   if (document.querySelector('.ov.show')) { setTimeout(setupAsk, 3000); return; }   // 화면 고르기 등 다른 창이 먼저
   sgDraw(); showOv('setupOv');
-}
-function nameFromLogin(){
-  const au = LS.get('rp_auth', null);
-  if ($('nameOv').classList.contains('show')) { nsSilver = false; nsSync(); }   // 94번: 인증되면 시작하기가 밝아져요
-  if (au && au.main) { $('nameIn').value = au.main.slice(0, 12); if ($('nameOv').classList.contains('show')) toast(`✓ 예전 이름 '${au.main}'(으)로 들어가요 · 시작하기를 눌러 주세요`); return; }   // 31번
-  if (au && au.name && !$('nameIn').value.trim()) $('nameIn').value = au.name.slice(0, 12);
-  if ($('nameOv').classList.contains('show')) toast('✓ 인증됐어요 · 시작하기를 눌러 주세요');
 }
 /* 158번: 받은 카드(크리스마스·연하장)는 진짜 접힌 카드처럼 - 봉투에서 나온 카드를 위로 들어 펼치면 위쪽은 그림, 아래쪽은 글, 가운데는 접힌 자국
    · 앱(showReader)과 웹 편지 페이지(letter.html)가 같이 써요 · foot = 맨 아래 줄(날짜·스티커·보낸 사람) */
