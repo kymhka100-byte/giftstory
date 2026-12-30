@@ -189,14 +189,15 @@ exports.kakaoLogin = onRequest({ region: 'asia-southeast1', cors: true }, kakaoH
    · AI 열쇠는 코드에 적지 않고 파이어베이스 비밀 보관함(ANTHROPIC_KEY)에 넣어요
    · 그 방 열쇠가 있는 사람만 쓸 수 있고, 글은 서버가 직접 읽어요
    · 요금이 커지지 않게 하루에 한 사람 200번, 모두 합쳐 5000번까지 */
-const ANTHROPIC_KEY = defineSecret('ANTHROPIC_KEY');
+const AI_ON = false;   // 167번: AI 열쇠를 만들면 true로 바꿔요. false면 서버 올릴 때 열쇠를 묻지 않고 실버 AI 대답만 빠져요
+const ANTHROPIC_KEY = AI_ON ? defineSecret('ANTHROPIC_KEY') : null;
 const AI_DAY_ONE = 200, AI_DAY_ALL = 5000;
 const okKey = s => typeof s === 'string' && s.length > 0 && s.length < 200 && !/[\s\/.#$\[\]]/.test(s);
 async function aiCount(path, max){
   const r = await getDatabase().ref(path).transaction(n => (n || 0) >= max ? undefined : (n || 0) + 1);
   return r.committed;
 }
-exports.silverReply = onRequest({ region: 'asia-southeast1', cors: true, secrets: [ANTHROPIC_KEY], maxInstances: 5, timeoutSeconds: 20 }, async (req, res) => {
+if (AI_ON) exports.silverReply = onRequest({ region: 'asia-southeast1', cors: true, secrets: [ANTHROPIC_KEY], maxInstances: 5, timeoutSeconds: 20 }, async (req, res) => {
   try {
     const b = req.body || {}, tk = String(req.headers.authorization || '').replace(/^Bearer /, '');
     let uid = '';
